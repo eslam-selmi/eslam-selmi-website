@@ -39,8 +39,8 @@ describe("batch B tools", () => {
     expect(h.textContent).toContain("2 days");
     expect(h.textContent).toMatch(/Sessions8/);
     expect(h.textContent).toMatch(/Sessions per day \(max\)4/);
-    expect(h.textContent).toContain("Session 1: 09:00 - 10:30");
-    expect(h.textContent).toContain("Session 2: 10:45 - 12:15");
+    expect(h.textContent).toContain("Session 1:09:00 - 10:30");
+    expect(h.textContent).toContain("Session 2:10:45 - 12:15");
     expect(h.textContent).toContain("Day 2");
   });
 });

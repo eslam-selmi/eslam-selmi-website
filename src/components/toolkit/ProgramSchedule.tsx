@@ -49,7 +49,7 @@ export default function ProgramSchedule() {
               <div className="mt-2 space-y-2" aria-label={t("الجدول اليومي", "Day-by-day timetable")}>
                 {days.map((d, di) => (
                   <div key={di} className="rounded-lg bg-foreground/5 p-2 text-sm"><div className="font-bold">{t(`اليوم ${di + 1}`, `Day ${di + 1}`)}</div>
-                    <ol className="mt-1 space-y-0.5" dir="ltr">{d.map((s) => <li key={s.n}>{t("جلسة", "Session")} {s.n}: {fmtClock(s.startMin)} - {fmtClock(s.endMin)}</li>)}</ol></div>
+                    <ol className="mt-1 space-y-0.5">{d.map((s) => <li key={s.n} className="flex gap-2"><span>{t("جلسة", "Session")} {s.n}:</span><bdi dir="ltr" className="tabular-nums">{fmtClock(s.startMin)} - {fmtClock(s.endMin)}</bdi></li>)}</ol></div>
                 ))}
               </div>
             )}
