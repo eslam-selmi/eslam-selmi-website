@@ -7,6 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { EMPTY_KPI, FREQ_LABELS, achievement, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
 
+const KPI_EXAMPLE: KpiForm = { ...EMPTY_KPI, goal: "رفع تطبيق المهارات المكتسبة في العمل", name: "نسبة تطبيق التدريب بعد ٩٠ يومًا", definition: "نسبة المتدربين الذين يطبقون المهارة في عملهم بعد ٩٠ يومًا من انتهاء البرنامج، حسب تقييم المدير المباشر", numerator: "المتدربون الذين طبقوا المهارة", denominator: "إجمالي المتدربين", baseline: "40", target: "70", owner: "مدير التدريب", source: "استبيان متابعة المدير بعد ٩٠ يومًا" };
+const KPI_EXAMPLE_EN: KpiForm = { ...KPI_EXAMPLE, goal: "Raise on-the-job use of trained skills", name: "Training application rate after 90 days", definition: "Share of trainees who apply the skill in their work 90 days after the program, as rated by their line manager", numerator: "Trainees who applied the skill", denominator: "All trainees", owner: "Training manager", source: "Manager follow-up survey at 90 days" };
 const Seg = <T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) => (
   <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
     {options.map(([v, text]) => (
@@ -69,6 +71,7 @@ export default function KpiDesigner() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setShown(true)} variant="outline">{t("افحص المؤشر", "Check the indicator")}</Button>
           <Button onClick={copy}><Copy className="size-4" />{t("نسخ البطاقة", "Copy card")}</Button>
+          <Button onClick={() => { setF(ar ? KPI_EXAMPLE : KPI_EXAMPLE_EN); setShown(true); setMeasured(""); }} variant="outline">{t("جرّب مثالًا", "Load an example")}</Button>
           <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
       </div>
@@ -77,7 +80,7 @@ export default function KpiDesigner() {
           <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-extrabold">{t("بطاقة المؤشر", "KPI card")}</h3>
             {untouched ? null : <span data-testid="kpi-status" className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${blocked ? "bg-amber-500/15 text-amber-600" : "bg-emerald-500/15 text-emerald-600"}`}>{blocked ? t("مسودة غير مكتملة", "Incomplete draft") : t("جاهزة", "Ready")}</span>}</div>
           {untouched ? <p className="text-sm text-foreground/60" data-testid="kpi-empty">{t("املأ الحقول وستظهر البطاقة هنا.", "Fill in the fields and the card appears here.")}</p>
-            : <pre className="whitespace-pre-wrap font-[inherit] text-sm leading-7" data-testid="kpi-card">{text}</pre>}
+            : <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm leading-7" data-testid="kpi-card">{text.split("\n").slice(2).map((line, n) => { const k = line.indexOf(": "); return <div key={n} className="contents"><dt className="font-bold text-foreground/70">{line.slice(0, k)}</dt><dd>{line.slice(k + 2)}</dd></div>; })}</dl>}
         </div>
         {shown && (
           <div className="rounded-2xl border border-foreground/10 p-4 text-sm space-y-1.5 print:hidden" aria-live="polite">

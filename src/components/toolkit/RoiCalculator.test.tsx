@@ -14,10 +14,13 @@ describe("RoiCalculator UI", () => {
     await act(async () => { root.render(<RoiCalculator />); });
     expect(host.querySelector("[data-testid=roi-empty]")).not.toBeNull();
     const inputs = Array.from(host.querySelectorAll("input")) as HTMLInputElement[];
-    // order: participants, 7 costs (design, delivery, materials,...), benefits, isolation
-    await act(async () => { type(inputs[0], "25"); type(inputs[2], "60000"); type(inputs[3], "28000"); type(inputs[8], "230000"); type(inputs[9], "100"); });
+    // order: currency, participants, 7 costs (design, delivery, materials,...), benefits, isolation
+    await act(async () => { type(inputs[0], "SAR"); type(inputs[1], "25"); type(inputs[3], "60000"); type(inputs[4], "28000"); type(inputs[9], "230000"); type(inputs[10], "100"); });
     expect(host.querySelector("[data-testid=roi-bcr]")!.textContent).toBe("2.61");
     expect(host.querySelector("[data-testid=roi-pct]")!.textContent).toBe("161.36%");
+    expect(host.textContent).toContain("88,000 SAR");
+    await act(async () => { (Array.from(host.querySelectorAll("button")).find((b) => b.textContent!.includes("example")) as HTMLButtonElement).click(); });
+    expect(host.querySelector("[data-testid=roi-bcr]")!.textContent).toBe("2.61");
     await act(async () => { root.unmount(); });
   });
 });
