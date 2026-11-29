@@ -79,11 +79,11 @@ export function briefText(f: DiagForm, r: DiagResult, lang: "ar" | "en"): string
   const lines = [L("ملخص تشخيص الأداء", "Performance diagnosis summary"), "", `${L("فجوة الأداء", "Performance gap")}: ${f.gap.trim()}`];
   if (f.expected.trim()) lines.push(`${L("الأداء المطلوب", "Expected performance")}: ${f.expected.trim()}`);
   lines.push(`${L("النتيجة", "Result")}: ${T.verdict[r.verdict][i]}${r.provisional ? L(" (مبدئية: توجد إجابات «لا أعرف»)", " (provisional: some answers were \"not sure\")") : ""}`, "");
-  if (r.causes.length) { lines.push(L("الأسباب المرجحة والإجراء المقابل:", "Likely causes and matching action:")); r.causes.forEach((c, n) => lines.push(`${n + 1}. ${ar ? c.ar : c.en} -> ${ar ? c.actionAr : c.actionEn}`)); }
+  if (r.causes.length) { lines.push(L("الأسباب المرجحة والإجراء المقابل:", "Likely causes and matching action:")); r.causes.forEach((c, n) => lines.push(`${n + 1}. ${ar ? c.ar : c.en}: ${ar ? c.actionAr : c.actionEn}`)); }
   if (r.trainingKind) lines.push(`${L("نوع التدريب المناسب", "Fitting kind of training")}: ${T.kind[r.trainingKind][i]}`);
-  if (r.check.length) { lines.push("", L("يلزم التحقق منها قبل القرار (أجبت «لا أعرف»):", "Check before deciding (answered \"not sure\"):")); r.check.forEach((c) => lines.push(`- ${ar ? c.ar : c.en}`)); }
+  if (r.check.length) { lines.push("", L("يلزم التحقق منها قبل القرار (أجبت «لا أعرف»):", "Check before deciding (answered \"not sure\"):")); r.check.forEach((c, n) => lines.push(`${n + 1}. ${ar ? c.ar : c.en}`)); }
   if (r.verdict === "monitor") lines.push(L("المشكلة غير مهمة الآن، لذلك يُوصى بالمراقبة وإعادة التقييم لاحقًا.", "The problem is not important enough now, so monitor it and review later."));
-  lines.push("", L("المنهج: مخطط تحليل مشكلات الأداء (ماجر وبايب، ١٩٩٧). هذه أداة مساعدة للتفكير وليست حكمًا نهائيًا.", "Method: Mager & Pipe performance analysis flow (1997). A thinking aid, not a final judgment."));
+  lines.push("", L("المنهج: مقتبس من فكرة مخطط تحليل مشكلات الأداء لماجر وبايب (١٩٩٧) كما تصفه مصادر ثانوية، وليس نسخة منه. أداة مساعدة للتفكير وليست حكمًا نهائيًا.", "Method: adapted from the idea of the Mager & Pipe performance analysis flowchart (1997) as described in secondary sources, not a copy. A thinking aid, not a final judgment."));
   return lines.join("\n");
 }
 export const trainingKindText = (k: Exclude<TrainingKind, null>, lang: "ar" | "en") => T.kind[k][lang === "ar" ? 0 : 1];
