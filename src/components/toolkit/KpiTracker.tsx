@@ -1,3 +1,4 @@
+import PrintSheet from "./PrintSheet";
 import { useEffect, useState } from "react";
 import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,10 +41,10 @@ export default function KpiTracker() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const title = t("متابعة المؤشرات", "KPI tracker") + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""); const all = sums.filter(({ k }) => k.name.trim()).flatMap(({ k }) => cleanEntries(k).map((e) => [k.name, e.month, e.value])); const buf = await buildWorkbook({ company: "" }, [{ name: t("الملخص", "Summary"), rtl: ar, title, header: head, rows: rows(), widths: [30, 10, 16, 12, 12, 18, 14, 30, 16] }, { name: t("القيم الشهرية", "Monthly values"), rtl: ar, title, header: [t("المؤشر", "Indicator"), t("الشهر", "Month"), t("القيمة", "Value")], rows: all, widths: [30, 12, 12] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "kpi-tracker.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-6" dir={ar ? "rtl" : "ltr"}>
-      <p className="max-w-3xl text-sm text-foreground/80">{t("أضف مؤشراتك وسجّل قيمة كل شهر. تظهر نسبة التحقق مقابل المستهدف، والحالة بالألوان، واتجاه آخر قيمتين.", "Add your indicators and log a value each month. You get achievement against target, a colour status, and the direction of the last two values.")}</p>
-      <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
-      <label className="block max-w-xs text-sm font-semibold">{t("الأصفر عند: ضمن كم % من المستهدف", "Amber when within this % of target")}<Input dir="ltr" inputMode="numeric" value={String(amber)} onChange={(e) => { const v = Number(e.target.value.replace(/[^0-9.]/g, "")); setAmber(Number.isFinite(v) ? Math.min(100, v) : DEFAULT_AMBER); }} /></label>
-      <p className="max-w-3xl text-xs text-foreground/70">{t("القيمة الافتراضية 10 مأخوذة من اقتراح مدونة ClearPoint Strategy «ابدأ بالأصفر عند 10% من المستهدف ثم عدّل». هذا اقتراح من شركة برمجيات وليس معيارًا. غيّره حسب مؤشرك.", "The default of 10 comes from a ClearPoint Strategy blog suggestion: start amber at within 10% of target, then adjust. That is a software vendor's suggestion, not a standard. Change it to fit your indicator.")}</p>
+      <p className="print:hidden max-w-3xl text-sm text-foreground/80">{t("أضف مؤشراتك وسجّل قيمة كل شهر. تظهر نسبة التحقق مقابل المستهدف، والحالة بالألوان، واتجاه آخر قيمتين.", "Add your indicators and log a value each month. You get achievement against target, a colour status, and the direction of the last two values.")}</p>
+      <p className="print:hidden max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
+      <label className="print:hidden block max-w-xs text-sm font-semibold">{t("الأصفر عند: ضمن كم % من المستهدف", "Amber when within this % of target")}<Input dir="ltr" inputMode="numeric" value={String(amber)} onChange={(e) => { const v = Number(e.target.value.replace(/[^0-9.]/g, "")); setAmber(Number.isFinite(v) ? Math.min(100, v) : DEFAULT_AMBER); }} /></label>
+      <p className="print:hidden max-w-3xl text-xs text-foreground/70">{t("القيمة الافتراضية 10 مأخوذة من اقتراح مدونة ClearPoint Strategy «ابدأ بالأصفر عند 10% من المستهدف ثم عدّل». هذا اقتراح من شركة برمجيات وليس معيارًا. غيّره حسب مؤشرك.", "The default of 10 comes from a ClearPoint Strategy blog suggestion: start amber at within 10% of target, then adjust. That is a software vendor's suggestion, not a standard. Change it to fit your indicator.")}</p>
       <div className="space-y-5 print:hidden">
         {kpis.map((k) => { const s = summarize(k, amber); return (
           <section key={k.id} className="rounded-2xl border border-foreground/15 p-4">
@@ -80,12 +81,8 @@ export default function KpiTracker() {
         <Button type="button" size="sm" disabled={busy || !any} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
         <Button type="button" size="sm" disabled={!any} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
       </div>
-      {sample && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
-      <table className="hidden w-full border-collapse text-sm print:table" aria-hidden="true">
-        <caption className="mb-2 text-start text-xl font-extrabold">{t("متابعة المؤشرات", "KPI tracker")}{sample ? t(" (مثال تجريبي)", " (sample data)") : ""}</caption>
-        <thead><tr>{head.map((h) => <th key={h} className="border border-foreground/40 bg-foreground/10 px-2 py-1 text-start">{h}</th>)}</tr></thead>
-        <tbody>{rows().map((r, i) => <tr key={i}>{r.map((x, j) => <td key={j} className="border border-foreground/40 px-2 py-1">{x}</td>)}</tr>)}</tbody>
-      </table>
+      {sample && <p className="print:hidden text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
+      <PrintSheet title={t("متابعة المؤشرات", "KPI tracker")} head={head} rows={rows()} sample={sample} />
       <p className="text-xs text-foreground/70">{t("نسبة التحقق طريقة هذا الموقع: مع خط الأساس هي نسبة المسافة المقطوعة من خط الأساس إلى المستهدف، وبدونه قيمة ÷ مستهدف (أو العكس إن كان الأقل أفضل). الاتجاه يقارن آخر قيمتين فقط ولا يثبت سببًا. الألوان تتبع نسبة التحقق فقط.", "Achievement is this site's convention: with a baseline it is the share of the distance from baseline to target covered; without one it is value ÷ target (or the reverse when lower is better). Trend compares only the last two values and does not show a cause. Colours follow achievement only.")}</p>
     </div>
   );

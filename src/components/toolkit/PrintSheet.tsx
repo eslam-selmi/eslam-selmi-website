@@ -12,7 +12,7 @@ export default function PrintSheet({ title, head, rows, sample, note, extra }: {
       {extra && extra.length > 0 && <ul className="mt-3 space-y-0.5 text-sm">{extra.map((x, i) => <li key={i}>{x}</li>)}</ul>}
       <table className="mt-4 w-full border-collapse text-sm">
         <thead><tr>{head.map((h, k) => <th key={k} className="px-2 py-1.5 text-start font-bold" style={{ ...fix, background: "#0b2a4a", color: "#fff", border: "1px solid #0b2a4a" }}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i} style={{ breakInside: "avoid" }}>{r.map((c, j) => <td key={j} className="px-2 py-1.5" style={{ ...fix, border: "1px solid #94a3b8", background: i % 2 ? "#eef2f7" : "#fff" }}>{/^[+\-\u2212]?[\d.,:%\s\-\u2013]+$/.test(c) ? <bdi dir="ltr">{c}</bdi> : c}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map((r, i) => <tr key={i} style={{ breakInside: "avoid" }}>{r.map((c, j) => <td key={j} className="px-2 py-1.5" style={{ ...fix, border: "1px solid #94a3b8", background: i % 2 ? "#eef2f7" : "#fff" }}>{/^[+\-\u2212]?[\d.,:%\s\-\u2013]+$/.test(c) ? <bdi dir="ltr" style={{ whiteSpace: "nowrap" }}>{c}</bdi> : c}</td>)}</tr>)}</tbody>
       </table>
       {note && <p className="mt-4 text-xs" style={{ color: "#475569" }}>{note}</p>}
     </section>
