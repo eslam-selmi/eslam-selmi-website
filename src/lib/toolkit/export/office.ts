@@ -45,7 +45,7 @@ export async function buildDeck(brand: Brand, rtl: boolean, slides: SlideSpec[])
       const body = sl.table.rows.map((r) => r.map((t) => ({ text: t, options: { align } })));
       s.addTable([head, ...body], { x: 0.5, y, w: 9, fontSize: 12, fontFace: font, border: { type: "solid", pt: 0.5, color: "CCCCCC" } });
     }
-    s.addText(brand.company || "", { x: 0.4, y: 5.15, w: 6, h: 0.35, fontSize: 10, color: "666666", align, fontFace: font, rtlMode: rtl });
+    s.addText(brand.company || "", { x: rtl ? 3.6 : 0.4, y: 5.15, w: 6, h: 0.35, fontSize: 10, color: "666666", align, fontFace: font, rtlMode: rtl });
     s.addShape("rect", { x: 0, y: 5.55, w: 10, h: 0.075, fill: { color: TEAL } });
   });
   return (await p.write({ outputType: "arraybuffer" })) as ArrayBuffer;

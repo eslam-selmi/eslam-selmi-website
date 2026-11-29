@@ -16,6 +16,7 @@ export function TemplatesPage() {
   const [company, setCompany] = useState(""); const [logo, setLogo] = useState<string | undefined>();
   const [rows, setRows] = useState<Row[]>(() => [Array(TEMPLATES[0].cols.length).fill("")]);
   const [busy, setBusy] = useState(false);
+  const [meta, setMeta] = useState({ preparedBy: "", date: "", notes: "" });
   useEffect(() => { try { const b = JSON.parse(localStorage.getItem(KEY) || "{}"); if (b.company) setCompany(b.company); if (b.logo) setLogo(b.logo); } catch { /* ignore */ } }, []);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ company, logo })); } catch { /* logo too large: kept for this visit only */ } }, [company, logo]);
   const pick = (x: Tpl) => { setTpl(x); setRows([Array(x.cols.length).fill("")]); };
@@ -24,15 +25,15 @@ export function TemplatesPage() {
   const onLogo = (f?: File) => { if (!f) return; if (f.size > 500_000) { alert(t("الصورة أكبر من 500 ك.ب. اختر صورة أصغر.", "Image is over 500 KB. Pick a smaller one.")); return; } const r = new FileReader(); r.onload = () => setLogo(String(r.result)); r.readAsDataURL(f); };
   const brand = { company, logoDataUrl: logo };
   const base = `${tpl.id}-${new Date().toISOString().slice(0, 10)}`;
-  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); save(await buildWorkbook(brand, [sheetFor(tpl, ar, clean)]), `${base}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); } finally { setBusy(false); } };
-  const pptx = async () => { setBusy(true); try { const { buildDeck } = await import("@/lib/toolkit/export/office"); save(await buildDeck(brand, ar, slidesFor(tpl, ar, clean)), `${base}.pptx`, "application/vnd.openxmlformats-officedocument.presentationml.presentation"); } finally { setBusy(false); } };
+  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); save(await buildWorkbook(brand, [sheetFor(tpl, ar, clean, meta)]), `${base}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); } finally { setBusy(false); } };
+  const pptx = async () => { setBusy(true); try { const { buildDeck } = await import("@/lib/toolkit/export/office"); save(await buildDeck(brand, ar, slidesFor(tpl, ar, clean, meta)), `${base}.pptx`, "application/vnd.openxmlformats-officedocument.presentationml.presentation"); } finally { setBusy(false); } };
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden" dir={dir}>
       <div className="print:hidden"><Nav /></div>
       <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-28 pb-20 print:pt-0">
         <h1 className="text-3xl sm:text-4xl font-extrabold print:hidden">{t("مكتبة القوالب", "Template library")}</h1>
-        <p className="mt-2 max-w-2xl text-foreground/75 print:hidden">{t("اختر قالبًا، اكتب اسم شركتك وارفع شعارك، عدّل البيانات، ثم صدّر. كل شيء يتم في متصفحك ولا يُرفع لأي مكان. القوالب الحالية نموذجان، والمزيد سيُضاف.", "Pick a template, add your company name and logo, edit the data, then export. Everything runs in your browser and nothing is uploaded. Two templates for now, more to come.")}</p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 print:hidden">
+        <p className="mt-2 max-w-2xl text-foreground/75 print:hidden">{t("اختر قالبًا، اكتب اسم شركتك وارفع شعارك، عدّل البيانات، ثم صدّر. كل شيء يتم في متصفحك ولا يُرفع لأي مكان. القوالب الحالية أربعة، والمزيد سيُضاف.", "Pick a template, add your company name and logo, edit the data, then export. Everything runs in your browser and nothing is uploaded. Four templates for now, more to come.")}</p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
           {TEMPLATES.map((x) => (
             <button key={x.id} type="button" onClick={() => pick(x)} aria-pressed={x.id === tpl.id} className={`rounded-2xl border p-4 text-start ${x.id === tpl.id ? "border-accent bg-accent/10" : "border-foreground/15"}`}>
               <div className="font-extrabold">{ar ? x.ar : x.en}</div><div className="mt-1 text-sm text-foreground/75">{ar ? x.dAr : x.dEn}</div>
@@ -42,6 +43,11 @@ export function TemplatesPage() {
         <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto] items-end print:hidden">
           <label className="text-sm font-semibold">{t("اسم الشركة", "Company name")}<Input value={company} onChange={(e) => setCompany(e.target.value)} /></label>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-foreground/20 px-3 py-2 text-sm font-semibold"><Upload className="size-4" />{t("رفع الشعار", "Upload logo")}<input type="file" accept="image/png,image/jpeg" className="sr-only" onChange={(e) => onLogo(e.target.files?.[0])} /></label>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 print:hidden">
+          <label className="text-sm font-semibold">{t("أعدّه", "Prepared by")}<Input value={meta.preparedBy} onChange={(e) => setMeta({ ...meta, preparedBy: e.target.value })} /></label>
+          <label className="text-sm font-semibold">{t("التاريخ", "Date")}<Input dir="ltr" type="date" value={meta.date} onChange={(e) => setMeta({ ...meta, date: e.target.value })} /></label>
+          <label className="text-sm font-semibold sm:col-span-2">{t("ملاحظات (تظهر في الملف)", "Notes (shown in the file)")}<Input value={meta.notes} onChange={(e) => setMeta({ ...meta, notes: e.target.value })} /></label>
         </div>
         <section className="mt-6 rounded-2xl border border-foreground/15 bg-card p-5 print:border-0">
           <div className="flex items-center justify-between gap-3 border-b border-foreground/15 pb-3">
@@ -58,6 +64,8 @@ export function TemplatesPage() {
               </div>
             ))}
           </div>
+          {(meta.preparedBy || meta.date) && <div className="mt-3 text-sm text-foreground/75">{meta.preparedBy}{meta.preparedBy && meta.date ? " | " : ""}<bdi dir="ltr">{meta.date}</bdi></div>}
+          {meta.notes && <p className="mt-2 text-sm">{meta.notes}</p>}
           <div className="mt-4 text-lg font-extrabold">{tot.label[ar ? 0 : 1]}: <bdi dir="ltr">{tot.value}</bdi></div>
         </section>
         <div className="mt-5 flex flex-wrap gap-2 print:hidden">
