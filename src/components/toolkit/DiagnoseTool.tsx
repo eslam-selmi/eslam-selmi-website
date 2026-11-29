@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Copy, RotateCcw, CircleCheck, CircleAlert, CircleHelp } from "lucide-react";
+import { Copy, FileSpreadsheet, Printer, RotateCcw, CircleCheck, CircleAlert, CircleHelp } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,6 +21,8 @@ export default function DiagnoseTool() {
   const setA = (id: QId, v: Ans) => setF((x) => ({ ...x, ans: normalizeAnswers({ ...x.ans, [id]: v }) }));
   const done = r.verdict !== "incomplete";
   const brief = briefText(f, r, L);
+  const [busy, setBusy] = useState(false);
+  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const { textRows } = await import("@/lib/toolkit/export/textsheet"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الملخص", "Summary"), rtl: ar, title: t("هل المشكلة مشكلة تدريب؟", "Is it a training problem?"), header: [t("البند", "Item"), t("القيمة", "Value")], rows: textRows(brief), widths: [34, 90] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "training-problem-check.xlsx"; a.click(); } finally { setBusy(false); } };
   async function copy() {
     if (!done) return toast.error(t("أكمل الإجابات أولًا", "Answer every question first"));
     try { await navigator.clipboard.writeText(brief); toast.success(t("تم نسخ الملخص", "Summary copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
@@ -48,7 +50,7 @@ export default function DiagnoseTool() {
           ))}
         </ol>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={copy}><Copy className="size-4" />{t("نسخ الملخص", "Copy summary")}</Button>
+          <Button onClick={copy}><Copy className="size-4" />{t("نسخ الملخص", "Copy summary")}</Button><Button variant="outline" disabled={busy} onClick={() => { if (!done) return toast.error(t("أكمل الإجابات أولًا", "Answer every question first")); xlsx(); }}><FileSpreadsheet className="size-4" />Excel</Button><Button variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
           <Button variant="outline" onClick={() => setF(ar ? EX_AR : EX_EN)}>{t("جرّب مثالًا", "Load an example")}</Button>
           <Button variant="ghost" onClick={() => setF(EMPTY_DIAG)}><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>

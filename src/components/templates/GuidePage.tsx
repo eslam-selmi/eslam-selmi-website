@@ -23,7 +23,7 @@ export function GuidePage() {
           <h1 className="text-3xl sm:text-4xl font-extrabold">{t("دليل الاستخدام", "Usage guide")}</h1>
           <Button type="button" size="sm" className="print:hidden" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        <p className="mt-2 text-foreground/80">{t("كيف تستخدم الأدوات والقوالب وبناء الإجراءات والألعاب، ومتى تستخدم كل واحدة. اضغط زر PDF ثم اختر «حفظ بصيغة PDF» من نافذة الطباعة.", "How to use the tools, templates, SOP builder and games, and when to use each. Press the PDF button and choose Save as PDF to download the guide.")}</p>
+        <p className="mt-2 text-foreground/80">{t("كيف تستخدم الأدوات والقوالب وبناء الإجراءات والألعاب، ومتى تستخدم كل واحدة. هذا الدليل مسودة قيد المراجعة ولم يكتمل. اضغط زر PDF ثم اختر «حفظ بصيغة PDF» من نافذة الطباعة.", "How to use the tools, templates, SOP builder and games, and when to use each. This guide is a draft under review and not complete. Press the PDF button and choose Save as PDF to download the guide.")}</p>
 
         <h2 className={H}>{t("أولًا: الأدوات", "1. Tools")}</h2>
         <p className="mt-2">{t(`تعمل الآن ${open.length} أدوات من ${TOOL_DEFS.length}. الباقي قيد البناء ولا يظهر كأداة تعمل.`, `${open.length} of ${TOOL_DEFS.length} tools work now. The rest are being built and are not shown as working.`)} {t("افتحها من ", "Open them from ")}<Link to="/toolkit" className="font-bold underline">{t("صفحة الأدوات", "the Tools page")}</Link>.</p>

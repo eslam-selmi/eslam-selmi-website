@@ -8,7 +8,7 @@ export type Ans = "" | "yes" | "partly" | "no" | "na";
 export type Item = { id: string; group: Group; ar: string; en: string; srcAr: string; srcEn: string };
 export const GROUPS: { id: Group; ar: string; en: string }[] = [{ id: "slides", ar: "الشرائح", en: "Slides" }, { id: "guide", ar: "دليل المدرب", en: "Trainer guide" }, { id: "exercises", ar: "التمارين", en: "Exercises" }];
 const M = (p: string, a: string) => ({ srcAr: `مبدأ ${a} (ماير)`, srcEn: `Mayer: ${p} principle` });
-const O = { srcAr: "من عندنا", srcEn: "Ours" };
+const O = { srcAr: "من وضعنا", srcEn: "Ours" };
 export const ITEMS: Item[] = [
   { id: "s1", group: "slides", ar: "كل شريحة تخدم هدفًا في الدرس، وحُذف منها ما لا يخدمه من صور وكلام وصوت.", en: "Every slide serves a point in the lesson, and extra pictures, words and sounds that do not were removed.", ...M("Coherence", "الترابط") },
   { id: "s2", group: "slides", ar: "العناوين وألوان التمييز تُظهر ما هو الأهم وكيف تتنظم الفكرة.", en: "Headings and highlights show what matters most and how the material is organized.", ...M("Signaling", "التأشير") },

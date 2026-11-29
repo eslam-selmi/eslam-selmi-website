@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Copy, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
+import { Copy, FileSpreadsheet, Printer, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,8 @@ export default function KpiDesigner() {
   const field = (k: keyof KpiForm) => issues.find((i) => i.field === k && shown);
   const Err = ({ k }: { k: keyof KpiForm }) => { const i = field(k); return i ? <p className={`mt-1 text-xs ${i.level === "error" ? "text-destructive" : "text-amber-600"}`}>{ar ? i.ar : i.en}</p> : null; };
   const L = ({ k, ar: a, en, children }: { k: keyof KpiForm; ar: string; en: string; children: React.ReactNode }) => (<label className="block text-sm font-semibold space-y-1">{t(a, en)}{children}<Err k={k} /></label>);
+  const [busy, setBusy] = useState(false);
+  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const { textRows } = await import("@/lib/toolkit/export/textsheet"); const buf = await buildWorkbook({ company: "" }, [{ name: t("البطاقة", "Card"), rtl: ar, title: t("بطاقة المؤشر", "KPI card"), header: [t("البند", "Item"), t("القيمة", "Value")], rows: textRows(text), widths: [34, 90] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "kpi-card.xlsx"; a.click(); } finally { setBusy(false); } };
   async function copy() {
     setShown(true);
     if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
@@ -70,7 +72,7 @@ export default function KpiDesigner() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setShown(true)} variant="outline">{t("افحص المؤشر", "Check the indicator")}</Button>
-          <Button onClick={copy}><Copy className="size-4" />{t("نسخ البطاقة", "Copy card")}</Button>
+          <Button onClick={copy}><Copy className="size-4" />{t("نسخ البطاقة", "Copy card")}</Button><Button variant="outline" disabled={busy} onClick={() => { setShown(true); if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first")); xlsx(); }}><FileSpreadsheet className="size-4" />Excel</Button><Button variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
           <Button onClick={() => { setF(ar ? KPI_EXAMPLE : KPI_EXAMPLE_EN); setShown(true); setMeasured(""); }} variant="outline">{t("جرّب مثالًا", "Load an example")}</Button>
           <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
