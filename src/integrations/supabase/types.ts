@@ -811,6 +811,7 @@ export type Database = {
           delivery_mode: string
           description: string | null
           ends_at: string | null
+          finished_at: string | null
           id: string
           installments_count: number
           is_archived: boolean
@@ -840,6 +841,7 @@ export type Database = {
           delivery_mode?: string
           description?: string | null
           ends_at?: string | null
+          finished_at?: string | null
           id?: string
           installments_count?: number
           is_archived?: boolean
@@ -869,6 +871,7 @@ export type Database = {
           delivery_mode?: string
           description?: string | null
           ends_at?: string | null
+          finished_at?: string | null
           id?: string
           installments_count?: number
           is_archived?: boolean
@@ -2712,6 +2715,7 @@ export type Database = {
         }[]
       }
       my_certificate_gate: { Args: { _enrollment: string }; Returns: Json }
+      my_eval_ready: { Args: { _course: string }; Returns: boolean }
       my_tool_request_status: { Args: { p_tool: string }; Returns: string }
       notify_admins: {
         Args: { _body: string; _link: string; _title: string }
