@@ -922,6 +922,40 @@ html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
 /* Cards inside always-dark navy drawers stay dark glass in the light theme (otherwise white card + light text) */
 :root:not(.dark) [class*="bg-[#0b1736]"] .dash-card { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); box-shadow: none; color: #fff; }
 
+/* Portaled dialogs (support center) mount on <body>, outside .dash-shell, so the
+   light-theme remap has to be re-applied inside their own scope. */
+:root:not(.dark) .dash-portal { color: #101d3b; }
+:root:not(.dark) .dash-portal [class*="text-white"] { color: #16203c; }
+:root:not(.dark) .dash-portal [class*="text-white/30"],
+:root:not(.dark) .dash-portal [class*="text-white/35"],
+:root:not(.dark) .dash-portal [class*="text-white/40"],
+:root:not(.dark) .dash-portal [class*="text-white/45"] { color: #55607a; }
+:root:not(.dark) .dash-portal [class*="text-white/50"],
+:root:not(.dark) .dash-portal [class*="text-white/55"],
+:root:not(.dark) .dash-portal [class*="text-white/60"],
+:root:not(.dark) .dash-portal [class*="text-white/65"] { color: #3b4763; }
+:root:not(.dark) .dash-portal [class*="text-white/70"],
+:root:not(.dark) .dash-portal [class*="text-white/75"],
+:root:not(.dark) .dash-portal [class*="text-white/80"],
+:root:not(.dark) .dash-portal [class*="text-white/85"] { color: #222c4a; }
+:root:not(.dark) .dash-portal [class*="bg-white/"] { background-color: oklch(0.20 0.06 260 / 0.05); }
+:root:not(.dark) .dash-portal [class*="border-white/"] { border-color: oklch(0.20 0.06 260 / 0.12); }
+:root:not(.dark) .dash-portal [class*="divide-white/"] > * + * { border-color: oklch(0.20 0.06 260 / 0.12); }
+/* Gold marks darken so icons and links stay readable on the light surface */
+:root:not(.dark) .dash-portal [class*="text-[var(--gold)]"] { color: #6d5210; }
+:root:not(.dark) .dash-portal [class*="bg-[var(--gold)]/"] { background-color: oklch(0.55 0.10 78 / 0.14); }
+:root:not(.dark) .dash-portal [class*="border-[var(--gold)]/"] { border-color: oklch(0.55 0.10 78 / 0.30); }
+:root:not(.dark) .dash-portal input::placeholder,
+:root:not(.dark) .dash-portal textarea::placeholder { color: #55607a; }
+:root:not(.dark) .dash-portal [class*="to-black/"] { background-image: none; }
+/* The dialog surface itself flips from navy to ink-on-paper in the light theme */
+:root:not(.dark) .dash-portal .dash-portal-panel {
+  background: linear-gradient(160deg, #ffffff, #fbfcfe 60%, #f6f8fc);
+  border-color: oklch(0.20 0.06 260 / 0.12);
+  box-shadow: 0 40px 100px -40px oklch(0.20 0.06 260 / 0.45);
+}
+:root:not(.dark) .dash-portal [class*="bg-[#040818]"] { background-color: oklch(0.20 0.06 260 / 0.42); }
+
 /* Administration inherits the trainee dashboard theme and glass surfaces. */
 .admin-workspace { display:flex; flex-direction:column; gap:24px; }
 .premium-dialog[data-translation-review] { background: var(--card); color: var(--foreground); border-color: var(--border); box-shadow: var(--shadow-glass); }

@@ -469,8 +469,8 @@ function MaintenancePanel() {
           disabled={saving}
           className={`h-10 px-4 rounded-lg text-sm font-semibold flex items-center gap-2 transition disabled:opacity-50 ${
             enabled
-              ? "bg-orange-500/20 text-orange-200 border border-orange-400/40 hover:bg-orange-500/30"
-              : "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25"
+              ? "bg-orange-500/20 text-orange-900 border border-orange-400/40 hover:bg-orange-500/30 dark:text-orange-200"
+              : "bg-emerald-500/15 text-emerald-900 border border-emerald-400/30 hover:bg-emerald-500/25 dark:text-emerald-300"
           }`}
         >
           <Power className="w-4 h-4" />

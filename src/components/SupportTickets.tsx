@@ -220,10 +220,10 @@ function statusLabel(s: Ticket["status"], isAr: boolean) {
   return isAr ? "مفتوحة" : "Open";
 }
 function statusClass(s: Ticket["status"]) {
-  if (s === "pending_admin") return "bg-amber-500/15 text-amber-200 border border-amber-400/30";
-  if (s === "pending_user") return "bg-sky-500/15 text-sky-200 border border-sky-400/30";
-  if (s === "closed") return "bg-white/5 text-white/55 border border-white/15";
-  return "bg-emerald-500/15 text-emerald-200 border border-emerald-400/30";
+  if (s === "pending_admin") return "bg-amber-500/15 text-amber-900 border border-amber-400/30 dark:text-amber-200";
+  if (s === "pending_user") return "bg-sky-500/15 text-sky-900 border border-sky-400/30 dark:text-sky-200";
+  if (s === "closed") return "bg-white/5 text-slate-700 border border-white/15 dark:text-white/55";
+  return "bg-emerald-500/15 text-emerald-900 border border-emerald-400/30 dark:text-emerald-200";
 }
 
 /* -------------------------------------------------------------------------- */
@@ -262,9 +262,9 @@ function SupportPopup({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150">
+    <div className="dash-portal fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150">
       <div className="absolute inset-0 bg-[#040818]/85 backdrop-blur-md" onClick={onClose} />
-      <div className="relative w-full sm:max-w-5xl h-[92dvh] sm:h-[78vh] sm:max-h-[720px] rounded-t-3xl sm:rounded-3xl overflow-hidden border-t sm:border border-[var(--gold)]/25 bg-gradient-to-br from-[#0d1a3d] via-[#0b1736] to-[#08122a] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] flex flex-col animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+      <div className="relative w-full sm:max-w-5xl h-[92dvh] sm:h-[78vh] sm:max-h-[720px] rounded-t-3xl sm:rounded-3xl overflow-hidden border-t sm:border border-[var(--gold)]/25 bg-gradient-to-br from-[#0d1a3d] via-[#0b1736] to-[#08122a] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] flex flex-col animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 dash-portal-panel">
         {/* Header */}
         <div className="relative px-6 py-4 border-b border-white/10 bg-gradient-to-r from-[var(--gold)]/[0.08] via-transparent to-[var(--gold)]/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-3">

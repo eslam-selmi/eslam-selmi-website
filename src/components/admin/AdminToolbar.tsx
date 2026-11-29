@@ -131,7 +131,7 @@ export function AdminToolbar({
         className="dashboard-outline h-11 px-4 text-sm font-semibold inline-flex items-center justify-center gap-2"
       >
         <Download className="w-4 h-4" />
-        {t("تصدير CSV", "Export CSV")}
+        {t("تصدير الاشتراكات CSV", "Export enrollments CSV")}
       </Button>
     </div>
   );
