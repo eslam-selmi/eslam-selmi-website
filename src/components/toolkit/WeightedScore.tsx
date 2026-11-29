@@ -40,11 +40,14 @@ export default function WeightedScore() {
       const n = used.length, last = 3 + n;
       const num = (v: string): number | string => { const x = parseNum(v); return x === null ? "" : x; };
       const body = used.map((r) => [r.name || "-", num(r.weight), num(r.achievement), { formula: `IF(AND(ISNUMBER(B${4 + used.indexOf(r)}),ISNUMBER(C${4 + used.indexOf(r)})),B${4 + used.indexOf(r)}*C${4 + used.indexOf(r)}/100,"")` }]);
+      const sortedBands = [...parsedBands].sort((a, b) => b.min - a.min).filter((b) => b.label.trim());
+      const scoreRef = `D${last + 2}`, firstBand = last + 4;
+      const ratingFormula = sortedBands.reduceRight((acc, _b, k) => `IF(AND(ISNUMBER(${scoreRef}),${scoreRef}>=B${firstBand + k}),D${firstBand + k},${acc})`, '""');
       const out = [...body,
         [t("مجموع الأوزان", "Total weight"), { formula: `SUM(B4:B${last})` }, "", ""],
         [t("الدرجة النهائية %", "Final score %"), "", "", { formula: `IF(B${last + 1}>0,SUMPRODUCT(B4:B${last},C4:C${last})/B${last + 1},"")` }],
-        ...(res.rating ? [[t("التقدير (حسب حدودك وقت التصدير)", "Rating (from your cut-offs at export time)"), "", "", res.rating]] : []),
-        ...parsedBands.sort((a, b) => b.min - a.min).map((b) => [t("حد التقدير: من", "Rating cut-off: from") + ` ${b.min}`, "", "", b.label])];
+        ...(parsedBands.length ? [[t("التقدير", "Rating"), "", "", { formula: ratingFormula }]] : []),
+        ...sortedBands.map((b) => [t("حد التقدير: من", "Rating cut-off: from"), b.min, "", b.label])];
       const sample = JSON.stringify(rows) === JSON.stringify(ar ? EX_ROWS_AR : EX_ROWS);
       const buf = await buildWorkbook({ company: "" }, [{ name: t("الدرجة", "Score"), rtl: ar, title: t("الدرجة الموزونة للأهداف", "Weighted goal score") + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("الهدف", "Goal"), t("الوزن", "Weight"), t("التحقق %", "Achieved %"), t("الوزن × التحقق ÷ ١٠٠", "Weight x achieved / 100")], rows: out, widths: [40, 14, 14, 30] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "weighted-score.xlsx"; a.click();
