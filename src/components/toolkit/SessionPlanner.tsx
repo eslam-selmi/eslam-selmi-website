@@ -3,6 +3,7 @@ import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
+import PrintSheet from "./PrintSheet";
 import { SEG_KINDS, SESSION_SAMPLE, computeSession, fmtClock, parseClock, type Seg, type SegKind } from "@/lib/toolkit/session";
 
 const blank = (): Seg => ({ name: "", kind: "explain", mins: "" });
@@ -20,7 +21,7 @@ export default function SessionPlanner() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الجلسة", "Session"), rtl: ar, title, header: head, rows: rows(), widths: [10, 10, 44, 16, 10] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "session-plan.xlsx"; a.click(); } finally { setBusy(false); } };
   const pct = (x: number) => (r.used > 0 ? Math.round((x / r.used) * 1000) / 10 : 0);
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب فقرات الجلسة بالترتيب ودقائق كل فقرة. الأداة تحسب المجموع وتعرض الأوقات.", "List the session segments in order with minutes for each. The tool adds them up and shows the clock times.")}</p>
         <div className="grid grid-cols-2 gap-2">
@@ -37,7 +38,7 @@ export default function SessionPlanner() {
           </div>))}
         <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => edit((x) => [...x, blank()])}><Plus className="size-4" />{t("فقرة", "Segment")}</Button><Button type="button" variant="outline" size="sm" onClick={() => { setSegs(ar ? SESSION_SAMPLE.ar : SESSION_SAMPLE.en); setLen("90"); setStart("09:00"); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setSegs([blank(), blank(), blank()]); setLen(""); setStart(""); setSample(false); }}>{t("مسح", "Clear")}</Button></div>
       </div>
-      <div className="space-y-3 self-start rounded-2xl border border-foreground/15 p-5" aria-live="polite">
+      <div className="space-y-3 self-start rounded-2xl border border-foreground/15 p-5 print:hidden" aria-live="polite">
         <h2 className="text-lg font-extrabold">{title}</h2>
         {!touched ? <p className="text-sm">{t("اكتب دقائق الفقرات لتظهر الخطة.", "Enter minutes for the segments to see the plan.")}</p> : (<>
           <ol className="space-y-1 text-sm">{r.segs.map((s, i) => (
@@ -47,10 +48,10 @@ export default function SessionPlanner() {
           {r.explainOverActivity && <p className="text-sm text-amber-700 dark:text-amber-300">{t("دقائق الشرح أكثر من دقائق النشاط. سؤال لك: هل يحتاج المشاركون وقتًا أطول للتطبيق؟ هذا تنبيه للتفكير وليس قاعدة.", "Explanation minutes are higher than activity minutes. A question for you: do participants need more time to practise? This is a prompt to think, not a rule.")}</p>}
           {r.ignored > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t(`${r.ignored} فقرة بلا دقائق صالحة لم تُحتسب.`, `${r.ignored} segment without valid minutes was not counted.`)}</p>}
           <div className="flex gap-2 print:hidden"><Button type="button" size="sm" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
-          <table className="hidden w-full border-collapse text-sm print:table"><thead><tr>{head.map((h, k) => <th key={k} className="border border-foreground/40 px-2 py-1 text-start">{h}</th>)}</tr></thead><tbody>{rows().map((x, i) => <tr key={i}>{x.map((c, j) => <td key={j} className="border border-foreground/40 px-2 py-1">{c}</td>)}</tr>)}</tbody></table>
         </>)}
         <p className="text-xs text-foreground/70">{t("الأداة تجمع دقائقك ولا تحكم على التصميم. لا توجد نسبة معتمدة للشرح مقابل النشاط. الأمثلة تجريبية ولا يُحفظ شيء.", "The tool adds up your minutes and does not judge the design. No source sets a correct explanation-to-activity ratio. Examples are sample data and nothing is saved.")}</p>
       </div>
+      {touched && <PrintSheet title={title} head={head} rows={rows()} note={t("الأداة تجمع دقائقك ولا تحكم على تصميم الجلسة.", "The tool adds your minutes and does not judge the session design.")} />}
     </div>
   );
 }
