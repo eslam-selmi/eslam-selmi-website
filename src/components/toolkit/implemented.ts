@@ -3,5 +3,6 @@ import { lazy, type ComponentType } from "react";
 export const IMPLEMENTED: Record<string, ComponentType> = {
   t1: lazy(() => import("./DiagnoseTool")),
   t7: lazy(() => import("./KpiDesigner")),
+  t15: lazy(() => import("./ImpactPlanner")),
   t14: lazy(() => import("./RoiCalculator")),
 };

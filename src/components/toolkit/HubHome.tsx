@@ -29,6 +29,13 @@ function Preview({ id, ar }: { id: string; ar: boolean }) {
       <p className="text-xs text-white/70">{t("مثال منشور من معهد ROI: تكلفة 88,000 ومنافع 230,000 بنفس العملة.", "Published ROI Institute example: cost 88,000 and benefits 230,000 in the same currency.")}</p>
     </div>
   );
+  if (id === "t15") return (
+    <ol className="space-y-1.5 text-sm">
+      {[[1, t("التفاعل", "Reaction"), "0"], [2, t("التعلم", "Learning"), "0"], [3, t("السلوك", "Behavior"), "60"], [4, t("النتائج", "Results"), "120"]].map(([n, l, d]) => (
+        <li key={String(n)} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-1.5"><span className="font-bold">{n}. {l}</span><span className="tabular-nums text-accent font-extrabold" dir="ltr">{d} {t("يوم", "d")}</span></li>))}
+      <p className="text-xs text-white/70 pt-1">{t("مثال: متى يُقاس كل مستوى بعد انتهاء التدريب.", "Example: when each level is measured after training ends.")}</p>
+    </ol>
+  );
   if (id === "t7") return (
     <dl className="text-sm">
       <div className={row}><dt className="text-white/70">{t("المؤشر", "Indicator")}</dt><dd className="font-bold text-end">{t("نسبة تطبيق التدريب بعد ٩٠ يومًا", "Training application rate after 90 days")}</dd></div>
