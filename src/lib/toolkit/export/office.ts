@@ -47,20 +47,38 @@ export async function buildDeck(brand: Brand, rtl: boolean, slides: SlideSpec[])
   p.layout = "LAYOUT_16x9"; p.rtlMode = rtl;
   const align: "left" | "right" = rtl ? "right" : "left";
   const font = "Arial";
+  const mark = (s: string) => (rtl ? "\u200F" + s + "\u200F" : s); // keeps trailing punctuation on the correct side in Arabic
+  const fs = 11, bodyH = 3.75, lineH = 0.19, padH = 0.1;
+  // split a long table over several slides so no row runs off the page
+  type Page = { title: string; bullets?: string[]; table?: { header: string[]; rows: string[][] }; colW?: number[] };
+  const pages: Page[] = [];
   slides.forEach((sl) => {
+    if (!sl.table) { pages.push(sl); return; }
+    const cols = sl.table.header.length;
+    const mx = sl.table.header.map((h, c) => Math.max(h.length, ...sl.table!.rows.map((r) => (r[c] || "").length), 4));
+    const wts = mx.map((m) => Math.min(Math.max(Math.sqrt(m), 2), 7)); const sum = wts.reduce((a, b) => a + b, 0);
+    const colW = wts.map((w) => (9 * w) / sum);
+    const rowH = (r: string[]) => Math.max(...r.map((c, i) => Math.ceil(((c || "").length * 0.085 * (fs / 11) + 0.01) / Math.max(colW[i] - 0.2, 0.5)))) * lineH + padH;
+    const chunks: string[][][] = []; let cur: string[][] = []; let used = lineH + padH + 0.05;
+    sl.table.rows.forEach((r) => { const h = rowH(r); if (cur.length && used + h > bodyH) { chunks.push(cur); cur = []; used = lineH + padH + 0.05; } cur.push(r); used += h; });
+    if (cur.length || !chunks.length) chunks.push(cur);
+    chunks.forEach((rows, k) => pages.push({ title: chunks.length > 1 ? `${sl.title} (${k + 1}/${chunks.length})` : sl.title, bullets: k === 0 ? sl.bullets : undefined, table: { header: sl.table!.header, rows }, colW: cols ? colW : undefined }));
+  });
+  pages.forEach((sl, n) => {
     const s = p.addSlide(); s.background = { color: "FFFFFF" };
     s.addShape("rect", { x: 0, y: 0, w: 10, h: 0.9, fill: { color: NAVY } });
-    s.addText(sl.title, { x: 0.4, y: 0.1, w: 7.6, h: 0.7, fontSize: 24, bold: true, color: "FFFFFF", align, fontFace: font, rtlMode: rtl });
+    s.addText(mark(sl.title), { x: 0.4, y: 0.1, w: 7.6, h: 0.7, fontSize: 22, bold: true, color: "FFFFFF", align, fontFace: font, rtlMode: rtl, fit: "shrink" });
     if (brand.logoDataUrl) s.addImage({ data: brand.logoDataUrl, x: rtl ? 0.3 : 8.6, y: 0.15, w: 1.1, h: 0.6, sizing: { type: "contain", w: 1.1, h: 0.6 } });
-    let y = 1.2;
-    if (sl.bullets?.length) { s.addText(sl.bullets.map((b) => ({ text: b, options: { bullet: true, breakLine: true } })), { x: 0.5, y, w: 9, h: 3.6, fontSize: 16, color: "222222", align, fontFace: font, rtlMode: rtl, valign: "top" }); y += 3.7; }
+    let y = 1.1;
+    if (sl.bullets?.length) { const bh = sl.table ? Math.min(0.4 * sl.bullets.length + 0.1, 1.2) : 3.6; s.addText(sl.bullets.map((b) => ({ text: mark(b), options: { bullet: true, breakLine: true } })), { x: 0.5, y, w: 9, h: bh, fontSize: sl.table ? 13 : 18, color: "222222", align, fontFace: font, rtlMode: rtl, valign: "top" }); y += bh + 0.1; }
     if (sl.table) {
       const ord = <T,>(a: T[]) => (rtl ? [...a].reverse() : a); // pptxgenjs lays tables out left to right, so reverse the columns for Arabic
-      const head = ord(sl.table.header).map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: NAVY }, align } }));
-      const body = sl.table.rows.map((r) => ord(r).map((t) => ({ text: t, options: { align } })));
-      s.addTable([head, ...body], { x: 0.5, y, w: 9, fontSize: 12, fontFace: font, border: { type: "solid", pt: 0.5, color: "CCCCCC" } });
+      const head = ord(sl.table.header).map((t) => ({ text: mark(t), options: { bold: true, color: "FFFFFF", fill: { color: NAVY }, align, valign: "middle" as const } }));
+      const body = sl.table.rows.map((r, ri) => ord(r).map((t) => ({ text: mark(t), options: { align, valign: "middle" as const, fill: { color: ri % 2 ? "EEF3F8" : "FFFFFF" } } })));
+      s.addTable([head, ...body], { x: 0.5, y, w: 9, colW: sl.colW ? ord(sl.colW) : undefined, fontSize: fs, fontFace: font, border: { type: "solid", pt: 0.5, color: "CCCCCC" }, margin: 0.05 });
     }
-    s.addText(brand.company || "", { x: rtl ? 3.6 : 0.4, y: 5.15, w: 6, h: 0.35, fontSize: 10, color: "666666", align, fontFace: font, rtlMode: rtl });
+    s.addText(mark(brand.company || ""), { x: rtl ? 3.6 : 0.4, y: 5.15, w: 6, h: 0.35, fontSize: 10, color: "666666", align, fontFace: font, rtlMode: rtl });
+    s.addText(String(n + 1), { x: rtl ? 0.4 : 9.0, y: 5.15, w: 0.6, h: 0.35, fontSize: 10, color: "666666", align: rtl ? "left" : "right", fontFace: font });
     s.addShape("rect", { x: 0, y: 5.55, w: 10, h: 0.075, fill: { color: TEAL } });
   });
   return (await p.write({ outputType: "arraybuffer" })) as ArrayBuffer;

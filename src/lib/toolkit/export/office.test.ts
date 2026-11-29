@@ -16,7 +16,7 @@ describe("office exports", () => {
     const slides = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
     expect(slides.length).toBe(2);
     const t2 = await zip.file("ppt/slides/slide2.xml")!.async("string");
-    expect(t2.indexOf(">ب<")).toBeLessThan(t2.indexOf(">أ<")); // RTL: last column first in file order, so the first column shows on the right
+    expect(t2.indexOf("ب\u200F<")).toBeLessThan(t2.indexOf("أ\u200F<")); // RTL: last column first in file order, so the first column shows on the right
     const x = await zip.file("ppt/slides/slide1.xml")!.async("string");
     expect(x).toContain("خطة التدريب"); expect(x).toContain("Acme Co"); expect(x).toContain('rtl="1"');
   });
