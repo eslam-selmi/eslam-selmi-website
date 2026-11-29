@@ -8,15 +8,15 @@ import { useI18n } from "@/lib/i18n";
 import { EMPTY_PLAN, LEVELS, METHOD_HINTS, planHasErrors, planText, timeline, validatePlan, type Level, type LevelPlan, type PlanForm } from "@/lib/toolkit/impactPlan";
 
 const EXAMPLE_AR: PlanForm = { program: "مهارات التوجيه للمدراء", outcome: "خفض الشكاوى المتكررة", support: "جلسة متابعة فردية من المدير كل أسبوعين", levels: {
-  1: { measure: "مدى ارتباط التدريب بعملهم", method: "استمارة تقييم نهاية الجلسة", days: "0", owner: "المدرب" },
-  2: { measure: "درجة اختبار مهارات التوجيه", method: "اختبار قبلي وبعدي", days: "0", owner: "المدرب" },
-  3: { measure: "عدد جلسات التوجيه التي أجراها المدير", method: "ملاحظة المدير المباشر", days: "60", owner: "المدير المباشر" },
-  4: { measure: "عدد الشكاوى المتكررة شهريًا", method: "تقرير خدمة العملاء", days: "120", owner: "مسؤول العمليات" } } };
+  1: { measure: "مدى ارتباط التدريب بعملهم", method: "استمارة تقييم نهاية الجلسة", baseline: "", days: "0", owner: "المدرب" },
+  2: { measure: "درجة اختبار مهارات التوجيه", method: "اختبار قبلي وبعدي", baseline: "نفس الاختبار في أول يوم من التدريب", days: "0", owner: "المدرب" },
+  3: { measure: "عدد جلسات التوجيه التي أجراها المدير", method: "ملاحظة المدير المباشر", baseline: "عدد الجلسات في الـ٣٠ يومًا قبل التدريب", days: "60", owner: "المدير المباشر" },
+  4: { measure: "عدد الشكاوى المتكررة شهريًا", method: "تقرير خدمة العملاء", baseline: "متوسط شهري لآخر ٣ أشهر قبل التدريب", days: "120", owner: "مسؤول العمليات" } } };
 const EXAMPLE_EN: PlanForm = { program: "Coaching skills for managers", outcome: "Fewer repeat complaints", support: "One-to-one follow-up from the manager every two weeks", levels: {
-  1: { measure: "How relevant the training was to their work", method: "End-of-session feedback form", days: "0", owner: "Trainer" },
-  2: { measure: "Coaching skills test score", method: "Pre and post test", days: "0", owner: "Trainer" },
-  3: { measure: "Coaching conversations the manager held", method: "Line manager observation", days: "60", owner: "Line manager" },
-  4: { measure: "Repeat complaints per month", method: "Customer service report", days: "120", owner: "Operations lead" } } };
+  1: { measure: "How relevant the training was to their work", method: "End-of-session feedback form", baseline: "", days: "0", owner: "Trainer" },
+  2: { measure: "Coaching skills test score", method: "Pre and post test", baseline: "Same test on day 1 of training", days: "0", owner: "Trainer" },
+  3: { measure: "Coaching conversations the manager held", method: "Line manager observation", baseline: "Count for the 30 days before training", days: "60", owner: "Line manager" },
+  4: { measure: "Repeat complaints per month", method: "Customer service report", baseline: "Monthly average, last 3 months before training", days: "120", owner: "Operations lead" } } };
 
 /** Tool 15. Runs in the browser; nothing is saved or sent. */
 export default function ImpactPlanner() {
@@ -49,6 +49,7 @@ export default function ImpactPlanner() {
             <label className="block text-sm font-semibold space-y-1">{t("ما الذي سيُقاس", "What will be measured")}<Input value={p.measure} onChange={(e) => setLv(L.n, "measure", e.target.value)} />{msg(`${k}.measure`)}</label>
             <label className="block text-sm font-semibold space-y-1">{t("الأداة", "Tool")}<Input value={p.method} onChange={(e) => setLv(L.n, "method", e.target.value)} list={`m${L.n}`} />
               <datalist id={`m${L.n}`}>{(ar ? METHOD_HINTS[L.n].ar : METHOD_HINTS[L.n].en).map((m) => <option key={m} value={m} />)}</datalist>{msg(`${k}.method`)}</label>
+            {L.n > 1 && <label className="block text-sm font-semibold space-y-1">{t("المرجع قبل التدريب (كيف ومتى يُقاس)", "Before-training reference (how and when)")}<Input value={p.baseline} onChange={(e) => setLv(L.n, "baseline", e.target.value)} />{msg(`${k}.baseline`)}</label>}
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-sm font-semibold space-y-1">{t("بعد كم يومًا من انتهاء التدريب", "Days after training ends")}<Input inputMode="numeric" value={p.days} onChange={(e) => setLv(L.n, "days", e.target.value)} />{msg(`${k}.days`)}</label>
               <label className="block text-sm font-semibold space-y-1">{t("من يجمع البيانات", "Who collects it")}<Input value={p.owner} onChange={(e) => setLv(L.n, "owner", e.target.value)} />{msg(`${k}.owner`)}</label>
@@ -64,13 +65,14 @@ export default function ImpactPlanner() {
       <div className="space-y-4">
         <section aria-label={t("الجدول الزمني", "Timeline")} className="rounded-2xl border border-foreground/15 p-4">
           <h2 className="font-extrabold">{t("متى يُقاس كل مستوى", "When each level is measured")}</h2>
+          <p className="text-xs text-foreground/75">{t("الشريط يمثل عدد الأيام بعد انتهاء التدريب، وليس مدة القياس.", "Each bar is the number of days after training ends, not how long the measure takes.")}</p>
           {line.length === 0 ? <p data-testid="plan-empty" className="mt-2 text-sm text-foreground/75">{t("أدخل عدد الأيام لكل مستوى لتظهر الخطة هنا.", "Enter days for each level to see the plan here.")}</p> : (
             <ol className="mt-3 space-y-2">
               {line.map((x) => { const L = LEVELS[x.n - 1]!; return (
                 <li key={x.n} className="flex items-center gap-3 text-sm">
                   <span className="w-28 shrink-0 font-bold">{x.n}. {ar ? L.ar : L.en}</span>
                   <span className="h-2 flex-1 rounded-full bg-foreground/10"><span className="block h-2 rounded-full bg-accent" style={{ width: `${Math.max(4, (x.days / max) * 100)}%` }} /></span>
-                  <span className="w-20 shrink-0 text-end tabular-nums" dir="ltr">{x.days} {t("يوم", "d")}</span>
+                  <span className="w-32 shrink-0 text-end tabular-nums" dir="ltr">{x.days} {t("يوم بعد التدريب", "days after")}</span>
                 </li>); })}
             </ol>
           )}

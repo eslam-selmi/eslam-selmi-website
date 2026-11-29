@@ -1,18 +1,19 @@
 /**
  * Tool 15: impact measurement plan. The four level names and definitions follow the Kirkpatrick Partners descriptions
- * (https://www.kirkpatrickpartners.com/wp-content/uploads/2024/03/the-new-world-kirkpatrick-model.pdf, search excerpt read).
- * The checks below are this tool's own design rules, shown as prompts, not rules from that source.
+ * (https://www.kirkpatrickpartners.com/wp-content/uploads/2024/03/the-new-world-kirkpatrick-model.pdf, one page, read in full).
+ * That page defines the four levels only. Timing, baseline, methods and the checks below are this tool's own design, not from that page.
  */
 export type Level = 1 | 2 | 3 | 4;
 export const LEVELS: { n: Level; ar: string; en: string; defAr: string; defEn: string }[] = [
-  { n: 1, ar: "التفاعل", en: "Reaction", defAr: "مدى رضا المشاركين عن التدريب وارتباطه بعملهم", defEn: "How favorable, engaging and relevant participants find the training" },
-  { n: 2, ar: "التعلم", en: "Learning", defAr: "ما اكتسبه المشاركون من معرفة ومهارة", defEn: "The knowledge and skill participants acquire" },
-  { n: 3, ar: "السلوك", en: "Behavior", defAr: "تطبيق ما تعلموه عند العودة للعمل", defEn: "Whether they apply it back on the job" },
-  { n: 4, ar: "النتائج", en: "Results", defAr: "تحقق النتائج المستهدفة", defEn: "Whether the targeted outcomes occur" },
+  { n: 1, ar: "التفاعل", en: "Reaction", defAr: "مدى رؤية المشاركين للتدريب إيجابيًا وجاذبًا وذا صلة بعملهم", defEn: "The degree to which participants find the training favorable, engaging and relevant to their jobs" },
+  { n: 2, ar: "التعلم", en: "Learning", defAr: "مدى اكتساب المشاركين المعرفة والمهارة والاتجاه والثقة والالتزام بفضل التدريب", defEn: "The degree to which participants acquire the intended knowledge, skills, attitude, confidence and commitment" },
+  { n: 3, ar: "السلوك", en: "Behavior", defAr: "مدى تطبيق المشاركين ما تعلموه عند عودتهم للعمل", defEn: "The degree to which participants apply what they learned when back on the job" },
+  { n: 4, ar: "النتائج", en: "Results", defAr: "مدى تحقق النتائج المستهدفة بفضل التدريب وحزمة الدعم والمساءلة", defEn: "The degree to which targeted outcomes occur as a result of the training and the support and accountability package" },
 ];
-export type LevelPlan = { measure: string; method: string; days: string; owner: string };
+/** baseline = how and when the before-training reference is captured (levels 2 to 4). days = offset in days after the training ends. */
+export type LevelPlan = { measure: string; method: string; baseline: string; days: string; owner: string };
 export type PlanForm = { program: string; outcome: string; levels: Record<Level, LevelPlan>; support: string };
-const EL: LevelPlan = { measure: "", method: "", days: "", owner: "" };
+const EL: LevelPlan = { measure: "", method: "", baseline: "", days: "", owner: "" };
 export const EMPTY_PLAN: PlanForm = { program: "", outcome: "", levels: { 1: { ...EL }, 2: { ...EL }, 3: { ...EL }, 4: { ...EL } }, support: "" };
 /** Suggested methods per level; the user may type any other. */
 export const METHOD_HINTS: Record<Level, { ar: string[]; en: string[] }> = {
@@ -36,6 +37,7 @@ export function validatePlan(f: PlanForm): PlanIssue[] {
     const d = num(p.days);
     if (p.days.trim() === "" ) out.push({ field: `${k}.days`, level: "error", ar: "كم يومًا بعد انتهاء التدريب؟", en: "How many days after the training ends?" });
     else if (d === null || d < 0) out.push({ field: `${k}.days`, level: "error", ar: "أدخل عدد أيام صحيحًا (٠ أو أكثر)", en: "Enter a valid number of days (0 or more)" });
+    if (L.n > 1 && !p.baseline.trim()) out.push({ field: `${k}.baseline`, level: "warn", ar: "لا يوجد مرجع قبل التدريب. القياس بعد التدريب وحده لا يُظهر التغيّر", en: "No before-training reference. A measure taken only after training does not show change" });
     if (!p.owner.trim()) out.push({ field: `${k}.owner`, level: "warn", ar: "حدّد من يجمع هذه البيانات", en: "Say who collects this data" });
   }
   const d3 = num(f.levels[3].days), d4 = num(f.levels[4].days);
@@ -57,9 +59,13 @@ export function planText(f: PlanForm, lang: "ar" | "en"): string {
   for (const L of LEVELS) {
     const p = f.levels[L.n];
     lines.push(`${ar ? "المستوى" : "Level"} ${L.n} ${ar ? L.ar : L.en}`);
-    lines.push(`- ${ar ? "يُقاس" : "Measure"}: ${p.measure}`, `- ${ar ? "الأداة" : "Tool"}: ${p.method}`, `- ${ar ? "التوقيت" : "When"}: ${p.days} ${ar ? "يومًا بعد انتهاء التدريب" : "days after training ends"}`);
-    if (p.owner.trim()) lines.push(`- ${ar ? "المسؤول" : "Owner"}: ${p.owner}`);
+    lines.push(`${ar ? "يُقاس" : "Measure"}: ${p.measure}`, `${ar ? "الأداة" : "Tool"}: ${p.method}`);
+    if (L.n > 1) lines.push(`${ar ? "المرجع قبل التدريب" : "Before-training reference"}: ${p.baseline.trim() || (ar ? "غير محدد" : "not set")}`);
+    lines.push(`${ar ? "التوقيت" : "When"}: ${p.days} ${ar ? "يومًا بعد انتهاء التدريب" : "days after training ends"}`);
+    if (p.owner.trim()) lines.push(`${ar ? "المسؤول" : "Owner"}: ${p.owner}`);
+    lines.push("");
   }
-  if (f.support.trim()) lines.push("", (ar ? "الدعم بعد التدريب: " : "Support after training: ") + f.support);
+  if (f.support.trim()) lines.push((ar ? "الدعم بعد التدريب: " : "Support after training: ") + f.support, "");
+  lines.push(ar ? "ملاحظة: التغيّر بين المرجع والقياس لا يثبت وحده أن التدريب هو السبب. وثّق العوامل الأخرى المؤثرة." : "Note: a change from the before-training reference to the later measure does not by itself show the training caused it. Record other factors that could explain it.");
   return lines.join("\n");
 }
