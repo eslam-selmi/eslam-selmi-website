@@ -4,11 +4,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
-import { EMPTY_DIAG, briefText, diagnose, trainingKindText, verdictText, visibleQuestions, type Ans, type DiagForm, type QId } from "@/lib/toolkit/diagnose";
+import { EMPTY_DIAG, briefText, diagnose, normalizeAnswers, trainingKindText, verdictText, visibleQuestions, type Ans, type DiagForm, type QId } from "@/lib/toolkit/diagnose";
 
 const EX_AR: DiagForm = { gap: "تقارير المبيعات الأسبوعية تصل متأخرة يومين وبدون أرقام العملاء الجدد", expected: "تقرير كامل قبل ظهر كل أحد بأرقام العملاء الجدد", ans: { matters: "yes", clear: "no", couldDo: "yes", usedTo: "", oftenUsed: "", resources: "no", punished: "no", rewardedWrong: "unsure", feedback: "no" } };
 const EX_EN: DiagForm = { ...EX_AR, gap: "Weekly sales reports arrive two days late and without new-customer numbers", expected: "A complete report before noon every Sunday with new-customer numbers" };
-const TONE: Record<string, string> = { training: "border-emerald-500/50 bg-emerald-500/10", "training-plus": "border-amber-500/50 bg-amber-500/10", "not-training": "border-sky-500/50 bg-sky-500/10", monitor: "border-foreground/20 bg-foreground/5", unclear: "border-foreground/20 bg-foreground/5", incomplete: "border-foreground/15" };
+const TONE: Record<string, string> = { training: "border-emerald-500/50 bg-emerald-500/10", "training-plus": "border-amber-500/50 bg-amber-500/10", "likely-not-training": "border-sky-500/30 bg-sky-500/5", "not-training": "border-sky-500/50 bg-sky-500/10", monitor: "border-foreground/20 bg-foreground/5", unclear: "border-foreground/20 bg-foreground/5", incomplete: "border-foreground/15" };
 
 /** Tool 1. Runs in the browser; nothing is saved or sent. */
 export default function DiagnoseTool() {
@@ -18,7 +18,7 @@ export default function DiagnoseTool() {
   const [f, setF] = useState<DiagForm>(EMPTY_DIAG);
   const qs = visibleQuestions(f.ans);
   const r = useMemo(() => diagnose(f), [f]);
-  const setA = (id: QId, v: Ans) => setF((x) => ({ ...x, ans: { ...x.ans, [id]: v } }));
+  const setA = (id: QId, v: Ans) => setF((x) => ({ ...x, ans: normalizeAnswers({ ...x.ans, [id]: v }) }));
   const done = r.verdict !== "incomplete";
   const brief = briefText(f, r, L);
   async function copy() {
@@ -57,6 +57,7 @@ export default function DiagnoseTool() {
         <div className={`rounded-2xl border p-5 ${TONE[r.verdict]}`} aria-live="polite" data-testid="diag-result">
           <p className="text-xs font-extrabold tracking-wide text-foreground/60">{t("النتيجة", "Result")}</p>
           <h3 className="mt-1 text-xl font-extrabold leading-8" data-testid="diag-verdict">{verdictText(r.verdict, L)}</h3>
+          {done && r.provisional && <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">{t("النتيجة مبدئية: أجبت «لا أعرف» عن بعض الأسئلة، وقد تتغير بعد التحقق منها.", "Provisional: some answers were \"not sure\" and the result may change once you check them.")}</p>}
           {!done && <p className="mt-2 text-sm text-foreground/65">{f.gap.trim() ? t(`متبقٍ ${r.missing.length} سؤال`, `${r.missing.length} question(s) left`) : t("ابدأ بوصف فجوة الأداء ثم أجب عن الأسئلة.", "Start by describing the gap, then answer the questions.")}</p>}
           {r.verdict === "unclear" && r.check.length === 0 && <p className="mt-2 text-sm text-foreground/70">{t("لم تظهر إجاباتك سببًا واضحًا. راجع وصف الفجوة: قد تكون غير محددة، أو قد يكون السبب خارج هذه الأسئلة.", "Your answers did not point to a cause. Re-check the gap description: it may be too vague, or the cause may be outside these questions.")}</p>}
           {r.causes.length > 0 && (<div className="mt-4 space-y-2.5">
@@ -68,7 +69,7 @@ export default function DiagnoseTool() {
             <ul className="mt-1 list-disc ps-6 text-foreground/70">{r.check.map((c) => <li key={c.cause}>{ar ? c.ar : c.en}</li>)}</ul></div>)}
         </div>
         {done && <pre className="whitespace-pre-wrap rounded-2xl border border-foreground/10 p-4 font-[inherit] text-xs leading-6 text-foreground/75" data-testid="diag-brief">{brief}</pre>}
-        <p className="text-xs text-foreground/55">{t("مبنية على مخطط تحليل مشكلات الأداء لماجر وبايب (١٩٩٧). أداة مساعدة للتفكير وليست حكمًا نهائيًا. تعمل داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Based on the Mager & Pipe performance analysis flowchart (1997). A thinking aid, not a final judgment. Runs in your browser; nothing is saved or sent.")}</p>
+        <p className="text-xs text-foreground/55">{t("مقتبسة من فكرة مخطط تحليل مشكلات الأداء لماجر وبايب (١٩٩٧) كما تصفه مصادر ثانوية، وليست نسخة منه. أداة مساعدة للتفكير وليست حكمًا نهائيًا. تعمل داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Adapted from the idea of the Mager & Pipe performance analysis flowchart (1997) as described in secondary sources, not a copy of it. A thinking aid, not a final judgment. Runs in your browser; nothing is saved or sent.")}</p>
       </div>
     </div>
   );

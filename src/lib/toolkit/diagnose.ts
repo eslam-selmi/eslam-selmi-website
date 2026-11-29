@@ -1,7 +1,7 @@
 /**
  * Tool 1: "Is it a training problem?" A guided version of the Mager & Pipe performance analysis flow
  * (Analyzing Performance Problems, 1997). The question order and the split between skill/knowledge gaps and
- * expectations, obstacles, consequences and feedback follow the published flowchart; the wording, the
+ * expectations, obstacles, consequences and feedback are modeled on the flowchart as described in secondary sources (the book itself was not read); the wording, the
  * "unsure" answer and the report layout are this tool's own. Pure logic, no I/O.
  */
 export type Ans = "yes" | "no" | "unsure" | "";
@@ -29,19 +29,27 @@ const ACTIONS: Record<Cause, Action> = {
   consequences: { cause: "consequences", ar: "نتائج تحفّز غير المطلوب", en: "Consequences that favor the wrong behavior", actionAr: "غيّر ما يترتب على الأداء: أزل العقاب على المطلوب وأضف أثرًا إيجابيًا له", actionEn: "Change what follows the behavior: stop punishing the desired one and add a positive result for it" },
   feedback: { cause: "feedback", ar: "غياب الرأي المنتظم", en: "No regular feedback", actionAr: "رتّب رأيًا دوريًا قصيرًا ومحددًا عن الأداء", actionEn: "Set up short, specific, regular feedback" },
 };
-export type Verdict = "incomplete" | "monitor" | "training" | "training-plus" | "not-training" | "unclear";
+export type Verdict = "incomplete" | "monitor" | "training" | "training-plus" | "not-training" | "likely-not-training" | "unclear";
 export type TrainingKind = "formal" | "practice" | "feedback" | null;
-export type DiagResult = { verdict: Verdict; causes: Action[]; check: Action[]; trainingKind: TrainingKind; missing: QId[] };
+export type DiagResult = { provisional: boolean; verdict: Verdict; causes: Action[]; check: Action[]; trainingKind: TrainingKind; missing: QId[] };
 
 export function visibleQuestions(a: Record<QId, Ans>): Question[] { return QUESTIONS.filter((q) => !q.showIf || q.showIf(a)); }
 
-export function diagnose(f: DiagForm): DiagResult {
+/** Clears answers to follow-up questions that are no longer shown, so a changed answer cannot leave a stale one behind. */
+export function normalizeAnswers(a: Record<QId, Ans>): Record<QId, Ans> {
+  const n = { ...a };
+  if (n.couldDo !== "no") { n.usedTo = ""; n.oftenUsed = ""; }
+  if (n.usedTo !== "yes") n.oftenUsed = "";
+  return n;
+}
+export function diagnose(f0: DiagForm): DiagResult {
+  const f = { ...f0, ans: normalizeAnswers(f0.ans) };
   const a = f.ans;
   const missing = visibleQuestions(a).filter((q) => !a[q.id]).map((q) => q.id);
   const causes: Action[] = [], check: Action[] = [];
   const put = (cause: Cause, state: "yes" | "unsure") => (state === "yes" ? causes : check).push(ACTIONS[cause]);
-  if (!f.gap.trim() || missing.length) return { verdict: "incomplete", causes, check, trainingKind: null, missing };
-  if (a.matters === "no") return { verdict: "monitor", causes, check, trainingKind: null, missing };
+  if (!f.gap.trim() || missing.length) return { provisional: true, verdict: "incomplete", causes, check, trainingKind: null, missing };
+  if (a.matters === "no") return { provisional: false, verdict: "monitor", causes, check, trainingKind: null, missing };
   if (a.clear === "no") put("expectations", "yes"); else if (a.clear === "unsure") put("expectations", "unsure");
   if (a.couldDo === "no") put("skill", "yes"); else if (a.couldDo === "unsure") put("skill", "unsure");
   if (a.resources === "no") put("obstacles", "yes"); else if (a.resources === "unsure") put("obstacles", "unsure");
@@ -51,12 +59,14 @@ export function diagnose(f: DiagForm): DiagResult {
   if (a.couldDo === "no") trainingKind = a.usedTo === "yes" ? (a.oftenUsed === "yes" ? "feedback" : "practice") : "formal";
   const skill = causes.some((c) => c.cause === "skill");
   const others = causes.filter((c) => c.cause !== "skill");
-  const verdict: Verdict = skill ? (others.length ? "training-plus" : "training") : others.length ? "not-training" : check.length ? "unclear" : "unclear";
-  return { verdict, causes, check, trainingKind, missing };
+  const skillUnknown = a.couldDo === "unsure";
+  const verdict: Verdict = skill ? (others.length ? "training-plus" : "training") : others.length ? (skillUnknown ? "likely-not-training" : "not-training") : "unclear";
+  // Provisional whenever any answer was "not sure": the verdict can change once those are checked.
+  return { provisional: check.length > 0, verdict, causes, check, trainingKind, missing };
 }
 
 const T = {
-  verdict: { incomplete: ["أكمل الإجابات لتظهر النتيجة", "Answer every question to see the result"], monitor: ["لا تتدخل الآن: راقب المشكلة", "Do not act yet: monitor the problem"], training: ["مشكلة تدريب: السبب فجوة مهارة أو معرفة", "A training problem: the cause is a skill or knowledge gap"], "training-plus": ["التدريب جزء من الحل فقط", "Training is only part of the fix"], "not-training": ["ليست مشكلة تدريب", "Not a training problem"], unclear: ["لا يمكن الجزم بعد", "Not clear yet"] } as Record<Verdict, [string, string]>,
+  verdict: { incomplete: ["أكمل الإجابات لتظهر النتيجة", "Answer every question to see the result"], monitor: ["لا تتدخل الآن: راقب المشكلة", "Do not act yet: monitor the problem"], training: ["مشكلة تدريب: السبب فجوة مهارة أو معرفة", "A training problem: the cause is a skill or knowledge gap"], "training-plus": ["التدريب جزء من الحل فقط", "Training is only part of the fix"], "not-training": ["ليست مشكلة تدريب", "Not a training problem"], "likely-not-training": ["على الأرجح ليست مشكلة تدريب، لكن المهارة غير مؤكدة", "Probably not a training problem, but the skill gap is unconfirmed"], unclear: ["لا يمكن الجزم بعد", "Not clear yet"] } as Record<Verdict, [string, string]>,
   kind: { formal: ["تدريب رسمي على المهمة (لم يؤدوها جيدًا من قبل)", "Formal training on the task (they have not done it well before)"], practice: ["تدريب منشّط أو ممارسة (أدّوها جيدًا لكن نادرًا ما يمارسونها)", "Refresher or practice (they did it well but rarely do it)"], feedback: ["رأي ومتابعة بدل تدريب جديد (يعرفونها ويمارسونها لكن الأداء تراجع)", "Feedback and follow-up instead of new training (they know it and do it often, yet performance slipped)"] } as Record<Exclude<TrainingKind, null>, [string, string]>,
 };
 export const verdictText = (v: Verdict, lang: "ar" | "en") => T.verdict[v][lang === "ar" ? 0 : 1];
@@ -68,7 +78,7 @@ export function briefText(f: DiagForm, r: DiagResult, lang: "ar" | "en"): string
   const L = (a: string, e: string) => (ar ? a : e);
   const lines = [L("ملخص تشخيص الأداء", "Performance diagnosis summary"), "", `${L("فجوة الأداء", "Performance gap")}: ${f.gap.trim()}`];
   if (f.expected.trim()) lines.push(`${L("الأداء المطلوب", "Expected performance")}: ${f.expected.trim()}`);
-  lines.push(`${L("النتيجة", "Result")}: ${T.verdict[r.verdict][i]}`, "");
+  lines.push(`${L("النتيجة", "Result")}: ${T.verdict[r.verdict][i]}${r.provisional ? L(" (مبدئية: توجد إجابات «لا أعرف»)", " (provisional: some answers were \"not sure\")") : ""}`, "");
   if (r.causes.length) { lines.push(L("الأسباب المرجحة والإجراء المقابل:", "Likely causes and matching action:")); r.causes.forEach((c, n) => lines.push(`${n + 1}. ${ar ? c.ar : c.en} -> ${ar ? c.actionAr : c.actionEn}`)); }
   if (r.trainingKind) lines.push(`${L("نوع التدريب المناسب", "Fitting kind of training")}: ${T.kind[r.trainingKind][i]}`);
   if (r.check.length) { lines.push("", L("يلزم التحقق منها قبل القرار (أجبت «لا أعرف»):", "Check before deciding (answered \"not sure\"):")); r.check.forEach((c) => lines.push(`- ${ar ? c.ar : c.en}`)); }
