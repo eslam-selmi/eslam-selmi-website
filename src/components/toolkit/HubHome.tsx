@@ -113,7 +113,7 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
         {cat === "all" && !q.trim() && (
           <Link to="/sop" className="mt-3 flex flex-col gap-1 rounded-2xl border border-foreground/15 bg-card p-4 transition hover:border-accent">
             <span className="text-base font-extrabold">{t("بناء إجراء (SOP) للمنضمين الجدد", "SOP builder for new joiners")}</span>
-            <span className="text-sm text-foreground/75">{t("خطوات ومسؤول وتوقيت ونقطة تحقق، مع نماذج من المكتبة. تصدير Excel وPowerPoint وPDF.", "Steps, owner, timing and checks, with forms from the library. Export to Excel, PowerPoint and PDF.")}</span>
+            <span className="text-sm text-foreground/75">{t("خطوات ومسؤول وتوقيت ونقطة تحقق، مع ذكر نماذج المكتبة المرتبطة. تصدير Excel وPowerPoint وPDF.", "Steps, owner, timing and checks, with related library forms named. Export to Excel, PowerPoint and PDF.")}</span>
           </Link>
         )}
         {builtin.length > 0 && cat === "all" && !q.trim() && (

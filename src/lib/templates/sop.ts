@@ -26,7 +26,7 @@ export function sopSheet(s: Sop, ar: boolean): SheetSpec {
 export function sopSlides(s: Sop, ar: boolean): SlideSpec[] {
   const L = (a: string, e: string) => (ar ? a : e); const st = live(s.steps); const f = formNames(s.forms, ar);
   return [
-    { title: s.name, bullets: [s.purpose && `${L("الغرض", "Purpose")}: ${s.purpose}`, s.scope && `${L("النطاق", "Scope")}: ${s.scope}`, s.owner && `${L("المالك", "Owner")}: ${s.owner}`, `${L("الإصدار", "Version")}: ${s.version}`, f.length ? `${L("النماذج المرفقة", "Attached forms")}: ${f.join(", ")}` : ""].filter(Boolean) as string[] },
+    { title: s.name, bullets: [s.purpose && `${L("الغرض", "Purpose")}: ${s.purpose}`, s.scope && `${L("النطاق", "Scope")}: ${s.scope}`, s.owner && `${L("المالك", "Owner")}: ${s.owner}`, `${L("الإصدار", "Version")}: ${s.version}`, f.length ? `${L("النماذج المرتبطة", "Related forms")}: ${f.join(", ")}` : ""].filter(Boolean) as string[] },
     { title: L("الخطوات", "Steps"), table: { header: ["#", L("الخطوة", "Step"), L("المسؤول", "Responsible"), L("التوقيت", "When"), L("نقطة تحقق", "Check")], rows: st.map((x, i) => [String(i + 1), x.action, x.who, x.when, x.check]) } },
   ];
 }

@@ -34,7 +34,7 @@ export function TemplatesPage() {
       <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-28 pb-20 print:pt-0">
         <h1 className="text-3xl sm:text-4xl font-extrabold print:hidden">{t("مكتبة القوالب", "Template library")}</h1>
         <p className="mt-2 max-w-2xl text-foreground/75 print:hidden">{t("اختر قالبًا، اكتب اسم شركتك وارفع شعارك، عدّل البيانات، ثم صدّر. كل شيء يتم في متصفحك ولا يُرفع لأي مكان. القوالب الحالية أربعة، والمزيد سيُضاف.", "Pick a template, add your company name and logo, edit the data, then export. Everything runs in your browser and nothing is uploaded. Four templates for now, more to come.")}</p>
-        <p className="mt-3 print:hidden"><Link to="/sop" className="text-sm font-bold underline">{t("تبني إجراءً (SOP) للمنضمين الجدد وتربطه بهذه النماذج", "Build an SOP for new joiners and attach these forms")}</Link></p>
+        <p className="mt-3 print:hidden"><Link to="/sop" className="text-sm font-bold underline">{t("تبني إجراءً (SOP) للمنضمين الجدد وتذكر فيه هذه النماذج", "Build an SOP for new joiners and name these forms in it")}</Link></p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
           {TEMPLATES.map((x) => (
             <button key={x.id} type="button" onClick={() => pick(x)} aria-pressed={x.id === tpl.id} className={`rounded-2xl border p-4 text-start ${x.id === tpl.id ? "border-accent bg-accent/10" : "border-foreground/15"}`}>
@@ -58,11 +58,11 @@ export function TemplatesPage() {
           </div>
           <div className="mt-4 space-y-2 print:hidden">
             {rows.map((r, i) => (
-              <div key={i} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${tpl.cols.length}, minmax(0,1fr)) auto` }}>
+              <div key={i} className="grid grid-cols-2 gap-2 rounded-lg border border-foreground/10 p-2 sm:grid-cols-[repeat(var(--c),minmax(0,1fr))_auto] sm:border-0 sm:p-0" style={{ "--c": tpl.cols.length } as React.CSSProperties}>
                 {tpl.cols.map((c, j) => (
-                  <label key={j} className="text-xs font-semibold">{i === 0 && (ar ? c.ar : c.en)}<Input dir={c.num ? "ltr" : undefined} inputMode={c.num ? "decimal" : undefined} aria-label={`${ar ? c.ar : c.en} ${i + 1}`} value={r[j]} onChange={(e) => set(i, j, e.target.value)} /></label>
+                  <label key={j} className="text-xs font-semibold"><span className={i === 0 ? "" : "sm:hidden"}>{ar ? c.ar : c.en}</span><Input dir={c.num ? "ltr" : undefined} inputMode={c.num ? "decimal" : undefined} aria-label={`${ar ? c.ar : c.en} ${i + 1}`} value={r[j]} onChange={(e) => set(i, j, e.target.value)} /></label>
                 ))}
-                <Button type="button" variant="ghost" size="icon" className="self-end print:hidden" aria-label={t("حذف الصف", "Remove row")} onClick={() => setRows((x) => (x.length > 1 ? x.filter((_, a) => a !== i) : x))}><Trash2 className="size-4" /></Button>
+                <Button type="button" variant="ghost" size="icon" className="col-span-2 justify-self-end sm:col-span-1 sm:self-end print:hidden" aria-label={t("حذف الصف", "Remove row")} onClick={() => setRows((x) => (x.length > 1 ? x.filter((_, a) => a !== i) : x))}><Trash2 className="size-4" /></Button>
               </div>
             ))}
           </div>

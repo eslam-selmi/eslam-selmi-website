@@ -14,7 +14,7 @@ describe("SOP builder", () => {
     const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); const ws = wb.worksheets[0];
     expect(ws.getCell("A4").value).toBe(1); expect(ws.rowCount).toBe(3 + 4); expect(ws.views[0].rightToLeft).toBe(true);
   });
-  it("slides name the attached forms from the template library", () => {
+  it("slides name the related forms from the template library", () => {
     const sl = sopSlides(SOP_SAMPLE.en, false);
     expect(sl.length).toBe(2); expect(sl[0].bullets!.join(" ")).toContain("Attendance sheet"); expect(sl[1].table!.rows.length).toBe(4);
   });
