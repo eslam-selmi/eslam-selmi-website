@@ -16,9 +16,9 @@ export default function SessionPlanner() {
   const r = computeSession(segs, len, start); const hasClock = parseClock(start) !== null; const touched = r.segs.length > 0;
   const title = t("مخطط الجلسة", "Session plan") + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
   const kname = (k: SegKind) => { const x = SEG_KINDS.find((y) => y.id === k)!; return ar ? x.ar : x.en; };
-  const head = [hasClock ? t("من", "From") : "#", hasClock ? t("إلى", "To") : t("الدقائق", "Minutes"), t("الفقرة", "Segment"), t("النوع", "Type"), t("الدقائق", "Minutes")];
-  const rows = () => r.segs.map((s, i) => [hasClock ? fmtClock(s.from) : `${i + 1}`, hasClock ? fmtClock(s.to) : `${s.mins}`, s.name, kname(s.kind), `${s.mins}`]);
-  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الجلسة", "Session"), rtl: ar, title, header: head, rows: rows(), widths: [10, 10, 44, 16, 10] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "session-plan.xlsx"; a.click(); } finally { setBusy(false); } };
+  const head = hasClock ? [t("من", "From"), t("إلى", "To"), t("الفقرة", "Segment"), t("النوع", "Type"), t("الدقائق", "Minutes")] : ["#", t("الفقرة", "Segment"), t("النوع", "Type"), t("الدقائق", "Minutes")];
+  const rows = () => r.segs.map((sg, i) => (hasClock ? [fmtClock(sg.from), fmtClock(sg.to), sg.name, kname(sg.kind), `${sg.mins}`] : [`${i + 1}`, sg.name, kname(sg.kind), `${sg.mins}`]));
+  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الجلسة", "Session"), rtl: ar, title, header: head, rows: rows(), widths: hasClock ? [10, 10, 44, 16, 10] : [8, 44, 16, 10] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "session-plan.xlsx"; a.click(); } finally { setBusy(false); } };
   const pct = (x: number) => (r.used > 0 ? Math.round((x / r.used) * 1000) / 10 : 0);
   return (
     <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
