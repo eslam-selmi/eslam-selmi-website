@@ -28,7 +28,7 @@ export default function KpiLibrary() {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("مؤشراتي", "My metrics"), rtl: ar, title: t("قائمة مؤشرات الموارد البشرية والتدريب", "HR and training metrics list"), header: head, rows: rows(), widths: [30, 18, 44, 50, 18] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("مؤشراتي", "My metrics"), rtl: ar, title: t("قائمة تعريفات مؤشرات الموارد البشرية والتدريب", "HR and training metric definitions list"), header: head, rows: rows(), widths: [30, 18, 44, 50, 18] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "metrics-list.xlsx"; a.click();
     } finally { setBusy(false); }
   };
@@ -70,7 +70,7 @@ export default function KpiLibrary() {
         </div>
         <p className="text-xs text-foreground/70">{t("اسم كل مؤشر ومعادلته ومثاله من وثيقتين قرأناهما: دليل البنك الدولي «Essential HR Metrics» وفهرس مفوضية الخدمة العامة الأسترالية «APS HR Metrics Catalogue». هذه ستة عشر مؤشرًا فقط، وليست مكتبة شاملة. تصنيف المجال والدور وصياغة العربية من وضعنا. لا نعرض مستهدفات أو معايير مرجعية لأن الوثيقتين لا تحددها لمنشأتك.", "Each metric's name, formula and example come from two documents we read: the World Bank guide Essential HR Metrics and the Australian Public Service Commission's APS HR Metrics Catalogue. This is sixteen metrics, not a complete library. The area and role tags and the Arabic wording are ours. We show no targets or benchmarks because neither document sets them for your organization.")}</p>
       </div>
-      <PrintSheet title={t("قائمة مؤشرات الموارد البشرية والتدريب", "HR and training metrics list")} head={head} rows={rows()} note={t("المصادر: \u2066World Bank, Essential HR Metrics\u2069؛ \u2066APS Commission, APS HR Metrics Catalogue\u2069.", "Sources: World Bank, Essential HR Metrics; APS Commission, APS HR Metrics Catalogue.")} />
+      <PrintSheet title={t("قائمة تعريفات مؤشرات الموارد البشرية والتدريب", "HR and training metric definitions list")} head={head} rows={rows()} note={t("هذه قائمة تعريفات ومعادلات فقط، دون نتائج محسوبة. المصادر: \u2066World Bank, Essential HR Metrics\u2069؛ \u2066APS Commission, APS HR Metrics Catalogue\u2069.", "Definitions and formulas only, no calculated results. Sources: World Bank, Essential HR Metrics; APS Commission, APS HR Metrics Catalogue.")} />
     </div>
   );
 }
