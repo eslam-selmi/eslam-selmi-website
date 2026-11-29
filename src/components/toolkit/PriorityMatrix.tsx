@@ -16,10 +16,11 @@ export default function PriorityMatrix() {
   const t = (a: string, e: string) => (ar ? a : e);
   const [tasks, setTasks] = useState<Task[]>(() => [mk()]);
   const [draft, setDraft] = useState("");
+  const [sample, setSample] = useState(false); // true only while the loaded example is untouched
   const g = useMemo(() => groupTasks(tasks), [tasks]);
-  const upd = (id: string, p: Partial<Task>) => setTasks((x) => x.map((k) => (k.id === id ? { ...k, ...p } : k)));
-  const add = () => { if (!draft.trim()) return; setTasks((x) => [...x.filter((k) => k.title.trim()), mk(draft.trim())]); setDraft(""); };
-  const textOut = () => QUADRANTS.map((q) => `${ar ? q.ar : q.en}:\n${g[q.id].map((k, i) => `${i + 1}. ${k.title}`).join("\n") || "-"}`).join("\n\n");
+  const upd = (id: string, p: Partial<Task>) => { setSample(false); setTasks((x) => x.map((k) => (k.id === id ? { ...k, ...p } : k))); };
+  const add = () => { if (!draft.trim()) return; setSample(false); setTasks((x) => [...x.filter((k) => k.title.trim()), mk(draft.trim())]); setDraft(""); };
+  const textOut = () => (sample ? t("(مثال تجريبي)", "(sample data)") + "\n\n" : "") + QUADRANTS.map((q) => `${ar ? q.ar : q.en}:\n${g[q.id].map((k, i) => `${i + 1}. ${k.title}`).join("\n") || "-"}`).join("\n\n");
   const [busy, setBusy] = useState(false);
   const xlsx = async () => {
     const rows = QUADRANTS.flatMap((q) => g[q.id].map((k) => [ar ? q.ar : q.en, k.title, k.urgent ? t("نعم", "Yes") : t("لا", "No"), k.important ? t("نعم", "Yes") : t("لا", "No"), ar ? q.adviceAr : q.adviceEn]));
@@ -27,7 +28,7 @@ export default function PriorityMatrix() {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("المصفوفة", "Matrix"), rtl: ar, title: t("مصفوفة الأولويات (عاجل ومهم)", "Priority matrix (urgent and important)"), header: [t("المربع", "Quadrant"), t("المهمة", "Task"), t("عاجلة", "Urgent"), t("مهمة", "Important"), t("النصيحة", "Advice")], rows, widths: [26, 40, 10, 10, 44] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("المصفوفة", "Matrix"), rtl: ar, title: t("مصفوفة الأولويات (عاجل ومهم)", "Priority matrix (urgent and important)") + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("المربع", "Quadrant"), t("المهمة", "Task"), t("عاجلة", "Urgent"), t("مهمة", "Important"), t("النصيحة", "Advice")], rows, widths: [26, 40, 10, 10, 44] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "priority-matrix.xlsx"; a.click();
     } finally { setBusy(false); }
   };
@@ -45,11 +46,11 @@ export default function PriorityMatrix() {
               <span className="min-w-0 flex-1 font-semibold">{k.title}</span>
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={k.urgent} onChange={(e) => upd(k.id, { urgent: e.target.checked })} />{t("عاجلة", "Urgent")}</label>
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={k.important} onChange={(e) => upd(k.id, { important: e.target.checked })} />{t("مهمة", "Important")}</label>
-              <Button type="button" variant="ghost" size="icon" aria-label={t("حذف", "Remove")} onClick={() => setTasks((x) => x.filter((y) => y.id !== k.id))}><Trash2 className="size-4" /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("حذف", "Remove")} onClick={() => { setSample(false); setTasks((x) => x.filter((y) => y.id !== k.id)); }}><Trash2 className="size-4" /></Button>
             </li>
           ))}
         </ul>
-        <Button type="button" variant="outline" size="sm" onClick={() => setTasks([mk(t("تجهيز تقرير الدورة", "Prepare the course report"), true, true), mk(t("تصميم دورة العام القادم", "Design next year's course"), false, true), mk(t("الرد على رسالة عامة", "Answer a general email"), true, false), mk(t("ترتيب ملفات قديمة", "Tidy old files"), false, false)])}>{t("جرّب مثالًا", "Try an example")}</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => { setSample(true); setTasks([mk(t("تجهيز تقرير الدورة", "Prepare the course report"), true, true), mk(t("تصميم دورة العام القادم", "Design next year's course"), false, true), mk(t("الرد على رسالة عامة", "Answer a general email"), true, false), mk(t("ترتيب ملفات قديمة", "Tidy old files"), false, false)]); }}>{t("جرّب مثالًا", "Try an example")}</Button>
       </div>
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3" aria-live="polite">
@@ -61,6 +62,7 @@ export default function PriorityMatrix() {
             </section>
           ))}
         </div>
+        {sample && <p className="text-xs font-bold text-amber-700 dark:text-amber-300">{t("هذه مهام مثال تجريبية وليست مهامك.", "These are sample tasks, not yours.")}</p>}
         <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button></div><Button type="button" size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(textOut()); toast.success(t("تم النسخ", "Copied")); } catch { toast.error(t("تعذر النسخ", "Could not copy")); } }}><Copy className="size-4" />{t("نسخ القائمة", "Copy list")}</Button>
         <p className="text-xs text-foreground/70">{t("التصنيف حسب أسلوب أيزنهاور: عاجل ومهم. ما تكتبه لا يُحفظ ولا يُرسل.", "Sorting follows the Eisenhower urgent/important method. Nothing you type is saved or sent.")}</p>
       </div>

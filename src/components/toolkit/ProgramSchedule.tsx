@@ -33,12 +33,15 @@ export default function ProgramSchedule() {
         [t("عدد الأيام", "Days"), res.days, "", "", ""], [t("عدد الجلسات", "Sessions"), res.sessions, "", "", ""],
         [t("إجمالي دقائق الجلسات", "Total session minutes"), "", "", "", { formula: `SUM(E4:E${3 + rows.length})` }],
         [t("استراحة بين الجلسات (دقيقة)", "Break between sessions (minutes)"), input.breakMinutes, "", "", ""],
+        [t("طول أطول يوم من البداية للنهاية (دقيقة، مع الاستراحات)", "Longest day, start to end (minutes, with breaks)"), "", "", "", dayLen],
       ];
       const sample = JSON.stringify(v) === JSON.stringify(EXV);
       const buf = await buildWorkbook({ company: "" }, [{ name: t("الجدول", "Timetable"), rtl: ar, title: t("الجدول اليومي للبرنامج", "Program timetable") + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("اليوم", "Day"), t("الجلسة", "Session"), t("البداية", "Start"), t("النهاية", "End"), t("الدقائق", "Minutes")], rows: [...rows, ...sum], widths: [16, 12, 14, 14, 14] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "program-timetable.xlsx"; a.click();
     } finally { setBusy(false); }
   };
+  const dayLen = days && days[0] ? days[0][days[0].length - 1].endMin - startMin : 0;
+  const fmtLen = (m: number) => { const h = Math.floor(m / 60), mm = Math.round(m % 60); return ar ? `${h} ساعة${mm ? ` و${mm} دقيقة` : ""}` : `${h} h${mm ? ` ${mm} min` : ""}`; };
   const F = ({ k, a, e, hint }: { k: keyof typeof v; a: string; e: string; hint?: string }) => (
     <label className="block space-y-1 text-sm font-semibold">{t(a, e)}<Input dir="ltr" inputMode="decimal" value={v[k]} onChange={(x) => setV((o) => ({ ...o, [k]: x.target.value }))} />{hint && <span className="block text-xs font-normal text-foreground/70">{hint}</span>}</label>
   );
@@ -65,6 +68,7 @@ export default function ProgramSchedule() {
             </dl>
             {res.sessionLongerThanDay && <p className="text-sm text-amber-700 dark:text-amber-300">{t("الجلسة الواحدة أطول من ساعات اليوم. سأضع جلسة واحدة في اليوم.", "One session is longer than the day. The plan puts one session per day.")}</p>}
             {res.lastSessionMinutes < input.sessionMinutes - 0.05 && <p className="text-xs">{t(`الجلسة الأخيرة أقصر: ${res.lastSessionMinutes} دقيقة.`, `The last session is shorter: ${res.lastSessionMinutes} minutes.`)}</p>}
+            {days && days[0] && <p className="text-sm font-semibold">{t(`اليوم الأول يمتد من ${fmtClock(startMin)} إلى ${fmtClock(days[0][days[0].length - 1].endMin)}: ${fmtLen(dayLen)} من البداية للنهاية، منها ${fmtLen(days[0].reduce((a, x) => a + (x.endMin - x.startMin), 0))} جلسات والباقي استراحات. ساعات اليوم التي أدخلتها هي ساعات جلسات فقط.`, `Day 1 runs ${fmtClock(startMin)} to ${fmtClock(days[0][days[0].length - 1].endMin)}: ${fmtLen(dayLen)} start to end, of which ${fmtLen(days[0].reduce((a, x) => a + (x.endMin - x.startMin), 0))} is sessions and the rest is breaks. The day hours you entered count session time only.`)}</p>}
             {days && (
               <div className="mt-2 space-y-2" aria-label={t("الجدول اليومي", "Day-by-day timetable")}>
                 {days.map((d, di) => (
