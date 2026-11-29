@@ -11,7 +11,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
   const ExcelJS = (await import("exceljs/dist/exceljs.min.js")).default as typeof import("exceljs");
   const wb = new ExcelJS.Workbook();
   for (const s of sheets) {
-    const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: s.rtl, state: "frozen", ySplit: 3 }] });
+    const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: s.rtl, state: "frozen", ySplit: 3 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     const cols = s.header.length;
     ws.mergeCells(1, 1, 1, cols);
     ws.getCell(1, 1).value = brand.company || "";
