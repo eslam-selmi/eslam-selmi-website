@@ -1,0 +1,9 @@
+import { describe, expect, it } from "vitest";
+import { FACTORS, analyze, emptyBem, BEM_SAMPLE } from "./bem";
+describe("bem", () => {
+  it("lists the six factors in Gilbert's order", () => { expect(FACTORS.map((f) => f.id)).toEqual(["data", "instruments", "incentives", "knowledge", "capacity", "motives"]); });
+  it("nothing rated gives none and no weak factor", () => { const r = analyze(emptyBem()); expect(r.state).toBe("none"); expect(r.weak).toEqual([]); expect(r.average).toBeNull(); });
+  it("weak factors are rated 1 or 2 and come in Gilbert's order", () => { const f = emptyBem(); f.ratings.motives = 1; f.ratings.data = 2; f.ratings.knowledge = 3; const r = analyze(f); expect(r.weak.map((x) => x.id)).toEqual(["data", "motives"]); expect(r.state).toBe("partial"); expect(r.missing).toHaveLength(3); });
+  it("an unrated factor is never weak", () => { const f = emptyBem(); f.ratings.capacity = 5; expect(analyze(f).weak).toEqual([]); });
+  it("sample gives data and instruments, average 3.2", () => { const r = analyze(BEM_SAMPLE("en")); expect(r.weak.map((x) => x.id)).toEqual(["data", "instruments"]); expect(r.average).toBe(3.2); expect(r.state).toBe("complete"); });
+});
