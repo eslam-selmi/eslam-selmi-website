@@ -24,15 +24,15 @@ function Preview({ id, ar }: { id: string; ar: boolean }) {
   const row = "flex items-baseline justify-between gap-3 border-b border-white/10 py-1.5 last:border-0";
   if (id === "t14") return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="text-xs text-white/70">{t("نسبة المنفعة إلى التكلفة", "Benefit-cost ratio")}</div><div className="text-3xl font-extrabold tabular-nums text-accent" dir="ltr">{roi.bcr?.toFixed(2)}</div></div>
-      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="text-xs text-white/70">{t("العائد على الاستثمار", "ROI")}</div><div className="text-3xl font-extrabold tabular-nums text-accent" dir="ltr">{roi.roiPct?.toFixed(2)}%</div></div>
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="text-xs text-white/70">{t("نسبة المنفعة إلى التكلفة", "Benefit-cost ratio")}</div><div className="text-3xl font-extrabold tabular-nums text-teal-300" dir="ltr">{roi.bcr?.toFixed(2)}</div></div>
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="text-xs text-white/70">{t("العائد على الاستثمار", "ROI")}</div><div className="text-3xl font-extrabold tabular-nums text-teal-300" dir="ltr">{roi.roiPct?.toFixed(2)}%</div></div>
       <p className="text-xs text-white/70">{t("مثال منشور من معهد ROI: تكلفة 88,000 ومنافع 230,000 بنفس العملة.", "Published ROI Institute example: cost 88,000 and benefits 230,000 in the same currency.")}</p>
     </div>
   );
   if (id === "t15") return (
     <ol className="space-y-1.5 text-sm">
       {[[1, t("التفاعل", "Reaction"), "0"], [2, t("التعلم", "Learning"), "0"], [3, t("السلوك", "Behavior"), "60"], [4, t("النتائج", "Results"), "120"]].map(([n, l, d]) => (
-        <li key={String(n)} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-1.5"><span className="font-bold">{n}. {l}</span><span className="tabular-nums text-accent font-extrabold" dir="ltr">{d} {t("يوم", "d")}</span></li>))}
+        <li key={String(n)} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-1.5"><span className="font-bold">{n}. {l}</span><span className="tabular-nums text-teal-300 font-extrabold" dir="ltr">{d} {t("يوم", "d")}</span></li>))}
       <p className="text-xs text-white/70 pt-1">{t("مثال: متى يُقاس كل مستوى بعد انتهاء التدريب.", "Example: when each level is measured after training ends.")}</p>
     </ol>
   );
@@ -41,7 +41,7 @@ function Preview({ id, ar }: { id: string; ar: boolean }) {
       <div className={row}><dt className="text-white/70">{t("المؤشر", "Indicator")}</dt><dd className="font-bold text-end">{t("نسبة تطبيق التدريب بعد ٩٠ يومًا", "Training application rate after 90 days")}</dd></div>
       <div className={row}><dt className="text-white/70">{t("المعادلة", "Formula")}</dt><dd className="text-end">{t("المتدربون الذين طبقوا ÷ إجمالي المتدربين", "Applied ÷ all trainees")}</dd></div>
       <div className={row}><dt className="text-white/70">{t("من", "From")}</dt><dd className="font-bold tabular-nums" dir="ltr">40%</dd></div>
-      <div className={row}><dt className="text-white/70">{t("إلى", "To")}</dt><dd className="font-bold tabular-nums text-accent" dir="ltr">70%</dd></div>
+      <div className={row}><dt className="text-white/70">{t("إلى", "To")}</dt><dd className="font-bold tabular-nums text-teal-300" dir="ltr">70%</dd></div>
       <div className={row}><dt className="text-white/70">{t("المصدر", "Source")}</dt><dd className="text-end">{t("استبيان المدير بعد ٩٠ يومًا", "Manager survey at 90 days")}</dd></div>
     </dl>
   );
@@ -70,7 +70,7 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
       <header className="rounded-3xl bg-[#0c2a4d] px-4 py-4 sm:px-10 sm:py-9 text-white">
         <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight">{t("ابدأ من النتيجة التي تريدها", "Start from the result you need")}</h1>
         <p className="mt-1 max-w-2xl text-white/80 text-sm sm:text-base leading-7 hidden sm:block">{t("أدوات تعطيك قرارًا أو مؤشرًا أو حسابًا جاهزًا. ما تكتبه لا يُحفظ ولا يُرسل إلا حيث تذكر الأداة ذلك.", "Tools that give you a decision, a measure or a ready calculation. What you type is not saved or sent unless a tool says so.")}</p>
-        <div className="mt-3 sm:mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 [&>button]:shrink-0 [&>button]:whitespace-nowrap" role="group" aria-label={t("التصنيف حسب الهدف", "Browse by goal")}>
+        <div className="mt-3 sm:mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0 [&>button]:whitespace-nowrap" role="group" aria-label={t("التصنيف حسب الهدف", "Browse by goal")}>
           <button type="button" aria-pressed={cat === "all"} onClick={() => setCat("all")} className={`rounded-full border px-3.5 py-1.5 text-[13px] font-bold ${cat === "all" ? "border-accent bg-accent text-accent-foreground" : "border-white/30 text-white hover:bg-white/10"}`}>{t("كل الأهداف", "All goals")}</button>
           {TOOL_CATS.map((c) => { const Ic = CAT_ICON[c.id]; const n = open.filter((x) => x.cat === c.id).length; return (
             <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-bold ${cat === c.id ? "border-accent bg-accent text-accent-foreground" : "border-white/30 text-white hover:bg-white/10"}`}>
