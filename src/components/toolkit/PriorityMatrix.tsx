@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Plus, Trash2, Copy } from "lucide-react";
+import { Plus, Trash2, Copy, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,17 @@ export default function PriorityMatrix() {
   const upd = (id: string, p: Partial<Task>) => setTasks((x) => x.map((k) => (k.id === id ? { ...k, ...p } : k)));
   const add = () => { if (!draft.trim()) return; setTasks((x) => [...x.filter((k) => k.title.trim()), mk(draft.trim())]); setDraft(""); };
   const textOut = () => QUADRANTS.map((q) => `${ar ? q.ar : q.en}:\n${g[q.id].map((k, i) => `${i + 1}. ${k.title}`).join("\n") || "-"}`).join("\n\n");
+  const [busy, setBusy] = useState(false);
+  const xlsx = async () => {
+    const rows = QUADRANTS.flatMap((q) => g[q.id].map((k) => [ar ? q.ar : q.en, k.title, k.urgent ? t("نعم", "Yes") : t("لا", "No"), k.important ? t("نعم", "Yes") : t("لا", "No"), ar ? q.adviceAr : q.adviceEn]));
+    if (!rows.length) return toast.error(t("أضف مهمة واحدة على الأقل", "Add at least one task"));
+    setBusy(true);
+    try {
+      const { buildWorkbook } = await import("@/lib/toolkit/export/office");
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("المصفوفة", "Matrix"), rtl: ar, title: t("مصفوفة الأولويات (عاجل ومهم)", "Priority matrix (urgent and important)"), header: [t("المربع", "Quadrant"), t("المهمة", "Task"), t("عاجلة", "Urgent"), t("مهمة", "Important"), t("النصيحة", "Advice")], rows, widths: [26, 40, 10, 10, 44] }]);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "priority-matrix.xlsx"; a.click();
+    } finally { setBusy(false); }
+  };
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-3">
@@ -50,7 +61,7 @@ export default function PriorityMatrix() {
             </section>
           ))}
         </div>
-        <Button type="button" size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(textOut()); toast.success(t("تم النسخ", "Copied")); } catch { toast.error(t("تعذر النسخ", "Could not copy")); } }}><Copy className="size-4" />{t("نسخ القائمة", "Copy list")}</Button>
+        <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button></div><Button type="button" size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(textOut()); toast.success(t("تم النسخ", "Copied")); } catch { toast.error(t("تعذر النسخ", "Could not copy")); } }}><Copy className="size-4" />{t("نسخ القائمة", "Copy list")}</Button>
         <p className="text-xs text-foreground/70">{t("التصنيف حسب أسلوب أيزنهاور: عاجل ومهم. ما تكتبه لا يُحفظ ولا يُرسل.", "Sorting follows the Eisenhower urgent/important method. Nothing you type is saved or sent.")}</p>
       </div>
     </div>

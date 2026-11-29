@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { FileSpreadsheet, Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { parseNum } from "@/lib/toolkit/kpi";
@@ -19,6 +21,24 @@ export default function ProgramSchedule() {
   const input = useMemo(() => ({ contentHours: n("contentHours") ?? NaN, hoursPerDay: n("hoursPerDay") ?? NaN, sessionMinutes: n("sessionMinutes") ?? NaN, breakMinutes: n("breakMinutes") ?? 0 }), [v]);
   const startMin = (() => { const m = /^(\d{1,2}):(\d{2})$/.exec(v.start); return m ? Number(m[1]) * 60 + Number(m[2]) : 540; })();
   const days = useMemo(() => (res ? buildDays(input, startMin) : null), [res, input, startMin]);
+  const [busy, setBusy] = useState(false);
+  const EXV = { contentHours: "12", hoursPerDay: "6", sessionMinutes: "90", breakMinutes: "15", start: "09:00" };
+  const xlsx = async () => {
+    if (!res || !days) return;
+    setBusy(true);
+    try {
+      const { buildWorkbook } = await import("@/lib/toolkit/export/office");
+      const rows = days.flatMap((d, di) => d.map((x) => [t(`اليوم ${di + 1}`, `Day ${di + 1}`), x.n, fmtClock(x.startMin), fmtClock(x.endMin), Math.round((x.endMin - x.startMin) * 10) / 10]));
+      const sum = [
+        [t("عدد الأيام", "Days"), res.days, "", "", ""], [t("عدد الجلسات", "Sessions"), res.sessions, "", "", ""],
+        [t("إجمالي دقائق الجلسات", "Total session minutes"), "", "", "", { formula: `SUM(E4:E${3 + rows.length})` }],
+        [t("استراحة بين الجلسات (دقيقة)", "Break between sessions (minutes)"), input.breakMinutes, "", "", ""],
+      ];
+      const sample = JSON.stringify(v) === JSON.stringify(EXV);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("الجدول", "Timetable"), rtl: ar, title: t("الجدول اليومي للبرنامج", "Program timetable") + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("اليوم", "Day"), t("الجلسة", "Session"), t("البداية", "Start"), t("النهاية", "End"), t("الدقائق", "Minutes")], rows: [...rows, ...sum], widths: [16, 12, 14, 14, 14] }]);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "program-timetable.xlsx"; a.click();
+    } finally { setBusy(false); }
+  };
   const F = ({ k, a, e, hint }: { k: keyof typeof v; a: string; e: string; hint?: string }) => (
     <label className="block space-y-1 text-sm font-semibold">{t(a, e)}<Input dir="ltr" inputMode="decimal" value={v[k]} onChange={(x) => setV((o) => ({ ...o, [k]: x.target.value }))} />{hint && <span className="block text-xs font-normal text-foreground/70">{hint}</span>}</label>
   );
@@ -30,7 +50,7 @@ export default function ProgramSchedule() {
         <label className="block space-y-1 text-sm font-semibold">{t("وقت بداية اليوم", "Day start time")}<Input dir="ltr" type="time" value={v.start} onChange={(x) => setV((o) => ({ ...o, start: x.target.value }))} /></label>
         <F k="sessionMinutes" a="مدة الجلسة الواحدة (دقائق)" e="Length of one session (minutes)" />
         <F k="breakMinutes" a="مدة الاستراحة بين الجلسات (دقائق)" e="Break between sessions (minutes)" hint={t("اختياري. أنت تحددها.", "Optional. You decide it.")} />
-        <button type="button" className="text-sm font-bold underline" onClick={() => setV({ contentHours: "12", hoursPerDay: "6", sessionMinutes: "90", breakMinutes: "15", start: "09:00" })}>{t("جرّب مثالًا", "Try an example")}</button>
+        <button type="button" className="text-sm font-bold underline" onClick={() => setV(EXV)}>{t("جرّب مثالًا", "Try an example")}</button>
       </div>
       <div className="space-y-2 self-start rounded-2xl border border-foreground/15 p-5" aria-live="polite">
         <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
@@ -53,6 +73,7 @@ export default function ProgramSchedule() {
                 ))}
               </div>
             )}
+            <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" size="sm" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
             <p className="text-xs text-foreground/70">{t("الجلسات تملأ كل يوم حتى عدد ساعاته. الاستراحة تُحسب بين الجلسات في اليوم الواحد.", "Sessions fill each day up to the hours per day. Breaks count between sessions on the same day.")}</p>
           </>
         )}
