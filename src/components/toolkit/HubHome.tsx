@@ -98,7 +98,7 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
                   <p className="mt-1.5 text-sm leading-7 text-foreground/85">{ar ? x.descAr : x.descEn}</p>
                   <div className="mt-auto pt-3 flex items-center justify-between text-sm font-bold">
                     <span className="inline-flex items-center gap-1 text-accent-ink">{t("افتح الأداة", "Open tool")}<Arrow className="size-4" /></span>
-                    <span className="text-xs text-foreground/75">{pr.kind === "free" ? t("مجانية", "Free") : <span className="inline-flex items-center gap-1"><Lock className="size-3" />{pr.kind === "priced" ? pr.text : t("السعر غير محدد", "Price not set")}</span>}</span>
+                    <span className="text-xs text-foreground/75">{pr.kind === "free" ? t("مجانية", "Free") : <span className="inline-flex items-center gap-1"><Lock className="size-3" />{pr.kind === "priced" ? pr.text : t("السعر غير محدد", "Price not set")} · {t("الشراء غير متاح بعد", "buying not available yet")}</span>}</span>
                   </div>
                 </div>
               </Link>); })}
