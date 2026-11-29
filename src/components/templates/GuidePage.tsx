@@ -55,7 +55,7 @@ export function GuidePage() {
         </ul>
         <h2 className={H}>{t("مثال محلول: بطاقة تقييم", "Worked example: scorecard")}</h2>
         <p className="mt-2">{t("هدف «جودة التنفيذ» وزنه 50 وتحقق 90، و«التسليم في الموعد» وزنه 30 وتحقق 100، و«المتابعة» وزنه 20 وتحقق 60. الدرجة هي مجموع (الوزن × المتحقق) مقسومًا على مجموع الأوزان:", "Goal 'Delivery quality' weight 50 achieved 90, 'On-time delivery' weight 30 achieved 100, 'Follow-up' weight 20 achieved 60. The score is the sum of (weight x achieved) divided by the sum of weights:")}</p>
-        <p className="mt-2 rounded-xl border border-foreground/15 bg-card p-3 text-center font-bold"><bdi dir="ltr">(50 × 90 + 30 × 100 + 20 × 60) ÷ 100 = 87</bdi></p>
+        <p dir="ltr" style={{ unicodeBidi: "isolate", direction: "ltr", textAlign: "center" }} className="mt-2 rounded-xl border border-foreground/15 bg-card p-3 font-bold">(50 × 90 + 30 × 100 + 20 × 60) ÷ 100 = 87</p>
         <p className="mt-2">{t("هذا ما يظهر في Excel كمعادلة حيّة. الأرقام مثال وليست بياناتك.", "This is what Excel shows as a live formula. The numbers are an example, not your data.")}</p>
         <h2 className={H}>{t("مثال محلول: إجراء SOP", "Worked example: SOP")}</h2>
         <p className="mt-2">{t("«استقبال متدرب جديد» بأربع خطوات: تأكيد الموعد قبل يوم (منسق التدريب)، تسجيل الحضور (المدرب)، شرح الدور والخطة (المدرب)، جمع تقييم الدورة (المدرب). كل خطوة لها نقطة تحقق، مثل «كل الأسماء مسجلة». زر «املأ بمثال تجريبي» يعرضه كاملًا.", "'Welcoming a new trainee' in four steps: confirm the time a day before (training coordinator), record attendance (trainer), explain the role and plan (trainer), collect the course feedback (trainer). Each step has a check, such as 'all names recorded'. The sample button shows it in full.")}</p>
