@@ -106,3 +106,42 @@ describe("explicit completion and recorded-video-only certificate condition (use
     const w2 = createWatchTracker(100); play(w2, 0, 100); expect(w2.done()).toBe(true);
   });
 });
+
+import { createSaveRetrier } from "./learner-progress";
+
+describe("watch save: failure is visible and retried", () => {
+  it("recordWatched reports failed when the store says the save failed, and not when it worked", async () => {
+    const mk = (res: any): any => ({ load: async () => null, save: async () => res });
+    expect((await recordWatched(mk({ failed: true }), "u", "i", [1, 2])).failed).toBe(true);
+    expect((await recordWatched(mk({ completed: false }), "u", "i", [1, 2])).failed).toBe(false);
+    expect((await recordWatched(mk(undefined), "u", "i", [1, 2])).failed).toBe(false);
+  });
+  it("retrier: fails twice then succeeds; failure state is raised then cleared; waits grow", async () => {
+    vi.useFakeTimers();
+    const results: any[] = [{ failed: true }, { failed: true }, { completed: false }];
+    const run = vi.fn(async () => results.shift());
+    const states: boolean[] = [];
+    const r = createSaveRetrier(run, { delays: [100, 200], onFail: (f) => states.push(f) });
+    r.trigger(); await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(1); expect(states).toEqual([true]);
+    await vi.advanceTimersByTimeAsync(99); expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1); expect(run).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(199); expect(run).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1); expect(run).toHaveBeenCalledTimes(3);
+    expect(states).toEqual([true, true, false]);
+    vi.useRealTimers();
+  });
+  it("retrier: gives up after the last delay and keeps the failure raised; a thrown error counts as failed; stop() cancels", async () => {
+    vi.useFakeTimers();
+    const run = vi.fn(async () => { throw new Error("net"); });
+    const states: boolean[] = [];
+    const r = createSaveRetrier(run as any, { delays: [10], onFail: (f) => states.push(f) });
+    r.trigger(); await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(10); await vi.advanceTimersByTimeAsync(1000);
+    expect(run).toHaveBeenCalledTimes(2); expect(states.every((x) => x === true)).toBe(true);
+    const run2 = vi.fn(async () => ({ failed: true }));
+    const r2 = createSaveRetrier(run2, { delays: [50] }); r2.trigger(); await vi.advanceTimersByTimeAsync(0); r2.stop(); await vi.advanceTimersByTimeAsync(500);
+    expect(run2).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+});

@@ -21,7 +21,7 @@ export function evaluateEligibility(b: Blockers, grad: { required: boolean; appr
 export type ProgressStore = {
   load(userId: string, itemId: string): Promise<{ opened_at: string | null; watched_seconds: number[]; completed_at: string | null } | null>;
   // Returns the SERVER's decision when it gives one. For videos the client never sends a duration and never claims completion.
-  save(row: { user_id: string; item_id: string; opened_at?: string | null; watched_seconds?: number[]; completed_at?: string | null }): Promise<{ completed?: boolean } | void>;
+  save(row: { user_id: string; item_id: string; opened_at?: string | null; watched_seconds?: number[]; completed_at?: string | null }): Promise<{ completed?: boolean; failed?: boolean } | void>;
 };
 
 export const supabaseProgressStore: ProgressStore = {
@@ -30,9 +30,11 @@ export const supabaseProgressStore: ProgressStore = {
     return data ?? null;
   },
   async save(row) {
-    const { data, error } = await (supabase as any).rpc("save_my_item_progress", { _item: row.item_id, _opened: !!row.opened_at, _seconds: row.watched_seconds ?? [], _completed: !!row.completed_at });
-    if (error) return {};
-    return { completed: data?.completed === true };
+    try {
+      const { data, error } = await (supabase as any).rpc("save_my_item_progress", { _item: row.item_id, _opened: !!row.opened_at, _seconds: row.watched_seconds ?? [], _completed: !!row.completed_at });
+      if (error) return { failed: true };
+      return { completed: data?.completed === true };
+    } catch { return { failed: true }; }
   },
 };
 
@@ -81,7 +83,30 @@ export async function recordWatched(store: ProgressStore, userId: string, itemId
   const prev = await store.load(userId, itemId);
   const merged = [...new Set([...(prev?.watched_seconds ?? []), ...played])].sort((a, b) => a - b);
   const res = await store.save({ user_id: userId, item_id: itemId, watched_seconds: merged });
-  return { completed: (res && (res as any).completed === true) || !!prev?.completed_at };
+  const failed = !!res && (res as any).failed === true;
+  return { completed: (res && (res as any).completed === true) || !!prev?.completed_at, failed };
+}
+
+// Retries a failed progress save a few times with growing waits. The caller's run() rebuilds the snapshot each time, so a retry also carries newer seconds.
+// A new trigger() while a retry is waiting runs right away. A failure is reported through onFail(true) until a save succeeds (onFail(false)).
+export function createSaveRetrier(
+  run: () => Promise<{ failed?: boolean; completed?: boolean } | void>,
+  opts: { delays?: number[]; onFail?: (failed: boolean) => void; onDone?: (r: { failed?: boolean; completed?: boolean }) => void } = {},
+) {
+  const delays = opts.delays ?? [3000, 8000, 20000];
+  let attempt = 0; let timer: ReturnType<typeof setTimeout> | null = null; let stopped = false;
+  const go = async () => {
+    timer = null; if (stopped) return;
+    let r: { failed?: boolean; completed?: boolean } = {};
+    try { r = (await run()) || {}; } catch { r = { failed: true }; }
+    if (stopped) return;
+    if (r.failed) { opts.onFail?.(true); if (attempt < delays.length) timer = setTimeout(go, delays[attempt++]); }
+    else { attempt = 0; opts.onFail?.(false); opts.onDone?.(r); }
+  };
+  return {
+    trigger() { if (timer) { clearTimeout(timer); timer = null; } void go(); },
+    stop() { stopped = true; if (timer) { clearTimeout(timer); timer = null; } },
+  };
 }
 
 export type GateStatus = "ok" | "debt" | "content" | "graduation" | "names" | "issued" | "finance_unknown" | "unknown";

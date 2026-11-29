@@ -11,7 +11,7 @@ import { hasVideoCues } from "@/lib/video-cues";
 import { Button } from "@/components/ui/button";
 import { PdfCanvasViewer } from "@/components/PdfCanvasViewer";
 import { VideoWithCues } from "@/components/VideoWithCues";
-import { LEARNER_PROGRESS_ENABLED, recordOpened, markItemDone, recordWatched, supabaseProgressStore, createWatchTracker } from "@/lib/learner-progress";
+import { LEARNER_PROGRESS_ENABLED, recordOpened, markItemDone, recordWatched, supabaseProgressStore, createWatchTracker, createSaveRetrier } from "@/lib/learner-progress";
 
 export type MediaItem = {
   title: string;
@@ -58,17 +58,35 @@ export function MediaViewerModal({
   }, [item?.id, progress?.itemId]); // eslint-disable-line react-hooks/exhaustive-deps
   const canMark = LEARNER_PROGRESS_ENABLED && !!progress && !isMeasuredVideo(mediaClass) && mediaClass !== "embed_other";
   const onMarkDone = async () => { if (!progress) return; const r = await markItemDone(supabaseProgressStore, progress.userId, progress.itemId, { measuredVideo: false }); if (r.ok) setMarkedDone(true); };
+  const [saveFailed, setSaveFailed] = useState(false);
+  const progressRef = useRef(progress); progressRef.current = progress; // updated on render; only used by retries of the item that is still open
+  // One save attempt from the current tracker state. A failed attempt reports failed:true so the retrier can try again.
+  const saveOnce = async () => {
+    const pr = progressRef.current;
+    if (!LEARNER_PROGRESS_ENABLED || !pr || !tracker.current || durRef.current <= 0) return {};
+    const snap = tracker.current.snapshot(); if (!snap.length) return {};
+    return recordWatched(supabaseProgressStore, pr.userId, pr.itemId, snap);
+  };
+  const retrier = useRef<ReturnType<typeof createSaveRetrier> | null>(null);
+  const getRetrier = () => (retrier.current ??= createSaveRetrier(saveOnce, { onFail: (f) => setSaveFailed(f), onDone: (r) => { if (r?.completed) setSrvDone(true); } }));
   const flushWatch = () => {
     if (!LEARNER_PROGRESS_ENABLED || !progress || !tracker.current || durRef.current <= 0) return;
-    const snap = tracker.current.snapshot(); if (!snap.length) return;
-    void recordWatched(supabaseProgressStore, progress.userId, progress.itemId, snap).then((r) => { if (r?.completed) setSrvDone(true); }).catch(() => {});
+    if (!tracker.current.snapshot().length) return;
+    getRetrier().trigger();
+  };
+  // Leaving the item: drop any pending retry (it would otherwise read the next item's state) and make one last best-effort save for THIS item.
+  const finishItem = (pr: typeof progress) => {
+    retrier.current?.stop(); retrier.current = null;
+    const t = tracker.current; if (!LEARNER_PROGRESS_ENABLED || !pr || !t || durRef.current <= 0) return;
+    const snap = t.snapshot(); if (!snap.length) return;
+    void recordWatched(supabaseProgressStore, pr.userId, pr.itemId, snap).catch(() => {});
   };
   useEffect(() => {
     if (!LEARNER_PROGRESS_ENABLED || !progress || !item) return;
     tracker.current = null; durRef.current = 0;
     if (!isMeasuredVideo(mediaClass) && mediaClass !== "embed_other") void recordOpened(supabaseProgressStore, progress.userId, progress.itemId).catch(() => {});
     const iv = window.setInterval(flushWatch, 30000);
-    return () => { window.clearInterval(iv); flushWatch(); };
+    return () => { window.clearInterval(iv); finishItem(progress); setSaveFailed(false); };
   }, [item?.id, progress?.itemId]); // eslint-disable-line react-hooks/exhaustive-deps
   const onTick = LEARNER_PROGRESS_ENABLED && progress ? (t: number, playing: boolean, duration: number, rate: number, ended?: boolean) => {
     if (!(duration > 0)) return;
@@ -185,6 +203,11 @@ export function MediaViewerModal({
             <h3 className="font-bold text-white truncate">{item.title}</h3>
             {item.subtitle && (
               <p className="text-[11px] text-white/55 truncate">{item.subtitle}</p>
+            )}
+            {saveFailed && !srvDone && (
+              <p className="text-[11px] truncate text-amber-300" data-testid="watch-save-error">
+                {isAr ? "تعذّر حفظ تقدّمك، سنعيد المحاولة تلقائيًا" : "Could not save your progress, retrying automatically"}
+              </p>
             )}
             {LEARNER_PROGRESS_ENABLED && !!progress && isMeasuredVideo(mediaClass) && (srvDone || pct !== null) && (
               <p className={`text-[11px] truncate ${srvDone ? "text-emerald-300" : "text-white/70"}`} data-testid="watch-status">
