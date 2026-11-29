@@ -5,41 +5,21 @@ import { Button } from "@/components/ui/button";
 import { buildLevel1 } from "@/lib/games/platformer/level1";
 import { createGame, step, answer, resume, summary, type Game, type Input } from "@/lib/games/platformer/engine";
 import { draw, newFx, consumeEvents, updateFx, updateCamera, VW, VH, type Fx } from "@/lib/games/platformer/render";
+import { createAudio, type SfxName } from "@/lib/games/platformer/audio";
 import { SAMPLE_DECK, LEARNING_GOAL, DEBRIEF } from "@/lib/games/sampleDeck";
 
 type Screen = "menu" | "play" | "paused" | "end";
-function makeSound() {
-  let ctx: AudioContext | null = null;
-  const tone = (f: number, d: number, type: OscillatorType = "square", v = 0.05, slide = 0, delay = 0) => {
-    try {
-      ctx ??= new (window.AudioContext || (window as any).webkitAudioContext)();
-      const o = ctx.createOscillator(), g = ctx.createGain(); const t0 = ctx.currentTime + delay;
-      o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.linearRampToValueAtTime(f + slide, t0 + d);
-      g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + d);
-    } catch { /* sound is optional */ }
-  };
-  return (name: string) => {
-    if (name === "jump") tone(330, 0.16, "square", 0.04, 280);
-    else if (name === "star") { tone(880, 0.08, "triangle", 0.06); tone(1320, 0.12, "triangle", 0.06, 0, 0.07); }
-    else if (name === "hurt") tone(220, 0.3, "sawtooth", 0.06, -150);
-    else if (name === "stomp") tone(180, 0.15, "square", 0.06, 200);
-    else if (name === "checkpoint") [523, 659, 784].forEach((f, i) => tone(f, 0.15, "triangle", 0.06, 0, i * 0.09));
-    else if (name === "right" || name === "gate_open") [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, "triangle", 0.06, 0, i * 0.1));
-    else if (name === "wrong") tone(160, 0.3, "sawtooth", 0.05, -60);
-    else if (name === "win") [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.25, "triangle", 0.07, 0, i * 0.12));
-    else if (name === "land") tone(120, 0.08, "sine", 0.05);
-  };
-}
-
 export default function PlatformerGame() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
   const canvasRef = useRef<HTMLCanvasElement>(null); const wrapRef = useRef<HTMLDivElement>(null);
   const gRef = useRef<Game>(createGame(buildLevel1(), SAMPLE_DECK, 1)); const fxRef = useRef<Fx>(newFx());
   const keys = useRef({ left: false, right: false, jump: false, jumpPressed: false }); const screenRef = useRef<Screen>("menu");
-  const sound = useRef(makeSound()); const muted = useRef(false);
+  const audio = useRef<ReturnType<typeof createAudio> | null>(null); if (!audio.current && typeof window !== "undefined") audio.current = createAudio(); const muted = useRef(false); const [vol, setVol] = useState(80);
+  const sfx = (n: string) => { if (!muted.current) audio.current?.play(n as SfxName); };
   const [screen, setScreen] = useState<Screen>("menu"); const [, tick] = useState(0); const [mute, setMute] = useState(false); const [fullscreen, setFs] = useState(false);
   const go = (s: Screen) => { screenRef.current = s; setScreen(s); };
   const start = useCallback(() => {
+    void audio.current?.unlock().then(() => audio.current?.startMusic());
     gRef.current = createGame(buildLevel1(), SAMPLE_DECK, Date.now() % 100000); fxRef.current = newFx(); updateCamera(gRef.current, fxRef.current, 0, true); keys.current = { left: false, right: false, jump: false, jumpPressed: false }; go("play");
   }, []);
 
@@ -55,10 +35,10 @@ export default function PlatformerGame() {
         while (acc >= 1 / 60) {
           const k = keys.current; const inp: Input = { left: k.left, right: k.right, jumpHeld: k.jump, jumpPressed: k.jumpPressed }; k.jumpPressed = false;
           step(g, inp, 1 / 60); updateFx(fx, 1 / 60); acc -= 1 / 60;
-          for (const e of consumeEvents(g, fx)) if (!muted.current) sound.current(e.type);
+          for (const e of consumeEvents(g, fx)) sfx(e.type === "gate_open" ? "gate" : e.type === "challenge" ? "checkpoint" : e.type);
         }
         updateCamera(g, fx, dt);
-        if (g.phase === "won") { go("end"); tick((n) => n + 1); }
+        if (g.phase === "won") { audio.current?.stopMusic(); go("end"); tick((n) => n + 1); }
         else if (g.phase === "challenge" && hudT === 0) hudT = 1;
       } else if (screenRef.current === "menu") { g.anim += dt; updateFx(fx, dt); }
       else updateFx(fx, dt);
@@ -73,14 +53,14 @@ export default function PlatformerGame() {
       else if (["ArrowRight", "KeyD"].includes(code)) { k.right = v; e.preventDefault(); }
       else if (["ArrowUp", "KeyW", "Space"].includes(code)) { if (v && !k.jump && screenRef.current === "play") k.jumpPressed = true; k.jump = v; if (screenRef.current !== "menu" || code !== "Space") e.preventDefault(); }
       else if (v && (code === "KeyP" || code === "Escape")) { if (screenRef.current === "play" && gRef.current.phase === "play") go("paused"); else if (screenRef.current === "paused") go("play"); }
-      else if (v && /^Digit[1-3]$/.test(code) && gRef.current.phase === "challenge") { answer(gRef.current, Number(code.slice(5)) - 1); if (!muted.current) sound.current(gRef.current.lastFeedback?.right ? "right" : "wrong"); tick((n) => n + 1); }
+      else if (v && /^Digit[1-3]$/.test(code) && gRef.current.phase === "challenge") { answer(gRef.current, Number(code.slice(5)) - 1); sfx(gRef.current.lastFeedback?.right ? "right" : "wrong"); tick((n) => n + 1); }
     };
     const kd = (e: KeyboardEvent) => down(e, true), ku = (e: KeyboardEvent) => down(e, false);
     window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   }, []);
 
-  const g = gRef.current; const s = summary(g); const challenge = g.phase === "challenge" ? g.gates[g.gateIndex].challenge : null;
+  const g = gRef.current; const s = summary(g); audio.current?.duck(screen === "paused" || g.phase === "challenge"); const challenge = g.phase === "challenge" ? g.gates[g.gateIndex].challenge : null;
   const touch = (name: "left" | "right" | "jump", v: boolean) => { const k = keys.current; if (name === "jump") { if (v && !k.jump) k.jumpPressed = true; k.jump = v; } else k[name] = v; };
   const tb = (name: "left" | "right" | "jump", Icon: typeof ArrowLeft, label: string, cls = "") => (
     <button type="button" aria-label={label} className={`touch-none select-none rounded-full border-2 border-white/60 bg-black/40 p-2.5 text-white sm:p-4 active:bg-white/30 ${cls}`}
@@ -94,14 +74,15 @@ export default function PlatformerGame() {
   const fmt = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
   return (
     <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
-      <div ref={wrapRef} className="relative mx-auto w-full max-w-[1100px] overflow-hidden rounded-2xl border-2 border-foreground/20 bg-[#0b2a4a] shadow-xl" style={{ aspectRatio: `${VW} / ${VH}` }}>
+      <div ref={wrapRef} data-audio={audio.current ? JSON.stringify(audio.current.status()) : ""} className="relative mx-auto w-full max-w-[1100px] overflow-hidden rounded-2xl border-2 border-foreground/20 bg-[#0b2a4a] shadow-xl" style={{ aspectRatio: `${VW} / ${VH}` }}>
         <canvas ref={canvasRef} className="block h-full w-full" role="img" aria-label={t("لعبة منصات: المستوى الأول", "Platform game: level 1")} />
         {screen !== "menu" && (
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5 text-white sm:gap-2 sm:p-3" dir="ltr">
             <div className="flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 sm:px-3 sm:py-1.5">{[0, 1, 2].map((i) => <Heart key={i} className={`size-4 sm:size-5 ${i < g.hearts ? "fill-rose-500 text-rose-500" : "text-white/40"}`} />)}</div>
             <div className="flex items-center gap-2 rounded-full bg-black/45 px-2 py-1 text-xs font-extrabold sm:gap-3 sm:px-3 sm:py-1.5 sm:text-sm"><span className="inline-flex items-center gap-1"><Star className="size-4 fill-yellow-300 text-yellow-300" /><bdi>{g.stars}/{g.level.starTotal}</bdi></span><span><bdi>{fmt(Math.floor(g.time))}</bdi></span><span className="hidden text-white/90 sm:inline">{t("بوابات", "Gates")} <bdi>{g.gates.filter((x) => x.open).length}/{g.gates.length}</bdi></span></div>
             <div className="pointer-events-auto flex gap-2">
-              <button type="button" aria-label={t("كتم الصوت", "Mute")} onClick={() => { muted.current = !muted.current; setMute(muted.current); }} className="rounded-full bg-black/45 p-1.5 text-white sm:p-2">{mute ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}</button>
+              <input type="range" min={0} max={100} value={vol} aria-label={t("مستوى الصوت", "Volume")} onChange={(e) => { const v = Number(e.target.value); setVol(v); audio.current?.setVolume(v / 100); if (v > 0 && muted.current) { muted.current = false; setMute(false); audio.current?.setMuted(false); } }} className="hidden h-1.5 w-20 accent-yellow-300 sm:block" />
+              <button type="button" aria-label={t("كتم الصوت", "Mute")} onClick={() => { muted.current = !muted.current; setMute(muted.current); audio.current?.setMuted(muted.current); }} className="rounded-full bg-black/45 p-1.5 text-white sm:p-2">{mute ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}</button>
               <button type="button" aria-label={t("إيقاف مؤقت", "Pause")} onClick={() => go(screen === "paused" ? "play" : "paused")} className="rounded-full bg-black/45 p-1.5 text-white sm:p-2">{screen === "paused" ? <Play className="size-5" /> : <Pause className="size-5" />}</button>
               <button type="button" aria-label={t("ملء الشاشة", "Full screen")} onClick={toggleFs} className="hidden rounded-full bg-black/45 px-3 py-1 text-xs font-bold text-white sm:block [@media(pointer:coarse)]:block">{fullscreen ? t("خروج", "Exit") : t("ملء الشاشة", "Full")}</button>
             </div>
@@ -132,7 +113,7 @@ export default function PlatformerGame() {
               <p className="mt-1 text-sm text-white/85">{t("اختر الأفضل. الإجابة الصحيحة تفتح البوابة، والخاطئة تخسّرك قلبًا.", "Pick the best answer. The right one opens the gate. A wrong one costs a heart.")}</p>
               <div className="mt-3 grid gap-2">
                 {challenge.choices.map((c, i) => { const used = g.chosen.includes(i); const rightDone = !!g.lastFeedback?.right; return (
-                  <button key={i} type="button" disabled={used || rightDone} onClick={() => { answer(gRef.current, i); if (!muted.current) sound.current(gRef.current.lastFeedback?.right ? "right" : "wrong"); tick((n) => n + 1); }}
+                  <button key={i} type="button" disabled={used || rightDone} onClick={() => { answer(gRef.current, i); sfx(gRef.current.lastFeedback?.right ? "right" : "wrong"); tick((n) => n + 1); }}
                     className={`rounded-xl border-2 px-4 py-3 text-start text-sm font-semibold transition ${used ? (c.points === 3 ? "border-emerald-300 bg-emerald-500/25" : "border-rose-300 bg-rose-500/20 opacity-80") : "border-white/30 bg-white/10 hover:border-yellow-300 hover:bg-white/20"}`}>
                     <span className="me-2 font-black text-yellow-300">{i + 1}</span>{ar ? c.ar : c.en}
                   </button>); })}

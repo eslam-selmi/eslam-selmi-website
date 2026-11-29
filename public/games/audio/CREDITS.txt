@@ -1,0 +1,3 @@
+Audio used in the training game prototype (all from OpenGameArt.org, license shown on each page: CC0).
+Sound effects: "8-Bit Sound Effect Pack (Vol. 001)" by Shades (@Shades), https://opengameart.org/content/8-bit-sound-effect-pack-vol-001 . Converted to mp3.
+Music: "Pixel Sprinter" (loop version) by Zane Little Music, https://opengameart.org/content/pixel-sprinter . Converted to mp3.
