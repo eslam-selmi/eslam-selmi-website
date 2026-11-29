@@ -18,5 +18,6 @@ describe("monthly report rows", () => {
     expect(g).toMatchObject({ summary: true, missingCause: [K[0].name], missingAction: [K[0].name] });
     n.summary = "x"; n.cause["sample-1"] = "c"; n.action["sample-1"] = "a"; expect(gaps(rows, n)).toMatchObject({ summary: false, missingCause: [], missingAction: [] });
   });
+  it("tracker data with only blank rows has no months, so the page must show its empty state", () => { expect(monthsOf([{ id: "a", name: "", unit: "", direction: "higher", baseline: "", target: "", entries: [{ month: "", value: "" }] }])).toEqual([]); });
   it("a wide amber band moves red to amber", () => { expect(reportRows(K, "2026-03", 30)[0].status).toBe("amber"); });
 });
