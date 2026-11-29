@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePersisted } from "./usePersisted";
 import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { PHASES, progress, starterTasks, type Phase, type Task } from "@/lib/too
 /** Tool 30. A first 90 days checklist in three phases. Starter tasks are editable. Progress lives only while the page is open: print or export it. */
 export default function First90() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [tasks, setTasks] = useState<Task[]>(() => starterTasks(lang === "ar" ? "ar" : "en")); const [busy, setBusy] = useState(false);
+  const [tasks, setTasks] = usePersisted<Task[]>("toolkit.t30.v1", () => starterTasks(lang === "ar" ? "ar" : "en"), (v): v is Task[] => Array.isArray(v) && v.length > 0 && v.every((x: any) => x && typeof x.id === "number" && typeof x.text === "string" && typeof x.done === "boolean" && ["d30", "d60", "d90"].includes(x.phase))); const [busy, setBusy] = useState(false);
   const p = progress(tasks); const nextId = () => Math.max(0, ...tasks.map((x) => x.id)) + 1;
   const set = (id: number, patch: Partial<Task>) => setTasks((x) => x.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   const add = (phase: Phase) => setTasks((x) => [...x, { id: nextId(), phase, text: "", done: false }]);
@@ -29,7 +30,7 @@ export default function First90() {
           <Button type="button" variant="outline" size="sm" className="mt-3 print:hidden" onClick={() => add(ph.id)}><Plus className="size-4" />{t("مهمة", "Task")}</Button>
         </section>))}</div>
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" size="sm" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => setTasks(starterTasks(ar ? "ar" : "en"))}>{t("إعادة القائمة الأولية", "Reset to the starter list")}</Button></div>
-      <p className="text-xs text-foreground/70 print:hidden">{t("القائمة الأولية كتبناها للأداة كأفكار للبدء، وليست من دراسة أو معيار. المنجز يبقى في هذه الصفحة فقط ولا يُحفظ، فاطبع أو صدّر.", "The starter list is a set of ideas we wrote for this tool, not from a study or a standard. Progress stays on this page only and is not saved, so print or export.")}</p>
+      <p className="text-xs text-foreground/70 print:hidden">{t("القائمة الأولية كتبناها للأداة كأفكار للبدء، وليست من دراسة أو معيار. يُحفظ المنجز على هذا الجهاز وفي هذا المتصفح فقط وليس في حساب، فاطبع أو صدّر لتحتفظ بنسخة.", "The starter list is a set of ideas we wrote for this tool, not from a study or a standard. Progress is kept on this device in this browser only, not in an account, so print or export to keep a copy.")}</p>
     </div>
   );
 }

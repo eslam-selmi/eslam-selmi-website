@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePersisted } from "./usePersisted";
 import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,10 +8,10 @@ import { ONE_SAMPLE, SECTIONS, actionStats, type Action } from "@/lib/toolkit/on
 
 const blank = (): Action => ({ text: "", owner: "", due: "", done: false });
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-/** Tool 29. A 1:1 agenda with a note box per section and an action log. Nothing is saved: print or export it. */
+/** Tool 29. A 1:1 agenda with a note box per section and an action log. Kept on this device only. */
 export default function OneOnOne() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [notes, setNotes] = useState<Record<string, string>>({}); const [acts, setActs] = useState<Action[]>([blank(), blank()]); const [sample, setSample] = useState(false); const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState(false); const [saved, setSaved] = usePersisted<{ notes: Record<string, string>; acts: Action[] }>("toolkit.t29.v1", () => ({ notes: {}, acts: [blank(), blank()] }), (v): v is { notes: Record<string, string>; acts: Action[] } => !!v && typeof v === "object" && Array.isArray((v as any).acts) && !!(v as any).notes && typeof (v as any).notes === "object" && (v as any).acts.every((a: any) => a && typeof a.text === "string" && typeof a.owner === "string" && typeof a.due === "string" && typeof a.done === "boolean"), sample); const notes = saved.notes; const acts = saved.acts; const setNotes = (n: Record<string, string> | ((p: Record<string, string>) => Record<string, string>)) => setSaved((p) => ({ ...p, notes: typeof n === "function" ? n(p.notes) : n })); const setActs = (a: Action[] | ((p: Action[]) => Action[])) => setSaved((p) => ({ ...p, acts: typeof a === "function" ? a(p.acts) : a })); const [busy, setBusy] = useState(false);
   const editA = (f: (x: Action[]) => Action[]) => { setSample(false); setActs(f); };
   const setA = (i: number, p: Partial<Action>) => editA((x) => x.map((a, j) => (j === i ? { ...a, ...p } : a)));
   const st = actionStats(acts, today()); const title = t("اجتماع ١:١", "1:1 meeting") + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
@@ -20,7 +21,7 @@ export default function OneOnOne() {
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
       <p className="text-sm text-foreground/80 print:hidden">{t("أجندة جاهزة لاجتماع المدير مع الموظف. اكتب ملاحظات كل قسم، ثم سجّل الإجراءات المتفق عليها.", "A ready agenda for a manager and employee meeting. Note each section, then log the actions you agree.")}</p>
-      <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setActs(ar ? ONE_SAMPLE.ar : ONE_SAMPLE.en); setNotes({}); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setNotes({}); setActs([blank(), blank()]); setSample(false); }}>{t("مسح", "Clear")}</Button></div>
+      <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setSample(true); setSaved({ notes: {}, acts: ar ? ONE_SAMPLE.ar : ONE_SAMPLE.en }); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setSample(false); setSaved({ notes: {}, acts: [blank(), blank()] }); }}>{t("مسح", "Clear")}</Button></div>
       <h2 className="text-xl font-extrabold">{title}</h2>
       <div className="grid gap-3 lg:grid-cols-2">{SECTIONS.map((s) => (
         <label key={s.id} className="block rounded-2xl border border-foreground/15 p-3 text-sm font-semibold" style={{ breakInside: "avoid" }}>{ar ? s.ar : s.en}<span className="block text-xs font-normal text-foreground/70">{ar ? s.pAr : s.pEn}</span>
@@ -39,7 +40,7 @@ export default function OneOnOne() {
           <span className="text-sm">{t("المجموع", "Total")} <bdi dir="ltr">{st.total}</bdi>، {t("تم", "done")} <bdi dir="ltr">{st.done}</bdi>، {t("مفتوح", "open")} <bdi dir="ltr">{st.open}</bdi>، {t("متأخر", "overdue")} <bdi dir="ltr">{st.overdue}</bdi></span>
           <Button type="button" size="sm" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
       </section>
-      <p className="text-xs text-foreground/70 print:hidden">{t("الأقسام والأسئلة قالب بدايةٍ كتبناه للأداة، وليس مأخوذًا من دراسة. عدّل ما يناسب فريقك. المتأخر يُحسب من تاريخ اليوم في جهازك. لا يُحفظ شيء، فاطبع أو صدّر. الأمثلة تجريبية.", "The sections and prompts are a starter template we wrote for this tool, not taken from a study. Change what fits your team. Overdue is counted from today's date on your device. Nothing is saved, so print or export. Examples are sample data.")}</p>
+      <p className="text-xs text-foreground/70 print:hidden">{t("الأقسام والأسئلة قالب بدايةٍ كتبناه للأداة، وليس مأخوذًا من دراسة. عدّل ما يناسب فريقك. المتأخر يُحسب من تاريخ اليوم في جهازك. تُحفظ المدخلات على هذا الجهاز وفي هذا المتصفح فقط وليست في حساب، فاطبع أو صدّر لتحتفظ بنسخة. الأمثلة تجريبية.", "The sections and prompts are a starter template we wrote for this tool, not taken from a study. Change what fits your team. Overdue is counted from today's date on your device. Entries are kept on this device in this browser only, not in an account, so print or export to keep a copy. Examples are sample data.")}</p>
     </div>
   );
 }

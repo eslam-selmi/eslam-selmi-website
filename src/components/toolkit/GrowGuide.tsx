@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePersisted } from "./usePersisted";
 import { FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -7,7 +8,7 @@ import { GROW_SAMPLE, GROW_SAMPLE_AR, STAGES, answeredCount, noteKey, type Notes
 /** Tool 28. GROW session guide: the questions for each stage with a notes box under each. Notes live only while the page is open. */
 export default function GrowGuide() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [notes, setNotes] = useState<Notes>({}); const [sample, setSample] = useState(false); const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState(false); const [notes, setNotes] = usePersisted<Notes>("toolkit.t28.v1", () => ({}), (v): v is Notes => !!v && typeof v === "object" && !Array.isArray(v) && Object.values(v as object).every((x) => typeof x === "string"), sample); const [busy, setBusy] = useState(false);
   const r = answeredCount(notes); const title = t("دليل جلسة GROW", "GROW session guide") + (sample ? t(" (ملاحظات تجريبية)", " (sample notes)") : "");
   const rows = () => STAGES.flatMap((s) => s.q.map((q, i) => [ar ? s.ar : s.en, ar ? q.ar : q.en, notes[noteKey(s.id, i)] ?? ""])).filter((x) => x[2].trim());
   const head = [t("المرحلة", "Stage"), t("السؤال", "Question"), t("الملاحظة", "Note")];
@@ -15,7 +16,7 @@ export default function GrowGuide() {
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
       <p className="text-sm text-foreground/80 print:hidden">{t("تمشي مع الشخص عبر أربع مراحل. اسأل، واستمع، واكتب ما يقوله تحت كل سؤال. لا حاجة لطرح كل الأسئلة.", "Walk the person through four stages. Ask, listen, and note what they say under each question. You do not need to ask every question.")}</p>
-      <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setNotes(ar ? GROW_SAMPLE_AR : GROW_SAMPLE); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setNotes({}); setSample(false); }}>{t("مسح", "Clear")}</Button></div>
+      <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setNotes(ar ? GROW_SAMPLE_AR : GROW_SAMPLE); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setSample(false); setNotes({}); }}>{t("مسح", "Clear")}</Button></div>
       <h2 className="hidden text-xl font-extrabold print:block">{title}</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         {STAGES.map((s) => (
@@ -28,7 +29,7 @@ export default function GrowGuide() {
           </section>))}
       </div>
       <div className="flex flex-wrap items-center gap-3 print:hidden" aria-live="polite"><span className="text-sm">{t("أسئلة عليها ملاحظات", "Questions with notes")}: <bdi dir="ltr">{r.answered} / {r.total}</bdi></span><Button type="button" size="sm" disabled={busy || r.answered === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
-      <p className="text-xs text-foreground/70">{t("الأسئلة مأخوذة من صفحة جامعة وارويك «GROW model example questions»، وهي مقتبسة من كتاب جون ويتمور «Coaching for Performance» (1992). الترجمة العربية منا ولم يراجعها مدرب. الملاحظات تبقى في هذه الصفحة فقط ولا تُحفظ، فاطبعها أو صدّرها. الأمثلة تجريبية.", "The questions come from the University of Warwick page \"GROW model example questions\", which is adapted from John Whitmore's Coaching for Performance (1992). The Arabic is our own translation and has not been reviewed by a coach. Notes stay on this page only and are not saved, so print or export them. Examples are sample data.")}</p>
+      <p className="text-xs text-foreground/70">{t("الأسئلة مأخوذة من صفحة جامعة وارويك «GROW model example questions»، وهي مقتبسة من كتاب جون ويتمور «Coaching for Performance» (1992). الترجمة العربية منا ولم يراجعها مدرب. الملاحظات تُحفظ على هذا الجهاز وفي هذا المتصفح فقط وليست في حساب، فاطبعها أو صدّرها لتحتفظ بنسخة. الأمثلة تجريبية.", "The questions come from the University of Warwick page \"GROW model example questions\", which is adapted from John Whitmore's Coaching for Performance (1992). The Arabic is our own translation and has not been reviewed by a coach. Notes are kept on this device in this browser only, not in an account, so print or export them to keep a copy. Examples are sample data.")}</p>
     </div>
   );
 }
