@@ -18,10 +18,10 @@ describe("tools config", () => {
     expect(settingOf(DEFAULT_TOOLKIT, "t7")).toEqual({ visible: true, access: "free" });
   });
   it("ignores unknown ids and bad values", () => {
-    const c = parseToolkit({ settings: { nope: { visible: false }, t7: { visible: false, access: "gold" } }, order: ["t9", "zzz", "t9"] });
+    const c = parseToolkit({ settings: { nope: { visible: false }, t7: { visible: false, access: "gold" } }, order: ["t16", "zzz", "t16"] });
     expect(Object.keys(c.settings)).toEqual(["t7"]);
     expect(c.settings["t7"]).toEqual({ visible: false, access: "free" });
-    expect(c.order).toEqual(["t9"]);
+    expect(c.order).toEqual(["t16"]);
   });
   it("puts saved order first then the rest", () => {
     const ids = orderedTools({ settings: {}, order: ["t3", "t1"] }).map((t) => t.id);
@@ -40,8 +40,8 @@ describe("tools states and prices", () => {
     for (const t of l) if (t.status !== "ready") expect(effectiveState(DEFAULT_TOOLKIT, t)).toBe("coming_soon");
   });
   it("a planned tool cannot be forced open", () => {
-    const c = parseToolkit({ settings: { t9: { state: "open" } } });
-    expect(effectiveState(c, TOOL_DEFS.find((t) => t.id === "t9")!)).toBe("coming_soon");
+    const c = parseToolkit({ settings: { t16: { state: "open" } } });
+    expect(effectiveState(c, TOOL_DEFS.find((t) => t.id === "t16")!)).toBe("coming_soon");
   });
   it("ready tool respects admin state, default open", () => {
     const t7 = TOOL_DEFS.find((t) => t.id === "t7")!;

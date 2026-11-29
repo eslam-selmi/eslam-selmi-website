@@ -20,7 +20,7 @@ export default function MaturityScale() {
   const set = (k: string, v: Ans) => { setSample(false); setA((x) => ({ ...x, [k]: x[k] === v ? "" : v })); };
   const A_LAB: Record<string, string> = { yes: t("نعم", "Yes"), partly: t("جزئيًا", "Partly"), no: t("لا", "No"), "": "-" };
   const pn = (id: string) => { const p = PHASES.find((x) => x.id === id)!; return ar ? p.ar : p.en; };
-  const title = t("مقياس نضج إدارة التدريب", "Training function maturity scale");
+  const title = t("مقياس نضج التطوير القائم على المهارات", "Skills-based talent development maturity scale");
   const head = [t("المرحلة", "Phase"), t("الإجراء", "Key action"), t("الإجابة", "Answer")];
   const rows = () => PHASES.flatMap((p) => p.actions.map((x, i) => [ar ? p.ar : p.en, ar ? x.ar : x.en, A_LAB[a[key(p.id, i)] ?? ""]]));
   const sum = res.phases.map((p) => `${pn(p.id)}: ${p.pct}%${p.met ? t(" (مكتملة)", " (all yes)") : ""}`);
