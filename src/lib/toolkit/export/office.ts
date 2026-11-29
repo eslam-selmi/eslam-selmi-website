@@ -23,6 +23,9 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     s.header.forEach((t, i) => { const c = h.getCell(i + 1); c.value = t; c.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${NAVY}` } }; c.alignment = { horizontal: s.rtl ? "right" : "left", vertical: "middle", wrapText: true }; });
     s.rows.forEach((r) => { const row = ws.addRow(r.map((v) => (typeof v === "object" ? { formula: v.formula } : v))); row.alignment = { vertical: "top", wrapText: true, horizontal: s.rtl ? "right" : "left" }; row.eachCell((c) => { c.font = { name: "Arial", size: 11 }; }); });
     ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 22; });
+    // Row height from the text length, so wrapped cells are never cut off or overlapped (formulas count as one line).
+    s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? Math.ceil(v.length / Math.max(6, (s.widths?.[i] ?? 22) * 1.05)) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
+    ws.pageSetup.printTitlesRow = "3:3";
   }
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
 }
