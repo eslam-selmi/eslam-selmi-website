@@ -101,7 +101,12 @@ function VerifyPage() {
                 {d!.trainee_name_ar && <p className="text-2xl sm:text-3xl font-extrabold leading-tight" dir="rtl">{d!.trainee_name_ar}</p>}
                 {d!.trainee_name_en && <p className="mt-1.5 text-lg sm:text-xl font-semibold text-white/85" dir="ltr">{d!.trainee_name_en}</p>}
 
-                <p className="mt-5 inline-flex items-center justify-center gap-2 text-lg sm:text-2xl font-bold text-[var(--gold)] text-balance"><Award className="w-5 h-5 shrink-0" /><bdi dir="auto">{d!.course_title}</bdi>{Number(d!.total_hours) > 0 && <span className="text-base sm:text-lg font-semibold text-white/70"> · <bdi dir="ltr">{d!.total_hours} h</bdi></span>}</p>
+                <div className="mt-5 flex flex-col items-center gap-1.5">
+                  <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xl sm:text-2xl font-extrabold leading-snug text-[var(--gold)] text-balance"><Award className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" /><bdi dir="auto">{d!.course_title}</bdi></p>
+                  {Number(d!.total_hours) > 0 && (
+                    <p className="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-white/60"><Clock className="w-3.5 h-3.5 shrink-0" /><bdi dir="rtl">{d!.total_hours} ساعة تدريبية</bdi><span className="text-white/25">·</span><bdi dir="ltr">{d!.total_hours} training hours</bdi></p>
+                  )}
+                </div>
 
                 <div className="mt-6 flex flex-col sm:flex-row items-center gap-1 sm:gap-4 text-sm text-[var(--gold)]">
                   <span className="inline-flex items-center gap-1.5" dir="rtl"><Calendar className="w-3.5 h-3.5" />تاريخ الإصدار: <bdi dir="rtl">{issued!.toLocaleDateString("ar-EG-u-nu-latn", { year: "numeric", month: "long", day: "numeric" })}</bdi></span>
