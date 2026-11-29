@@ -2,20 +2,23 @@ import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { parseNum } from "@/lib/toolkit/kpi";
-import { planSchedule } from "@/lib/toolkit/schedule";
+import { buildDays, fmtClock, planSchedule } from "@/lib/toolkit/schedule";
 
 /** Tool 25. Runs in the browser; nothing is saved or sent. Break length is typed by the user, no standard is applied. */
 export default function ProgramSchedule() {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
-  const [v, setV] = useState({ contentHours: "", hoursPerDay: "", sessionMinutes: "", breakMinutes: "" });
+  const [v, setV] = useState({ contentHours: "", hoursPerDay: "", sessionMinutes: "", breakMinutes: "", start: "09:00" });
   const n = (k: keyof typeof v) => parseNum(v[k]);
   const res = useMemo(() => {
     const [c, h, s, b] = [n("contentHours"), n("hoursPerDay"), n("sessionMinutes"), n("breakMinutes")];
     if (c === null || h === null || s === null) return null;
     return planSchedule({ contentHours: c, hoursPerDay: h, sessionMinutes: s, breakMinutes: b ?? 0 });
   }, [v]);
+  const input = useMemo(() => ({ contentHours: n("contentHours") ?? NaN, hoursPerDay: n("hoursPerDay") ?? NaN, sessionMinutes: n("sessionMinutes") ?? NaN, breakMinutes: n("breakMinutes") ?? 0 }), [v]);
+  const startMin = (() => { const m = /^(\d{1,2}):(\d{2})$/.exec(v.start); return m ? Number(m[1]) * 60 + Number(m[2]) : 540; })();
+  const days = useMemo(() => (res ? buildDays(input, startMin) : null), [res, input, startMin]);
   const F = ({ k, a, e, hint }: { k: keyof typeof v; a: string; e: string; hint?: string }) => (
     <label className="block space-y-1 text-sm font-semibold">{t(a, e)}<Input dir="ltr" inputMode="decimal" value={v[k]} onChange={(x) => setV((o) => ({ ...o, [k]: x.target.value }))} />{hint && <span className="block text-xs font-normal text-foreground/70">{hint}</span>}</label>
   );
@@ -23,10 +26,11 @@ export default function ProgramSchedule() {
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4">
         <F k="contentHours" a="ساعات المحتوى الكلية" e="Total content hours" />
-        <F k="hoursPerDay" a="ساعات التدريب في اليوم" e="Training hours per day" />
+        <F k="hoursPerDay" a="ساعات الجلسات في اليوم (بدون الاستراحات)" e="Session hours per day (breaks not included)" hint={t("الاستراحات تُضاف فوقها، فيطول اليوم عن هذا الرقم.", "Breaks are added on top, so the day runs longer than this number.")} />
+        <label className="block space-y-1 text-sm font-semibold">{t("وقت بداية اليوم", "Day start time")}<Input dir="ltr" type="time" value={v.start} onChange={(x) => setV((o) => ({ ...o, start: x.target.value }))} /></label>
         <F k="sessionMinutes" a="مدة الجلسة الواحدة (دقائق)" e="Length of one session (minutes)" />
         <F k="breakMinutes" a="مدة الاستراحة بين الجلسات (دقائق)" e="Break between sessions (minutes)" hint={t("اختياري. أنت تحددها.", "Optional. You decide it.")} />
-        <button type="button" className="text-sm font-bold underline" onClick={() => setV({ contentHours: "12", hoursPerDay: "6", sessionMinutes: "90", breakMinutes: "15" })}>{t("جرّب مثالًا", "Try an example")}</button>
+        <button type="button" className="text-sm font-bold underline" onClick={() => setV({ contentHours: "12", hoursPerDay: "6", sessionMinutes: "90", breakMinutes: "15", start: "09:00" })}>{t("جرّب مثالًا", "Try an example")}</button>
       </div>
       <div className="space-y-2 self-start rounded-2xl border border-foreground/15 p-5" aria-live="polite">
         <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
@@ -39,6 +43,16 @@ export default function ProgramSchedule() {
               <dt>{t("استراحات في اليوم (دقيقة)", "Break minutes per day")}</dt><dd className="font-bold" dir="ltr">{res.breakMinutesPerDay}</dd>
               <dt>{t("الساعات مع الاستراحات", "Hours with breaks")}</dt><dd className="font-bold" dir="ltr">{res.totalHoursWithBreaks}</dd>
             </dl>
+            {res.sessionLongerThanDay && <p className="text-sm text-amber-700 dark:text-amber-300">{t("الجلسة الواحدة أطول من ساعات اليوم. سأضع جلسة واحدة في اليوم.", "One session is longer than the day. The plan puts one session per day.")}</p>}
+            {res.lastSessionMinutes < input.sessionMinutes - 0.05 && <p className="text-xs">{t(`الجلسة الأخيرة أقصر: ${res.lastSessionMinutes} دقيقة.`, `The last session is shorter: ${res.lastSessionMinutes} minutes.`)}</p>}
+            {days && (
+              <div className="mt-2 space-y-2" aria-label={t("الجدول اليومي", "Day-by-day timetable")}>
+                {days.map((d, di) => (
+                  <div key={di} className="rounded-lg bg-foreground/5 p-2 text-sm"><div className="font-bold">{t(`اليوم ${di + 1}`, `Day ${di + 1}`)}</div>
+                    <ol className="mt-1 space-y-0.5" dir="ltr">{d.map((s) => <li key={s.n}>{t("جلسة", "Session")} {s.n}: {fmtClock(s.startMin)} - {fmtClock(s.endMin)}</li>)}</ol></div>
+                ))}
+              </div>
+            )}
             <p className="text-xs text-foreground/70">{t("الجلسات تملأ كل يوم حتى عدد ساعاته. الاستراحة تُحسب بين الجلسات في اليوم الواحد.", "Sessions fill each day up to the hours per day. Breaks count between sessions on the same day.")}</p>
           </>
         )}
