@@ -16,7 +16,7 @@ export const TEMPLATES: Tpl[] = [
     sample: { ar: [["جودة التنفيذ", "50", "90"], ["التسليم في الموعد", "30", "100"], ["المتابعة", "20", "60"]], en: [["Delivery quality", "50", "90"], ["On-time delivery", "30", "100"], ["Follow-up", "20", "60"]] } },
   { id: "attendance", ar: "كشف حضور", en: "Attendance sheet", dAr: "أسماء المتدربين والرقم الوظيفي وحضور كل يوم، ويحسب عدد المسجلين ونسبة الحضور.", dEn: "Trainee names, employee number and attendance per day. Counts trainees and the attendance rate.",
     cols: [{ ar: "الاسم", en: "Name" }, { ar: "الرقم الوظيفي", en: "Employee no." }, { ar: "اليوم 1 (1=حضر)", en: "Day 1 (1=present)", num: true }, { ar: "اليوم 2 (1=حضر)", en: "Day 2 (1=present)", num: true }],
-    sample: { ar: [["متدرب ١", "1001", "1", "1"], ["متدرب ٢", "1002", "1", "0"], ["متدرب ٣", "1003", "0", "1"]], en: [["Trainee 1", "1001", "1", "1"], ["Trainee 2", "1002", "1", "0"], ["Trainee 3", "1003", "0", "1"]] } },
+    sample: { ar: [["متدرب 1", "1001", "1", "1"], ["متدرب 2", "1002", "1", "0"], ["متدرب 3", "1003", "0", "1"]], en: [["Trainee 1", "1001", "1", "1"], ["Trainee 2", "1002", "1", "0"], ["Trainee 3", "1003", "0", "1"]] } },
   { id: "evaluation", ar: "تقييم المتدرب للدورة", en: "Course feedback form", dAr: "بنود يقيمها المتدرب من 1 إلى 5، ويحسب متوسط كل بند والمتوسط العام.", dEn: "Items rated 1 to 5. Computes the overall average.",
     cols: [{ ar: "البند", en: "Item" }, { ar: "التقييم (1 إلى 5)", en: "Rating (1 to 5)", num: true }, { ar: "ملاحظة", en: "Comment" }],
     sample: { ar: [["وضوح الأهداف", "5", ""], ["فائدة المحتوى", "4", "أمثلة أكثر"], ["أداء المدرب", "5", ""]], en: [["Clear objectives", "5", ""], ["Useful content", "4", "More examples"], ["Trainer delivery", "5", ""]] } },
