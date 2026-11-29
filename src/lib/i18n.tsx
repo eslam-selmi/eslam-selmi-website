@@ -168,6 +168,7 @@ const en: Dict = {
   nav_perf: "Pre-training performance",
   nav_exam: "Trainer license practice",
   nav_library: "Resources",
+  nav_tools: "Tools",
   nav_success_cases: "Success Cases",
   nav_trainings: "Trainings",
 
@@ -368,6 +369,7 @@ const ar: Dict = {
   nav_perf: "قياس الأداء قبل التدريب",
   nav_exam: "محاكي رخصة المدرب",
   nav_library: "المصادر",
+  nav_tools: "الأدوات",
   nav_success_cases: "حالات النجاح",
   nav_trainings: "التدريبات",
 

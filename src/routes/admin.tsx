@@ -36,6 +36,7 @@ import { SiteMediaPanel } from "@/components/admin/SiteMediaPanel";
 import { ServicesPanel } from "@/components/admin/panels/ServicesPanel";
 import { VideosPanel } from "@/components/admin/panels/VideosPanel";
 import { PillarsPanel } from "@/components/admin/panels/PillarsPanel";
+import { ToolkitPanel } from "@/components/admin/panels/ToolkitPanel";
 import { AdminTranslationReview } from "@/components/admin/AdminTranslationReview";
 import { Course, EnrollmentRow } from "@/components/admin/panels/types";
 import { buildAdminNav, AdminSidebar, AdminMobileNav, type AdminTabId } from "@/components/admin-next/AdminNav";
@@ -349,6 +350,8 @@ function AdminPage() {
           <VideosPanel />
         ) : tab === "pillars" ? (
           <PillarsPanel />
+        ) : tab === "toolkit" ? (
+          <ToolkitPanel />
         ) : tab === "graduate_tools" ? (
           <GraduateToolsPanel />
         ) : tab === "media" ? (

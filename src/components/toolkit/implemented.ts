@@ -1,0 +1,5 @@
+import { lazy, type ComponentType } from "react";
+/** Tool id -> component. A registry entry may only be "ready" if it appears here (checked by a test). */
+export const IMPLEMENTED: Record<string, ComponentType> = {
+  t7: lazy(() => import("./KpiDesigner")),
+};

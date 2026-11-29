@@ -158,9 +158,7 @@ export const NAV: { id: string; key: string; to?: string; search?: { t: string }
   { id: "trainings", key: "nav_trainings", to: "/trainings", flag: "nav.trainings" },
   { id: "success-cases", key: "nav_success_cases", to: "/success-cases", flag: "nav.success_cases" },
   { id: "library", key: "nav_library", to: "/library", flag: "nav.library" },
-  { id: "tna-tool", key: "nav_tna", to: "/tools", search: { t: "tna" }, flag: "nav.tna_tool" },
-  { id: "perf-tool", key: "nav_perf", to: "/tools", search: { t: "perf" }, flag: "nav.perf_tool" },
-  { id: "exam-tool", key: "nav_exam", to: "/tools", search: { t: "exam" }, flag: "nav.exam_tool" },
+  { id: "tools-hub", key: "nav_tools", to: "/toolkit" },
   { id: "book", key: "nav_book", action: "book", highlight: true },
 ];
 // Mobile menu mirrors the desktop top-bar exactly (same labels, same order).
@@ -170,9 +168,7 @@ export const NAV_FULL: { id: string; key: string; to?: string; search?: { t: str
   { id: "trainings", key: "nav_trainings", to: "/trainings", flag: "nav.trainings" },
   { id: "success-cases", key: "nav_success_cases", to: "/success-cases", flag: "nav.success_cases" },
   { id: "library", key: "nav_library", to: "/library", flag: "nav.library" },
-  { id: "tna-tool", key: "nav_tna", to: "/tools", search: { t: "tna" }, flag: "nav.tna_tool" },
-  { id: "perf-tool", key: "nav_perf", to: "/tools", search: { t: "perf" }, flag: "nav.perf_tool" },
-  { id: "exam-tool", key: "nav_exam", to: "/tools", search: { t: "exam" }, flag: "nav.exam_tool" },
+  { id: "tools-hub", key: "nav_tools", to: "/toolkit" },
   { id: "book", key: "nav_book", action: "book", highlight: true },
   { id: "empowerment", key: "nav_empowerment", to: "/graduates", flag: "nav.empowerment" },
 ];

@@ -1,0 +1,104 @@
+import { useMemo, useState } from "react";
+import { Copy, Printer, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/lib/i18n";
+import { EMPTY_KPI, FREQ_LABELS, achievement, formulaText, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
+
+const Seg = <T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) => (
+  <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+    {options.map(([v, text]) => (
+      <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
+        className={`rounded-full border px-3 py-1.5 text-[13px] font-bold transition ${value === v ? "border-accent bg-accent/15 text-foreground" : "border-foreground/15 text-foreground/70 hover:bg-foreground/5"}`}>{text}</button>
+    ))}
+  </div>
+);
+
+/** Tool 7. Everything runs in the browser; nothing is saved or sent. */
+export default function KpiDesigner() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const t = (a: string, e: string) => (ar ? a : e);
+  const [f, setF] = useState<KpiForm>(EMPTY_KPI);
+  const [shown, setShown] = useState(false);
+  const [measured, setMeasured] = useState("");
+  const set = <K extends keyof KpiForm>(k: K, v: KpiForm[K]) => setF((x) => ({ ...x, [k]: v }));
+  const issues = useMemo(() => validateKpi(f), [f]);
+  const blocked = hasErrors(issues);
+  const mv = parseNum(measured);
+  const ach = mv !== null ? achievement(f, mv) : null;
+  const text = kpiCardText(f, ar ? "ar" : "en");
+  const field = (k: keyof KpiForm) => issues.find((i) => i.field === k && shown);
+  const Err = ({ k }: { k: keyof KpiForm }) => { const i = field(k); return i ? <p className={`mt-1 text-xs ${i.level === "error" ? "text-destructive" : "text-amber-600"}`}>{ar ? i.ar : i.en}</p> : null; };
+  const L = ({ k, ar: a, en, children }: { k: keyof KpiForm; ar: string; en: string; children: React.ReactNode }) => (<label className="block text-sm font-semibold space-y-1">{t(a, en)}{children}<Err k={k} /></label>);
+  async function copy() {
+    setShown(true);
+    if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
+    try { await navigator.clipboard.writeText(text); toast.success(t("تم نسخ البطاقة", "Card copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
+  }
+  function print() {
+    setShown(true);
+    if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
+    window.print();
+  }
+  return (
+    <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
+      <div className="space-y-4 print:hidden">
+        <L k="goal" ar="هدف العمل الذي يخدمه المؤشر" en="Business goal this serves"><Input value={f.goal} onChange={(e) => set("goal", e.target.value)} placeholder={t("مثال: رفع تطبيق التدريب في العمل", "e.g. raise on-the-job use of training")} /></L>
+        <L k="name" ar="اسم المؤشر" en="Indicator name"><Input value={f.name} onChange={(e) => set("name", e.target.value)} /></L>
+        <L k="definition" ar="التعريف: ماذا يُقاس بالضبط، وما الذي لا يُحتسب؟" en="Definition: what exactly is measured, and what is not counted?"><Textarea rows={3} value={f.definition} onChange={(e) => set("definition", e.target.value)} /></L>
+        <div className="space-y-1.5 text-sm font-semibold">{t("طريقة الحساب", "Calculation")}
+          <Seg label={t("طريقة الحساب", "Calculation")} value={f.calc} onChange={(v) => set("calc", v)} options={[["ratio", t("نسبة", "Ratio")], ["count", t("عدد", "Count")], ["average", t("متوسط", "Average")], ["sum", t("مجموع", "Sum")]]} /></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <L k="numerator" ar={f.calc === "ratio" ? "البسط (ماذا نعدّ؟)" : "ما الذي يُحتسب؟"} en={f.calc === "ratio" ? "Numerator (what is counted)" : "What is counted"}><Input value={f.numerator} onChange={(e) => set("numerator", e.target.value)} /></L>
+          {f.calc === "ratio" && <L k="denominator" ar="المقام (من أي عدد؟)" en="Denominator (out of what)"><Input value={f.denominator} onChange={(e) => set("denominator", e.target.value)} /></L>}
+          <L k="unit" ar="الوحدة" en="Unit"><Input value={f.unit} onChange={(e) => set("unit", e.target.value)} /></L>
+        </div>
+        <div className="space-y-1.5 text-sm font-semibold">{t("الاتجاه الأفضل", "Better direction")}
+          <Seg label={t("الاتجاه", "Direction")} value={f.direction} onChange={(v) => set("direction", v)} options={[["higher", t("الأعلى أفضل", "Higher is better")], ["lower", t("الأقل أفضل", "Lower is better")]]} /></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <L k="baseline" ar="خط الأساس (اختياري)" en="Baseline (optional)"><Input inputMode="decimal" dir="ltr" value={f.baseline} onChange={(e) => set("baseline", e.target.value)} /></L>
+          <L k="target" ar="المستهدف" en="Target"><Input inputMode="decimal" dir="ltr" value={f.target} onChange={(e) => set("target", e.target.value)} /></L>
+        </div>
+        <div className="space-y-1.5 text-sm font-semibold">{t("الدورية", "Frequency")}
+          <Seg label={t("الدورية", "Frequency")} value={f.frequency} onChange={(v) => set("frequency", v)} options={(Object.keys(FREQ_LABELS) as KpiForm["frequency"][]).map((k) => [k, FREQ_LABELS[k][ar ? 0 : 1]])} /></div>
+        <div className="space-y-1.5 text-sm font-semibold">{t("النوع", "Type")}
+          <Seg label={t("النوع", "Type")} value={f.kind} onChange={(v) => set("kind", v)} options={[["lead", t("استباقي (يسبق النتيجة)", "Leading (before the result)")], ["lag", t("متأخر (نتيجة نهائية)", "Lagging (final result)")]]} /></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <L k="owner" ar="المسؤول" en="Owner"><Input value={f.owner} onChange={(e) => set("owner", e.target.value)} /></L>
+          <L k="source" ar="مصدر البيانات" en="Data source"><Input value={f.source} onChange={(e) => set("source", e.target.value)} /></L>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setShown(true)} variant="outline">{t("افحص المؤشر", "Check the indicator")}</Button>
+          <Button onClick={copy}><Copy className="size-4" />{t("نسخ البطاقة", "Copy card")}</Button>
+          <Button onClick={print} variant="outline"><Printer className="size-4" />{t("طباعة", "Print")}</Button>
+          <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
+        </div>
+      </div>
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-foreground/10 bg-card p-5">
+          <h3 className="font-extrabold mb-3">{t("بطاقة المؤشر", "KPI card")}</h3>
+          <pre className="whitespace-pre-wrap font-[inherit] text-sm leading-7" data-testid="kpi-card">{text}</pre>
+          {f.numerator.trim() && f.target.trim() && <p className="mt-3 text-xs text-foreground/60" dir="ltr">{formulaText(f, "en")}</p>}
+        </div>
+        {shown && (
+          <div className="rounded-2xl border border-foreground/10 p-4 text-sm space-y-1.5 print:hidden" aria-live="polite">
+            {issues.length === 0 ? <p className="flex items-center gap-2 font-bold text-emerald-600"><CircleCheck className="size-4" />{t("المؤشر مكتمل ولا توجد ملاحظات", "Complete, no issues")}</p>
+              : issues.map((i, n) => <p key={n} className="flex items-start gap-2"><AlertTriangle className={`size-4 mt-0.5 shrink-0 ${i.level === "error" ? "text-destructive" : "text-amber-600"}`} />{ar ? i.ar : i.en}</p>)}
+          </div>
+        )}
+        <div className="rounded-2xl border border-foreground/10 p-4 print:hidden">
+          <label className="block text-sm font-semibold">{t("جرّب قيمة مقيسة لترى نسبة التحقق", "Try a measured value to see achievement")}
+            <Input inputMode="decimal" dir="ltr" className="mt-1" value={measured} onChange={(e) => setMeasured(e.target.value)} /></label>
+          {measured.trim() && (mv === null ? <p className="mt-2 text-xs text-destructive">{t("اكتب رقمًا", "Enter a number")}</p>
+            : ach === null ? <p className="mt-2 text-xs text-foreground/60">{t("أدخل مستهدفًا صالحًا أولًا", "Enter a valid target first")}</p>
+            : <p className="mt-2 font-extrabold" data-testid="kpi-ach">{t("نسبة التحقق", "Achievement")}: <bdi>{ach}%</bdi></p>)}
+          <p className="mt-2 text-xs text-foreground/55">{t("قاعدة الحساب في هذه الأداة: مع خط الأساس تُقاس المسافة المقطوعة من الأساس إلى المستهدف. وبدونه: القيمة ÷ المستهدف (الأعلى أفضل) أو المستهدف ÷ القيمة (الأقل أفضل). هي اصطلاح للأداة وليست معيارًا رسميًا.", "Rule in this tool: with a baseline, achievement is the share of the distance from baseline to target. Without one: value ÷ target (higher is better) or target ÷ value (lower is better). A convention of this tool, not an official standard.")}</p>
+        </div>
+        <p className="text-xs text-foreground/55 print:hidden">{t("تعمل الأداة داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "This tool runs in your browser and does not save or send what you type.")}</p>
+      </div>
+    </div>
+  );
+}

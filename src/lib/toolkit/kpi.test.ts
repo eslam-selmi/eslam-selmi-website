@@ -1,0 +1,31 @@
+import { describe, it, expect } from "vitest";
+import { EMPTY_KPI, achievement, formulaText, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "./kpi";
+const ok: KpiForm = { ...EMPTY_KPI, goal: "رفع جودة التدريب", name: "نسبة تطبيق التدريب", definition: "نسبة المتدربين الذين طبقوا مهارة بعد ٩٠ يومًا", numerator: "المتدربون الذين طبقوا", denominator: "إجمالي المتدربين", baseline: "40", target: "70", owner: "مدير التدريب", source: "استبيان ٩٠ يومًا" };
+describe("kpi validation", () => {
+  it("accepts a complete form", () => { expect(validateKpi(ok)).toEqual([]); });
+  it("requires fields on an empty form", () => { const e = validateKpi(EMPTY_KPI); expect(hasErrors(e)).toBe(true); expect(e.map((x) => x.field)).toEqual(expect.arrayContaining(["goal", "name", "definition", "owner", "source", "numerator", "denominator", "target"])); });
+  it("rejects direction that contradicts target", () => {
+    expect(validateKpi({ ...ok, target: "30" }).some((i) => i.field === "target" && i.level === "error")).toBe(true);
+    expect(validateKpi({ ...ok, direction: "lower", target: "70", baseline: "40" }).some((i) => i.level === "error")).toBe(true);
+    expect(validateKpi({ ...ok, direction: "lower", baseline: "9", target: "4", unit: "يوم" })).toEqual([]);
+  });
+  it("rejects equal baseline and target, non numeric target, warns on percent out of range", () => {
+    expect(hasErrors(validateKpi({ ...ok, target: "40" }))).toBe(true);
+    expect(hasErrors(validateKpi({ ...ok, target: "abc" }))).toBe(true);
+    const w = validateKpi({ ...ok, target: "120" }); expect(w.some((i) => i.level === "warn")).toBe(true); expect(hasErrors(w)).toBe(false);
+  });
+  it("count needs only numerator", () => { expect(validateKpi({ ...ok, calc: "count", denominator: "", unit: "حالة" })).toEqual([]); });
+});
+describe("numbers and formulas", () => {
+  it("parses Arabic digits and decimals", () => { expect(parseNum("٧٥")).toBe(75); expect(parseNum("٣٫٥")).toBe(3.5); expect(parseNum("12.5")).toBe(12.5); expect(parseNum("1e3")).toBeNull(); expect(parseNum("")).toBeNull(); });
+  it("builds formula text", () => { expect(formulaText(ok, "en")).toBe("(المتدربون الذين طبقوا ÷ إجمالي المتدربين) × 100"); expect(formulaText({ ...ok, calc: "average", unit: "يوم" }, "en")).toContain("Average of"); });
+  it("computes achievement against baseline and target", () => {
+    expect(achievement(ok, 55)).toBe(50);
+    expect(achievement({ baseline: "9", target: "4", direction: "lower" }, 6.5)).toBe(50);
+    expect(achievement({ baseline: "", target: "80", direction: "higher" }, 60)).toBe(75);
+    expect(achievement({ baseline: "", target: "4", direction: "lower" }, 8)).toBe(50);
+    expect(achievement(ok, 30)).toBe(0);
+    expect(achievement({ baseline: "5", target: "5", direction: "higher" }, 5)).toBeNull();
+  });
+  it("renders card text in both languages", () => { expect(kpiCardText(ok, "ar")).toContain("بطاقة مؤشر أداء"); expect(kpiCardText(ok, "en")).toContain("Monthly"); });
+});
