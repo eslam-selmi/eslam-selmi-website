@@ -4,6 +4,7 @@ import { Nav, Footer } from "@/components/home";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { TOOL_DEFS } from "@/lib/toolkit/registry";
+import { HOWTO } from "@/lib/toolkit/howto";
 import { IMPLEMENTED } from "@/components/toolkit/implemented";
 import { TEMPLATES } from "@/lib/templates/library";
 
@@ -24,8 +25,15 @@ export function GuidePage() {
 
         <h2 className={H}>{t("أولًا: الأدوات", "1. Tools")}</h2>
         <p className="mt-2">{t(`تعمل الآن ${open.length} أدوات من ${TOOL_DEFS.length}. الباقي قيد البناء ولا يظهر كأداة تعمل.`, `${open.length} of ${TOOL_DEFS.length} tools work now. The rest are being built and are not shown as working.`)} {t("افتحها من ", "Open them from ")}<Link to="/toolkit" className="font-bold underline">{t("صفحة الأدوات", "the Tools page")}</Link>.</p>
-        <ol className="mt-3 list-decimal space-y-2 ps-6">
-          {open.map((d) => <li key={d.id}><span className="font-bold">{ar ? d.ar : d.en}</span>: {ar ? d.descAr : d.descEn}</li>)}
+        <ol className="mt-3 list-decimal space-y-4 ps-6">
+          {open.map((d) => { const h = HOWTO[d.id]; const f = h?.files ?? []; const outAr = [f.includes("xlsx") && "ملف Excel", f.includes("pptx") && "عرض PowerPoint", f.includes("print") && "PDF من نافذة الطباعة", f.includes("copy") && "نسخ النص"].filter(Boolean).join("، "); const outEn = [f.includes("xlsx") && "an Excel file", f.includes("pptx") && "a PowerPoint deck", f.includes("print") && "PDF from the print dialog", f.includes("copy") && "copy as text"].filter(Boolean).join(", ");
+            return (<li key={d.id}><span className="font-bold">{ar ? d.ar : d.en}</span>: {ar ? d.descAr : d.descEn}
+              <ul className="mt-1 list-disc space-y-0.5 ps-5 text-sm text-foreground/85">
+                <li><span className="font-semibold">{t("ما تكتبه", "What you enter")}:</span> {h ? (ar ? h.typeAr : h.typeEn) : t("انظر الحقول في صفحة الأداة.", "See the fields on the tool page.")}</li>
+                <li><span className="font-semibold">{t("ما تحصل عليه", "What you get")}:</span> {t("النتيجة على الشاشة", "The result on screen")}{(ar ? outAr : outEn) ? (ar ? "، ثم " + outAr + "." : ", then " + outEn + ".") : t(". هذه الأداة لا تصدّر ملفًا بعد.", ". This tool does not export a file yet.")}</li>
+                <li><span className="font-semibold">{t("ما يُحفظ", "What is saved")}:</span> {h?.saved ? t("على هذا الجهاز وفي هذا المتصفح فقط، وليس في حساب.", "On this device and browser only, not in an account.") : t("لا شيء. يختفي ما كتبته عند إغلاق الصفحة.", "Nothing. What you type is gone when you close the page.")}</li>
+                <li><span className="font-semibold">{t("المصدر", "Source")}:</span> {h?.sourceAr ? (ar ? h.sourceAr : h.sourceEn) : t("مذكور في ملاحظة أسفل الأداة. ما كتبناه نحن مُعلَّم بأنه منّا.", "Stated in the note under the tool. What we wrote ourselves is labeled as ours.")}</li>
+              </ul></li>); })}
         </ol>
         <p className="mt-3 text-sm">{t("الخطوات العامة: اختر الأداة، اكتب بياناتك أو اضغط «جرّب مثالًا»، واقرأ النتيجة. الأمثلة تجريبية وليست بياناتك.", "General steps: pick the tool, type your data or press the example button, read the result. Examples are sample data, not yours.")}</p>
 
