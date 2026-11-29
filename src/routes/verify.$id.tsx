@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { VerifiedSeal } from "@/components/certificates/VerifiedSeal";
 import { CheckCircle2, ShieldCheck, XCircle, Loader2, Award, Clock, Calendar, ArrowLeft } from "lucide-react";
 import brandLogoAsset from "@/assets/brand-logo.webp.asset.json";
 import { useSiteProfile } from "@/lib/site-profile";
@@ -77,21 +78,7 @@ function VerifyPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center text-center">
-                {/* glowing shield */}
-                <div className="relative w-28 h-28 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full bg-[rgba(45,212,200,0.30)] blur-2xl" />
-                  <div className="absolute inset-3 rounded-full bg-[rgba(212,175,55,0.18)] blur-xl" />
-                  <svg viewBox="0 0 64 72" className="relative w-20 h-[90px] drop-shadow-[0_0_18px_rgba(45,212,200,0.55)]" aria-hidden>
-                    <defs>
-                      <linearGradient id="vs" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stopColor="#5eead4" />
-                        <stop offset="1" stopColor="#d4af37" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M32 3 58 13v22c0 17-11 28-26 34C17 63 6 52 6 35V13L32 3Z" fill="rgba(7,15,36,0.85)" stroke="url(#vs)" strokeWidth="2.5" />
-                    <path d="m20 36 8 8 17-18" fill="none" stroke="url(#vs)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
+                <VerifiedSeal />
 
                 <h1 className="mt-5 text-[17px] sm:text-2xl font-extrabold text-emerald-200 text-balance">الشهادة موثّقة</h1>
                 <p className="mt-1 text-[13px] sm:text-base font-semibold text-white/75 text-balance" dir="ltr">This certificate is verified</p>
