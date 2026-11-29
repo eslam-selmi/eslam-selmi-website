@@ -10,5 +10,6 @@ export const IMPLEMENTED: Record<string, ComponentType> = {
   t25: lazy(() => import("./ProgramSchedule")),
   t31: lazy(() => import("./PriorityMatrix")),
   t12: lazy(() => import("./KpiTracker")),
+  t13: lazy(() => import("./MonthlyReport")),
   t14: lazy(() => import("./RoiCalculator")),
 };
