@@ -17,8 +17,10 @@ export default function PlatformerGame() {
   const audio = useRef<ReturnType<typeof createAudio> | null>(null); if (!audio.current && typeof window !== "undefined") audio.current = createAudio(); const muted = useRef(false); const [vol, setVol] = useState(80);
   const sfx = (n: string) => { if (!muted.current) audio.current?.play(n as SfxName); };
   const [screen, setScreen] = useState<Screen>("menu"); const [, tick] = useState(0); const [mute, setMute] = useState(false); const [fullscreen, setFs] = useState(false);
+  if (import.meta.env.DEV && typeof window !== "undefined") (window as any).__platformerTest = gRef; // dev only, removed from production builds
   const go = (s: Screen) => { screenRef.current = s; setScreen(s); };
   const start = useCallback(() => {
+    wrapRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
     void audio.current?.unlock().then(() => audio.current?.startMusic());
     gRef.current = createGame(buildLevel1(), SAMPLE_DECK, Date.now() % 100000); fxRef.current = newFx(); updateCamera(gRef.current, fxRef.current, 0, true); keys.current = { left: false, right: false, jump: false, jumpPressed: false }; go("play");
   }, []);
@@ -74,7 +76,7 @@ export default function PlatformerGame() {
   const fmt = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
   return (
     <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
-      <div ref={wrapRef} data-audio={audio.current ? JSON.stringify(audio.current.status()) : ""} className="relative mx-auto w-full max-w-[1100px] overflow-hidden rounded-2xl border-2 border-foreground/20 bg-[#0b2a4a] shadow-xl" style={{ aspectRatio: `${VW} / ${VH}` }}>
+      <div ref={wrapRef} data-audio={audio.current ? JSON.stringify(audio.current.status()) : ""} className="relative mx-auto w-full max-w-[1100px] scroll-mt-24 overflow-hidden rounded-2xl border-2 border-foreground/20 bg-[#0b2a4a] shadow-xl" style={{ aspectRatio: `${VW} / ${VH}` }}>
         <canvas ref={canvasRef} className="block h-full w-full" role="img" aria-label={t("لعبة منصات: المستوى الأول", "Platform game: level 1")} />
         {screen !== "menu" && (
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5 text-white sm:gap-2 sm:p-3" dir="ltr">

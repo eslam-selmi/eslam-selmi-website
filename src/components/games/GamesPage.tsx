@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Gamepad2, Printer } from "lucide-react";
 import { Nav, Footer, WhatsAppFloat, AskSelmiFloat, CalendlyDialog } from "@/components/home";
 import { useI18n } from "@/lib/i18n";
 import { Guide } from "./Guide";
+import { PlatformGuide } from "./PlatformGuide";
 const TeamRace = lazy(() => import("./TeamRace"));
 const PlatformerGame = lazy(() => import("./PlatformerGame"));
 const PrintCards = lazy(() => import("./PrintCards"));
@@ -26,7 +27,7 @@ export function GamesPage({ game }: { game?: "race" | "cards" | "play" }) {
             <Link to="/games" className="print:hidden inline-flex items-center gap-1.5 text-sm font-bold text-foreground/70 hover:text-foreground"><Back className="size-4" />{t("كل الألعاب", "All games")}</Link>
             <div><h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">{ar ? cur.ar : cur.en}</h1><p className="mt-2 max-w-2xl text-foreground/70">{ar ? cur.dAr : cur.dEn}</p></div>
             <Suspense fallback={<p className="text-sm text-foreground/60">{t("جارٍ التحميل…", "Loading…")}</p>}>{cur.id === "play" ? <PlatformerGame /> : cur.id === "race" ? <TeamRace /> : <PrintCards />}</Suspense>
-            {cur.id !== "play" && <Guide mode={cur.id} />}
+            {cur.id === "play" ? <PlatformGuide /> : <Guide mode={cur.id} />}
           </section>
         ) : (
           <section>
