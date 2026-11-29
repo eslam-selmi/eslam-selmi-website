@@ -116,6 +116,12 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
             <span className="text-sm text-foreground/75">{t("خطوات ومسؤول وتوقيت ونقطة تحقق، مع ذكر نماذج المكتبة المرتبطة. تصدير Excel وPowerPoint وPDF.", "Steps, owner, timing and checks, with related library forms named. Export to Excel, PowerPoint and PDF.")}</span>
           </Link>
         )}
+        {cat === "all" && !q.trim() && (
+          <Link to="/guide" className="mt-3 flex flex-col gap-1 rounded-2xl border border-foreground/15 bg-card p-4 transition hover:border-accent">
+            <span className="text-base font-extrabold">{t("دليل الاستخدام", "Usage guide")}</span>
+            <span className="text-sm text-foreground/75">{t("شرح الأدوات والقوالب والإجراءات والألعاب، ويُحفظ PDF.", "How to use the tools, templates, SOP builder and games. Save it as PDF.")}</span>
+          </Link>
+        )}
         {builtin.length > 0 && cat === "all" && !q.trim() && (
           <div className="mt-4 rounded-2xl border border-foreground/15 p-4">
             <p className="text-sm font-bold">{t("أدوات المنصة الحالية (تحتاج حسابًا وصلاحية)", "Existing platform tools (need an account and access)")}</p>

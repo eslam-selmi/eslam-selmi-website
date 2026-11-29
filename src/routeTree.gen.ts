@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as GraduatesRouteImport } from './routes/graduates'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PortalRouteImport } from './routes/portal'
@@ -57,6 +58,11 @@ const GamesRoute = GamesRouteImport.update({
 const GraduatesRoute = GraduatesRouteImport.update({
   id: '/graduates',
   path: '/graduates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LibraryRoute = LibraryRouteImport.update({
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/games': typeof GamesRoute
   '/graduates': typeof GraduatesRoute
+  '/guide': typeof GuideRoute
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/games': typeof GamesRoute
   '/graduates': typeof GraduatesRoute
+  '/guide': typeof GuideRoute
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/games': typeof GamesRoute
   '/graduates': typeof GraduatesRoute
+  '/guide': typeof GuideRoute
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/games'
     | '/graduates'
+    | '/guide'
     | '/library'
     | '/onboarding'
     | '/portal'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/games'
     | '/graduates'
+    | '/guide'
     | '/library'
     | '/onboarding'
     | '/portal'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/games'
     | '/graduates'
+    | '/guide'
     | '/library'
     | '/onboarding'
     | '/portal'
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   GamesRoute: typeof GamesRoute
   GraduatesRoute: typeof GraduatesRoute
+  GuideRoute: typeof GuideRoute
   LibraryRoute: typeof LibraryRoute
   OnboardingRoute: typeof OnboardingRoute
   PortalRoute: typeof PortalRoute
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/graduates'
       fullPath: '/graduates'
       preLoaderRoute: typeof GraduatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library': {
@@ -422,6 +442,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   GamesRoute: GamesRoute,
   GraduatesRoute: GraduatesRoute,
+  GuideRoute: GuideRoute,
   LibraryRoute: LibraryRoute,
   OnboardingRoute: OnboardingRoute,
   PortalRoute: PortalRoute,
