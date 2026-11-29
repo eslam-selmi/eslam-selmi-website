@@ -580,7 +580,7 @@ export function HomeLockPanel() {
             {t("عند التفعيل لا يرى الزوار ولا المتدربون الصفحة الرئيسية. المتدرب يُحوَّل إلى لوحته، والزائر يرى شاشة دخول أنيقة. الأدمن يرى الصفحة الرئيسية كالمعتاد. لا يمنع فتح لوحة المتدرب أو الأدمن.", "When on, visitors and trainees cannot see the homepage. A trainee is sent to their own portal and a visitor sees a clean sign-in screen. Admins see the homepage as usual. The trainee and admin areas stay open.")}
           </p>
         </div>
-        <button onClick={() => save(!enabled)} disabled={saving} className={`h-10 px-4 rounded-lg text-sm font-semibold flex items-center gap-2 disabled:opacity-50 ${enabled ? "bg-orange-500/20 text-orange-200 border border-orange-400/40" : "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"}`}>
+        <button onClick={() => save(!enabled)} disabled={saving} className={`h-10 px-4 rounded-lg text-sm font-semibold flex items-center gap-2 disabled:opacity-50 ${enabled ? "bg-orange-500/20 text-orange-900 border border-orange-400/40 dark:text-orange-200" : "bg-emerald-500/15 text-emerald-900 border border-emerald-400/30 dark:text-emerald-300"}`}>
           <Power className="w-4 h-4" />{enabled ? t("الرئيسية مقفولة، اضغط للفتح", "Locked, press to unlock") : t("الرئيسية مفتوحة، اضغط للقفل", "Open, press to lock")}
         </button>
       </div>
