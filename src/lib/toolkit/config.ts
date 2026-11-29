@@ -9,7 +9,11 @@ export const TOOLKIT_KEY = "site.tools_library";
  * there is no payment or entitlement system behind it. The page says so for paid tools.
  */
 export type ToolAccess = "free" | "paid";
-export type ToolSetting = { visible: boolean; access: ToolAccess };
+/** open = usable now; closed = not for sale / not offered to new users; coming_soon = announced only. */
+export type ToolState = "open" | "closed" | "coming_soon";
+export const TOOL_STATES: ToolState[] = ["open", "closed", "coming_soon"];
+/** price and currency are owner-entered text-free values; nothing is assumed. courseId is an optional link only (no behavior yet). */
+export type ToolSetting = { visible: boolean; access: ToolAccess; state?: ToolState; price?: number; currency?: string; courseId?: string };
 export type ToolkitConfig = { settings: Record<string, ToolSetting>; order: string[] };
 export const DEFAULT_SETTING: ToolSetting = { visible: true, access: "free" };
 export const DEFAULT_TOOLKIT: ToolkitConfig = { settings: {}, order: [] };
@@ -25,7 +29,12 @@ export function parseToolkit(value: unknown): ToolkitConfig {
     for (const [id, v] of Object.entries(rs as Record<string, unknown>)) {
       if (!known.has(id) || !v || typeof v !== "object") continue;
       const s = v as Record<string, unknown>;
-      settings[id] = { visible: s["visible"] !== false, access: s["access"] === "paid" ? "paid" : "free" };
+      const st: ToolSetting = { visible: s["visible"] !== false, access: s["access"] === "paid" ? "paid" : "free" };
+      if (TOOL_STATES.includes(s["state"] as ToolState)) st.state = s["state"] as ToolState;
+      if (typeof s["price"] === "number" && Number.isFinite(s["price"]) && s["price"] >= 0) st.price = s["price"];
+      if (typeof s["currency"] === "string" && s["currency"].trim()) st.currency = s["currency"].trim().slice(0, 8);
+      if (typeof s["courseId"] === "string" && s["courseId"].trim()) st.courseId = s["courseId"].trim().slice(0, 64);
+      settings[id] = st;
     }
   }
   const order = Array.isArray(raw["order"]) ? raw["order"].filter((x): x is string => typeof x === "string" && known.has(x)) : [];
@@ -40,6 +49,24 @@ export function orderedTools(cfg: ToolkitConfig): ToolDef[] {
   const first = cfg.order.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const seen = new Set(first.map((t) => t.id));
   return [...first, ...TOOL_DEFS.filter((t) => !seen.has(t.id))];
+}
+
+/** A tool that is not built can only be coming soon, whatever the admin chose. */
+export function effectiveState(cfg: ToolkitConfig, t: ToolDef): ToolState {
+  if (t.status !== "ready") return "coming_soon";
+  return settingOf(cfg, t.id).state ?? "open";
+}
+
+/** Price label for a card; never invents a price or currency. */
+export function priceLabel(s: ToolSetting): { kind: "free" | "priced" | "unpriced"; text?: string } {
+  if (s.access !== "paid") return { kind: "free" };
+  if (s.price === undefined) return { kind: "unpriced" };
+  return { kind: "priced", text: s.currency ? `${s.price} ${s.currency}` : String(s.price) };
+}
+
+/** All 42 cards for the hub: hidden ones removed, order kept. State comes from effectiveState. */
+export function hubTools(cfg: ToolkitConfig): ToolDef[] {
+  return orderedTools(cfg).filter((t) => settingOf(cfg, t.id).visible);
 }
 
 /** What visitors see: only tools that are really built ("ready") and not hidden by the admin. */
