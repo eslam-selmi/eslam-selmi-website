@@ -9,16 +9,16 @@ import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 
 const KEY = "toolkit.t4.v1";
-const blank = (): Profile => ({ role: "", comps: [blankComp(), blankComp()] });
+const blank = (): Profile => ({ role: "", levels: 5, comps: [blankComp(), blankComp()] });
 const SAMPLE: { ar: Profile; en: Profile } = {
-  ar: { role: "منسق تدريب (مثال)", comps: [
-    { name: "التخطيط والتنظيم", def: "ترتيب العمل والموارد والوقت لتحقيق هدف محدد.", req: "3", ind: ["ينجز مهامه وفق خطة مكتوبة ويحدد أولوياتها.", "يعدّل خطته عند تغير الظروف ويضع بدائل للمخاطر المتوقعة.", "يخطط لعمل فريق ويوزع المهام ويتابع تقدمه.", "يضع خطة سنوية لبرامج التدريب ويربطها بالموارد والأهداف العامة."] },
-    { name: "التواصل", def: "نقل المعلومات والاستماع بوضوح واحترام.", req: "2", ind: ["يرسل رسائل واضحة ويطلب المساعدة عند الحاجة.", "يعرض فكرته بوضوح أمام مجموعة صغيرة ويستمع للملاحظات.", "يدير اجتماعًا مع جهات متعددة ويصل إلى اتفاق.", "يمثل الإدارة أمام الجهات الخارجية ويدرّب غيره على التواصل."] }] },
-  en: { role: "Training coordinator (sample)", comps: [
-    { name: "Planning and organizing", def: "Arranging work, resources and time to reach a set goal.", req: "3", ind: ["Completes own tasks against a written plan and sets their priorities.", "Adjusts the plan when conditions change and prepares for expected risks.", "Plans work for a team, assigns tasks and follows progress.", "Sets the yearly plan for training programs and ties it to resources and wider goals."] },
-    { name: "Communication", def: "Passing on information and listening clearly and respectfully.", req: "2", ind: ["Sends clear messages and asks for help when needed.", "Presents an idea clearly to a small group and takes feedback.", "Runs a meeting with several parties and reaches agreement.", "Represents the department to outside bodies and coaches others in communication."] }] },
+  ar: { role: "منسق تدريب (مثال)", levels: 4, comps: [
+    { name: "التخطيط والتنظيم", def: "ترتيب العمل والموارد والوقت لتحقيق هدف محدد.", req: "3", ind: ["ينجز مهامه وفق خطة مكتوبة ويحدد أولوياتها.", "يعدّل خطته عند تغير الظروف ويضع بدائل للمخاطر المتوقعة.", "يخطط لعمل فريق ويوزع المهام ويتابع تقدمه.", "يضع خطة سنوية لبرامج التدريب ويربطها بالموارد والأهداف العامة.", ""] },
+    { name: "التواصل", def: "نقل المعلومات والاستماع بوضوح واحترام.", req: "2", ind: ["يرسل رسائل واضحة ويطلب المساعدة عند الحاجة.", "يعرض فكرته بوضوح أمام مجموعة صغيرة ويستمع للملاحظات.", "يدير اجتماعًا مع جهات متعددة ويصل إلى اتفاق.", "يمثل الإدارة أمام الجهات الخارجية ويدرّب غيره على التواصل.", ""] }] },
+  en: { role: "Training coordinator (sample)", levels: 4, comps: [
+    { name: "Planning and organizing", def: "Arranging work, resources and time to reach a set goal.", req: "3", ind: ["Completes own tasks against a written plan and sets their priorities.", "Adjusts the plan when conditions change and prepares for expected risks.", "Plans work for a team, assigns tasks and follows progress.", "Sets the yearly plan for training programs and ties it to resources and wider goals.", ""] },
+    { name: "Communication", def: "Passing on information and listening clearly and respectfully.", req: "2", ind: ["Sends clear messages and asks for help when needed.", "Presents an idea clearly to a small group and takes feedback.", "Runs a meeting with several parties and reaches agreement.", "Represents the department to outside bodies and coaches others in communication.", ""] }] },
 };
-const valid = (v: unknown): v is Profile => !!v && typeof v === "object" && typeof (v as Profile).role === "string" && Array.isArray((v as Profile).comps) && (v as Profile).comps.every((c) => c && typeof c.name === "string" && typeof c.def === "string" && typeof c.req === "string" && Array.isArray(c.ind) && c.ind.length === 4 && c.ind.every((x) => typeof x === "string"));
+const valid = (v: unknown): v is Profile => !!v && typeof v === "object" && typeof (v as Profile).role === "string" && ((v as Profile).levels === 4 || (v as Profile).levels === 5) && Array.isArray((v as Profile).comps) && (v as Profile).comps.every((c) => c && typeof c.name === "string" && typeof c.def === "string" && typeof c.req === "string" && Array.isArray(c.ind) && c.ind.length === 5 && c.ind.every((x) => typeof x === "string"));
 
 /** Tool 4. Device-only persistence. Four levels and their generic meaning follow the GIZ manual; the indicators are the user's own text. */
 export default function RoleProfile() {
@@ -27,8 +27,8 @@ export default function RoleProfile() {
   const [p, setP, clear] = usePersisted<Profile>(KEY, blank, valid, sample);
   const [busy, setBusy] = useState(false);
   const res = useMemo(() => check(p), [p]);
-  const LV = [t("أساسي", "Basic"), t("متوسط", "Intermediate"), t("متقدم", "Advanced"), t("خبير", "Expert")];
-  const HINT = [t("يحتاج مساعدة غالبًا ويفهم المصطلحات الأساسية", "Usually needs help; knows the basic terms"), t("ينجز باستقلال ويحتاج خبيرًا أحيانًا", "Works on their own; occasionally needs an expert"), t("ينجز دون مساعدة ويدرّب غيره", "Works without help and coaches others"), t("مرجع في المجال ويرشد غيره", "A recognised expert who guides others")];
+  const LVALL = [t("أساسي", "Basic"), t("متوسط", "Intermediate"), t("متقدم", "Advanced"), t("خبير", "Expert"), t("ريادي (من وضعنا)", "Leading (ours)")]; const LV = LVALL.slice(0, p.levels); const NL = p.levels;
+  const HINT = [t("يحتاج مساعدة غالبًا ويفهم المصطلحات الأساسية", "Usually needs help; knows the basic terms"), t("ينجز باستقلال ويحتاج خبيرًا أحيانًا", "Works on their own; occasionally needs an expert"), t("ينجز دون مساعدة ويدرّب غيره", "Works without help and coaches others"), t("مرجع في المجال ويرشد غيره", "A recognised expert who guides others"), t("يضع المعايير للمنشأة ويقود تطوير غيره من الخبراء", "Sets the standard for the organization and develops other experts")];
   const edit = (f: (x: Profile) => Profile) => { setSample(false); setP(f); };
   const setC = (i: number, patch: Partial<Profile["comps"][0]>) => edit((x) => ({ ...x, comps: x.comps.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
   const setInd = (i: number, k: number, v: string) => edit((x) => ({ ...x, comps: x.comps.map((c, j) => (j === i ? { ...c, ind: c.ind.map((y, m) => (m === k ? v : y)) as typeof c.ind } : c)) }));
@@ -47,15 +47,16 @@ export default function RoleProfile() {
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-5 print:hidden">
-        <p className="max-w-3xl text-sm text-foreground/80">{t("اكتب اسم الوظيفة، ثم كل كفاءة بتعريفها، واكتب سلوكًا يمكن ملاحظته لكل مستوى من المستويات الأربعة، واختر المستوى المطلوب للوظيفة.", "Enter the role, then each competency with its definition. Write an observable behavior for each of the four levels and pick the level the role needs.")}</p>
+        <p className="max-w-3xl text-sm text-foreground/80">{t("اكتب اسم الوظيفة، ثم كل كفاءة بتعريفها، واكتب سلوكًا يمكن ملاحظته لكل مستوى، واختر المستوى المطلوب للوظيفة.", "Enter the role, then each competency with its definition. Write an observable behavior for each level and pick the level the role needs.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
-        <label className="block max-w-md text-sm font-semibold">{t("الوظيفة", "Role")}<Input value={p.role} onChange={(e) => edit((x) => ({ ...x, role: e.target.value }))} /></label>
+        <div className="flex flex-wrap items-end gap-4"><label className="block max-w-md flex-1 text-sm font-semibold">{t("الوظيفة", "Role")}<Input value={p.role} onChange={(e) => edit((x) => ({ ...x, role: e.target.value }))} /></label>
+          <label className="text-sm font-semibold">{t("عدد المستويات", "Number of levels")}<select className="mt-1 block h-10 rounded-md border border-input bg-background px-3 text-sm" value={p.levels} onChange={(e) => edit((x) => ({ ...x, levels: e.target.value === "4" ? 4 : 5 }))}><option value="5">5</option><option value="4">4</option></select></label></div>
         {p.comps.map((c, i) => (
           <section key={i} className="space-y-3 rounded-2xl border border-foreground/15 p-4">
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_120px_auto]">
               <label className="text-xs font-semibold">{t("الكفاءة", "Competency")}<Input value={c.name} onChange={(e) => setC(i, { name: e.target.value })} /></label>
               <label className="text-xs font-semibold">{t("تعريفها", "Definition")}<Input value={c.def} onChange={(e) => setC(i, { def: e.target.value })} /></label>
-              <label className="text-xs font-semibold">{t("المطلوب (1 إلى 4)", "Required (1 to 4)")}<Input dir="ltr" inputMode="numeric" maxLength={1} value={c.req} onChange={(e) => setC(i, { req: e.target.value })} /></label>
+              <label className="text-xs font-semibold">{t(`المطلوب (1 إلى ${NL})`, `Required (1 to ${NL})`)}<Input dir="ltr" inputMode="numeric" maxLength={1} value={c.req} onChange={(e) => setC(i, { req: e.target.value })} /></label>
               <Button type="button" variant="ghost" size="icon" className="self-end" aria-label={t("حذف الكفاءة", "Remove competency")} onClick={() => edit((x) => ({ ...x, comps: x.comps.length > 1 ? x.comps.filter((_, j) => j !== i) : x.comps }))}><Trash2 className="size-4" /></Button>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
@@ -76,7 +77,7 @@ export default function RoleProfile() {
             <p className="text-sm font-bold">{done ? t("كل الكفاءات مكتملة.", "Every competency is complete.") : t(`مكتملة: ${res.complete} من ${res.used}`, `Complete: ${res.complete} of ${res.used}`)}</p>
             <ul className="space-y-1 text-sm">{res.rows.map((r) => (<li key={r.name}>{r.name}: {r.missingLevels.length === 0 && r.duplicateLevels.length === 0 && r.reqOk ? t("مكتملة", "complete") : [r.missingLevels.length ? t(`ينقصها سلوك للمستوى ${r.missingLevels.join("، ")}`, `missing behavior for level ${r.missingLevels.join(", ")}`) : "", r.duplicateLevels.length ? t(`النص نفسه مكرر في المستويات ${r.duplicateLevels.join("، ")}`, `same text repeated in levels ${r.duplicateLevels.join(", ")}`) : "", r.reqOk ? "" : t("لم يُحدد المستوى المطلوب", "required level not set")].filter(Boolean).join(t("؛ ", "; "))}</li>))}</ul>
           </>)}
-          <p className="text-xs text-foreground/70">{t("المستويات الأربعة (أساسي، متوسط، متقدم، خبير) ومعناها العام من دليل GIZ لمصفوفة الكفاءات، وصياغة التلميحات إعادة صياغة منّا. فحص الاكتمال وعدم التكرار طريقتنا. السلوكيات من كتابتك.", "The four levels (basic, intermediate, advanced, expert) and their general meaning come from the GIZ competency matrix manual; the hint wording is our own paraphrase. The completeness and repetition check is our method. The behaviors are what you write.")}</p>
+          <p className="text-xs text-foreground/70">{t("المستويات الأربعة الأولى (أساسي، متوسط، متقدم، خبير) ومعناها العام من دليل GIZ لمصفوفة الكفاءات. المستوى الخامس «ريادي» إضافة منّا لا يرد في الدليل، ويمكنك اختيار أربعة مستويات فقط. صياغة التلميحات إعادة صياغة منّا. فحص الاكتمال وعدم التكرار طريقتنا. السلوكيات من كتابتك.", "The first four levels (basic, intermediate, advanced, expert) and their general meaning come from the GIZ competency matrix manual. The fifth level, Leading, is our addition and is not in the manual; you can choose four levels only. The hint wording is our own paraphrase. The completeness and repetition check is our method. The behaviors are what you write.")}</p>
         </div>
       </div>
       <PrintSheet title={title} head={[t("الكفاءة", "Competency"), t("المطلوب", "Required"), ...LV]} rows={used.map((c) => [c.name, c.req || "-", ...c.ind])} sample={sample} extra={used.filter((c) => c.def.trim()).map((c) => `${c.name}: ${c.def}`)} />
