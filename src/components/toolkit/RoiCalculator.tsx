@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { Copy, RotateCcw, AlertTriangle } from "lucide-react";
+import { Copy, RotateCcw, AlertTriangle, FileSpreadsheet, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
+import { parseNum } from "@/lib/toolkit/kpi";
 import { COST_KEYS, EMPTY_ROI, computeRoi, type CostKey, type RoiForm } from "@/lib/toolkit/roi";
 
 const COST_LABELS: Record<CostKey, [string, string]> = {
@@ -41,6 +42,31 @@ export default function RoiCalculator() {
     `${t("العائد على الاستثمار (ROI)", "ROI")}: ${r.roiPct === null ? "-" : fmt(r.roiPct, lang) + "%"}`,
   ].join("\n");
   const setCost = (k: CostKey, v: string) => setF((x) => ({ ...x, costs: { ...x.costs, [k]: v } }));
+  const [busy, setBusy] = useState(false);
+  async function xlsx() {
+    if (!hasValues) return toast.error(t("أدخل التكاليف والعائد أولًا", "Enter costs and benefits first"));
+    setBusy(true);
+    try {
+      const { buildWorkbook } = await import("@/lib/toolkit/export/office");
+      const num = (v: string): number | string => { const n = v.trim() ? parseNum(v) : null; return n === null ? "" : n; };
+      const sample = JSON.stringify(f) === JSON.stringify(EXAMPLE);
+      const cu = cur.trim();
+      const rows = [
+        ...COST_KEYS.map((k) => [COST_LABELS[k][ar ? 0 : 1], num(f.costs[k]), t("تكلفة (أدخلتها أنت)", "Cost (your input)")]),
+        [t("إجمالي التكلفة", "Total cost"), { formula: "SUM(B4:B10)" }, t("مجموع التكاليف أعلاه", "Sum of the costs above")],
+        [t("عدد المتدربين", "Number of trainees"), num(f.participants), t("من إدخالك", "Your input")],
+        [t("تكلفة المتدرب الواحد", "Cost per trainee"), { formula: 'IF(N(B12)>0,B11/B12,"")' }, t("التكلفة ÷ المتدربين", "Total cost / trainees")],
+        [t("القيمة المالية للتحسن", "Monetary value of the improvement"), num(f.benefits), t("تقديرك بعد التدريب", "Your estimate after training")],
+        [t("نسبة العزل %", "Isolation %"), f.isolation.trim() ? num(f.isolation) : 100, t("الجزء الذي يعود للبرنامج وحده (تقديرك)", "Share caused by the program alone (your estimate)")],
+        [t("العائد المنسوب للبرنامج", "Benefits attributed to the program"), { formula: "B14*B15/100" }, t("القيمة × العزل", "Value x isolation")],
+        [t("صافي العائد", "Net benefits"), { formula: "B16-B11" }, t("العائد - التكلفة", "Benefits - costs")],
+        [t("نسبة العائد إلى التكلفة (BCR)", "Benefit-cost ratio (BCR)"), { formula: 'IF(B11>0,B16/B11,"")' }, t("العائد ÷ التكلفة", "Benefits / costs")],
+        [t("العائد على الاستثمار ROI %", "ROI %"), { formula: 'IF(B11>0,(B16-B11)/B11*100,"")' }, t("(العائد - التكلفة) ÷ التكلفة × 100", "(benefits - costs) / costs x 100")],
+      ];
+      const buf = await buildWorkbook({ company: "" }, [{ name: "ROI", rtl: ar, title: t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI") + (sample ? t(" (مثال معهد ROI)", " (ROI Institute example)") : "") + (cu ? ` - ${cu}` : ""), header: [t("البند", "Item"), cu ? `${t("القيمة", "Value")} (${cu})` : t("القيمة", "Value"), t("ملاحظة", "Note")], rows, widths: [38, 18, 46] }]);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "training-roi.xlsx"; a.click();
+    } finally { setBusy(false); }
+  }
   async function copy() {
     if (!hasValues) return toast.error(t("أدخل التكاليف والعائد أولًا", "Enter costs and benefits first"));
     try { await navigator.clipboard.writeText(text); toast.success(t("تم النسخ", "Copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
@@ -68,6 +94,8 @@ export default function RoiCalculator() {
           <span className="block text-xs font-normal text-foreground/60">{t("استبعد أثر عوامل أخرى (سوق، أدوات، إدارة) حتى لا تُحتسب القيمة مرتين. هذه تقدير منك، والأداة لا تعرفه.", "Remove the effect of other factors (market, tools, management) to avoid overstating. This is your estimate; the tool cannot know it.")}</span><Err k="isolation" /></label>
         <div className="flex flex-wrap gap-2">
           <Button onClick={copy}><Copy className="size-4" />{t("نسخ النتيجة", "Copy result")}</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
+          <Button type="button" variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
           <Button variant="outline" onClick={() => { setF(EXAMPLE); setCur(""); }}>{t("جرّب مثال معهد ROI", "Load the ROI Institute example")}</Button>
           <Button variant="ghost" onClick={() => { setF(EMPTY_ROI); setCur(""); }}><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>

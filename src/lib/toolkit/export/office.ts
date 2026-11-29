@@ -23,7 +23,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     ws.mergeCells(2, 1, 2, cols);
     ws.getCell(2, 1).value = s.title;
     ws.getCell(2, 1).font = { name: "Arial", size: 12, color: { argb: "FF555555" } };
-    ws.getCell(2, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left" };
+    ws.getCell(2, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}) };
     ws.getRow(2).height = 22;
     for (let i = 1; i <= cols; i++) ws.getCell(2, i).border = { bottom: { style: "medium", color: { argb: "FF14B8A6" } } };
     const h = ws.getRow(3); h.height = 26;
@@ -35,6 +35,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 22; });
     // Row height from the text length, so wrapped cells are never cut off or overlapped (formulas count as one line).
     s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? Math.ceil(v.length / Math.max(6, (s.widths?.[i] ?? 22) * 1.05)) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
+    s.rows.forEach((r, ri) => r.forEach((v, i) => { const c = ws.getRow(4 + ri).getCell(i + 1); if (typeof v === "object") c.numFmt = "#,##0.00"; else if (typeof v === "number") c.numFmt = Number.isInteger(v) ? "#,##0" : "#,##0.00"; }));
     ws.pageSetup.printTitlesRow = "3:3";
     ws.headerFooter.oddFooter = `&C&9&P / &N`;
   }
@@ -70,7 +71,7 @@ export async function buildDeck(brand: Brand, rtl: boolean, slides: SlideSpec[])
     s.addText(mark(sl.title), { x: 0.4, y: 0.1, w: 7.6, h: 0.7, fontSize: 22, bold: true, color: "FFFFFF", align, fontFace: font, rtlMode: rtl, fit: "shrink" });
     if (brand.logoDataUrl) s.addImage({ data: brand.logoDataUrl, x: rtl ? 0.3 : 8.6, y: 0.15, w: 1.1, h: 0.6, sizing: { type: "contain", w: 1.1, h: 0.6 } });
     let y = 1.1;
-    if (sl.bullets?.length) { const bh = sl.table ? Math.min(0.4 * sl.bullets.length + 0.1, 1.2) : 3.6; s.addText(sl.bullets.map((b) => ({ text: mark(b), options: { bullet: true, breakLine: true } })), { x: 0.5, y, w: 9, h: bh, fontSize: sl.table ? 13 : 18, color: "222222", align, fontFace: font, rtlMode: rtl, valign: "top" }); y += bh + 0.1; }
+    if (sl.bullets?.length) { const bh = sl.table ? Math.min(0.4 * sl.bullets.length + 0.1, 1.2) : 3.6; s.addText(sl.bullets.map((b) => ({ text: b, options: { bullet: true, breakLine: true, rtlMode: rtl, align } })), { x: 0.5, y, w: 9, h: bh, fontSize: sl.table ? 13 : 18, color: "222222", align, fontFace: font, rtlMode: rtl, valign: "top" }); y += bh + 0.1; }
     if (sl.table) {
       const ord = <T,>(a: T[]) => (rtl ? [...a].reverse() : a); // pptxgenjs lays tables out left to right, so reverse the columns for Arabic
       const head = ord(sl.table.header).map((t) => ({ text: mark(t), options: { bold: true, color: "FFFFFF", fill: { color: NAVY }, align, valign: "middle" as const } }));
