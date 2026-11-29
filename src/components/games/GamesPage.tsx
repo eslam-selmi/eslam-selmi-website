@@ -5,12 +5,14 @@ import { Nav, Footer, WhatsAppFloat, AskSelmiFloat, CalendlyDialog } from "@/com
 import { useI18n } from "@/lib/i18n";
 import { Guide } from "./Guide";
 const TeamRace = lazy(() => import("./TeamRace"));
+const PlatformerGame = lazy(() => import("./PlatformerGame"));
 const PrintCards = lazy(() => import("./PrintCards"));
 
-export function GamesPage({ game }: { game?: "race" | "cards" }) {
+export function GamesPage({ game }: { game?: "race" | "cards" | "play" }) {
   const { lang, dir } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
   const Back = ar ? ArrowRight : ArrowLeft;
   const items = [
+    { id: "play" as const, icon: Gamepad2, ar: "المتدرب في أول يوم", en: "First Day on the Floor", dAr: "لعبة مراحل: تجري وتقفز وتجمع النجوم، وكل بوابة تفتح بإجابة صحيحة عن موقف عمل. مرحلة واحدة نموذج أول.", dEn: "A level-based game: run, jump, collect stars, and open each gate with the right answer to a work situation. One first-prototype level.", tag: ar ? "للعب الفردي" : "Single player" },
     { id: "race" as const, icon: Gamepad2, ar: "سباق الفرق", en: "Team Race", dAr: "لعبة على الشاشة: فريقان وشخصيات تتحرك على لوحة، ومواقف عمل ونقاط ودور لكل لاعب.", dEn: "On-screen game: two teams, characters moving on a board, work situations, points and a turn for every player.", tag: t("تفاعلية", "Interactive") },
     { id: "cards" as const, icon: Printer, ar: "كروت الفرق المطبوعة", en: "Printable team cards", dAr: "كروت مواقف تُطبع وتُقص وتُلعب في القاعة، مع صفحة إجابات للمدرب ودليل.", dEn: "Situation cards to print, cut and play in the room, with a facilitator answer page and guide.", tag: t("للطباعة", "Printable") },
   ];
@@ -23,14 +25,14 @@ export function GamesPage({ game }: { game?: "race" | "cards" }) {
           <section className="space-y-6">
             <Link to="/games" className="print:hidden inline-flex items-center gap-1.5 text-sm font-bold text-foreground/70 hover:text-foreground"><Back className="size-4" />{t("كل الألعاب", "All games")}</Link>
             <div><h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">{ar ? cur.ar : cur.en}</h1><p className="mt-2 max-w-2xl text-foreground/70">{ar ? cur.dAr : cur.dEn}</p></div>
-            <Suspense fallback={<p className="text-sm text-foreground/60">{t("جارٍ التحميل…", "Loading…")}</p>}>{cur.id === "race" ? <TeamRace /> : <PrintCards />}</Suspense>
-            <Guide mode={cur.id} />
+            <Suspense fallback={<p className="text-sm text-foreground/60">{t("جارٍ التحميل…", "Loading…")}</p>}>{cur.id === "play" ? <PlatformerGame /> : cur.id === "race" ? <TeamRace /> : <PrintCards />}</Suspense>
+            {cur.id !== "play" && <Guide mode={cur.id} />}
           </section>
         ) : (
           <section>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">{t("ألعاب تدريبية", "Training games")}</h1>
             <p className="mt-3 max-w-2xl text-foreground/75">{t("ألعاب جاهزة للمدرب، لكل لعبة دليل: هدف التعلم، والتجهيز، والقواعد، وإدارة الجولة، وأسئلة النقاش. هذه نماذج أولى بمواقف تجريبية.", "Ready games for trainers. Every game has a guide: learning goal, setup, rules, running a round and debrief questions. These are first prototypes with sample situations.")}</p>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((x) => (
                 <Link key={x.id} to="/games" search={{ g: x.id }} className="group flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-card p-6 transition hover:border-accent">
                   <div className="flex items-center justify-between"><x.icon className="size-7 text-accent-ink" /><span className="rounded-full border border-foreground/20 px-2.5 py-0.5 text-xs font-bold">{x.tag}</span></div>
