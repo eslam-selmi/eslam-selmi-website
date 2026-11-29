@@ -78,8 +78,8 @@ alter table public.tool_coupon_redemptions enable row level security;
 revoke all on public.tool_coupon_redemptions from anon, authenticated, public;
 create policy "redemptions admin read" on public.tool_coupon_redemptions for select to authenticated using (public.has_role(auth.uid(),'admin'));
 
--- 5. Access rule. Order of meaning: account must be active; tool must be 'open' (closed and coming_soon always deny);
--- then free tools are open to any active account; paid tools need a grant row or an approved enrollment in the linked course.
+-- 5. Access rule (POLICY CHOICE, owner must confirm): account must be active. 'coming_soon' denies everyone. 'closed' means not for sale and not open to new free users,
+-- but people who already hold a grant or an approved linked-course enrollment keep access; only admin_revoke_tool removes access. 'open': free tools are open to any active account; paid tools need a grant or an approved linked-course enrollment.
 -- Keeps the existing page-lock check. The 3 existing tools with no catalog row behave exactly as today (grant row required).
 create or replace function public.has_tool_access(_tool text) returns boolean
 language sql stable security definer set search_path to 'public' as $$
@@ -89,8 +89,8 @@ language sql stable security definer set search_path to 'public' as $$
     and case
       when not exists (select 1 from public.tool_catalog c where c.tool = _tool) then
         exists (select 1 from public.tool_access a where a.user_id = auth.uid() and a.tool = _tool)
-      else exists (select 1 from public.tool_catalog c where c.tool = _tool and c.state = 'open' and (
-          c.access = 'free'
+      else exists (select 1 from public.tool_catalog c where c.tool = _tool and c.state in ('open','closed') and (
+          (c.access = 'free' and c.state = 'open')
           or exists (select 1 from public.tool_access a where a.user_id = auth.uid() and a.tool = _tool)
           or (c.course_id is not null and exists (select 1 from public.enrollments e where e.user_id = auth.uid() and e.course_id = c.course_id and e.status = 'approved' and not e.blocked))
         ))
