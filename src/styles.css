@@ -1768,3 +1768,9 @@ html[dir="rtl"] .prog-panel .prog-index .prog-tab[data-active="true"] { backgrou
 @keyframes vseal-lit { 0%,7.27% { stroke-dashoffset: 647.6; opacity: 1; animation-timing-function: cubic-bezier(.65,0,.35,1) } 43.6% { stroke-dashoffset: 0; opacity: 1 } 100% { stroke-dashoffset: 0; opacity: 1 } }
 @keyframes vseal-check { 0%,45.4% { stroke-dashoffset: 104; opacity: 0 } 45.5% { stroke-dashoffset: 104; opacity: 1; animation-timing-function: cubic-bezier(.45,0,.2,1) } 60% { stroke-dashoffset: 0; opacity: 1 } 100% { stroke-dashoffset: 0; opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .vseal-sweep, .vseal-lit { animation: none; opacity: 0; } .vseal-check { animation: none; stroke-dashoffset: 0; opacity: 1; } }
+
+/* Printing guides, templates and SOPs: plain white page, no site background layers. */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; }
+  body::before, body::after { display: none !important; }
+}

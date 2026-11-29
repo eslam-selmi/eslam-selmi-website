@@ -20,7 +20,7 @@ export function GuidePage() {
           <h1 className="text-3xl sm:text-4xl font-extrabold">{t("دليل الاستخدام", "Usage guide")}</h1>
           <Button type="button" size="sm" className="print:hidden" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        <p className="mt-2 text-foreground/80">{t("كيف تستخدم الأدوات والقوالب وبناء الإجراءات والألعاب. كل ما تكتبه يبقى في متصفحك ولا يُرسل لأي مكان، إلا إذا ذكرت الأداة غير ذلك. اضغط زر PDF ثم اختر «حفظ كـ PDF» لتحميل هذا الدليل.", "How to use the tools, templates, SOP builder and games. What you type stays in your browser and is not sent anywhere unless a tool says so. Press the PDF button and choose Save as PDF to download this guide.")}</p>
+        <p className="mt-2 text-foreground/80">{t("كيف تستخدم الأدوات والقوالب وبناء الإجراءات والألعاب، ومتى تستخدم كل واحدة. هذه مسودة أولى وتكبر مع كل أداة جديدة. اضغط زر PDF ثم اختر «حفظ كـ PDF» لتحميل الدليل.", "How to use the tools, templates, SOP builder and games, and when to use each. This is a first draft and grows with every new tool. Press the PDF button and choose Save as PDF to download the guide.")}</p>
 
         <h2 className={H}>{t("أولًا: الأدوات", "1. Tools")}</h2>
         <p className="mt-2">{t(`تعمل الآن ${open.length} أدوات من ${TOOL_DEFS.length}. الباقي قيد البناء ولا يظهر كأداة تعمل.`, `${open.length} of ${TOOL_DEFS.length} tools work now. The rest are being built and are not shown as working.`)} {t("افتحها من ", "Open them from ")}<Link to="/toolkit" className="font-bold underline">{t("صفحة الأدوات", "the Tools page")}</Link>.</p>
@@ -44,6 +44,25 @@ export function GuidePage() {
 
         <h2 className={H}>{t("رابعًا: الألعاب", "4. Games")}</h2>
         <p className="mt-2">{t("في ", "On ")}<Link to="/games" className="font-bold underline">{t("صفحة الألعاب", "the Games page")}</Link>{t(" ثلاث مواد: لعبة المتدرب في أول يوم (فردية، مرحلة واحدة نموذج أول)، وسباق الفرق على الشاشة بأسماء الفرق والأدوار، وكروت الفرق المطبوعة. لكل واحدة دليل للمدرب في أسفل صفحتها. المواقف المستخدمة تجريبية ولا يمكن تعديلها من الشاشة بعد.", " has three items: First Day on the Floor (single player, one first-prototype level), Team Race on screen with team names and turns, and printable team cards. Each has a facilitator guide at the bottom of its page. The situations are samples and cannot be edited on screen yet.")}</p>
+
+        <h2 className={H}>{t("متى تستخدم ماذا", "When to use what")}</h2>
+        <ul className="mt-2 list-disc space-y-1 ps-6">
+          <li>{t("عندك مشكلة أداء ولا تعرف السبب: ابدأ بأداة «هل المشكلة مشكلة تدريب؟».", "You have a performance problem and do not know the cause: start with the training problem check.")}</li>
+          <li>{t("تريد تقييم موظف بأهداف وأوزان: قالب بطاقة تقييم الأداء أو أداة الدرجة الموزونة.", "You want to rate someone on weighted goals: the performance scorecard template or the weighted score tool.")}</li>
+          <li>{t("عندك دورة وتريد جدولها وساعاتها: قالب خطة التدريب، ثم كشف الحضور وتقييم المتدرب في أيام التنفيذ.", "You run a course and need its schedule and hours: the training plan template, then the attendance sheet and feedback form on delivery days.")}</li>
+          <li>{t("تريد أن يعمل كل مدرب بنفس الطريقة مع المنضمين الجدد: ابنِ إجراء SOP.", "You want every trainer to handle new joiners the same way: build an SOP.")}</li>
+          <li>{t("تريد نشاطًا في القاعة: سباق الفرق أو الكروت. للتجربة الفردية: لعبة أول يوم.", "You want a room activity: Team Race or the cards. For solo practice: First Day on the Floor.")}</li>
+        </ul>
+        <h2 className={H}>{t("مثال محلول: بطاقة تقييم", "Worked example: scorecard")}</h2>
+        <p className="mt-2">{t("هدف «جودة التنفيذ» وزنه 50 وتحقق 90، و«التسليم في الموعد» وزنه 30 وتحقق 100، و«المتابعة» وزنه 20 وتحقق 60. الدرجة = (50×90 + 30×100 + 20×60) ÷ 100 = ", "Goal 'Delivery quality' weight 50 achieved 90, 'On-time delivery' weight 30 achieved 100, 'Follow-up' weight 20 achieved 60. Score = (50x90 + 30x100 + 20x60) / 100 = ")}<bdi dir="ltr" className="font-bold">87</bdi>. {t("هذا ما يظهر في Excel كمعادلة حيّة. الأرقام مثال وليست بياناتك.", "This is what Excel shows as a live formula. The numbers are an example, not your data.")}</p>
+        <h2 className={H}>{t("مثال محلول: إجراء SOP", "Worked example: SOP")}</h2>
+        <p className="mt-2">{t("«استقبال متدرب جديد» بأربع خطوات: تأكيد الموعد قبل يوم (منسق التدريب)، تسجيل الحضور (المدرب)، شرح الدور والخطة (المدرب)، جمع تقييم الدورة (المدرب). كل خطوة لها نقطة تحقق، مثل «كل الأسماء مسجلة». زر «املأ بمثال تجريبي» يعرضه كاملًا.", "'Welcoming a new trainee' in four steps: confirm the time a day before (training coordinator), record attendance (trainer), explain the role and plan (trainer), collect the course feedback (trainer). Each step has a check, such as 'all names recorded'. The sample button shows it in full.")}</p>
+        <h2 className={H}>{t("ماذا يُحفظ وأين", "What is saved and where")}</h2>
+        <ul className="mt-2 list-disc space-y-1 ps-6">
+          <li>{t("القوالب وبناء الإجراء: النص الذي تكتبه لا تُرسله هذه الصفحات إلى أي مكان، وتُبنى الملفات داخل متصفحك. اسم الشركة والشعار يُحفظان في هذا المتصفح فقط (تخزين المتصفح) ويمكنك مسحهما بمسح بيانات الموقع.", "Templates and the SOP builder: these pages do not send what you type anywhere, and the files are built inside your browser. The company name and logo are saved in this browser only (browser storage) and you can clear them by clearing site data.")}</li>
+          <li>{t("الأدوات: كل أداة تذكر في صفحتها إن كانت تحفظ أو ترسل شيئًا. اقرأ ذلك قبل إدخال بيانات حساسة.", "Tools: each tool page says whether it saves or sends anything. Read that before entering sensitive data.")}</li>
+          <li>{t("الألعاب: تعمل في المتصفح، والصوت لا يبدأ إلا بعد ضغط «ابدأ».", "Games: they run in the browser, and sound starts only after you press Start.")}</li>
+        </ul>
 
         <h2 className={H}>{t("حدود حالية", "Current limits")}</h2>
         <ul className="mt-2 list-disc space-y-1 ps-6">
