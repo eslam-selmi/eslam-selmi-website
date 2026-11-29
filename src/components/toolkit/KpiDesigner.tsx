@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
-import { EMPTY_KPI, FREQ_LABELS, achievement, formulaText, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
+import { EMPTY_KPI, FREQ_LABELS, achievement, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
 
 const Seg = <T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) => (
   <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
@@ -30,6 +30,7 @@ export default function KpiDesigner() {
   const mv = parseNum(measured);
   const ach = mv !== null ? achievement(f, mv) : null;
   const text = kpiCardText(f, ar ? "ar" : "en");
+  const untouched = JSON.stringify(f) === JSON.stringify(EMPTY_KPI);
   const field = (k: keyof KpiForm) => issues.find((i) => i.field === k && shown);
   const Err = ({ k }: { k: keyof KpiForm }) => { const i = field(k); return i ? <p className={`mt-1 text-xs ${i.level === "error" ? "text-destructive" : "text-amber-600"}`}>{ar ? i.ar : i.en}</p> : null; };
   const L = ({ k, ar: a, en, children }: { k: keyof KpiForm; ar: string; en: string; children: React.ReactNode }) => (<label className="block text-sm font-semibold space-y-1">{t(a, en)}{children}<Err k={k} /></label>);
@@ -79,9 +80,10 @@ export default function KpiDesigner() {
       </div>
       <div className="space-y-4">
         <div className="rounded-2xl border border-foreground/10 bg-card p-5">
-          <h3 className="font-extrabold mb-3">{t("بطاقة المؤشر", "KPI card")}</h3>
-          <pre className="whitespace-pre-wrap font-[inherit] text-sm leading-7" data-testid="kpi-card">{text}</pre>
-          {f.numerator.trim() && f.target.trim() && <p className="mt-3 text-xs text-foreground/60" dir="ltr">{formulaText(f, "en")}</p>}
+          <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-extrabold">{t("بطاقة المؤشر", "KPI card")}</h3>
+            {untouched ? null : <span data-testid="kpi-status" className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${blocked ? "bg-amber-500/15 text-amber-600" : "bg-emerald-500/15 text-emerald-600"}`}>{blocked ? t("مسودة غير مكتملة", "Incomplete draft") : t("جاهزة", "Ready")}</span>}</div>
+          {untouched ? <p className="text-sm text-foreground/60" data-testid="kpi-empty">{t("املأ الحقول وستظهر البطاقة هنا.", "Fill in the fields and the card appears here.")}</p>
+            : <pre className="whitespace-pre-wrap font-[inherit] text-sm leading-7" data-testid="kpi-card">{text}</pre>}
         </div>
         {shown && (
           <div className="rounded-2xl border border-foreground/10 p-4 text-sm space-y-1.5 print:hidden" aria-live="polite">
@@ -93,7 +95,7 @@ export default function KpiDesigner() {
           <label className="block text-sm font-semibold">{t("جرّب قيمة مقيسة لترى نسبة التحقق", "Try a measured value to see achievement")}
             <Input inputMode="decimal" dir="ltr" className="mt-1" value={measured} onChange={(e) => setMeasured(e.target.value)} /></label>
           {measured.trim() && (mv === null ? <p className="mt-2 text-xs text-destructive">{t("اكتب رقمًا", "Enter a number")}</p>
-            : ach === null ? <p className="mt-2 text-xs text-foreground/60">{t("أدخل مستهدفًا صالحًا أولًا", "Enter a valid target first")}</p>
+            : ach === null ? <p className="mt-2 text-xs text-foreground/60" data-testid="kpi-ach-none">{t("لا يمكن حساب نسبة التحقق: تأكد أن المستهدف رقم صحيح، وأنه في الجهة الأفضل من خط الأساس، وأنه (بدون خط أساس) أكبر من صفر، وأن القيمة أكبر من صفر في حالة «الأقل أفضل».", "Achievement cannot be computed: the target must be a number on the better side of the baseline, above zero when there is no baseline, and the value above zero for lower-is-better without a baseline.")}</p>
             : <p className="mt-2 font-extrabold" data-testid="kpi-ach">{t("نسبة التحقق", "Achievement")}: <bdi>{ach}%</bdi></p>)}
           <p className="mt-2 text-xs text-foreground/55">{t("قاعدة الحساب في هذه الأداة: مع خط الأساس تُقاس المسافة المقطوعة من الأساس إلى المستهدف. وبدونه: القيمة ÷ المستهدف (الأعلى أفضل) أو المستهدف ÷ القيمة (الأقل أفضل). هي اصطلاح للأداة وليست معيارًا رسميًا.", "Rule in this tool: with a baseline, achievement is the share of the distance from baseline to target. Without one: value ÷ target (higher is better) or target ÷ value (lower is better). A convention of this tool, not an official standard.")}</p>
         </div>

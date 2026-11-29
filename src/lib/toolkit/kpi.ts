@@ -54,20 +54,25 @@ export function validateKpi(f: KpiForm): Issue[] {
 export const hasErrors = (issues: Issue[]) => issues.some((i) => i.level === "error");
 
 /**
- * Achievement % for a measured value. Convention used by this tool (stated on the page, not an external standard):
- * with a baseline, progress is the share of the distance from baseline to target covered, clamped to 0..100+;
- * without a baseline, higher-is-better = value/target and lower-is-better = target/value.
+ * Achievement % for a measured value. This is a convention of the tool (the page says so), not an official standard:
+ * - With a baseline: share of the distance from baseline to target that the value covers. Needs the target on the
+ *   better side of the baseline (higher: target > baseline; lower: target < baseline), else no result.
+ *   Moving the wrong way gives 0 (never negative); beating the target gives more than 100.
+ * - Without a baseline: higher is better = value / target (target must be > 0); lower is better = target / value
+ *   (target and value must be > 0, because a ratio with zero or negative terms is meaningless).
+ * Returns null whenever the result would be undefined or misleading.
  */
 export function achievement(f: Pick<KpiForm, "baseline" | "target" | "direction">, value: number): number | null {
   const t = parseNum(f.target), b = parseNum(f.baseline);
-  if (t === null) return null;
-  if (b !== null) {
-    if (b === t) return null;
+  if (t === null || !Number.isFinite(value)) return null;
+  if (f.baseline.trim()) {
+    if (b === null) return null;
+    if (f.direction === "higher" ? !(t > b) : !(t < b)) return null;
     const pct = ((value - b) / (t - b)) * 100;
     return Math.max(0, Math.round(pct * 10) / 10);
   }
-  if (f.direction === "higher") return t === 0 ? null : Math.max(0, Math.round((value / t) * 1000) / 10);
-  return value <= 0 ? null : Math.max(0, Math.round((t / value) * 1000) / 10);
+  if (f.direction === "higher") return t > 0 ? Math.max(0, Math.round((value / t) * 1000) / 10) : null;
+  return t > 0 && value > 0 ? Math.round((t / value) * 1000) / 10 : null;
 }
 
 export function formulaText(f: KpiForm, lang: "ar" | "en"): string {
@@ -78,18 +83,21 @@ export function formulaText(f: KpiForm, lang: "ar" | "en"): string {
 }
 
 const FREQ = { weekly: ["أسبوعيًا", "Weekly"], monthly: ["شهريًا", "Monthly"], quarterly: ["ربع سنوي", "Quarterly"], yearly: ["سنويًا", "Yearly"] } as const;
+/** Card text with only the fields that are filled. The formula line appears only when its parts are complete. */
 export function kpiCardText(f: KpiForm, lang: "ar" | "en"): string {
   const ar = lang === "ar", i = ar ? 0 : 1;
   const L = ar
-    ? ["بطاقة مؤشر أداء", "الهدف", "المؤشر", "التعريف", "المعادلة", "الوحدة", "الاتجاه", "خط الأساس", "المستهدف", "الدورية", "المسؤول", "مصدر البيانات", "النوع"]
-    : ["KPI card", "Goal", "Indicator", "Definition", "Formula", "Unit", "Direction", "Baseline", "Target", "Frequency", "Owner", "Data source", "Type"];
+    ? { title: "بطاقة مؤشر أداء", goal: "الهدف", name: "المؤشر", def: "التعريف", formula: "المعادلة", unit: "الوحدة", dir: "الاتجاه", base: "خط الأساس", target: "المستهدف", freq: "الدورية", owner: "المسؤول", source: "مصدر البيانات", kind: "النوع" }
+    : { title: "KPI card", goal: "Goal", name: "Indicator", def: "Definition", formula: "Formula", unit: "Unit", dir: "Direction", base: "Baseline", target: "Target", freq: "Frequency", owner: "Owner", source: "Data source", kind: "Type" };
   const dir = f.direction === "higher" ? (ar ? "الأعلى أفضل" : "Higher is better") : (ar ? "الأقل أفضل" : "Lower is better");
   const kind = f.kind === "lead" ? (ar ? "مؤشر استباقي" : "Leading") : (ar ? "مؤشر متأخر" : "Lagging");
-  return [
-    L[0], "", `${L[1]}: ${f.goal.trim()}`, `${L[2]}: ${f.name.trim()}`, `${L[3]}: ${f.definition.trim()}`,
-    `${L[4]}: ${formulaText(f, lang)}`, `${L[5]}: ${f.unit.trim()}`, `${L[6]}: ${dir}`,
-    `${L[7]}: ${f.baseline.trim() || (ar ? "غير محدد" : "not set")}`, `${L[8]}: ${f.target.trim()}`,
-    `${L[9]}: ${FREQ[f.frequency][i]}`, `${L[10]}: ${f.owner.trim()}`, `${L[11]}: ${f.source.trim()}`, `${L[12]}: ${kind}`,
-  ].join("\n");
+  const formulaReady = f.numerator.trim() && (f.calc !== "ratio" || f.denominator.trim());
+  const rows: [string, string][] = [
+    [L.goal, f.goal.trim()], [L.name, f.name.trim()], [L.def, f.definition.trim()],
+    [L.formula, formulaReady ? formulaText(f, lang) : ""], [L.unit, f.unit.trim()], [L.dir, dir],
+    [L.base, f.baseline.trim()], [L.target, f.target.trim()], [L.freq, FREQ[f.frequency][i]],
+    [L.owner, f.owner.trim()], [L.source, f.source.trim()], [L.kind, kind],
+  ];
+  return [L.title, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].join("\n");
 }
 export const FREQ_LABELS = FREQ;

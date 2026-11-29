@@ -27,5 +27,24 @@ describe("numbers and formulas", () => {
     expect(achievement(ok, 30)).toBe(0);
     expect(achievement({ baseline: "5", target: "5", direction: "higher" }, 5)).toBeNull();
   });
+  it("edge cases: zero and negative baseline, wrong-side target, beating target, zero values", () => {
+    expect(achievement({ baseline: "0", target: "10", direction: "higher" }, 5)).toBe(50);
+    expect(achievement({ baseline: "-10", target: "10", direction: "higher" }, 0)).toBe(50);
+    expect(achievement({ baseline: "40", target: "70", direction: "higher" }, 100)).toBe(200);
+    expect(achievement({ baseline: "40", target: "30", direction: "higher" }, 35)).toBeNull();
+    expect(achievement({ baseline: "9", target: "12", direction: "lower" }, 10)).toBeNull();
+    expect(achievement({ baseline: "9", target: "4", direction: "lower" }, 12)).toBe(0);
+    expect(achievement({ baseline: "", target: "0", direction: "higher" }, 3)).toBeNull();
+    expect(achievement({ baseline: "", target: "4", direction: "lower" }, 0)).toBeNull();
+    expect(achievement({ baseline: "", target: "-4", direction: "lower" }, 2)).toBeNull();
+    expect(achievement({ baseline: "x", target: "4", direction: "lower" }, 2)).toBeNull();
+    expect(achievement({ baseline: "", target: "80", direction: "higher" }, Number.NaN)).toBeNull();
+  });
+  it("empty form card has no blank fields or broken formula", () => {
+    const c = kpiCardText(EMPTY_KPI, "ar");
+    expect(c).not.toContain("÷"); expect(c).not.toMatch(/: *$/m);
+    expect(kpiCardText({ ...EMPTY_KPI, numerator: "أ" }, "en")).not.toContain("÷");
+    expect(kpiCardText({ ...EMPTY_KPI, numerator: "أ", denominator: "ب" }, "en")).toContain("÷");
+  });
   it("renders card text in both languages", () => { expect(kpiCardText(ok, "ar")).toContain("بطاقة مؤشر أداء"); expect(kpiCardText(ok, "en")).toContain("Monthly"); });
 });
