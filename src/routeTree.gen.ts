@@ -20,6 +20,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SuccessCasesRouteImport } from './routes/success-cases'
+import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as ToolkitRouteImport } from './routes/toolkit'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TrainingsRouteImport } from './routes/trainings'
@@ -82,6 +83,11 @@ const SuccessCasesRoute = SuccessCasesRouteImport.update({
   path: '/success-cases',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TemplatesRoute = TemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolkitRoute = ToolkitRouteImport.update({
   id: '/toolkit',
   path: '/toolkit',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof PortalRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/success-cases': typeof SuccessCasesRoute
+  '/templates': typeof TemplatesRoute
   '/toolkit': typeof ToolkitRoute
   '/tools': typeof ToolsRoute
   '/trainings': typeof TrainingsRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/portal': typeof PortalRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/success-cases': typeof SuccessCasesRoute
+  '/templates': typeof TemplatesRoute
   '/toolkit': typeof ToolkitRoute
   '/tools': typeof ToolsRoute
   '/trainings': typeof TrainingsRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/portal': typeof PortalRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/success-cases': typeof SuccessCasesRoute
+  '/templates': typeof TemplatesRoute
   '/toolkit': typeof ToolkitRoute
   '/tools': typeof ToolsRoute
   '/trainings': typeof TrainingsRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/sitemap.xml'
     | '/success-cases'
+    | '/templates'
     | '/toolkit'
     | '/tools'
     | '/trainings'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/sitemap.xml'
     | '/success-cases'
+    | '/templates'
     | '/toolkit'
     | '/tools'
     | '/trainings'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/sitemap.xml'
     | '/success-cases'
+    | '/templates'
     | '/toolkit'
     | '/tools'
     | '/trainings'
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   PortalRoute: typeof PortalRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SuccessCasesRoute: typeof SuccessCasesRoute
+  TemplatesRoute: typeof TemplatesRoute
   ToolkitRoute: typeof ToolkitRoute
   ToolsRoute: typeof ToolsRoute
   TrainingsRoute: typeof TrainingsRoute
@@ -330,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuccessCasesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/templates': {
+      id: '/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof TemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/toolkit': {
       id: '/toolkit'
       path: '/toolkit'
@@ -387,6 +407,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalRoute: PortalRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SuccessCasesRoute: SuccessCasesRoute,
+  TemplatesRoute: TemplatesRoute,
   ToolkitRoute: ToolkitRoute,
   ToolsRoute: ToolsRoute,
   TrainingsRoute: TrainingsRoute,
