@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/portal-auth";
 import { toast } from "sonner";
-import { Loader2, ArrowLeft, ShieldCheck, GraduationCap, Award, Clock3 } from "lucide-react";
+import { Loader2, ArrowLeft, GraduationCap, Award, Clock3 } from "lucide-react";
 import {
   COUNTRIES,
   findCountry,
@@ -204,7 +204,6 @@ function AuthPage() {
             <ArrowLeft className="h-3.5 w-3.5 rtl-flip" />
             العودة للموقع
           </Link>
-          <span className="nx-chip"><ShieldCheck className="w-3 h-3 text-[var(--nx-teal)]" /> اتصال مشفّر</span>
         </div>
 
         <div className="flex-1 flex items-center py-3">
