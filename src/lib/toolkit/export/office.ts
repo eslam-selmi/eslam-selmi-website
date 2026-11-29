@@ -7,19 +7,31 @@ export type SlideSpec = { title: string; bullets?: string[]; table?: { header: s
 const NAVY = "0B2A4A";
 const TEAL = "5EEAD4";
 
+/** Width and height of a PNG or JPEG data URL, read from the file header. Null if unreadable. */
+export function imageSize(dataUrl: string): { w: number; h: number } | null {
+  try {
+    const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1, dataUrl.indexOf(",") + 1 + 60000));
+    const b = (i: number) => bin.charCodeAt(i);
+    if (b(0) === 0x89 && b(1) === 0x50) return { w: (b(16) << 24) | (b(17) << 16) | (b(18) << 8) | b(19), h: (b(20) << 24) | (b(21) << 16) | (b(22) << 8) | b(23) };
+    if (b(0) === 0xff && b(1) === 0xd8) { let i = 2; while (i < bin.length - 9) { if (b(i) !== 0xff) { i++; continue; } const m = b(i + 1); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: (b(i + 5) << 8) | b(i + 6), w: (b(i + 7) << 8) | b(i + 8) }; i += 2 + ((b(i + 2) << 8) | b(i + 3)); } }
+  } catch { /* fall through */ }
+  return null;
+}
 export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<ArrayBuffer> {
   const ExcelJS = (await import("exceljs/dist/exceljs.min.js")).default as typeof import("exceljs");
   const wb = new ExcelJS.Workbook();
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: s.rtl, state: "frozen", ySplit: 3 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     const cols = s.header.length;
+    const zz = brand.logoDataUrl ? imageSize(brand.logoDataUrl) : null; const rr = zz && zz.w > 0 && zz.h > 0 ? zz.w / zz.h : 1;
+    const logoIndent = Math.ceil((rr >= 1 ? Math.min(40 * rr, 120) : 40 * rr) / 8) + 1;
     ws.mergeCells(1, 1, 1, cols);
     ws.getCell(1, 1).value = brand.company || "";
     ws.getCell(1, 1).font = { name: "Arial", bold: true, size: 16, color: { argb: `FF${NAVY}` } };
-    ws.getCell(1, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left", indent: brand.logoDataUrl ? 6 : 0 };
+    ws.getCell(1, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left", indent: brand.logoDataUrl ? logoIndent : 0 };
     ws.getRow(1).height = brand.logoDataUrl ? 46 : 30;
     const logo = /^data:image\/(png|jpe?g);base64,/i.exec(brand.logoDataUrl || "");
-    if (logo && brand.logoDataUrl) { try { const id = wb.addImage({ base64: brand.logoDataUrl, extension: logo[1].toLowerCase() === "png" ? "png" : "jpeg" }); ws.addImage(id, { tl: { col: 0.1, row: 0.1 }, ext: { width: 40, height: 40 } }); } catch { /* a logo that cannot be read is skipped */ } }
+    if (logo && brand.logoDataUrl) { try { const id = wb.addImage({ base64: brand.logoDataUrl, extension: logo[1].toLowerCase() === "png" ? "png" : "jpeg" }); ws.addImage(id, { tl: { col: 0.1, row: 0.1 }, ext: (() => { const z = imageSize(brand.logoDataUrl); const r = z && z.w > 0 && z.h > 0 ? z.w / z.h : 1; return r >= 1 ? { width: Math.min(40 * r, 120), height: Math.min(40 * r, 120) / r } : { width: 40 * r, height: 40 }; })() }); } catch { /* a logo that cannot be read is skipped */ } }
     ws.mergeCells(2, 1, 2, cols);
     ws.getCell(2, 1).value = s.title;
     ws.getCell(2, 1).font = { name: "Arial", size: 12, color: { argb: "FF555555" } };

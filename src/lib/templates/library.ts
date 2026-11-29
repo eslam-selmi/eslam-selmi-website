@@ -37,7 +37,7 @@ export function sheetFor(t: Tpl, ar: boolean, rows: Row[], meta?: Meta): SheetSp
   totalRow[0] = tot.label[L] as string;
   const last_i = t.cols.length - 1;
   const F: Record<string, string> = { plan: `SUM(D${first}:D${last})`, scorecard: `IFERROR(ROUND(SUMPRODUCT(B${first}:B${last},C${first}:C${last})/SUM(B${first}:B${last}),2),0)`, attendance: `IFERROR(ROUND(COUNTIF(C${first}:D${last},">0")/(ROWS(C${first}:D${last})*2)*100,1),0)`, evaluation: `IFERROR(ROUND(AVERAGE(B${first}:B${last}),2),0)` };
-  totalRow[t.id === "evaluation" ? 1 : t.id === "attendance" ? 2 : last_i] = { formula: F[t.id] };
+  totalRow[t.id === "evaluation" ? 1 : t.id === "attendance" ? 2 : last_i] = clean.length ? { formula: F[t.id] } : 0; // no rows: a range ending above its own row would be a circular reference
   return { name: t[ar ? "ar" : "en"], rtl: ar, title: [t[ar ? "ar" : "en"], meta?.preparedBy && `${ar ? "إعداد" : "Prepared by"}: ${meta.preparedBy}`, meta?.date].filter(Boolean).join(" | "), header: t.cols.map((c) => c[ar ? "ar" : "en"]), rows: [...body, totalRow], widths: [34, 20, 18, 18] };
 }
 export function slidesFor(t: Tpl, ar: boolean, rows: Row[], meta?: Meta): SlideSpec[] {
