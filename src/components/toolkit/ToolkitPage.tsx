@@ -102,7 +102,7 @@ export function ToolkitPage({ toolId }: { toolId?: string }) {
                           <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 ${m.cls}`}><m.Icon className="size-3" />{ar ? m.ar : m.en}</span></div>
                         <h3 className="mt-3 font-extrabold leading-snug">{ar ? x.ar : x.en}</h3>
                         <p className="mt-1.5 text-sm leading-7 text-foreground/70">{ar ? x.descAr : x.descEn}</p>
-                        <p className="mt-3 text-xs font-bold text-foreground/55">{pr.kind === "free" ? t("مجانية", "Free") : pr.kind === "priced" ? <span className="inline-flex items-center gap-1 text-gold"><Lock className="size-3" />{pr.text}</span> : <span className="inline-flex items-center gap-1 text-gold"><Lock className="size-3" />{t("مدفوعة، السعر غير محدد بعد", "Paid, price not set yet")}</span>}</p>
+                        <p className="mt-3 text-xs font-bold text-foreground/55">{pr.kind === "free" ? (st === "open" ? t("مجانية", "Free") : null) : pr.kind === "priced" ? <span className="inline-flex items-center gap-1 text-gold"><Lock className="size-3" />{pr.text}</span> : <span className="inline-flex items-center gap-1 text-gold"><Lock className="size-3" />{t("مدفوعة، السعر غير محدد بعد", "Paid, price not set yet")}</span>}</p>
                       </>
                     );
                     return st === "open"
