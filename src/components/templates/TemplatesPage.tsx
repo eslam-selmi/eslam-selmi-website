@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download, FileSpreadsheet, Presentation, Printer, Plus, Trash2, Upload } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Nav, Footer } from "@/components/home";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,7 @@ export function TemplatesPage() {
       <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-28 pb-20 print:pt-0">
         <h1 className="text-3xl sm:text-4xl font-extrabold print:hidden">{t("مكتبة القوالب", "Template library")}</h1>
         <p className="mt-2 max-w-2xl text-foreground/75 print:hidden">{t("اختر قالبًا، اكتب اسم شركتك وارفع شعارك، عدّل البيانات، ثم صدّر. كل شيء يتم في متصفحك ولا يُرفع لأي مكان. القوالب الحالية أربعة، والمزيد سيُضاف.", "Pick a template, add your company name and logo, edit the data, then export. Everything runs in your browser and nothing is uploaded. Four templates for now, more to come.")}</p>
+        <p className="mt-3 print:hidden"><Link to="/sop" className="text-sm font-bold underline">{t("تبني إجراءً (SOP) للمنضمين الجدد وتربطه بهذه النماذج", "Build an SOP for new joiners and attach these forms")}</Link></p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
           {TEMPLATES.map((x) => (
             <button key={x.id} type="button" onClick={() => pick(x)} aria-pressed={x.id === tpl.id} className={`rounded-2xl border p-4 text-start ${x.id === tpl.id ? "border-accent bg-accent/10" : "border-foreground/15"}`}>
@@ -54,7 +56,7 @@ export function TemplatesPage() {
             <div><div className="text-xl font-extrabold">{company || t("اسم شركتك", "Your company")}</div><div className="text-sm text-foreground/75">{ar ? tpl.ar : tpl.en}</div></div>
             {logo && <img src={logo} alt="" className="h-12 max-w-[140px] object-contain" />}
           </div>
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 space-y-2 print:hidden">
             {rows.map((r, i) => (
               <div key={i} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${tpl.cols.length}, minmax(0,1fr)) auto` }}>
                 {tpl.cols.map((c, j) => (
@@ -64,6 +66,10 @@ export function TemplatesPage() {
               </div>
             ))}
           </div>
+          <table className="mt-4 hidden w-full border-collapse text-sm print:table" aria-hidden="true">
+            <thead><tr>{tpl.cols.map((c, j) => <th key={j} className="border border-foreground/40 bg-foreground/10 px-2 py-1 text-start">{ar ? c.ar : c.en}</th>)}</tr></thead>
+            <tbody>{[...clean, ...(clean.length ? [] : [Array(tpl.cols.length).fill("")])].map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="border border-foreground/40 px-2 py-1" dir={tpl.cols[j].num ? "ltr" : undefined}>{c}</td>)}</tr>)}</tbody>
+          </table>
           {(meta.preparedBy || meta.date) && <div className="mt-3 text-sm text-foreground/75">{meta.preparedBy}{meta.preparedBy && meta.date ? " | " : ""}<bdi dir="ltr">{meta.date}</bdi></div>}
           {meta.notes && <p className="mt-2 text-sm">{meta.notes}</p>}
           <div className="mt-4 text-lg font-extrabold">{tot.label[ar ? 0 : 1]}: <bdi dir="ltr">{tot.value}</bdi></div>
