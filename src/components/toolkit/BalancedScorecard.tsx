@@ -3,6 +3,7 @@ import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
+import PrintSheet from "./PrintSheet";
 import { BSC_SAMPLE, PERSPECTIVES, blank, cardRows, checkCard, emptyCard, linkTargets, type Card, type Line, type Persp } from "@/lib/toolkit/bsc";
 
 /** Tool 10. Four perspectives from Kaplan and Norton (HBR, 1992). Nothing is saved or sent; files are built in the browser. */
@@ -15,8 +16,8 @@ export default function BalancedScorecard() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: name }, [{ name: t("بطاقة الأداء المتوازن", "Balanced scorecard"), rtl: ar, title: t("بطاقة الأداء المتوازن", "Balanced scorecard") + (isSample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("المنظور", "Perspective"), t("الهدف", "Goal"), t("المؤشر", "Measure"), t("المستهدف", "Target"), t("يقود إلى", "Leads to")], rows: cardRows(c, ar), widths: [24, 36, 36, 24, 36] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "balanced-scorecard.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-6" dir={ar ? "rtl" : "ltr"}>
-      <p className="max-w-3xl text-sm text-foreground/80">{t("املأ أربعة منظورات، لكل منها أهداف ومؤشرات ومستهدف، واربط كل هدف بالهدف الأعلى الذي يُفترض أن يدعمه. المنظورات وأسئلتها من مقال كابلان ونورتون (هارفارد بزنس ريفيو، 1992).", "Fill four perspectives, each with goals, measures and a target, and link each goal to the higher goal it should help. The perspectives and their questions come from Kaplan and Norton (Harvard Business Review, 1992).")}</p>
-      <label className="block max-w-sm text-sm font-semibold">{t("اسم الجهة (يظهر في ملف Excel)", "Organization name (shown in the Excel file)")}<Input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <p className="max-w-3xl text-sm text-foreground/80 print:hidden">{t("املأ أربعة منظورات، لكل منها أهداف ومؤشرات ومستهدف، واربط كل هدف بالهدف الأعلى الذي يُفترض أن يدعمه. المنظورات وأسئلتها من مقال كابلان ونورتون (هارفارد بزنس ريفيو، 1992).", "Fill four perspectives, each with goals, measures and a target, and link each goal to the higher goal it should help. The perspectives and their questions come from Kaplan and Norton (Harvard Business Review, 1992).")}</p>
+      <label className="block max-w-sm text-sm font-semibold print:hidden">{t("اسم الجهة (يظهر في ملف Excel)", "Organization name (shown in the Excel file)")}<Input value={name} onChange={(e) => setName(e.target.value)} /></label>
       <div className="grid gap-4 lg:grid-cols-2 print:hidden">
         {PERSPECTIVES.map((p) => (
           <section key={p.id} className="rounded-2xl border border-foreground/15 p-4">
@@ -48,12 +49,8 @@ export default function BalancedScorecard() {
         {touched && r.complete && <p className="mt-1 text-sm">{t("كل منظور فيه هدف ومؤشر، وكل هدف غير مالي مربوط بهدف أعلى.", "Every perspective has a goal and a measure, and every non-financial goal is linked to a higher goal.")}</p>}
         {r.issues.map((i, k) => <p key={k} className="mt-1 text-sm text-amber-700 dark:text-amber-300">{issueTxt(i)}</p>)}
       </div>
-      <table className="hidden w-full border-collapse text-sm print:table" aria-hidden="true">
-        <caption className="mb-2 text-start text-xl font-extrabold">{name} {t("بطاقة الأداء المتوازن", "Balanced scorecard")}{isSample ? t(" (مثال تجريبي)", " (sample data)") : ""}</caption>
-        <thead><tr>{[t("المنظور", "Perspective"), t("الهدف", "Goal"), t("المؤشر", "Measure"), t("المستهدف", "Target"), t("يقود إلى", "Leads to")].map((h) => <th key={h} className="border border-foreground/40 bg-foreground/10 px-2 py-1 text-start">{h}</th>)}</tr></thead>
-        <tbody>{cardRows(c, ar).map((row, i) => <tr key={i}>{row.map((x, j) => <td key={j} className="border border-foreground/40 px-2 py-1">{x}</td>)}</tr>)}</tbody>
-      </table>
-      <p className="text-xs text-foreground/70">{t("المصدر: Kaplan & Norton, Harvard Business Review، يناير-فبراير 1992. الأمثلة تجريبية وليست بياناتك. الروابط ادعاء منك ولا تختبرها الأداة. ما تكتبه لا يُحفظ ولا يُرسل.", "Source: Kaplan and Norton, Harvard Business Review, Jan-Feb 1992. Examples are sample data, not yours. Links are your own claim; the tool does not test them. What you type is not saved or sent.")}</p>
+      {touched && <PrintSheet title={`${name} ${t("بطاقة الأداء المتوازن", "Balanced scorecard")}`.trim() + (isSample ? t(" (مثال تجريبي)", " (sample data)") : "")} head={[t("المنظور", "Perspective"), t("الهدف", "Goal"), t("المؤشر", "Measure"), t("المستهدف", "Target"), t("يقود إلى", "Leads to")]} rows={cardRows(c, ar)} note={t("المصدر: Kaplan and Norton, Harvard Business Review، يناير وفبراير 1992. الروابط تقدير منك ولا تختبرها الأداة.", "Source: Kaplan and Norton, Harvard Business Review, Jan-Feb 1992. Links are your own judgment; the tool does not test them.")} />}
+      <p className="text-xs text-foreground/70 print:hidden">{t("المصدر: Kaplan & Norton, Harvard Business Review، يناير-فبراير 1992. الأمثلة تجريبية وليست بياناتك. الروابط ادعاء منك ولا تختبرها الأداة. ما تكتبه لا يُحفظ ولا يُرسل.", "Source: Kaplan and Norton, Harvard Business Review, Jan-Feb 1992. Examples are sample data, not yours. Links are your own claim; the tool does not test them. What you type is not saved or sent.")}</p>
     </div>
   );
 }
