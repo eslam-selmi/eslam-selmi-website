@@ -29,13 +29,13 @@ export default function NeedsCheck() {
   const title = t("تشخيص احتياج فردي", "Personal needs check");
   const gapTxt = (g: number) => (g > 0 ? String(g) : "0");
   const head = [t("الأولوية", "Priority"), t("الكفاءة", "Competency"), t("الحالي", "Current"), t("المستهدف", "Target"), t("الفجوة", "Gap"), t("سبب التدريب", "Why"), t("نشاط التدريب", "Training"), t("الموعد", "Timeline")];
-  const body = () => res.ranked.map((r, i) => [String(i + 1), r.name, r.cur, r.tgt, gapTxt(r.gap), r.why || "-", r.train || "-", wl(r.when)]);
+  const body = () => res.ranked.map((r, i) => [r.gap > 0 ? String(i + 1) : t("لا حاجة", "none"), r.name, r.cur, r.tgt, gapTxt(r.gap), r.why || "-", r.train || "-", wl(r.when)]);
   const evalLines = [n.evalMethod && `${t("طريقة التقييم", "Evaluation method")}: ${n.evalMethod}`, n.evalWhen && `${t("موعد التقييم", "Evaluation timing")}: ${n.evalWhen}`, n.evalCriteria && `${t("معيار النجاح", "Criteria for success")}: ${n.evalCriteria}`].filter(Boolean) as string[];
   const xlsx = async () => {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const rows = res.ranked.map((r, i) => [i + 1, r.name, Number(r.cur), Number(r.tgt), { formula: `MAX(0,D${4 + i}-C${4 + i})` }, r.why, r.train, wl(r.when)] as (string | number | { formula: string })[]);
+      const rows = res.ranked.map((r, i) => [r.gap > 0 ? i + 1 : t("لا حاجة", "none"), r.name, Number(r.cur), Number(r.tgt), { formula: `MAX(0,D${4 + i}-C${4 + i})` }, r.why, r.train, wl(r.when)] as (string | number | { formula: string })[]);
       const buf = await buildWorkbook({ company: "" }, [{ name: t("الاحتياج", "Needs"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: [...rows, ...evalLines.map((l) => [l] as (string | number | { formula: string })[])], widths: [10, 26, 10, 10, 10, 36, 32, 26] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "personal-needs-check.xlsx"; a.click();
     } finally { setBusy(false); }
@@ -76,7 +76,8 @@ export default function NeedsCheck() {
           <div className="text-xs font-bold text-foreground/70">{t("الأولويات", "Priorities")}</div>
           {!touched ? <p className="text-sm">{t("اكتب كفاءة وقيّمها لتظهر الأولويات.", "Enter and rate a competency to see priorities.")}</p> : (<>
             <p className="text-sm font-bold">{t(`تحت المستهدف: ${res.belowTarget} من ${res.ranked.length}`, `Below target: ${res.belowTarget} of ${res.ranked.length}`)}</p>
-            <ol className="list-decimal space-y-1 ps-5 text-sm">{res.ranked.map((r) => <li key={r.name}>{r.name}: {t("من", "from")} <bdi dir="ltr">{r.cur}</bdi> {t("إلى", "to")} <bdi dir="ltr">{r.tgt}</bdi>, {t("الفجوة", "gap")} <bdi dir="ltr">{gapTxt(r.gap)}</bdi></li>)}</ol>
+            <ol className="list-decimal space-y-1 ps-5 text-sm">{res.ranked.filter((r) => r.gap > 0).map((r) => <li key={r.name}>{r.name}: {t("من", "from")} <bdi dir="ltr">{r.cur}</bdi> {t("إلى", "to")} <bdi dir="ltr">{r.tgt}</bdi>, {t("الفجوة", "gap")} <bdi dir="ltr">{gapTxt(r.gap)}</bdi></li>)}</ol>
+            {res.ranked.some((r) => r.gap <= 0) && <p className="text-sm text-foreground/80">{t("عند المستهدف أو فوقه (لا حاجة لتدريب الآن): ", "At or above target (no training need now): ")}{res.ranked.filter((r) => r.gap <= 0).map((r) => r.name).join(t("، ", ", "))}</p>}
             {res.skipped.length > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t("لم تُرتَّب لأن مستواها ليس رقمًا من 0 إلى 4: ", "Not ranked because a level is not a number from 0 to 4: ")}{res.skipped.join(t("، ", ", "))}</p>}
           </>)}
           <p className="text-xs text-foreground/70">{t("هيكل الخطوات (التقييم الذاتي، تحديد الكفاءات التي تحتاج تطويرًا، تفصيل التدريب، المواعيد القصيرة والمتوسطة والطويلة، ثم طريقة التقييم ومعيار النجاح) مأخوذ من نموذج تحليل الاحتياج التدريبي الفردي لجامعة كورك (UCC) ضمن مشروع CARDEA. مقياس 0 إلى 4 وترتيب الأولويات بحسب الفجوة من وضعنا. الأرقام تقديرك أنت وليست اختبارًا.", "The steps (self-assessment, pick the competencies to develop, detail the training, short, medium and long timelines, then evaluation method and criteria for success) follow the individual training needs analysis form from University College Cork (UCC), CARDEA project. The 0 to 4 scale and the ordering by gap are our own. The numbers are your own judgement, not a test.")}</p>
