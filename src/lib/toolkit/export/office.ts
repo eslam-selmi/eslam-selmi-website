@@ -28,7 +28,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     for (let i = 1; i <= cols; i++) ws.getCell(2, i).border = { bottom: { style: "medium", color: { argb: "FF14B8A6" } } };
     const h = ws.getRow(3); h.height = 26;
     s.header.forEach((t, i) => { const c = h.getCell(i + 1); c.value = t; c.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${NAVY}` } }; c.alignment = { horizontal: s.rtl ? "right" : "left", vertical: "middle", wrapText: true }; });
-    s.rows.forEach((r) => { const row = ws.addRow(r.map((v) => (typeof v === "object" ? { formula: v.formula } : v))); row.alignment = { vertical: "top", wrapText: true, horizontal: s.rtl ? "right" : "left" }; row.eachCell((c) => { c.font = { name: "Arial", size: 11 }; }); });
+    s.rows.forEach((r) => { const row = ws.addRow(r.map((v) => (typeof v === "object" ? { formula: v.formula } : v))); row.alignment = { vertical: "top", wrapText: true, horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}) }; row.eachCell((c) => { c.font = { name: "Arial", size: 11 }; }); });
     const thin = { style: "thin" as const, color: { argb: "FFCBD5E1" } };
     s.rows.forEach((_, ri) => { const row = ws.getRow(4 + ri); for (let i = 1; i <= cols; i++) { const c = row.getCell(i); c.border = { top: thin, bottom: thin, left: thin, right: thin }; if (ri % 2 === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } }; } });
     for (let i = 1; i <= cols; i++) ws.getCell(3, i).border = { top: thin, bottom: thin, left: thin, right: thin };
