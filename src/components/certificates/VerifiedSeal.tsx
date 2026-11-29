@@ -1,8 +1,10 @@
-// Verified seal: one turn of light lights the ring, then the check draws in and holds. 5.5s loop, styles in styles.css (.vseal-*).
+// Verified seal: one turn of light lights the ring, then the check draws in and holds. plays once per page load and holds the check, styles in styles.css (.vseal-*).
 export function VerifiedSeal() {
   return (
-    <div className="relative w-28 h-28 sm:w-32 sm:h-32" data-testid="verify-seal">
-      <svg viewBox="0 0 240 240" className="vseal w-full h-full" role="img" aria-label="Certificate verified">
+    <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center" data-testid="verify-seal">
+      <div className="absolute inset-0 rounded-full bg-[rgba(45,212,200,0.30)] blur-2xl" aria-hidden />
+      <div className="absolute inset-3 rounded-full bg-[rgba(212,175,55,0.18)] blur-xl" aria-hidden />
+      <svg viewBox="0 0 240 240" className="vseal relative w-full h-full drop-shadow-[0_0_18px_rgba(45,212,200,0.55)]" role="img" aria-label="Certificate verified">
         <defs>
           <radialGradient id="vsG" cx=".4" cy=".35" r=".8"><stop offset="0" stopColor="#103244" /><stop offset="1" stopColor="#061828" /></radialGradient>
           <linearGradient id="vsEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".6" /><stop offset=".5" stopColor="#fff" stopOpacity=".05" /><stop offset="1" stopColor="#fff" stopOpacity=".15" /></linearGradient>
