@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Copy, RotateCcw, AlertTriangle } from "lucide-react";
+import { Copy, RotateCcw, AlertTriangle, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,24 @@ export default function ImpactPlanner() {
   const text = planText(f, ar ? "ar" : "en");
   const line = timeline(f);
   const max = Math.max(1, ...line.map((x) => x.days));
+  const [busy, setBusy] = useState(false);
+  async function xlsx() {
+    setShown(true);
+    if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
+    setBusy(true);
+    try {
+      const { buildWorkbook } = await import("@/lib/toolkit/export/office");
+      const rows = [
+        ...LEVELS.map((L) => { const p = f.levels[L.n]; const d = Number(p.days); return [`${L.n}. ${ar ? L.ar : L.en}`, p.measure, p.method, L.n > 1 ? p.baseline : "", Number.isFinite(d) && p.days.trim() ? d : "", p.owner]; }),
+        [t("الدعم بعد التدريب", "Support after training"), f.support, "", "", "", ""],
+        ...issues.filter((i) => i.level === "warn").map((i) => [t("تنبيه", "Warning"), ar ? i.ar : i.en, "", "", "", ""]),
+      ];
+      const sample = JSON.stringify(f) === JSON.stringify(ar ? EXAMPLE_AR : EXAMPLE_EN);
+      const title = `${t("خطة قياس الأثر", "Impact measurement plan")}: ${f.program} | ${t("النتيجة المستهدفة", "Target result")}: ${f.outcome}` + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("الخطة", "Plan"), rtl: ar, title, header: [t("المستوى", "Level"), t("ما يُقاس", "What is measured"), t("الأداة", "Tool"), t("المرجع قبل التدريب", "Before-training reference"), t("بعد كم يومًا", "Days after training"), t("المسؤول", "Owner")], rows, widths: [18, 36, 28, 32, 14, 20] }]);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "impact-plan.xlsx"; a.click();
+    } finally { setBusy(false); }
+  }
   async function copy() {
     setShown(true);
     if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
@@ -59,6 +77,7 @@ export default function ImpactPlanner() {
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => { setF(ar ? EXAMPLE_AR : EXAMPLE_EN); setShown(true); }}>{t("جرّب مثالًا", "Load an example")}</Button>
           <Button type="button" onClick={copy}><Copy className="size-4" />{t("نسخ الخطة", "Copy plan")}</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" variant="ghost" onClick={() => { setF(EMPTY_PLAN); setShown(false); }}><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
       </div>
