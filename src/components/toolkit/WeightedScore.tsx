@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { Plus, Trash2, RotateCcw, Copy } from "lucide-react";
+import { Plus, Trash2, RotateCcw, Copy, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
+import { parseNum } from "@/lib/toolkit/kpi";
 import { computeWeighted, type GoalRow, type RatingBand } from "@/lib/toolkit/weighted";
 
 const blank = (): GoalRow => ({ name: "", weight: "", achievement: "" });
@@ -30,6 +31,25 @@ export default function WeightedScore() {
   const parsedBands: RatingBand[] = bands.map((b) => ({ min: Number(b.min.replace(",", ".")), label: b.label })).filter((b) => b.min === b.min);
   const res = useMemo(() => computeWeighted(rows, parsedBands), [rows, bands]);
   const untouched = rows.every((r) => !r.name && !r.weight && !r.achievement);
+  const [busy, setBusy] = useState(false);
+  const xlsx = async () => {
+    setBusy(true);
+    try {
+      const { buildWorkbook } = await import("@/lib/toolkit/export/office");
+      const used = rows.filter((r) => r.name.trim() || r.weight.trim() || r.achievement.trim());
+      const n = used.length, last = 3 + n;
+      const num = (v: string): number | string => { const x = parseNum(v); return x === null ? "" : x; };
+      const body = used.map((r) => [r.name || "-", num(r.weight), num(r.achievement), { formula: `IF(AND(ISNUMBER(B${4 + used.indexOf(r)}),ISNUMBER(C${4 + used.indexOf(r)})),B${4 + used.indexOf(r)}*C${4 + used.indexOf(r)}/100,"")` }]);
+      const out = [...body,
+        [t("مجموع الأوزان", "Total weight"), { formula: `SUM(B4:B${last})` }, "", ""],
+        [t("الدرجة النهائية %", "Final score %"), "", "", { formula: `IF(B${last + 1}>0,SUMPRODUCT(B4:B${last},C4:C${last})/B${last + 1},"")` }],
+        ...(res.rating ? [[t("التقدير (حسب حدودك وقت التصدير)", "Rating (from your cut-offs at export time)"), "", "", res.rating]] : []),
+        ...parsedBands.sort((a, b) => b.min - a.min).map((b) => [t("حد التقدير: من", "Rating cut-off: from") + ` ${b.min}`, "", "", b.label])];
+      const sample = JSON.stringify(rows) === JSON.stringify(ar ? EX_ROWS_AR : EX_ROWS);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("الدرجة", "Score"), rtl: ar, title: t("الدرجة الموزونة للأهداف", "Weighted goal score") + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("الهدف", "Goal"), t("الوزن", "Weight"), t("التحقق %", "Achieved %"), t("الوزن × التحقق ÷ ١٠٠", "Weight x achieved / 100")], rows: out, widths: [40, 14, 14, 30] }]);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "weighted-score.xlsx"; a.click();
+    } finally { setBusy(false); }
+  };
   const summary = () => {
     const lines = rows.filter((r) => r.name || r.weight || r.achievement).map((r, i) => `${i + 1}. ${r.name || "-"}: ${t("الوزن", "weight")} ${r.weight}, ${t("التحقق", "achievement")} ${r.achievement}%`);
     return [...lines, `${t("الدرجة النهائية", "Final score")}: ${res.score ?? "-"}%`, res.rating ? `${t("التقدير", "Rating")}: ${res.rating}` : ""].filter(Boolean).join("\n");
@@ -73,6 +93,7 @@ export default function WeightedScore() {
             {res.rating && <div className="inline-block rounded-full bg-accent/20 px-3 py-1 text-sm font-bold">{res.rating}</div>}
             <div className="text-sm text-foreground/80">{t("مجموع الأوزان", "Total weight")}: <span dir="ltr" className="font-bold">{res.totalWeight}</span></div>
             {res.issues.map((x) => <p key={x.field} className="text-sm text-amber-700 dark:text-amber-300">{ar ? x.ar : x.en}</p>)}
+            {res.score !== null && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>}
             {res.score !== null && <Button type="button" size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(summary()); toast.success(t("تم النسخ", "Copied")); } catch { toast.error(t("تعذر النسخ", "Could not copy")); } }}><Copy className="size-4" />{t("نسخ الملخص", "Copy summary")}</Button>}
           </>
         )}
