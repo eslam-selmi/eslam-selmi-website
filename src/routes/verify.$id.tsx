@@ -100,10 +100,6 @@ function VerifyPage() {
                   <span className="hidden sm:inline text-white/25">|</span>
                   <span className="inline-flex items-center gap-1.5" dir="ltr">Issued: <bdi dir="ltr">{issued!.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" })}</bdi></span>
                 </div>
-
-                <div className="mt-8 w-full border-t border-white/10 pt-5 text-xs text-white/55">
-                  <p className="font-mono text-[11px] text-white/40 break-all" dir="ltr">{d!.certificate_id}</p>
-                </div>
               </div>
             )}
           </div>
