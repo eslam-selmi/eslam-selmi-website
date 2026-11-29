@@ -25,5 +25,6 @@ export const IMPLEMENTED: Record<string, ComponentType> = {
   t30: lazy(() => import("./First90")),
   t3: lazy(() => import("./SkillsMatrix")),
   t4: lazy(() => import("./RoleProfile")),
+  t5: lazy(() => import("./NeedsCheck")),
   t14: lazy(() => import("./RoiCalculator")),
 };
