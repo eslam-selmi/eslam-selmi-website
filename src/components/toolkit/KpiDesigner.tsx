@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Copy, Printer, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
+import { Copy, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,11 +39,6 @@ export default function KpiDesigner() {
     if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
     try { await navigator.clipboard.writeText(text); toast.success(t("تم نسخ البطاقة", "Card copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
   }
-  function print() {
-    setShown(true);
-    if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
-    window.print();
-  }
   return (
     <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4 print:hidden">
@@ -74,7 +69,6 @@ export default function KpiDesigner() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setShown(true)} variant="outline">{t("افحص المؤشر", "Check the indicator")}</Button>
           <Button onClick={copy}><Copy className="size-4" />{t("نسخ البطاقة", "Copy card")}</Button>
-          <Button onClick={print} variant="outline"><Printer className="size-4" />{t("طباعة", "Print")}</Button>
           <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
       </div>
