@@ -40,8 +40,8 @@ describe("tools states and prices", () => {
     for (const t of l) if (t.status !== "ready") expect(effectiveState(DEFAULT_TOOLKIT, t)).toBe("coming_soon");
   });
   it("a planned tool cannot be forced open", () => {
-    const c = parseToolkit({ settings: { t3: { state: "open" } } });
-    expect(effectiveState(c, TOOL_DEFS.find((t) => t.id === "t3")!)).toBe("coming_soon");
+    const c = parseToolkit({ settings: { t5: { state: "open" } } });
+    expect(effectiveState(c, TOOL_DEFS.find((t) => t.id === "t5")!)).toBe("coming_soon");
   });
   it("ready tool respects admin state, default open", () => {
     const t7 = TOOL_DEFS.find((t) => t.id === "t7")!;
