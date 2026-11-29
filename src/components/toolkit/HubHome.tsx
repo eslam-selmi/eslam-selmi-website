@@ -23,10 +23,10 @@ function Preview({ id, ar }: { id: string; ar: boolean }) {
   const t = (a: string, e: string) => (ar ? a : e);
   const row = "flex items-baseline justify-between gap-3 border-b border-white/10 py-1.5 last:border-0";
   if (id === "t14") return (
-    <div className="grid grid-cols-2 gap-3">
-      <div className="rounded-lg bg-white/5 p-3"><div className="text-xs text-white/70">{t("نسبة المنفعة إلى التكلفة", "Benefit-cost ratio")}</div><div className="text-4xl font-extrabold tabular-nums text-accent" dir="ltr">{roi.bcr?.toFixed(2)}</div></div>
-      <div className="rounded-lg bg-white/5 p-3"><div className="text-xs text-white/70">{t("العائد على الاستثمار", "ROI")}</div><div className="text-4xl font-extrabold tabular-nums text-accent" dir="ltr">{roi.roiPct?.toFixed(2)}%</div></div>
-      <p className="col-span-2 text-xs text-white/70">{t("مثال منشور من معهد ROI: تكلفة 88,000 ومنافع 230,000 بنفس العملة.", "Published ROI Institute example: cost 88,000 and benefits 230,000 in the same currency.")}</p>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="text-xs text-white/70">{t("نسبة المنفعة إلى التكلفة", "Benefit-cost ratio")}</div><div className="text-3xl font-extrabold tabular-nums text-accent" dir="ltr">{roi.bcr?.toFixed(2)}</div></div>
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="text-xs text-white/70">{t("العائد على الاستثمار", "ROI")}</div><div className="text-3xl font-extrabold tabular-nums text-accent" dir="ltr">{roi.roiPct?.toFixed(2)}%</div></div>
+      <p className="text-xs text-white/70">{t("مثال منشور من معهد ROI: تكلفة 88,000 ومنافع 230,000 بنفس العملة.", "Published ROI Institute example: cost 88,000 and benefits 230,000 in the same currency.")}</p>
     </div>
   );
   if (id === "t7") return (
