@@ -93,13 +93,15 @@ function VerifyPage() {
                   </svg>
                 </div>
 
-                <h1 className="mt-5 text-[17px] sm:text-2xl font-extrabold text-emerald-200 text-balance">الشهادة موثّقة وصادرة من إسلام سلمي</h1>
-                <p className="mt-1 text-[13px] sm:text-base font-semibold text-white/75 text-balance" dir="ltr">This certificate is verified and issued by Eslam Selmi</p>
+                <h1 className="mt-5 text-[17px] sm:text-2xl font-extrabold text-emerald-200 text-balance">الشهادة موثّقة</h1>
+                <p className="mt-1 text-[13px] sm:text-base font-semibold text-white/75 text-balance" dir="ltr">This certificate is verified</p>
 
                 <div className="my-8 h-px w-40 bg-gradient-to-r from-transparent via-[var(--gold)]/60 to-transparent" />
 
                 {d!.trainee_name_ar && <p className="text-2xl sm:text-3xl font-extrabold leading-tight" dir="rtl">{d!.trainee_name_ar}</p>}
                 {d!.trainee_name_en && <p className="mt-1.5 text-lg sm:text-xl font-semibold text-white/85" dir="ltr">{d!.trainee_name_en}</p>}
+
+                <p className="mt-5 inline-flex items-center justify-center gap-2 text-lg sm:text-2xl font-bold text-[var(--gold)] text-balance"><Award className="w-5 h-5 shrink-0" /><bdi dir="auto">{d!.course_title}</bdi>{Number(d!.total_hours) > 0 && <span className="text-base sm:text-lg font-semibold text-white/70"> · <bdi dir="ltr">{d!.total_hours} h</bdi></span>}</p>
 
                 <div className="mt-6 flex flex-col sm:flex-row items-center gap-1 sm:gap-4 text-sm text-[var(--gold)]">
                   <span className="inline-flex items-center gap-1.5" dir="rtl"><Calendar className="w-3.5 h-3.5" />تاريخ الإصدار: <bdi dir="rtl">{issued!.toLocaleDateString("ar-EG-u-nu-latn", { year: "numeric", month: "long", day: "numeric" })}</bdi></span>
@@ -107,8 +109,7 @@ function VerifyPage() {
                   <span className="inline-flex items-center gap-1.5" dir="ltr">Issued: <bdi dir="ltr">{issued!.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" })}</bdi></span>
                 </div>
 
-                <div className="mt-8 w-full border-t border-white/10 pt-5 space-y-1.5 text-xs text-white/55">
-                  <p className="inline-flex items-center justify-center gap-1.5"><Award className="w-3.5 h-3.5" /><bdi dir="auto">{d!.course_title}</bdi>{Number(d!.total_hours) > 0 && <span> · <bdi dir="ltr">{d!.total_hours} h</bdi></span>}</p>
+                <div className="mt-8 w-full border-t border-white/10 pt-5 text-xs text-white/55">
                   <p className="font-mono text-[11px] text-white/40 break-all" dir="ltr">{d!.certificate_id}</p>
                 </div>
               </div>
