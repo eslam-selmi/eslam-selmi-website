@@ -54,7 +54,9 @@ export function CertificateDocument({ payload: p, qr, logo = brandLogoAsset.url,
   const courseSize = (land ? (ar ? 30 : 25) : ar ? 34 : 27) * (course.length > 50 ? 0.65 : course.length > 30 ? 0.8 : 1);
   const hours = ar ? Number(p.totalHours).toLocaleString("ar-EG") : String(p.totalHours);
   const microN = land ? 1.42 : 1;
-  const micro = ar ? "CERTIFICATE OF COMPLETION · شهادة إتمام · ".repeat(Math.round(18 * microN)) : "CERTIFICATE OF COMPLETION · ".repeat(Math.round(26 * microN));
+  const microEn = certText(s, "en", "title").toUpperCase();
+  const microAr = certText(s, "ar", "title");
+  const micro = ar ? `${microEn} · ${microAr} · `.repeat(Math.round(18 * microN)) : `${microEn} · `.repeat(Math.round(26 * microN));
   return <article className={`certificate-sheet ${ar ? "certificate-ar" : "certificate-en"}${land ? " certificate-landscape" : ""}${!tx("intro") && !tx("bridge") ? " certificate-compact" : ""}`} style={style} dir={ar ? "rtl" : "ltr"} aria-label={tx("title")}>
     {on.showLines && <img className="certificate-watermark" src="/certificate-watermark.webp" alt="" aria-hidden="true" />}
     {on.showSpine && <><CertificateBands landscape={land} /><div className="certificate-micro certificate-micro-top" aria-hidden="true">{micro}</div><div className="certificate-micro certificate-micro-bottom" aria-hidden="true">{micro}</div></>}

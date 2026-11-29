@@ -13,6 +13,7 @@ import latinLight from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-ara
 import latinMedium from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-500-normal.woff2?url";
 import latinBold from "@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2?url";
 import { CertificateDocument, certificateSize, verificationUrl } from "@/components/certificates/CertificateDocument";
+import { certText, defaultCertificateSettings } from "@/lib/certificate-settings";
 import type { CertificatePayload } from "@/components/certificates/CertificateDocument";
 export type { CertificatePayload } from "@/components/certificates/CertificateDocument";
 
@@ -64,7 +65,7 @@ export async function generateCertificatePdf(p: CertificatePayload): Promise<Blo
     const [{ toPng }, { default: jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
     const image = await toPng(target, { width: size.width, height: size.height, pixelRatio: 1.5, fontEmbedCSS, cacheBust: false });
     const pdf = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "mm", format: "a4", compress: true });
-    pdf.setProperties({ title: `${p.lang === "ar" ? "شهادة إتمام" : "Certificate of completion"} — ${p.studentName}`, author: "Eslam Selmi", subject: p.courseTitle });
+    pdf.setProperties({ title: `${certText(p.settings ?? defaultCertificateSettings, p.lang, "title")} — ${p.studentName}`, author: "Eslam Selmi", subject: p.courseTitle });
     const pageW = landscape ? 297 : 210, pageH = landscape ? 210 : 297;
     pdf.addImage(image, "PNG", 0, 0, pageW, pageH, undefined, "FAST");
     if (p.settings?.toggles.showQr !== false) {
