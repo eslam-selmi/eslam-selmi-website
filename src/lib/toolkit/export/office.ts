@@ -25,7 +25,11 @@ export function splitText(text: string, width: number): string[] {
   flush(); return out;
 }
 /** Rows whose text is too tall for one Excel row continue on extra rows; numbers and formulas stay on the first. When the first column is a label that is not itself split, each continuation row repeats it with a "continued" mark so the row stays tied to its record. */
+/** Formula syntax the row re-pointing does not handle: sheet-qualified references, whole row or column ranges, and functions that build references. A sheet with any of these is never split, so no formula is rewritten wrongly. */
+const UNSUPPORTED_FORMULA = /!|\b\d+:\d+\b|(?<![A-Z0-9$])\$?[A-Z]{1,3}:\$?[A-Z]{1,3}(?![A-Z0-9$])|\b(INDIRECT|OFFSET|ROW|ROWS|INDEX|ADDRESS|CELL|FORMULATEXT)\s*\(/i;
+export const hasUnsupportedFormula = (rows: SheetCell[][]) => rows.some((r) => r.some((v) => typeof v === "object" && UNSUPPORTED_FORMULA.test(v.formula.replace(/"[^"]*"/g, '""'))));
 export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number[], cont = "(cont.)", lead = 0): SheetCell[][] {
+  if (hasUnsupportedFormula(rows)) return rows;
   const out: SheetCell[][] = []; const first: number[] = [];
   for (const r of rows) {
     first.push(out.length);
@@ -39,7 +43,7 @@ export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number
   if (out.length === rows.length) return out;
   const last = rows.length - 1;
   const move = (row: number) => { if (row < 4) return row; const i = row - 4 + lead; return i <= last ? 4 + first[i] : 4 + first[last] + (i - last); };
-  const fix = (f: string) => f.split(/("[^"]*")/).map((seg) => (seg.startsWith('"') ? seg : seg.replace(/(\$?[A-Z]{1,3})(\$?)(\d+)(?![\d(])/g, (_m, c: string, d: string, n: string) => `${c}${d}${move(Number(n))}`))).join("");
+  const fix = (f: string) => f.split(/("[^"]*")/).map((seg) => (seg.startsWith('"') ? seg : seg.replace(/(?<![A-Za-z0-9_.$])(\$?[A-Z]{1,3})(\$?)(\d+)(?![\d(A-Za-z_])/g, (_m, c: string, d: string, n: string) => `${c}${d}${move(Number(n))}`))).join("");
   return out.map((r) => r.map((v) => (typeof v === "object" ? { formula: fix(v.formula) } : v)));
 }
 const TITLE_MAX_LINES = 24;

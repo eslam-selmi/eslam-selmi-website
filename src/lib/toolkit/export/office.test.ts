@@ -75,5 +75,21 @@ describe("long text in workbooks", () => {
       expect(String(ws.getCell(`E${rs}`).value)).toBe('LOG10(B4) "B5"');
     }
   });
+  it("row re-pointing handles the syntax the tools generate and refuses the rest", async () => {
+    const note = "Long sample note. ".repeat(150);
+    const mk = async (rows: any[], title = "T") => { const buf = await buildWorkbook({ company: "" }, [{ name: "M", rtl: false, title, header: ["A", "B", "C"], rows, widths: [18, 12, 60] }]); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); return wb.worksheets[0]; };
+    const f = (ws: ExcelJS.Worksheet, a: string) => (ws.getCell(a).value as any).formula as string;
+    // Long title adds a "Full title" row ahead of the data, so every reference shifts by it as well.
+    const ws = await mk([["x", 1, note], ["y", { formula: "$B$4+B$5+LOG10(B4)+ROUND(SUM(B4:B5)*1E5,2)&\"B4 A5\"" }, ""], ["z", { formula: "IF(AND(ISNUMBER(B4),ISNUMBER(B$4)),MAX(0,B$4-B4),\"\")" }, ""]], "w ".repeat(4000));
+    let ry = 0, rz = 0, rx = 0; ws.eachRow((r, n) => { const v = r.getCell(1).value; if (v === "x") rx = n; if (v === "y") ry = n; if (v === "z") rz = n; });
+    expect(rx).toBeGreaterThan(4);
+    expect(f(ws, `B${ry}`)).toBe(`$B$${rx}+B$${ry}+LOG10(B${rx})+ROUND(SUM(B${rx}:B${ry})*1E5,2)&"B4 A5"`);
+    expect(f(ws, `B${rz}`)).toBe(`IF(AND(ISNUMBER(B${rx}),ISNUMBER(B$${rx})),MAX(0,B$${rx}-B${rx}),"")`);
+    // Unsupported syntax: nothing is split and the formula is untouched.
+    for (const bad of ["Other!B4+1", "SUM(4:5)", "SUM(B:B)", "INDEX(B4:B5,1)", "OFFSET(B4,1,0)"]) {
+      const w2 = await mk([["x", 1, note], ["y", { formula: bad }, ""]]); let n = 0; w2.eachRow(() => n++);
+      expect(n).toBe(5); expect(f(w2, "B5")).toBe(bad);
+    }
+  });
 });
 
