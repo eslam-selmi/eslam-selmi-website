@@ -13,7 +13,7 @@ export default function TwoStepGrid({ className = "", dir, children }: { classNa
   const all = Children.toArray(children);
   const isMain = (c: ReactNode): c is ReactElement<{ className?: string }> => isValidElement(c) && c.type === "div";
   const mainIdx = all.map((c, i) => (isMain(c) ? i : -1)).filter((i) => i >= 0);
-  const base = `grid gap-6 lg:grid-cols-2 ${className}`;
+  const base = `grid gap-6 ${className.includes("grid-cols") ? "" : "lg:grid-cols-2"} ${className}`.replace(/\s+/g, " ").trim();
   if (mainIdx.length !== 2) return <div className={base} dir={dir}>{children}</div>;
   const [i0, i1] = mainIdx;
   const hide = (el: ReactElement<{ className?: string }>, on: boolean) => cloneElement(el, { className: `${el.props.className ?? ""} ${on ? "ts-hide" : ""}`.trim() });

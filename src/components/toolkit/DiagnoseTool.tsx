@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { TOOL_DEFS } from "@/lib/toolkit/registry";
+import TwoStepGrid from "./TwoStepGrid";
 import { EMPTY_DIAG, briefText, diagnose, nextSteps, normalizeAnswers, trainingKindText, verdictText, visibleQuestions, type Ans, type DiagForm, type QId } from "@/lib/toolkit/diagnose";
 
 const EX_AR: DiagForm = { gap: "تقارير المبيعات الأسبوعية تصل متأخرة يومين وبدون أرقام العملاء الجدد", expected: "تقرير كامل قبل ظهر كل أحد بأرقام العملاء الجدد", ans: { matters: "yes", clear: "no", couldDo: "yes", usedTo: "", oftenUsed: "", resources: "no", punished: "no", rewardedWrong: "unsure", feedback: "no" } };
@@ -30,7 +31,7 @@ export default function DiagnoseTool() {
   }
   const opts: [Ans, string][] = [["yes", t("نعم", "Yes")], ["no", t("لا", "No")], ["unsure", t("لا أعرف", "Not sure")]];
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="lg:grid-cols-[1.1fr_0.9fr]" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-5">
         <label className="block text-sm font-semibold space-y-1">{t("ما الذي يحدث بالضبط؟ صف فجوة الأداء بسلوك يمكن ملاحظته", "What exactly is happening? Describe the gap as observable behavior")}
           <Textarea rows={2} value={f.gap} onChange={(e) => setF({ ...f, gap: e.target.value })} placeholder={t("مثال: تقارير المبيعات تصل متأخرة يومين", "e.g. sales reports arrive two days late")} /></label>
@@ -77,6 +78,6 @@ export default function DiagnoseTool() {
         {done && <pre className="whitespace-pre-wrap rounded-2xl border border-foreground/10 p-4 font-[inherit] text-xs leading-6 text-foreground/75" data-testid="diag-brief">{brief}</pre>}
         <p className="text-xs text-foreground/55">{t("مقتبسة من فكرة مخطط تحليل مشكلات الأداء لماجر وبايب (١٩٩٧) كما تصفه مصادر ثانوية، وليست نسخة منه. أداة مساعدة للتفكير وليست حكمًا نهائيًا. تعمل داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Adapted from the idea of the Mager & Pipe performance analysis flowchart (1997) as described in secondary sources, not a copy of it. A thinking aid, not a final judgment. Runs in your browser; nothing is saved or sent.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }
