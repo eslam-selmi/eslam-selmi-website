@@ -74,3 +74,17 @@ export function summaryLines(b: Base, cur: string, fmt: (n: number) => string): 
       : ["لا يغطي العائد التكلفة على هذه الأرقام. راجع التكلفة أو قيمة التحسن أو نسبة العزل قبل الاعتماد.", "Benefits do not cover cost on these numbers. Review the cost, the improvement value or the isolation before approving."]);
   return L;
 }
+
+export type FundedView = { ownCost: number; net: number; bcr: number; roiPct: number };
+/**
+ * The organisation's own share when someone else pays part of the cost (a grant, a sponsor, a subsidy). The amount is
+ * typed by the user. Own-share ROI is this tool's own view; the ROI Institute formulas use fully loaded costs, so the
+ * main result must stay on the full cost. Returns null unless the amount is a number from 0 up to less than the full cost.
+ */
+export function fundedView(b: Base, fundingRaw: string): FundedView | null {
+  if (!fundingRaw.trim()) return null;
+  const fund = parseNum(fundingRaw);
+  if (fund === null || fund < 0 || fund >= b.cost) return null;
+  const own = Math.round((b.cost - fund) * 100) / 100; const att = (b.benefits * b.iso) / 100;
+  return { ownCost: own, net: Math.round((att - own) * 100) / 100, bcr: Math.round((att / own) * 100) / 100, roiPct: Math.round(((att - own) / own) * 10000) / 100 };
+}

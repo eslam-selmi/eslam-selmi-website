@@ -36,3 +36,15 @@ describe("roiAnalysis", () => {
     expect(s.length).toBeGreaterThanOrEqual(4); expect(s[1][1]).toContain("shortfall of 10 SAR");
   });
 });
+
+import { fundedView } from "./roiAnalysis";
+describe("fundedView", () => {
+  const b = { cost: 88000, benefits: 230000, iso: 100 };
+  it("uses the own share of the cost and keeps the benefits", () => {
+    expect(fundedView(b, "28000")).toEqual({ ownCost: 60000, net: 170000, bcr: 3.83, roiPct: 283.33 });
+    expect(fundedView(b, "0")?.roiPct).toBe(161.36);
+  });
+  it("rejects blank, negative, text and funding at or above the full cost", () => {
+    for (const x of ["", " ", "-1", "abc", "88000", "90000"]) expect(fundedView(b, x)).toBeNull();
+  });
+});

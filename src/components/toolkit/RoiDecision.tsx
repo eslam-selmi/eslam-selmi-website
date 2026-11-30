@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer,
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import type { RoiForm } from "@/lib/toolkit/roi";
-import { SENS_BEN, SENS_ISO, baseOf, breakEven, scenarioRow, sensitivity, summaryLines, verdict, type Scenario } from "@/lib/toolkit/roiAnalysis";
+import { SENS_BEN, SENS_ISO, baseOf, breakEven, fundedView, scenarioRow, sensitivity, summaryLines, verdict, type Scenario } from "@/lib/toolkit/roiAnalysis";
 
 export const START_SCENARIOS: Scenario[] = [
   { id: "cons", costPct: "110", benefitPct: "70", isoPct: "" },
@@ -15,6 +15,7 @@ export const SCENARIO_NAMES: Record<string, [string, string]> = { cons: ["متح
 /** Decision layer for tool 14: plain-words reading, break-even, what-if scenarios, and a sensitivity grid. All arithmetic on the user's entries. */
 export default function RoiDecision({ f, cur, sc, setSc }: { f: RoiForm; cur: string; sc: Scenario[]; setSc: (u: (x: Scenario[]) => Scenario[]) => void }) {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
+  const [fund, setFund] = useState("");
   const [tab, setTab] = useState<"read" | "be" | "sc" | "sens">("read");
   const base = useMemo(() => baseOf(f), [f]);
   const fmt = (n: number) => n.toLocaleString(ar ? "ar-SA-u-nu-latn" : "en-US", { maximumFractionDigits: 2 });
@@ -38,6 +39,14 @@ export default function RoiDecision({ f, cur, sc, setSc }: { f: RoiForm; cur: st
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">{t("قراءة النتيجة", "What the result means")}</h3>
           <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${v === "below" ? "bg-red-100 text-red-900" : "bg-foreground/10 text-foreground"}`} data-testid="roi-verdict">{vText}</span></div>
         <ul className="mt-3 space-y-2 text-sm leading-7">{lines.map((l, i) => <li key={i}>{l[ar ? 0 : 1]}</li>)}</ul>
+        <div className="mt-4 rounded-xl border border-foreground/10 p-4 print:hidden" data-testid="roi-funding">
+          <p className="text-sm font-extrabold">{t("إن تحمّل طرف آخر جزءًا من التكلفة", "If someone else pays part of the cost")}</p>
+          <label className="mt-2 block text-sm font-semibold">{t("المبلغ المغطى من جهة أخرى (تكتبه أنت)", "Amount covered by another party (you enter it)")}<Input inputMode="decimal" dir="ltr" className="mt-1 max-w-xs" value={fund} onChange={(e) => setFund(e.target.value)} /></label>
+          {(() => { if (!fund.trim()) return null; const fv = fundedView(base, fund);
+            if (!fv) return <p className="mt-2 text-xs text-foreground/60" data-testid="roi-funding-none">{t("اكتب رقمًا غير سالب أقل من التكلفة الكاملة.", "Enter a non-negative number below the full cost.")}</p>;
+            return (<dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="roi-funding-out"><dt className="text-foreground/70">{t("حصة مؤسستك من التكلفة", "Your organisation's share of the cost")}</dt><dd className="font-bold"><bdi dir="ltr">{fmt(fv.ownCost)}{u}</bdi></dd><dt className="text-foreground/70">{t("صافي العائد", "Net benefit")}</dt><dd className="font-bold"><bdi dir="ltr">{fmt(fv.net)}{u}</bdi></dd><dt className="text-foreground/70">BCR</dt><dd className="font-bold"><bdi dir="ltr">{fmt(fv.bcr)}</bdi></dd><dt className="text-foreground/70">ROI</dt><dd className="font-bold"><bdi dir="ltr">{fmt(fv.roiPct)}%</bdi></dd></dl>); })()}
+          <p className="mt-2 text-xs text-foreground/60">{t("هذا عرض من عندنا لحصة المؤسسة فقط. نتيجة ROI الأساسية أعلاه تبقى على التكلفة الكاملة كما في منهج معهد ROI، ولا يدخل هذا العرض في Excel أو الطباعة.", "This is our own view of the organisation's share only. The main ROI result above stays on the full cost, as in the ROI Institute method. This view is not in the Excel or print output.")}</p>
+        </div>
       </div>
       <div role="tabpanel" hidden={tab !== "be"} className={`p-5 ${tab === "be" ? "" : "print:block"}`} style={tab !== "be" ? undefined : undefined}>
         <h3 className="font-extrabold">{t("نقطة التعادل", "Break-even")}</h3>
