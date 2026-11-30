@@ -5,13 +5,14 @@ import { useI18n } from "@/lib/i18n";
 import { PHASES, evaluate, key, type Ans, type Answers } from "@/lib/toolkit/maturity";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import CoverageView from "./CoverageView";
 
 const KEY = "toolkit.t6.v1";
 const SAMPLE: Answers = Object.fromEntries([["awareness:0", "yes"], ["awareness:1", "yes"], ["awareness:2", "yes"], ["awareness:3", "yes"], ["foundation:0", "yes"], ["foundation:1", "yes"], ["foundation:2", "partly"], ["foundation:3", "no"], ["foundation:4", "no"], ["expansion:0", "no"]]) as Answers;
 const valid = (v: unknown): v is Answers => !!v && typeof v === "object" && !Array.isArray(v) && Object.values(v as object).every((x) => x === "yes" || x === "partly" || x === "no" || x === "");
 
 /** Tool 6. Device-only persistence. Phases and key actions follow the ATD CTDO Next model (translated or condensed by us); the scoring rule is ours. */
-export default function MaturityScale() {
+function Phases() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
   const [sample, setSample] = useState(false);
   const [a, setA, clear] = usePersisted<Answers>(KEY, () => ({}), valid, sample);
@@ -69,6 +70,21 @@ export default function MaturityScale() {
         </div>
       </div>
       <PrintSheet title={title} head={head} rows={rows()} sample={sample} extra={[workLine, ...sum].filter(Boolean)} />
+    </div>
+  );
+}
+
+/** Tool 6 has two views: the five maturity phases and a four-axis coverage view. Each keeps its own device-only data. */
+export default function MaturityScale() {
+  const { lang } = useI18n(); const ar = lang === "ar";
+  const [view, setView] = useState<"phases" | "axes">("phases");
+  const tabs: [typeof view, string, string][] = [["phases", "مراحل النضج الخمس", "Five maturity phases"], ["axes", "تغطية أربعة محاور", "Four-axis coverage"]];
+  return (
+    <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <div className="flex flex-wrap gap-2 print:hidden" role="group" aria-label={ar ? "العرض" : "View"}>
+        {tabs.map(([k, a, e]) => <Button key={k} type="button" size="sm" variant={view === k ? "default" : "outline"} aria-pressed={view === k} onClick={() => setView(k)}>{ar ? a : e}</Button>)}
+      </div>
+      {view === "phases" ? <Phases /> : <CoverageView />}
     </div>
   );
 }
