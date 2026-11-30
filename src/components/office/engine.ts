@@ -48,3 +48,28 @@ export const shuffleSeed = <T,>(a: T[], seed: number): T[] => {
   return r;
 };
 export const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
+export type Intent = "greet" | "thanks" | "about" | "off" | "vague" | "task";
+export function intentOf(raw: string, score: number): Intent {
+  const t = norm(raw).replace(/[؟?!.,،]/g, " ").replace(/\s+/g, " ").trim();
+  const has = (a: string[]) => a.some((k) => t.includes(norm(k)));
+  const W = t.split(" "); const hasW = (a: string[]) => a.some((k) => W.some((w) => w.startsWith(norm(k))));
+  const task = hasW(["اكتب", "اعمل", "صمم", "جهز", "حلل", "لخص", "اطلب", "ابني", "اعد", "عدل", "راجع", "خطه", "رساله", "ملخص", "جدول", "تقرير", "جلسه", "اقترح", "حضر", "اعطني", "اديني", "write", "draft", "plan"]);
+  if (task || score >= 2) return "task";
+  if (has(["شكرا", "تسلم", "ميرسي", "thanks"])) return "thanks";
+  if (has(["مين انت", "انت مين", "بتعمل ايه", "تقدر تعمل", "بتقدر", "ايه اللي تقدر", "who are you", "what can you"])) return "about";
+  if (has(["الطقس", "الجو", "اخبار", "كوره", "مباراه", "سعر الدولار", "نكته", "اغنيه", "ترجم", "وصفه", "اكل", "سياسه", "بيتكوين", "حل لي", "واجب", "سيارات", "رحله", "فيلم"])) return "off";
+  const words = t.split(" ").filter(Boolean);
+  if (has(["ازيك", "عامل ايه", "عامله ايه", "اخبارك", "صباح", "مساء", "اهلا", "مرحبا", "هلا", "سلام", "hello", "hi", "هاي", "كيفك", "شلونك", "ايه الاخبار", "تمام"]) && words.length <= 6) return "greet";
+  if (score >= 1 && words.length >= 6) return "task";
+  return words.length <= 12 ? "vague" : "task";
+}
+export function smallTalk(i: Intent, stepTitle: string): string {
+  switch (i) {
+    case "greet": return `أهلاً بيك! أنا تمام. أنا مساعد كتابة تدريبي بشتغل جوه المنصة دي (محاكاة مش نموذج حي). مهمتنا دلوقتي: «${stepTitle}». قولي عايز إيه بالتفصيل وأنا جاهز.`;
+    case "thanks": return "العفو. كمّل وقولي لما تحتاج مني حاجة في المهمة.";
+    case "about": return "أنا مساعد كتابة مُحاكى للتدريب. بكتب مسودات وخطط وملخصات من المعلومات اللي تديها لي. ما بدخلش إنترنت، وبغلط وبخترع لو ما قلتلوش، عشان كده لازم تراجعني. قولي المهمة.";
+    case "off": return "ده برة اللي أقدر أعمله هنا. أنا مساعد محاكاة محصور في مهام المحطة الحالية، وما عنديش إجابة حقيقية على أسئلة عامة. ارجع لمهمة «" + stepTitle + "» وأنا معاك.";
+    default: return "مش متأكد فهمت المطلوب بالظبط. عايزني أكتب إيه، لمين، وبأي شكل وطول؟ كل ما تفصّل أكتر، الرد بيبقى أدق.";
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { analyzeWith, clamp, shuffleSeed, type Carry, type Doc, type Flaw, type Outcome, type PromptStep, type Station, type Who } from "./engine";
+import { analyzeWith, clamp, intentOf, shuffleSeed, smallTalk, type Carry, type Doc, type Flaw, type Outcome, type PromptStep, type Station, type Who } from "./engine";
 import { STATIONS } from "./stations";
 import { FLAWS as F1, fakeSources } from "./sim";
 import { Launch } from "./Launch";
@@ -131,6 +131,12 @@ function Run({ st, g, save, onNext }: { st: Station; g: Game; save: (g: Game) =>
     setChat((c) => [...c, { role: "me", text }, { role: "ai", text: "", typing: true }]);
     setClock((c) => c + 15);
     setTimeout(() => {
+      const rub = step.t === "prompt" ? analyzeWith((step as PromptStep).rubric, text).score : 0;
+      const it = intentOf(text, rub);
+      if (it !== "task" && !(step.t === "review" && /مصدر|مراجع|دراس/.test(text.replace(/\s/g, "")))) {
+        setChat((c) => [...c.slice(0, -1), { role: "ai", text: smallTalk(it, step.title) }]);
+        return;
+      }
       if (step.t === "prompt" && !doc) {
         const ps = step as PromptStep;
         const a = analyzeWith(ps.rubric, text);
