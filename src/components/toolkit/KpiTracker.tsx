@@ -52,21 +52,21 @@ export default function KpiTracker() {
         {kpis.map((k) => { const s = summarize(k, amber); return (
           <section key={k.id} className="rounded-2xl border border-foreground/15 p-4">
             <div className="grid gap-2 sm:grid-cols-6">
-              <label className="text-xs font-semibold sm:col-span-3">{t("اسم المؤشر", "Indicator name")}<Input value={k.name} onChange={(e) => setK(k.id, { name: e.target.value })} /></label>
-              <label className="text-xs font-semibold">{t("الوحدة", "Unit")}<Input value={k.unit} onChange={(e) => setK(k.id, { unit: e.target.value })} /></label>
+              <label className="text-xs font-semibold sm:col-span-3">{t("اسم المؤشر", "Indicator name")}<Input maxLength={200} value={k.name} onChange={(e) => setK(k.id, { name: e.target.value })} /></label>
+              <label className="text-xs font-semibold">{t("الوحدة", "Unit")}<Input maxLength={200} value={k.unit} onChange={(e) => setK(k.id, { unit: e.target.value })} /></label>
               <label className="text-xs font-semibold sm:col-span-2">{t("الاتجاه", "Direction")}<select className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm" value={k.direction} onChange={(e) => setK(k.id, { direction: e.target.value as "higher" | "lower" })}><option value="higher">{t("الأعلى أفضل", "Higher is better")}</option><option value="lower">{t("الأقل أفضل", "Lower is better")}</option></select></label>
-              <label className="text-xs font-semibold sm:col-span-3">{t("خط الأساس (اختياري)", "Baseline (optional)")}<Input dir="ltr" inputMode="decimal" value={k.baseline} onChange={(e) => setK(k.id, { baseline: e.target.value })} /></label>
-              <label className="text-xs font-semibold sm:col-span-3">{t("المستهدف", "Target")}<Input dir="ltr" inputMode="decimal" value={k.target} onChange={(e) => setK(k.id, { target: e.target.value })} /></label>
+              <label className="text-xs font-semibold sm:col-span-3">{t("خط الأساس (اختياري)", "Baseline (optional)")}<Input dir="ltr" inputMode="decimal" maxLength={200} value={k.baseline} onChange={(e) => setK(k.id, { baseline: e.target.value })} /></label>
+              <label className="text-xs font-semibold sm:col-span-3">{t("المستهدف", "Target")}<Input dir="ltr" inputMode="decimal" maxLength={200} value={k.target} onChange={(e) => setK(k.id, { target: e.target.value })} /></label>
             </div>
             <div className="mt-3 space-y-2">
               {k.entries.map((e, i) => (
                 <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                  <label className="text-xs font-semibold">{t("الشهر (مثل 2026-03)", "Month (like 2026-03)")}<Input dir="ltr" placeholder="YYYY-MM" value={e.month} onChange={(ev) => setE(k.id, i, "month", ev.target.value)} /></label>
-                  <label className="text-xs font-semibold">{t("القيمة", "Value")}<Input dir="ltr" inputMode="decimal" value={e.value} onChange={(ev) => setE(k.id, i, "value", ev.target.value)} /></label>
+                  <label className="text-xs font-semibold">{t("الشهر (مثل 2026-03)", "Month (like 2026-03)")}<Input dir="ltr" placeholder="YYYY-MM" maxLength={200} value={e.month} onChange={(ev) => setE(k.id, i, "month", ev.target.value)} /></label>
+                  <label className="text-xs font-semibold">{t("القيمة", "Value")}<Input dir="ltr" inputMode="decimal" maxLength={200} value={e.value} onChange={(ev) => setE(k.id, i, "value", ev.target.value)} /></label>
                   <Button type="button" variant="ghost" size="icon" aria-label={t("حذف القيمة", "Remove value")} onClick={() => setK(k.id, { entries: k.entries.length > 1 ? k.entries.filter((_, j) => j !== i) : k.entries })}><Trash2 className="size-4" /></Button>
                 </div>
               ))}
-              <Button type="button" variant="outline" size="sm" onClick={() => setK(k.id, { entries: [...k.entries, { month: "", value: "" }] })}><Plus className="size-4" />{t("شهر", "Month")}</Button>
+              <Button type="button" variant="outline" size="sm" disabled={k.entries.length >= 120} onClick={() => setK(k.id, { entries: [...k.entries, { month: "", value: "" }] })}><Plus className="size-4" />{t("شهر", "Month")}</Button>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-foreground/10 pt-3" aria-live="polite">
               <span className={`inline-block size-4 rounded-full ${COLOR[s.status]}`} aria-hidden="true" />
