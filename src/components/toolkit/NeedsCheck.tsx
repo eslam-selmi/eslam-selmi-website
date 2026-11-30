@@ -7,6 +7,7 @@ import { rank, planLines, blankNeed, MAX_NEEDS, WHEN_LABEL, type Need } from "@/
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 import ProvBanner from "./ProvBanner";
+import TwoStepGrid from "./TwoStepGrid";
 
 const KEY = "toolkit.t5.v1";
 const blank = (): Need => ({ rows: [blankNeed(), blankNeed(), blankNeed()], evalMethod: "", evalWhen: "", evalCriteria: "" });
@@ -45,6 +46,7 @@ export default function NeedsCheck() {
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
       <ProvBanner prov={prov} />
+      <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("أضف الكفاءات التي تهمك في عملك. قيّم مستواك الحالي والمستهدف من 0 إلى 4 (0 لا مهارة، 4 خبير)، ثم اكتب سبب التدريب ونشاطه وموعده. ترى الكفاءات مرتبة بحسب الفجوة.", "Add the competencies that matter in your work. Rate your current and target level from 0 to 4 (0 none, 4 expert), then write why, the training activity and when. You get them ordered by gap.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
@@ -71,6 +73,10 @@ export default function NeedsCheck() {
           <Button type="button" variant="outline" size="sm" disabled={n.rows.length >= MAX_NEEDS} onClick={() => edit((x) => ({ ...x, rows: [...x.rows, blankNeed()] }))}><Plus className="size-4" />{t("كفاءة", "Competency")}</Button>
           <Button type="button" variant="outline" size="sm" onClick={() => { setN(ar ? SAMPLE.ar : SAMPLE.en); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
+        </div>
+      </div>
+      <div className="space-y-4 print:hidden" data-testid="t5-result">
+        <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" disabled={busy || res.ranked.length === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.ranked.length === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
@@ -87,6 +93,7 @@ export default function NeedsCheck() {
           <p className="text-xs text-foreground/70">{t("هيكل الخطوات (التقييم الذاتي، تحديد الكفاءات التي تحتاج تطويرًا، تفصيل التدريب، المواعيد القصيرة والمتوسطة والطويلة، ثم طريقة التقييم ومعيار النجاح) مأخوذ من نموذج تحليل الاحتياج التدريبي الفردي لجامعة كورك (UCC) ضمن مشروع CARDEA. مقياس 0 إلى 4 وترتيب الأولويات بحسب الفجوة من وضعنا. الأرقام تقديرك أنت وليست اختبارًا.", "The steps (self-assessment, pick the competencies to develop, detail the training, short, medium and long timelines, then evaluation method and criteria for success) follow the individual training needs analysis form from University College Cork (UCC), CARDEA project. The 0 to 4 scale and the ordering by gap are our own. The numbers are your own judgement, not a test.")}</p>
         </div>
       </div>
+      </TwoStepGrid>
       <PrintSheet title={title} head={head} rows={body()} sample={sample} adapted={prov === "adapted"} extra={evalLines} />
     </div>
   );

@@ -7,6 +7,7 @@ import { METRICS, AREAS, ROLES, SOURCES, search, compute, unit, type Metric } fr
 import { parseNum } from "@/lib/toolkit/kpi";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import TwoStepGrid from "./TwoStepGrid";
 
 const srcName = (k: Metric["src"]) => ({ WB: "World Bank", APS: "APS Commission", IBM: "IBM", HS: "HubSpot", ATL: "Atlassian" })[k];
 const KEY = "toolkit.t9.v1";
@@ -38,6 +39,7 @@ export default function KpiLibrary() {
   const sel = "h-10 rounded-md border border-input bg-background px-3 text-sm";
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("ابحث عن مؤشر بالاسم أو المجال أو الدور، واقرأ تعريفه ومعادلته، وجرّب الحساب بأرقامك، ثم أضفه إلى قائمتك لتصدّرها.", "Search a metric by name, area or role, read its definition and formula, try the calculation with your numbers, then add it to your list and export it.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("قائمتك المختارة تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. الأرقام التي تكتبها في الحاسبة لا تُحفظ.", "Your chosen list is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. The numbers you type into the calculators are not saved.")}</p>
@@ -65,6 +67,8 @@ export default function KpiLibrary() {
             </section>); })}
         </div>
         {list.length === 0 && <p className="text-sm">{t("لا نتائج. غيّر البحث أو الفلتر.", "No results. Change the search or filter.")}</p>}
+      </div>
+      <div className="space-y-4 print:hidden" data-testid="t9-result">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-bold">{t(`قائمتي: ${chosen.length} (الحد 12)`, `My list: ${chosen.length} (max 12)`)}</span>
           <Button type="button" size="sm" disabled={busy || chosen.length === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
@@ -74,6 +78,7 @@ export default function KpiLibrary() {
         {chosen.length >= MAX_LIST && <p role="status" className="text-sm font-semibold text-amber-800">{t("وصلت إلى الحد (12 مؤشرًا). أزل مؤشرًا من قائمتي لتضيف غيره. لم يُحذف شيء.", "You reached the limit (12 metrics). Remove one from my list to add another. Nothing was deleted.")}</p>}
         <p className="text-xs text-foreground/70">{t("مؤشرات الموارد البشرية والتدريب (ستة عشر) من وثيقتين قرأناهما: دليل البنك الدولي «Essential HR Metrics» وفهرس مفوضية الخدمة العامة الأسترالية «APS HR Metrics Catalogue». مؤشرات المبيعات والخدمة (ثلاثة: رضا العملاء، ونسبة الفوز بالصفقات، والحل من أول تواصل) مأخوذة من صفحات IBM وHubSpot وAtlassian، وهي مقالات شركات وليست معايير رسمية، وتختلف تعريفات هذه المؤشرات بين المنشآت فاكتب تعريفك قبل القياس. هذه تسعة عشر مؤشرًا فقط، وليست مكتبة شاملة. تصنيف المجال والدور وصياغة العربية من وضعنا. لا نعرض مستهدفات أو معايير مرجعية.", "The HR and training metrics (sixteen) come from two documents we read: the World Bank guide Essential HR Metrics and the Australian Public Service Commission's APS HR Metrics Catalogue. The sales and service metrics (three: customer satisfaction, sales win rate and first contact resolution) come from pages by IBM, HubSpot and Atlassian. These are company articles, not official standards, and teams define these metrics differently, so write down your own definition before measuring. This is nineteen metrics, not a complete library. The area and role tags and the Arabic wording are ours. We show no targets or benchmarks.")}</p>
       </div>
+      </TwoStepGrid>
       <PrintSheet title={t("قائمة تعريفات المؤشرات", "Metric definitions list")} head={head} rows={rows()} note={t("هذه قائمة تعريفات ومعادلات فقط، دون نتائج محسوبة. المصادر: ", "Definitions and formulas only, no calculated results. Sources: ") + srcNote} />
     </div>
   );
