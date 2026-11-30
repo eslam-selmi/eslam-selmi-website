@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { AUTHORITY, DELEGATE_SAMPLE, ITEMS, STEPS, summarize, type Ans, type Authority } from "@/lib/toolkit/delegate";
+import ProvBanner from "./ProvBanner";
 
 type St = { task: string; person: string; authority: Authority; ans: Record<string, Ans> };
 const empty = (): St => ({ task: "", person: "", authority: "", ans: {} });
@@ -22,6 +23,7 @@ export default function DelegationCheck() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const rows = ITEMS.map((i) => [stepName(i.step), ar ? i.ar : i.en, L[st.ans[i.id] || ""] || t("لم يُجب", "Not answered"), st.ans[i.id] === "no" || st.ans[i.id] === "unsure" ? (ar ? i.advAr : i.advEn) : ""]); rows.push([stepName("talk"), t("مستوى الصلاحية المتفق عليه", "Agreed level of authority"), authName ? (ar ? authName.ar : authName.en) : t("لم يُحدد", "Not chosen"), ""]); const buf = await buildWorkbook({ company: "" }, [{ name: "Delegation", rtl: ar, title: `${title}: ${st.task}${st.person ? " - " + st.person : ""}`, header: [t("الخطوة", "Step"), t("البند", "Check"), t("الإجابة", "Answer"), t("ما يُفعل", "What to do")], rows, widths: [16, 64, 16, 56] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "delegation-check.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="text-sm text-foreground/80 print:hidden">{t("قبل أن تفوّض مهمة لشخص، أجب عن ستة عشر بندًا في خمس خطوات. ترى ما يزال مفتوحًا مع سطر عمل لكل بند. لا توجد درجة ولا حكم نهائي.", "Before you hand a task to someone, answer sixteen checks in five steps. You see what is still open, with one line of action each. There is no score and no final verdict.")}</p>
       <div className="grid gap-3 sm:grid-cols-2 print:hidden">
         <label className="block text-sm font-bold">{t("ما المهمة؟", "What is the task?")}<Input className="mt-1" value={st.task} onChange={(e) => { if (prov) setProv("adapted"); setSt((x) => ({ ...x, task: e.target.value })); }} /></label>

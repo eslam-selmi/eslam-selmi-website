@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { KEY, TRACKER_SAMPLE, parseSaved, type Status, type Tracked } from "@/lib/toolkit/tracker";
 import { counts, emptyNotes, gaps, monthsOf, needsAction, reportRows, type Notes } from "@/lib/toolkit/monthReport";
+import ProvBanner from "./ProvBanner";
 
 /** Tool 13. One-page monthly report built from the KPI tracker (tool 12) data saved in this browser. Nothing is sent. */
 export default function MonthlyReport() {
@@ -34,6 +35,7 @@ export default function MonthlyReport() {
     </div>);
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="max-w-3xl text-sm text-foreground/80 print:hidden">{t("اختر الشهر، اكتب ملخصًا، ثم سببًا وإجراءً لكل مؤشر أصفر أو أحمر. الأرقام والألوان تأتي من لوحة المتابعة.", "Pick a month, write a summary, then a cause and an action for each amber or red indicator. Numbers and colours come from the tracker.")}</p>
       <div className="grid gap-3 sm:grid-cols-2 print:hidden">
         <label className="text-sm font-semibold">{t("الشهر", "Month")}<select className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm" value={month} onChange={(e) => setMonth(e.target.value)}>{months.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>

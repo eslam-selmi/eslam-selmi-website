@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { ITEMS, PHASES, TRANSFER_SAMPLE, summarize, type Ans } from "@/lib/toolkit/transfer";
+import ProvBanner from "./ProvBanner";
 
 type St = { program: string; ans: Record<string, Ans> };
 const ok = (v: unknown): v is St => !!v && typeof v === "object" && typeof (v as St).program === "string" && !!(v as St).ans && typeof (v as St).ans === "object" && Object.values((v as St).ans).every((x) => ["", "yes", "partly", "no"].includes(x as string));
@@ -19,6 +20,7 @@ export default function TransferClimate() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const rows = ITEMS.map((i) => [ar ? PHASES.find((p) => p.id === i.phase)!.ar : PHASES.find((p) => p.id === i.phase)!.en, ar ? i.ar : i.en, ar ? i.tagAr : i.tagEn, L[st.ans[i.id] || ""] || t("لم يُجب", "Not answered")]); const buf = await buildWorkbook({ company: "" }, [{ name: "Transfer", rtl: ar, title: `${title}${st.program ? ": " + st.program : ""}`, header: [t("المرحلة", "Phase"), t("البند", "Item"), t("العامل المرتبط", "Related factor"), t("الإجابة", "Answer")], rows, widths: [16, 70, 26, 12] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "transfer-climate.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="text-sm text-foreground/80 print:hidden">{t("أجب عن اثني عشر بندًا عن برنامج تدريبي واحد: نعم أو جزئيًا أو لا. ترى البنود التي أجبت عنها بـ«لا» أو «جزئيًا» لتعالجها قبل أن يضيع أثر التدريب.", "Answer twelve checks about one training program: yes, partly or no. You see the items you answered no or partly, so you can fix them before the training effect fades.")}</p>
       <label className="block text-sm font-bold print:hidden">{t("اسم البرنامج", "Program name")}<Input className="mt-1 max-w-md" value={st.program} onChange={(e) => { if (prov) setProv("adapted"); setSt((x) => ({ ...x, program: e.target.value })); }} /></label>
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setProv("sample"); setSt({ program: t("برنامج مهارات البيع (مثال)", "Sales skills program (sample)"), ans: TRANSFER_SAMPLE }); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setProv(null); setSt({ program: "", ans: {} }); }}>{t("مسح", "Clear")}</Button>{restored && !sample && <span className="self-center text-xs text-foreground/70">{t("استُعيدت بياناتك المحفوظة على هذا الجهاز.", "Restored from this device.")}</span>}</div>

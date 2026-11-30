@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { ONE_SAMPLE, SECTIONS, actionStats, type Action } from "@/lib/toolkit/oneonone";
+import ProvBanner from "./ProvBanner";
 
 const blank = (): Action => ({ text: "", owner: "", due: "", done: false });
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -21,6 +22,7 @@ export default function OneOnOne() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الأجندة", "Agenda"), rtl: ar, title, header: [t("القسم", "Section"), t("ملاحظات", "Notes")], rows: SECTIONS.map((s) => [ar ? s.ar : s.en, notes[s.id] ?? ""]), widths: [28, 70] }, { name: t("الإجراءات", "Actions"), rtl: ar, title, header: ahead, rows: arows(), widths: [50, 20, 14, 12] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "one-on-one.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="text-sm text-foreground/80 print:hidden">{t("أجندة جاهزة لاجتماع المدير مع الموظف. اكتب ملاحظات كل قسم، ثم سجّل الإجراءات المتفق عليها.", "A ready agenda for a manager and employee meeting. Note each section, then log the actions you agree.")}</p>
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setProv("sample"); setSaved({ notes: {}, acts: ar ? ONE_SAMPLE.ar : ONE_SAMPLE.en }); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setProv(null); setSaved({ notes: {}, acts: [blank(), blank()] }); }}>{t("مسح", "Clear")}</Button></div>
       <h2 className="text-xl font-extrabold">{title}</h2>

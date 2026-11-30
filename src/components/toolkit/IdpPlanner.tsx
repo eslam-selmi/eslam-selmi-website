@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { IDP_SAMPLE, computeIdp, type IdpRow } from "@/lib/toolkit/idp";
+import ProvBanner from "./ProvBanner";
 
 const blank = (): IdpRow => ({ skill: "", action: "", measure: "", due: "", review: "" });
 /** Tool 26. A development plan in rows: target skill, action, success measure, due date, review date. Checks completeness and date order only. Nothing is saved or sent. */
@@ -21,6 +22,7 @@ export default function IdpPlanner() {
   const lab = (k: string) => ({ skill: t("المهارة", "skill"), action: t("الإجراء", "action"), measure: t("مؤشر النجاح", "success measure"), due: t("الموعد", "due date") } as Record<string, string>)[k];
   return (
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب هدفك المهني ثم صفًّا لكل مهارة: الإجراء، ومؤشر النجاح، والموعد، وموعد المراجعة.", "Write your career goal, then one row per skill: the action, the success measure, the due date and a review date.")}</p>
         <label className="block text-xs font-semibold">{t("الهدف المهني", "Career goal")}<Input value={goal} onChange={(e) => { if (prov) setProv("adapted"); setGoal(e.target.value); }} /></label>

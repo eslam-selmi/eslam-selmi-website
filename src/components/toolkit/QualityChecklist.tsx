@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { GROUPS, ITEMS, QUALITY_SAMPLE, summarize, type Ans } from "@/lib/toolkit/quality";
+import ProvBanner from "./ProvBanner";
 
 type St = { material: string; ans: Record<string, Ans> };
 const ok = (v: unknown): v is St => !!v && typeof v === "object" && typeof (v as St).material === "string" && !!(v as St).ans && typeof (v as St).ans === "object" && Object.values((v as St).ans).every((x) => ["", "yes", "partly", "no", "na"].includes(x as string));
@@ -19,6 +20,7 @@ export default function QualityChecklist() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const rows = ITEMS.map((i) => [ar ? GROUPS.find((p) => p.id === i.group)!.ar : GROUPS.find((p) => p.id === i.group)!.en, ar ? i.ar : i.en, ar ? i.srcAr : i.srcEn, L[st.ans[i.id] || ""] || t("لم يُجب", "Not answered")]); const buf = await buildWorkbook({ company: "" }, [{ name: "Quality", rtl: ar, title: `${title}${st.material ? ": " + st.material : ""}`, header: [t("الجزء", "Part"), t("البند", "Item"), t("المصدر", "Source"), t("الإجابة", "Answer")], rows, widths: [16, 70, 26, 12] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "material-quality.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="text-sm text-foreground/80 print:hidden">{t("افحص ثلاثة عشر بندًا عن مادة تدريبية واحدة (شرائح ودليل مدرب وتمارين): نعم أو جزئيًا أو لا أو لا ينطبق. ترى نسبة الجاهزية والبنود الناقصة.", "Check thirteen items about one piece of training material (slides, trainer guide, exercises): yes, partly, no or not applicable. You see a readiness percent and the items still missing.")}</p>
       <label className="block text-sm font-bold print:hidden">{t("اسم المادة", "Material name")}<Input className="mt-1 max-w-md" value={st.material} onChange={(e) => { if (prov) setProv("adapted"); setSt((x) => ({ ...x, material: e.target.value })); }} /></label>
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setProv("sample"); setSt({ material: t("برنامج مهارات البيع (مثال)", "Sales skills material (sample)"), ans: QUALITY_SAMPLE }); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setProv(null); setSt({ material: "", ans: {} }); }}>{t("مسح", "Clear")}</Button>{restored && !sample && <span className="self-center text-xs text-foreground/70">{t("استُعيدت بياناتك المحفوظة على هذا الجهاز.", "Restored from this device.")}</span>}</div>

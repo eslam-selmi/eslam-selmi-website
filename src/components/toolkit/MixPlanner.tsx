@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import PrintSheet from "./PrintSheet";
 import { KINDS, MIX_SAMPLE, computeMix, type Act, type Kind } from "@/lib/toolkit/mix";
+import ProvBanner from "./ProvBanner";
 
 const blank = (): Act => ({ name: "", kind: "work", hours: "" });
 /** Tool 27. Shows how your own learning hours split across three types, next to the 70/20/10 reference. A reference, not a target. Nothing is saved or sent. */
@@ -22,6 +23,7 @@ export default function MixPlanner() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الموزّع", "Mix"), rtl: ar, title, header: head, rows: rows(), widths: [44, 12, 14, 12, 16] }, { name: t("الأنشطة", "Activities"), rtl: ar, title, header: [t("النشاط", "Activity"), t("النوع", "Type"), t("الساعات", "Hours")], rows: acts.filter((a) => a.name.trim() || a.hours.trim()).map((a) => [a.name, kname(a.kind), a.hours]), widths: [44, 44, 12] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "learning-mix.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب أنشطة تعلمك المخطط لها، ونوع كل نشاط وساعاته. ترى كيف تتوزع ساعاتك مقارنة بنسب 70/20/10.", "List your planned learning activities with a type and hours for each. You see how your hours split compared with 70/20/10.")}</p>
         {acts.map((a, i) => (

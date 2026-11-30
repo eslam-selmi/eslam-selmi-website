@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { AREAS, SCALE, akey, evaluateSelf, type Ratings } from "@/lib/toolkit/trainerSelf";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import ProvBanner from "./ProvBanner";
 
 const KEY = "toolkit.t34.v1";
 const SAMPLE: Ratings = { "analysis:0": 3, "analysis:1": 3, "analysis:2": 2, "design:0": 3, "design:1": 3, "design:2": 4, "design:3": 3, "delivery:0": 4, "delivery:1": 3, "delivery:2": 3, "delivery:3": 4, "measurement:0": 1, "measurement:1": 2, "measurement:2": 2, "measurement:3": 1 };
@@ -40,6 +41,7 @@ export default function TrainerSelf() {
   };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("قيّم نفسك في كل بند من 1 إلى 4 في محاور التحليل والتصميم والتنفيذ والتيسير والقياس. تعرف بعدها أي محور أقل متوسطًا وأي البنود تحتاج تطويرًا.", "Rate yourself from 1 to 4 on each item in the analysis, design, delivery and facilitation, and measurement areas. You then see which area has the lowest average and which items need development.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("تقييمك يُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا يُرسل. التقييم الذاتي رأيك أنت وليس شهادة ولا اختبارًا.", "Your ratings are saved in this browser on this device only and are not sent anywhere. A self-assessment is your own opinion, not a certificate or a test.")}</p>
@@ -59,7 +61,6 @@ export default function TrainerSelf() {
           <Button type="button" size="sm" disabled={busy || res.rated === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.rated === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ.", "This is sample data, not yours. It is not saved.") : t("هذه إجابات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "These answers were adapted from a sample and may still contain parts of it. They are not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
           {res.rated === 0 ? <p className="text-sm">{t("قيّم بندًا واحدًا على الأقل لتظهر النتيجة.", "Rate at least one item to see the result.")}</p> : (<>

@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { compute, cellState, level, MAX_SKILLS, MAX_PEOPLE, type Matrix, type CellState } from "@/lib/toolkit/skillsGap";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import ProvBanner from "./ProvBanner";
 
 const KEY = "toolkit.t3.v1";
 const blank = (): Matrix => ({ skills: [{ name: "", req: "" }, { name: "", req: "" }, { name: "", req: "" }], people: [{ name: "", lv: ["", "", ""] }, { name: "", lv: ["", "", ""] }] });
@@ -61,6 +62,7 @@ export default function SkillsMatrix() {
   const lead = res.priority.length ? [t("أولويات التدريب: ", "Training priorities: ") + res.priority.map((s) => `${s.name} (${s.below}/${s.rated})`).join(t("، ", ", "))] : [];
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("اكتب المهارات ومستوى كل منها المطلوب للوظيفة، ثم مستوى كل شخص الحالي. المستويات من 0 إلى 4: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير. الفجوة = المطلوب ناقص الحالي.", "Enter the skills and the level each needs for the role, then each person's current level. Levels run 0 to 4: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert. Gap = required minus current.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
@@ -90,7 +92,6 @@ export default function SkillsMatrix() {
           <Button type="button" size="sm" disabled={busy || !touched} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={!touched} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
           {!touched ? <p className="text-sm">{t("اكتب مهارة واسم شخص ومستويات لتظهر الفجوة.", "Enter a skill, a person and levels to see the gap.")}</p> : (<>

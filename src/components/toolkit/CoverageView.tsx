@@ -6,6 +6,7 @@ import { AXES, ckey, evaluateCoverage, type Cov } from "@/lib/toolkit/coverage";
 import type { Ans } from "@/lib/toolkit/maturity";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import ProvBanner from "./ProvBanner";
 
 const KEY = "toolkit.t6c.v1";
 const SAMPLE: Cov = { "analysis:0": "yes", "analysis:1": "partly", "analysis:2": "no", "design:0": "yes", "design:1": "yes", "design:2": "partly", "design:3": "yes", "delivery:0": "yes", "delivery:1": "yes", "delivery:2": "yes", "delivery:3": "partly", "measurement:0": "no", "measurement:1": "no", "measurement:2": "partly" };
@@ -41,6 +42,7 @@ export default function CoverageView() {
   };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("أجب عن بنود المحاور الأربعة (التحليل والتصميم والتنفيذ والقياس) بـ نعم أو جزئيًا أو لا بحسب ما تمارسه وظيفة التدريب في منشأتك اليوم. تعرف بعدها أي محور أقل تغطية.", "Answer the items on the four axes (analysis, design, delivery, measurement) with Yes, Partly or No for what your training function does today. You then see which axis is least covered.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل. هذا العرض منفصل عن مراحل النضج ولا يغيّر نتيجتها.", "Your data is saved in this browser on this device only and is not sent anywhere. This view is separate from the maturity phases and does not change their result.")}</p>
@@ -59,7 +61,6 @@ export default function CoverageView() {
           <Button type="button" size="sm" disabled={busy || res.answered === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.answered === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
           {res.answered === 0 ? <p className="text-sm">{t("أجب عن بند واحد على الأقل لتظهر النتيجة.", "Answer at least one item to see the result.")}</p> : (<>

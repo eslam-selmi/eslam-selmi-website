@@ -4,6 +4,7 @@ import { FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { GROW_SAMPLE, GROW_SAMPLE_AR, STAGES, answeredCount, noteKey, type Notes } from "@/lib/toolkit/grow";
+import ProvBanner from "./ProvBanner";
 
 /** Tool 28. GROW session guide: the questions for each stage with a notes box under each. Notes live only while the page is open. */
 export default function GrowGuide() {
@@ -16,6 +17,7 @@ export default function GrowGuide() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: "GROW", rtl: ar, title, header: head, rows: rows(), widths: [16, 50, 50] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "grow-session.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="text-sm text-foreground/80 print:hidden">{t("تمشي مع الشخص عبر أربع مراحل. اسأل، واستمع، واكتب ما يقوله تحت كل سؤال. لا حاجة لطرح كل الأسئلة.", "Walk the person through four stages. Ask, listen, and note what they say under each question. You do not need to ask every question.")}</p>
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setNotes(ar ? GROW_SAMPLE_AR : GROW_SAMPLE); setProv("sample"); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setProv(null); setNotes({}); }}>{t("مسح", "Clear")}</Button></div>
       <h2 className="hidden text-xl font-extrabold print:block">{title}</h2>

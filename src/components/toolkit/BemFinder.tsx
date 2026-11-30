@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { BEM_SAMPLE, FACTORS, WEAK_MAX, analyze, emptyBem, type BemForm, type FactorId, type Rating } from "@/lib/toolkit/bem";
+import ProvBanner from "./ProvBanner";
 
 const valid = (v: unknown): v is BemForm => !!v && typeof v === "object" && typeof (v as BemForm).gap === "string" && typeof (v as BemForm).who === "string" && !!(v as BemForm).ratings && !!(v as BemForm).notes && FACTORS.every((f) => typeof (v as BemForm).ratings[f.id] === "number" && typeof (v as BemForm).notes[f.id] === "string");
 /** Tool 2. Rate six Gilbert factors from 1 to 5, see the weak ones in Gilbert's suggested order with a starter action each. Kept on this device only. */
@@ -20,6 +21,7 @@ export default function BemFinder() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const rows = FACTORS.map((x) => [fname(x), f.ratings[x.id] || t("لم يُقيَّم", "Not rated"), f.ratings[x.id] >= 1 && f.ratings[x.id] <= WEAK_MAX ? t("ضعيف", "Weak") : "", f.notes[x.id], f.ratings[x.id] >= 1 && f.ratings[x.id] <= WEAK_MAX ? (ar ? x.actAr : x.actEn) : ""]); const buf = await buildWorkbook({ company: "" }, [{ name: "BEM", rtl: ar, title: `${title}: ${f.gap}`, header: [t("العامل", "Factor"), t("التقييم من 5", "Rating of 5"), t("الحالة", "Status"), t("ملاحظتك", "Your note"), t("إجراء مقترح", "Suggested action")], rows, widths: [30, 14, 10, 36, 50] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "gap-cause-finder.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="text-sm text-foreground/80 print:hidden">{t("اكتب فجوة الأداء ثم قيّم ستة عوامل من 1 (ضعيف) إلى 5 (قوي). ترى العوامل الضعيفة مرتبة بالترتيب الذي يقترحه جيلبرت، وإجراءً مبدئيًا لكل واحد.", "Describe the performance gap, then rate six factors from 1 (weak) to 5 (strong). You see the weak ones in the order Gilbert suggests, with a starter action for each.")}</p>
       <div className="grid gap-3 sm:grid-cols-2 print:hidden">
         <label className="block text-sm font-bold">{t("ما فجوة الأداء؟", "What is the performance gap?")}<Input className="mt-1" value={f.gap} onChange={(e) => edit({ gap: e.target.value })} /></label>

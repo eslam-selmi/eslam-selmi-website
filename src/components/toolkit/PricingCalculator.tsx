@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { EMPTY_PRICE, PRICE_SAMPLE, computePrice, type PriceForm } from "@/lib/toolkit/costcalc";
+import ProvBanner from "./ProvBanner";
 
 /** Tool 38. Floor price from hours, hourly rate, direct costs and a margin that is a share of the price. Nothing is saved or sent. */
 export default function PricingCalculator() {
@@ -19,6 +20,7 @@ export default function PricingCalculator() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const nv = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(",", ".")) || 0; const buf = await buildWorkbook({ company: "" }, [{ name: t("التسعير", "Pricing"), rtl: ar, title: title + (cur.trim() ? ` (${cur.trim()})` : ""), header: [t("البند", "Item"), t("القيمة", "Value")], rows: [[t("ساعات التحضير", "Preparation hours"), nv(f.prep)], [t("ساعات التنفيذ", "Delivery hours"), nv(f.delivery)], [t("ساعات المتابعة", "Follow-up hours"), nv(f.followup)], [t("قيمة الساعة", "Hourly rate"), nv(f.rate)], [t("تكاليف مباشرة", "Direct costs"), nv(f.direct)], [t("هامش الربح (كسر من السعر)", "Margin (fraction of price)"), nv(f.margin) / 100], [t("عدد المتدربين", "Trainees"), nv(f.people)], [t("التكلفة الأساسية", "Base cost"), { formula: "ROUND((B4+B5+B6)*B7+B8,2)" }], [t("السعر الأدنى", "Floor price"), { formula: "ROUND(B11/(1-B9),2)" }], [t("لكل متدرب", "Per trainee"), { formula: "IF(B10>0,ROUND(B12/B10,2),\"\")" }]], widths: [38, 18] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "program-pricing.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("أدخل ساعاتك وقيمة ساعتك وتكاليفك والهامش الذي تريده. الناتج سعر أدنى لا يقل عنه عرضك، وليس سعر السوق.", "Enter your hours, hourly rate, costs and the margin you want. The result is a floor your quote should not go under, not a market price.")}</p>
         <label className="block text-sm font-semibold">{t("العملة (اختياري، تظهر في النتيجة)", "Currency (optional, shown in the result)")}<Input value={cur} onChange={(e) => setCur(e.target.value)} /></label>

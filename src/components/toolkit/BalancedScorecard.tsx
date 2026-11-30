@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import PrintSheet from "./PrintSheet";
 import { BSC_SAMPLE, PERSPECTIVES, blank, cardRows, checkCard, emptyCard, linkTargets, type Card, type Line, type Persp } from "@/lib/toolkit/bsc";
+import ProvBanner from "./ProvBanner";
 
 /** Tool 10. Four perspectives from Kaplan and Norton (HBR, 1992). Nothing is saved or sent; files are built in the browser. */
 export default function BalancedScorecard() {
@@ -17,6 +18,7 @@ export default function BalancedScorecard() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: name }, [{ name: t("بطاقة الأداء المتوازن", "Balanced scorecard"), rtl: ar, title: t("بطاقة الأداء المتوازن", "Balanced scorecard") + (isSample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark), header: [t("المنظور", "Perspective"), t("الهدف", "Goal"), t("المؤشر", "Measure"), t("المستهدف", "Target"), t("يقود إلى", "Leads to")], rows: cardRows(c, ar), widths: [24, 36, 36, 24, 36] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "balanced-scorecard.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="space-y-6" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <p className="max-w-3xl text-sm text-foreground/80 print:hidden">{t("املأ أربعة منظورات، لكل منها أهداف ومؤشرات ومستهدف، واربط كل هدف بالهدف الأعلى الذي يُفترض أن يدعمه. المنظورات وأسئلتها من مقال كابلان ونورتون (هارفارد بزنس ريفيو، 1992).", "Fill four perspectives, each with goals, measures and a target, and link each goal to the higher goal it should help. The perspectives and their questions come from Kaplan and Norton (Harvard Business Review, 1992).")}</p>
       <label className="block max-w-sm text-sm font-semibold print:hidden">{t("اسم الجهة (يظهر في ملف Excel)", "Organization name (shown in the Excel file)")}<Input value={name} onChange={(e) => setName(e.target.value)} /></label>
       <div className="grid gap-4 lg:grid-cols-2 print:hidden">

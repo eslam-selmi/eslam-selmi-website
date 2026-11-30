@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import PrintSheet from "./PrintSheet";
 import { SEG_KINDS, SESSION_SAMPLE, computeSession, fmtClock, parseClock, type Seg, type SegKind } from "@/lib/toolkit/session";
+import ProvBanner from "./ProvBanner";
 
 const blank = (): Seg => ({ name: "", kind: "explain", mins: "" });
 /** Tool 21. Lays out a session segment by segment, with clock times, the total against the session length, and the explanation versus activity split. Nothing is saved or sent. */
@@ -23,6 +24,7 @@ export default function SessionPlanner() {
   const pct = (x: number) => (r.used > 0 ? Math.round((x / r.used) * 1000) / 10 : 0);
   return (
     <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب فقرات الجلسة بالترتيب ودقائق كل فقرة. الأداة تحسب المجموع وتعرض الأوقات.", "List the session segments in order with minutes for each. The tool adds them up and shows the clock times.")}</p>
         <div className="grid grid-cols-2 gap-2">

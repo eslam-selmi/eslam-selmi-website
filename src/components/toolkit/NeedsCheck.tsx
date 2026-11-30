@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { rank, blankNeed, MAX_NEEDS, WHEN_LABEL, type Need } from "@/lib/toolkit/needsCheck";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import ProvBanner from "./ProvBanner";
 
 const KEY = "toolkit.t5.v1";
 const blank = (): Need => ({ rows: [blankNeed(), blankNeed(), blankNeed()], evalMethod: "", evalWhen: "", evalCriteria: "" });
@@ -43,6 +44,7 @@ export default function NeedsCheck() {
   };
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("أضف الكفاءات التي تهمك في عملك. قيّم مستواك الحالي والمستهدف من 0 إلى 4 (0 لا مهارة، 4 خبير)، ثم اكتب سبب التدريب ونشاطه وموعده. ترى الكفاءات مرتبة بحسب الفجوة.", "Add the competencies that matter in your work. Rate your current and target level from 0 to 4 (0 none, 4 expert), then write why, the training activity and when. You get them ordered by gap.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
@@ -72,7 +74,6 @@ export default function NeedsCheck() {
           <Button type="button" size="sm" disabled={busy || res.ranked.length === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.ranked.length === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("الأولويات", "Priorities")}</div>
           {!touched ? <p className="text-sm">{t("اكتب كفاءة وقيّمها لتظهر الأولويات.", "Enter and rate a competency to see priorities.")}</p> : (<>

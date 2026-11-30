@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { EMPTY_TURNOVER, TURNOVER_KEYS, TURNOVER_SAMPLE, computeTurnover, type TKey, type TurnoverForm } from "@/lib/toolkit/costcalc";
+import ProvBanner from "./ProvBanner";
 
 const L: Record<TKey, [string, string]> = { recruit: ["الإعلان والاستقطاب", "Advertising and recruiting"], interview: ["وقت المقابلات والاختيار (بقيمته)", "Interview and selection time (valued)"], onboard: ["التهيئة والتدريب الأولي", "Onboarding and initial training"], vacancy: ["أثر شغور المنصب (بقيمة الناتج الضائع)", "Cost of the vacancy (value of lost output)"], ramp: ["فقد الإنتاجية حتى يبلغ الجديد المستوى المطلوب", "Lost productivity until the new hire is up to speed"], exit: ["إجراءات الخروج والإدارة", "Exit and admin"] };
 /** Tool 18. Sum of the cost lines the user estimates for one departure, times departures per year. No benchmark percentages are built in. */
@@ -19,6 +20,7 @@ export default function TurnoverCost() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const nv = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(",", ".")) || 0; const buf = await buildWorkbook({ company: "" }, [{ name: t("الدوران", "Turnover"), rtl: ar, title: title + (cur.trim() ? ` (${cur.trim()})` : ""), header: [t("البند", "Item"), t("القيمة", "Value")], rows: [...TURNOVER_KEYS.map((k): [string, number] => [t(L[k][0], L[k][1]), nv(f.costs[k])]), [t("عدد المغادرين سنويًا", "Departures per year"), nv(f.departures)], [t("متوسط عدد الموظفين", "Average headcount"), nv(f.headcount)], [t("تكلفة مغادرة واحدة", "Cost of one departure"), { formula: "SUM(B4:B9)" }], [t("التكلفة السنوية", "Yearly cost"), { formula: "B12*B10" }], [t("نسبة الدوران %", "Turnover rate %"), { formula: "IF(B11>0,ROUND(B10/B11*100,1),\"\")" }]], widths: [48, 18] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "turnover-cost.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("قدّر بنفسك كل بند لمغادرة موظف واحد. الأداة تجمعها وتضربها في عدد المغادرين سنويًا. لا توجد نسب جاهزة، فكل رقم منك.", "Estimate each line yourself for one departure. The tool adds them and multiplies by departures per year. No ready-made percentages are used, every number is yours.")}</p>
         <label className="block text-sm font-semibold">{t("العملة (اختياري)", "Currency (optional)")}<Input value={cur} onChange={(e) => setCur(e.target.value)} /></label>

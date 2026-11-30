@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { check, blankComp, MAX_COMPS, type Profile } from "@/lib/toolkit/roleProfile";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
+import ProvBanner from "./ProvBanner";
 
 const KEY = "toolkit.t4.v1";
 const blank = (): Profile => ({ role: "", levels: 5, comps: [blankComp(), blankComp()] });
@@ -47,6 +48,7 @@ export default function RoleProfile() {
   const done = res.used > 0 && res.complete === res.used;
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      <ProvBanner prov={prov} />
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("اكتب اسم الوظيفة، ثم كل كفاءة بتعريفها، واكتب سلوكًا يمكن ملاحظته لكل مستوى، واختر المستوى المطلوب للوظيفة.", "Enter the role, then each competency with its definition. Write an observable behavior for each level and pick the level the role needs.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
@@ -71,7 +73,6 @@ export default function RoleProfile() {
           <Button type="button" size="sm" disabled={busy || !touched} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={!touched} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("فحص الاكتمال", "Completeness check")}</div>
           {!touched ? <p className="text-sm">{t("اكتب كفاءة لتبدأ.", "Enter a competency to start.")}</p> : (<>
