@@ -42,4 +42,5 @@ export const IMPLEMENTED: Record<string, ComponentType> = {
   t17: lazy(() => import("./SuccessStory")),
   t33: lazy(() => import("./EngagementPulse")),
   t37: lazy(() => import("./NeedsRequest")),
+  t23: lazy(() => import("./PrePostTest")),
 };
