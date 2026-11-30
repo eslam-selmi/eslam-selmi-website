@@ -6,7 +6,9 @@ export const ACTS = [
   { id: "DO", ar: "نفّذ", en: "Do", dAr: "تعليمات لعمل مثل عرض عملي أو تمرين", dEn: "instructions for actions such as demonstrations and exercises" },
 ] as const;
 export type Act = (typeof ACTS)[number]["id"];
-export type Lesson = { title: string; min: number };
+export type Lesson = { title: string; min: number; topics?: string };
+/** Topics under a lesson: one per line, titles only, no minutes of their own. Blank lines are dropped; at most 10 are kept. */
+export const topicsOf = (l: Lesson): string[] => (l.topics ?? "").split(/\n/).map((x) => x.trim()).filter(Boolean).slice(0, 10);
 export type Mod = { title: string; obj: string; min: number; acts: Act[]; supplies: string; purpose?: string; points?: string; lessons?: Lesson[] };
 export type Plan = { title: string; total: number; seq: "tasks" | "topic"; mods: Mod[] };
 export type Flag = "title" | "obj" | "min" | "acts" | "check" | "lessons";

@@ -3,13 +3,13 @@ import { FileSpreadsheet, Printer, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
-import { ACTS, EMPTY_MOD, evaluate, hm, lessonSum, spreadEven, type Act, type Flag, type Mod, type Plan } from "@/lib/toolkit/outline";
+import { ACTS, EMPTY_MOD, evaluate, hm, lessonSum, spreadEven, topicsOf, type Act, type Flag, type Mod, type Plan } from "@/lib/toolkit/outline";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 
 const KEY = "toolkit.t22.v1";
 const FRESH = (): Plan => ({ title: "", total: 0, seq: "tasks", mods: [{ ...EMPTY_MOD }] });
-const valid = (v: unknown): v is Plan => { const p = v as Plan; return !!p && typeof p.title === "string" && typeof p.total === "number" && (p.seq === "tasks" || p.seq === "topic") && Array.isArray(p.mods) && p.mods.every((m) => m && typeof m.title === "string" && typeof m.obj === "string" && typeof m.min === "number" && typeof m.supplies === "string" && Array.isArray(m.acts) && (m.lessons === undefined || (Array.isArray(m.lessons) && m.lessons.every((l) => l && typeof l.title === "string" && typeof l.min === "number"))) && (m.purpose === undefined || typeof m.purpose === "string") && (m.points === undefined || typeof m.points === "string")); };
+const valid = (v: unknown): v is Plan => { const p = v as Plan; return !!p && typeof p.title === "string" && typeof p.total === "number" && (p.seq === "tasks" || p.seq === "topic") && Array.isArray(p.mods) && p.mods.every((m) => m && typeof m.title === "string" && typeof m.obj === "string" && typeof m.min === "number" && typeof m.supplies === "string" && Array.isArray(m.acts) && (m.lessons === undefined || (Array.isArray(m.lessons) && m.lessons.every((l) => l && typeof l.title === "string" && typeof l.min === "number" && (l.topics === undefined || typeof l.topics === "string")))) && (m.purpose === undefined || typeof m.purpose === "string") && (m.points === undefined || typeof m.points === "string")); };
 
 /** Tool 22. Structure follows the ATD participant/facilitator guide document we read; the arithmetic and checks are ours. Saved on this device only; sample content is not saved. */
 export default function PackageOutline() {
@@ -30,7 +30,7 @@ export default function PackageOutline() {
   const actTxt = (m: Mod) => ACTS.filter((a) => m.acts.includes(a.id)).map((a) => (ar ? a.ar : a.en)).join("، ").replace(/، /g, ar ? "، " : ", ") || "-";
   const mark = prov === "sample" ? t(" (مثال تجريبي)", " (sample)") : prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const head = [t("#", "#"), t("الوحدة", "Module"), t("الهدف", "Objective"), t("من (زمن منقضٍ س:د)", "From (elapsed h:mm)"), t("إلى (زمن منقضٍ س:د)", "To (elapsed h:mm)"), t("الدقائق", "Minutes"), t("إجراءات المدرب", "Facilitator actions")];
-  const rows = () => ev.rows.flatMap((r, i) => [[String(i + 1), r.m.title || "-", [r.m.obj, r.m.purpose && t("الغاية: ", "Purpose: ") + r.m.purpose, r.m.points && t("النقاط الرئيسية: ", "Key points: ") + r.m.points].filter(Boolean).join(" / ") || "-", hm(r.start), hm(r.end), String(r.m.min || 0), actTxt(r.m)], ...r.lessons.map((x, k) => [`${i + 1}.${k + 1}`, x.l.title || "-", "", hm(x.start), hm(x.end), String(x.l.min || 0), ""])]);
+  const rows = () => ev.rows.flatMap((r, i) => [[String(i + 1), r.m.title || "-", [r.m.obj, r.m.purpose && t("الغاية: ", "Purpose: ") + r.m.purpose, r.m.points && t("النقاط الرئيسية: ", "Key points: ") + r.m.points].filter(Boolean).join(" / ") || "-", hm(r.start), hm(r.end), String(r.m.min || 0), actTxt(r.m)], ...r.lessons.flatMap((x, k) => [[`${i + 1}.${k + 1}`, x.l.title || "-", "", hm(x.start), hm(x.end), String(x.l.min || 0), ""], ...topicsOf(x.l).map((tp, j) => [`${i + 1}.${k + 1}.${j + 1}`, tp, "", "", "", "", ""])])]);
   const timing = ev.diff === null ? "" : ev.diff === 0 ? t("المجموع يساوي الوقت المتاح.", "The total equals the available time.") : ev.diff > 0 ? t(`المجموع يزيد على الوقت المتاح بمقدار ${ev.diff} دقيقة.`, `The total is ${ev.diff} minutes over the available time.`) : t(`المجموع أقل من الوقت المتاح بمقدار ${-ev.diff} دقيقة.`, `The total is ${-ev.diff} minutes under the available time.`);
   const xlsx = async () => {
     setBusy(true);
@@ -45,7 +45,7 @@ export default function PackageOutline() {
   };
   const example = () => { setProv("sample"); setP(spreadEven({ title: t("أساسيات المقابلة الوظيفية", "Job interview basics"), total: 180, seq: "tasks", mods: [
     { title: t("التحضير للمقابلة", "Preparing the interview"), obj: t("أن يحدد المتدرب معايير الاختيار قبل المقابلة", "The trainee sets the selection criteria before the interview"), min: 0, acts: ["SAY", "DO"], supplies: t("بطاقات معايير، جهاز عرض", "criteria cards, projector") },
-    { title: t("إجراء المقابلة", "Running the interview"), obj: t("أن يطبق المتدرب قائمة فحص الأسئلة على مقابلة مسجلة", "The trainee applies the question checklist to a recorded interview"), min: 0, acts: ["DISCUSS", "ASK", "DO"], supplies: t("مقابلة مسجلة، قائمة فحص", "recorded interview, checklist"), purpose: t("يطبق المتدرب القائمة على مقابلة حقيقية", "The trainee can use the checklist in a real interview"), points: t("التسلسل، الإنصات، التوثيق", "Sequence, listening, recording"), lessons: [{ title: t("عرض القائمة", "Present the checklist"), min: 20 }, { title: t("تمرين على مقابلة مسجلة", "Practice on a recorded interview"), min: 40 }] },
+    { title: t("إجراء المقابلة", "Running the interview"), obj: t("أن يطبق المتدرب قائمة فحص الأسئلة على مقابلة مسجلة", "The trainee applies the question checklist to a recorded interview"), min: 0, acts: ["DISCUSS", "ASK", "DO"], supplies: t("مقابلة مسجلة، قائمة فحص", "recorded interview, checklist"), purpose: t("يطبق المتدرب القائمة على مقابلة حقيقية", "The trainee can use the checklist in a real interview"), points: t("التسلسل، الإنصات، التوثيق", "Sequence, listening, recording"), lessons: [{ title: t("عرض القائمة", "Present the checklist"), min: 20, topics: t("بنود القائمة\nمتى تُستخدم", "Checklist items\nWhen to use it") }, { title: t("تمرين على مقابلة مسجلة", "Practice on a recorded interview"), min: 40 }] },
     { title: t("تقييم المرشح", "Rating the candidate"), obj: t("أن يقيّم المتدرب مرشحًا بحسب المعايير", "The trainee rates a candidate against the criteria"), min: 0, acts: ["SAY", "ASK"], supplies: t("نموذج تقييم", "rating form") },
   ] })); };
   const lab = "block space-y-1 text-xs font-semibold";
@@ -83,6 +83,7 @@ export default function PackageOutline() {
                   <label className={lab}>{t(`الدرس ${i + 1}.${k + 1}`, `Lesson ${i + 1}.${k + 1}`)}<Input value={l.title} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, title: e.target.value } : y)) })} /></label>
                   <label className={lab}>{t("الدقائق", "Minutes")}<Input type="number" min={0} value={l.min || ""} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, min: Math.max(0, Number(e.target.value) || 0) } : y)) })} /></label>
                   <Button type="button" variant="ghost" size="sm" aria-label={t("حذف الدرس", "Delete lesson")} onClick={() => setMod(i, { lessons: (m.lessons ?? []).filter((_, j) => j !== k) })}><Trash2 className="size-4" /></Button>
+                  <label className={lab + " col-span-3"}>{t(`مواضيع الدرس ${i + 1}.${k + 1} (موضوع في كل سطر، حتى 10، بلا دقائق)`, `Topics of lesson ${i + 1}.${k + 1} (one per line, up to 10, no minutes)`)}<textarea className="min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={l.topics ?? ""} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, topics: e.target.value } : y)) })} /></label>
                 </div>))}
               <Button type="button" variant="outline" size="sm" disabled={(m.lessons ?? []).length >= 8} onClick={() => setMod(i, { lessons: [...(m.lessons ?? []), { title: "", min: 0 }] })}><Plus className="size-4" />{t("أضف درسًا (الحد 8)", "Add lesson (max 8)")}</Button>
             </div>
@@ -97,7 +98,7 @@ export default function PackageOutline() {
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-4" aria-live="polite">
           <h3 className="text-sm font-bold">{t("الجدول الزمني", "Timetable")}</h3>
           <p className="text-sm">{t("المجموع: ", "Total: ")}<bdi dir="ltr">{hm(ev.sum)}</bdi> ({ev.sum} {t("دقيقة", "min")}). {timing}</p>
-          <ul className="space-y-1 text-sm">{ev.rows.map((r, i) => <li key={i}><bdi dir="ltr">{hm(r.start)} - {hm(r.end)}</bdi> {r.m.title || t("(بلا عنوان)", "(no title)")}{r.lessons.length > 0 && <ul className="ms-6 list-disc">{r.lessons.map((x, k) => <li key={k}><bdi dir="ltr">{hm(x.start)} - {hm(x.end)}</bdi> {x.l.title || t("(بلا عنوان)", "(no title)")}</li>)}</ul>}</li>)}</ul>
+          <ul className="space-y-1 text-sm">{ev.rows.map((r, i) => <li key={i}><bdi dir="ltr">{hm(r.start)} - {hm(r.end)}</bdi> {r.m.title || t("(بلا عنوان)", "(no title)")}{r.lessons.length > 0 && <ul className="ms-6 list-disc">{r.lessons.map((x, k) => <li key={k}><bdi dir="ltr">{hm(x.start)} - {hm(x.end)}</bdi> {x.l.title || t("(بلا عنوان)", "(no title)")}{topicsOf(x.l).length > 0 && <ul className="ms-6 list-[circle]">{topicsOf(x.l).map((tp, j) => <li key={j}>{tp}</li>)}</ul>}</li>)}</ul>}</li>)}</ul>
           {ev.supplies.length > 0 && <p className="text-sm">{t("المستلزمات: ", "Supplies: ")}{ev.supplies.join(t("، ", ", "))}</p>}
           <div className="flex gap-2"><Button type="button" size="sm" disabled={busy || !ev.sum} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
             <Button type="button" size="sm" disabled={!ev.sum} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>

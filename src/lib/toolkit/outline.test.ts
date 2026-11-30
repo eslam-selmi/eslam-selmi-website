@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluate, spreadEven, flagsOf, hm, EMPTY_MOD, type Plan } from "./outline";
+import { topicsOf, evaluate, spreadEven, flagsOf, hm, EMPTY_MOD, type Plan } from "./outline";
 const mod = (o: Partial<typeof EMPTY_MOD>) => ({ ...EMPTY_MOD, ...o });
 describe("training package outline", () => {
   it("lays modules end to end and compares with the available time", () => {
@@ -24,4 +24,12 @@ describe("training package outline", () => {
     expect(r.rows[0].flags).toEqual(["lessons"]); expect(r.rows[1].lessons).toEqual([]);
   });
   it("formats minutes as h:mm", () => { expect(hm(150)).toBe("2:30"); expect(hm(5)).toBe("0:05"); });
+});
+
+describe("topics under a lesson", () => {
+  it("keeps one topic per non-blank line, trimmed, at most 10", () => {
+    expect(topicsOf({ title: "x", min: 5, topics: " a \n\n b\n" })).toEqual(["a", "b"]);
+    expect(topicsOf({ title: "x", min: 5, topics: Array.from({ length: 14 }, (_, i) => "t" + i).join("\n") }).length).toBe(10);
+    expect(topicsOf({ title: "x", min: 5 })).toEqual([]);
+  });
 });
