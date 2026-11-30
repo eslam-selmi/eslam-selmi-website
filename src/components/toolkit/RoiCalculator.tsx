@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { parseNum } from "@/lib/toolkit/kpi";
-import RoiDecision from "./RoiDecision";
+import PrintSheet from "./PrintSheet";
+import RoiDecision, { START_SCENARIOS, SCENARIO_NAMES } from "./RoiDecision";
+import { baseOf, breakEven, scenarioRow, sensitivity, summaryLines, SENS_ISO, SENS_BEN, type Scenario } from "@/lib/toolkit/roiAnalysis";
 import { COST_KEYS, EMPTY_ROI, computeRoi, type CostKey, type RoiForm } from "@/lib/toolkit/roi";
 
 const COST_LABELS: Record<CostKey, [string, string]> = {
@@ -44,7 +46,43 @@ export default function RoiCalculator() {
   ].join("\n");
   const setCost = (k: CostKey, v: string) => setF((x) => ({ ...x, costs: { ...x.costs, [k]: v } }));
   const [busy, setBusy] = useState(false);
+  const [sc, setSc] = useState<Scenario[]>(START_SCENARIOS);
   const [step, setStep] = useState<"in" | "out">("in");
+  function printRows(): string[][] {
+    const nf = (n: number | null) => fmt(n, lang) + (n === null ? "" : unit);
+    const base = baseOf(f);
+    const out: string[][] = [
+      [t("إجمالي التكلفة", "Total cost"), nf(r.totalCost)], [t("تكلفة المتدرب الواحد", "Cost per trainee"), nf(r.costPerTrainee)], [t("العائد المنسوب للبرنامج", "Benefits attributed to the program"), nf(r.attributedBenefits)],
+      [t("صافي العائد", "Net benefits"), nf(r.netBenefits)], [t("نسبة العائد إلى التكلفة (BCR)", "Benefit-cost ratio (BCR)"), fmt(r.bcr, lang)], [t("العائد على الاستثمار (ROI)", "ROI"), r.roiPct === null ? "-" : `${fmt(r.roiPct, lang)}%`],
+    ];
+    if (!base) return out;
+    const be = breakEven(base); const n2 = (n: number) => fmt(n, lang); const bi = (x: string) => (ar ? `\u2066${x}\u2069` : x);
+    out.push([t("نقطة التعادل", "Break-even"), [`${t("أعلى تكلفة يتحملها العائد المنسوب", "Highest cost the attributed benefit can carry")}: ${n2(be.maxCost)}${unit}`, be.benefitNeeded === null ? "" : `${t("قيمة التحسن الإجمالية اللازمة", "Total improvement value needed")}: ${n2(be.benefitNeeded)}${unit}`, be.isoNeeded === null ? "" : `${t("أقل نسبة عزل", "Lowest isolation")}: ${n2(be.isoNeeded)}%`].filter(Boolean).join("\n")]);
+    out.push([t("قراءة النتيجة", "Reading"), summaryLines(base, cur, n2).map((l) => l[ar ? 0 : 1]).join("\n")]);
+    const scLines = sc.map((x) => ({ x, v: scenarioRow(base, x) })).filter((y) => y.v).map(({ x, v }) => `${SCENARIO_NAMES[x.id][ar ? 0 : 1]} (${t("تكلفة", "cost")} ${bi((x.costPct || 100) + "%")}، ${t("عائد", "benefit")} ${bi((x.benefitPct || 100) + "%")}، ${t("عزل", "isolation")} ${bi((x.isoPct || base.iso) + "%")}): ${t("الصافي", "net")} ${bi(n2(v!.net))}، ${bi("BCR " + n2(v!.bcr))}، ${bi("ROI " + n2(v!.roiPct) + "%")}`);
+    if (scLines.length) out.push([t("سيناريوهات ماذا لو (افتراضات قابلة للتعديل)", "What-if scenarios (editable settings)"), scLines.join("\n")]);
+    const g = sensitivity(base);
+    out.push([t("حساسية ROI (الصفوف العزل، الأعمدة نسبة من قيمة التحسن)", "ROI sensitivity (rows isolation, columns share of improvement value)"), SENS_ISO.map((io, i) => `${t("عزل", "isolation")} ${bi(io + "%")}: ` + SENS_BEN.map((b, j) => `${t("عائد", "benefit")} ${bi(b + "%")} = ${bi(n2(g[i][j]) + "%")}`).join(ar ? "، " : "; ")).join("\n")]);
+    return out;
+  }
+  function extraSheets() {
+    const base = baseOf(f); if (!base) return [];
+    const cu = cur.trim(); const fm = (n: number) => String(Math.round(n * 100) / 100);
+    const be = breakEven(base); const am = (x: string) => (cu ? `${x} (${cu})` : x);
+    const reading = summaryLines(base, cur, (n) => fm(n)).map((l) => [l[ar ? 0 : 1]]);
+    const sheetBe = { name: t("القراءة", "Reading"), rtl: ar, title: t("قراءة النتيجة والتعادل", "Reading and break-even"), header: [t("البند", "Item"), t("القيمة", "Value")],
+      rows: [[t("أعلى تكلفة يتحملها العائد المنسوب", "Highest cost the attributed benefit can carry"), be.maxCost], [t("قيمة التحسن الإجمالية اللازمة بنسبة العزل الحالية", "Total improvement value needed at the current isolation"), be.benefitNeeded ?? ""], [t("أقل نسبة عزل % تعادل التكلفة", "Lowest isolation % that covers the cost"), be.isoNeeded ?? ""], [t("هامش فوق التعادل % من العائد المنسوب", "Margin above break-even, % of attributed benefit"), be.marginPct ?? ""], ...reading.map((r, i) => [`${t("ملاحظة", "Note")} ${i + 1}`, r[0]]),
+        [t("حدود النموذج", "Model limits"), t("تكلفة ثابتة وقيمة تحسن واحدة، دون نموذج لتكلفة المتدرب. حد الهامش الضيق (٢٥٪) من وضعنا وليس معيارًا.", "Fixed cost and one improvement value, no per-trainee cost model. The 25% thin-margin line is our wording rule, not a standard.")]], widths: [52, 70] };
+    const valid = sc.map((s2) => ({ s: s2, r: scenarioRow(base, s2) })).filter((x) => x.r);
+    const rowsS = valid.map(({ s: s2, r }, i) => { const n = i + 4; return [SCENARIO_NAMES[s2.id][ar ? 0 : 1], s2.costPct.trim() ? Number(s2.costPct) : 100, s2.benefitPct.trim() ? Number(s2.benefitPct) : 100, s2.isoPct.trim() ? Number(s2.isoPct) : base.iso,
+      { formula: `ROUND(${base.cost}*B${n}/100,2)` }, { formula: `ROUND(${base.benefits}*C${n}/100*D${n}/100,2)` }, { formula: `F${n}-E${n}` }, { formula: `IF(E${n}>0,F${n}/E${n},"")` }, { formula: `IF(E${n}>0,G${n}/E${n}*100,"")` }]; });
+    const sheetSc = { name: t("سيناريوهات", "Scenarios"), rtl: ar, title: t("سيناريوهات ماذا لو (افتراضات قابلة للتعديل، ليست توقعات)", "What-if scenarios (editable settings, not forecasts)") + (cu ? ` - ${cu}` : ""),
+      header: [t("السيناريو", "Scenario"), t("التكلفة %", "Cost %"), t("العائد %", "Benefit %"), t("العزل %", "Isolation %"), am(t("التكلفة", "Cost")), am(t("العائد المنسوب", "Attributed benefit")), am(t("الصافي", "Net")), "BCR", "ROI %"], rows: rowsS, widths: [18, 12, 12, 12, 16, 18, 16, 10, 12] };
+    const grid = sensitivity(base);
+    const sheetSe = { name: t("الحساسية", "Sensitivity"), rtl: ar, title: t("ROI % حسب العزل والعائد (خطوات للعرض، ليست توقعات)", "ROI % by isolation and benefit (display steps, not forecasts)"),
+      header: [t("العزل % \\ العائد % من المدخل", "Isolation % \\ benefit % of entered"), ...SENS_BEN.map((b) => `${b}%`)], rows: SENS_ISO.map((io, i) => [`${io}%`, ...grid[i]]), widths: [34, 14, 14, 14, 14] };
+    return [sheetBe, sheetSc, sheetSe];
+  }
   async function xlsx() {
     if (!hasValues) return toast.error(t("أدخل التكاليف والعائد أولًا", "Enter costs and benefits first"));
     setBusy(true);
@@ -65,7 +103,7 @@ export default function RoiCalculator() {
         [t("نسبة العائد إلى التكلفة (BCR)", "Benefit-cost ratio (BCR)"), { formula: 'IF(B11>0,B16/B11,"")' }, t("العائد ÷ التكلفة", "Benefits / costs")],
         [t("العائد على الاستثمار ROI %", "ROI %"), { formula: 'IF(B11>0,(B16-B11)/B11*100,"")' }, t("(العائد - التكلفة) ÷ التكلفة × 100", "(benefits - costs) / costs x 100")],
       ];
-      const buf = await buildWorkbook({ company: "" }, [{ name: "ROI", rtl: ar, title: t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI") + (sample ? t(" (مثال معهد ROI)", " (ROI Institute example)") : "") + (cu ? ` - ${cu}` : ""), header: [t("البند", "Item"), cu ? `${t("القيمة", "Value")} (${cu})` : t("القيمة", "Value"), t("ملاحظة", "Note")], rows, widths: [38, 18, 46] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: "ROI", rtl: ar, title: t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI") + (sample ? t(" (مثال معهد ROI)", " (ROI Institute example)") : "") + (cu ? ` - ${cu}` : ""), header: [t("البند", "Item"), cu ? `${t("القيمة", "Value")} (${cu})` : t("القيمة", "Value"), t("ملاحظة", "Note")], rows, widths: [38, 18, 46] }, ...extraSheets()]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "training-roi.xlsx"; a.click();
     } finally { setBusy(false); }
   }
@@ -75,7 +113,8 @@ export default function RoiCalculator() {
   }
   const Err = ({ k }: { k: string }) => { const i = issueFor(k); return i ? <p className="mt-1 text-xs text-amber-600">{ar ? i.ar : i.en}</p> : null; };
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <>
+    <div className="grid gap-6 lg:grid-cols-2 print:hidden" dir={ar ? "rtl" : "ltr"}>
       <div role="tablist" aria-label={t("الخطوات", "Steps")} className="print:hidden grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.06] p-1 lg:hidden" data-testid="roi-steps">
         {([["in", t("١ المدخلات", "1 Inputs")], ["out", t("٢ النتيجة والقرار", "2 Result and decision")]] as const).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={step === k} onClick={() => setStep(k)} className={`rounded-xl px-3 py-2.5 text-sm font-bold ${step === k ? "bg-card shadow-sm" : "text-foreground/70"}`}>{l}</button>))}
@@ -120,11 +159,13 @@ export default function RoiCalculator() {
               <dt>{t("العائد على الاستثمار (ROI)", "ROI")}</dt><dd className="font-extrabold" dir="ltr" data-testid="roi-pct">{r.roiPct === null ? "-" : `${fmt(r.roiPct, lang)}%`}</dd>
             </dl>)}
         </div>
-        {!untouched && <RoiDecision f={f} cur={cur} />}
+        {!untouched && <RoiDecision f={f} cur={cur} sc={sc} setSc={setSc} />}
         {shownIssues.length > 0 && <div className="rounded-2xl border border-foreground/10 p-4 text-sm space-y-1.5" aria-live="polite">
           {shownIssues.map((i, n) => <p key={n} className="flex items-start gap-2"><AlertTriangle className="size-4 mt-0.5 shrink-0 text-amber-600" />{ar ? i.ar : i.en}</p>)}</div>}
         <p className="text-xs text-foreground/55">{t("الصيغة: ROI = (العائد - التكلفة) ÷ التكلفة × ١٠٠، وBCR = العائد ÷ التكلفة، حسب منهج معهد ROI (جاك فيليبس). تعمل الأداة داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Formula: ROI = (benefits - costs) / costs x 100 and BCR = benefits / costs, per the ROI Institute (Jack Phillips) method. Runs in your browser; nothing is saved or sent.")}</p>
       </div>
     </div>
+    {hasValues && <PrintSheet title={t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI")} head={[t("البند", "Item"), t("القيمة", "Value")]} rows={printRows()} sample={JSON.stringify(f) === JSON.stringify(EXAMPLE)} note={t("الصيغة: ROI = (العائد - التكلفة) ÷ التكلفة × ١٠٠، وBCR = العائد ÷ التكلفة، حسب منهج معهد ROI (جاك فيليبس). التعادل والسيناريوهات والحساسية حسابات على إدخالك أنت وليست توقعات؛ حد الهامش الضيق (٢٥٪) من وضعنا وليس معيارًا.", "Formula: ROI = (benefits - costs) / costs x 100 and BCR = benefits / costs, per the ROI Institute (Jack Phillips) method. Break-even, scenarios and sensitivity are arithmetic on your own entries, not forecasts; the 25% thin-margin line is our wording rule, not a standard.")} />}
+    </>
   );
 }
