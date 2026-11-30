@@ -4,6 +4,40 @@ export type SheetCell = string | number | { formula: string };
 export type SheetSpec = { name: string; rtl: boolean; title: string; header: string[]; rows: SheetCell[][]; widths?: number[] };
 export type SlideSpec = { title: string; bullets?: string[]; table?: { header: string[]; rows: string[][] } };
 
+
+/** Excel stops a row at 409.5 points, so a wrapped cell taller than that is cut off on screen and in print. */
+export const MAX_CELL_LINES = 26;
+const LINE_PT = 15;
+const cellsPerLine = (part: string, width: number) => Math.max(6, width * (/[\u0600-\u06FF]/.test(part) ? 0.8 : 1.05));
+export const textLines = (text: string, width: number) => text.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / cellsPerLine(part, width))), 0);
+/** Cut a long text at line breaks and spaces into chunks that each fit in MAX_CELL_LINES lines. Joining the chunks gives the full text back (no characters are dropped). */
+export function splitText(text: string, width: number): string[] {
+  if (textLines(text, width) <= MAX_CELL_LINES) return [text];
+  const out: string[] = []; let cur = "";
+  const flush = () => { if (cur) { out.push(cur); cur = ""; } };
+  const push = (seg: string) => { const joined = cur ? cur + "\n" + seg : seg; if (textLines(joined, width) <= MAX_CELL_LINES) cur = joined; else { flush(); cur = seg; } };
+  for (const para of text.split("\n")) {
+    if (textLines(para, width) <= MAX_CELL_LINES) { push(para); continue; }
+    flush(); const cap = Math.floor(cellsPerLine(para, width) * MAX_CELL_LINES) - 2; let rest = para;
+    while (rest.length > cap) { let k = rest.lastIndexOf(" ", cap); if (k < cap * 0.5) k = cap; out.push(rest.slice(0, k)); rest = rest.slice(k).replace(/^ /, ""); }
+    cur = rest;
+  }
+  flush(); return out;
+}
+/** Rows whose text is too tall for one Excel row continue on extra rows; numbers and formulas stay on the first. */
+export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number[]): SheetCell[][] {
+  const out: SheetCell[][] = [];
+  for (const r of rows) {
+    const wOf = (i: number) => (r.length === 1 && cols > 1 ? Array.from({ length: cols }, (_, k) => widths?.[k] ?? 22).reduce((a, b) => a + b, 0) : (widths?.[i] ?? 22));
+    const parts = r.map((v, i) => (typeof v === "string" ? splitText(v, wOf(i)) : null));
+    const n = Math.max(1, ...parts.map((x) => x?.length ?? 1));
+    if (n === 1) { out.push(r); continue; }
+    for (let k = 0; k < n; k++) out.push(r.map((v, i) => (parts[i] ? (parts[i]![k] ?? "") : k === 0 ? v : "")));
+  }
+  return out;
+}
+export const titleHeight = (title: string, widths: number[], cols: number) => { const w = Array.from({ length: cols }, (_, k) => widths[k] ?? 22).reduce((a, b) => a + b, 0); const lines = title.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(6, w * (/[\u0600-\u06FF]/.test(part) ? 0.62 : 0.8)))), 0); return Math.min(409, Math.max(22, 17 * lines)); };
+
 const NAVY = "0B2A4A";
 const TEAL = "5EEAD4";
 
@@ -22,7 +56,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
   const wb = new ExcelJS.Workbook();
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: s.rtl, state: "frozen", ySplit: 3 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-    const cols = s.header.length;
+    const cols = s.header.length; const rows = splitLongRows(s.rows, cols, s.widths);
     const zz = brand.logoDataUrl ? imageSize(brand.logoDataUrl) : null; const rr = zz && zz.w > 0 && zz.h > 0 ? zz.w / zz.h : 1;
     const logoIndent = Math.ceil((rr >= 1 ? Math.min(40 * rr, 120) : 40 * rr) / 8) + 1;
     ws.mergeCells(1, 1, 1, cols);
@@ -35,21 +69,21 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     ws.mergeCells(2, 1, 2, cols);
     ws.getCell(2, 1).value = s.title;
     ws.getCell(2, 1).font = { name: "Arial", size: 12, color: { argb: "FF555555" } };
-    ws.getCell(2, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}) };
-    ws.getRow(2).height = 22;
+    ws.getCell(2, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}), wrapText: true };
+    ws.getRow(2).height = titleHeight(s.title, s.widths ?? [], cols);
     for (let i = 1; i <= cols; i++) ws.getCell(2, i).border = { bottom: { style: "medium", color: { argb: "FF14B8A6" } } };
     const h = ws.getRow(3); h.height = 26;
     s.header.forEach((t, i) => { const c = h.getCell(i + 1); c.value = t; c.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${NAVY}` } }; c.alignment = { horizontal: s.rtl ? "right" : "left", vertical: "middle", wrapText: true }; });
-    s.rows.forEach((r) => { const row = ws.addRow(r.map((v) => (typeof v === "object" ? { formula: v.formula } : v))); row.alignment = { vertical: "top", wrapText: true, horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}) }; row.eachCell((c) => { c.font = { name: "Arial", size: 11 }; }); });
+    rows.forEach((r) => { const row = ws.addRow(r.map((v) => (typeof v === "object" ? { formula: v.formula } : v))); row.alignment = { vertical: "top", wrapText: true, horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}) }; row.eachCell((c) => { c.font = { name: "Arial", size: 11 }; }); });
     const thin = { style: "thin" as const, color: { argb: "FFCBD5E1" } };
-    s.rows.forEach((_, ri) => { const row = ws.getRow(4 + ri); for (let i = 1; i <= cols; i++) { const c = row.getCell(i); c.border = { top: thin, bottom: thin, left: thin, right: thin }; if (ri % 2 === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } }; } });
+    rows.forEach((_, ri) => { const row = ws.getRow(4 + ri); for (let i = 1; i <= cols; i++) { const c = row.getCell(i); c.border = { top: thin, bottom: thin, left: thin, right: thin }; if (ri % 2 === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } }; } });
     for (let i = 1; i <= cols; i++) ws.getCell(3, i).border = { top: thin, bottom: thin, left: thin, right: thin };
     ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 22; });
     // Row height from the text length, so wrapped cells are never cut off or overlapped (formulas count as one line).
-    s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? v.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(6, (r.length === 1 && cols > 1 ? Array.from({ length: cols }, (_, k) => s.widths?.[k] ?? 22).reduce((a, b) => a + b, 0) : (s.widths?.[i] ?? 22)) * (/[\u0600-\u06FF]/.test(part) ? 0.8 : 1.05)))), 0) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
-    s.rows.forEach((r, ri) => r.forEach((v, i) => { const c = ws.getRow(4 + ri).getCell(i + 1); if (typeof v === "object") c.numFmt = "#,##0.00"; else if (typeof v === "number") c.numFmt = Number.isInteger(v) ? "#,##0" : "#,##0.00"; }));
+    rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? v.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(6, (r.length === 1 && cols > 1 ? Array.from({ length: cols }, (_, k) => s.widths?.[k] ?? 22).reduce((a, b) => a + b, 0) : (s.widths?.[i] ?? 22)) * (/[\u0600-\u06FF]/.test(part) ? 0.8 : 1.05)))), 0) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
+    rows.forEach((r, ri) => r.forEach((v, i) => { const c = ws.getRow(4 + ri).getCell(i + 1); if (typeof v === "object") c.numFmt = "#,##0.00"; else if (typeof v === "number") c.numFmt = Number.isInteger(v) ? "#,##0" : "#,##0.00"; }));
     // A row with one cell is a note under the table: span it across all columns instead of squeezing it into the first one.
-    if (cols > 1) s.rows.forEach((r, ri) => { if (r.length === 1) ws.mergeCells(4 + ri, 1, 4 + ri, cols); });
+    if (cols > 1) rows.forEach((r, ri) => { if (r.length === 1) ws.mergeCells(4 + ri, 1, 4 + ri, cols); });
     ws.pageSetup.printTitlesRow = "3:3";
     ws.headerFooter.oddFooter = `&C&9&P / &N`;
   }
