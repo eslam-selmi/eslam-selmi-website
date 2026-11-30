@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BenefitLines from "./BenefitLines";
 import { Copy, RotateCcw, AlertTriangle, FileSpreadsheet, Printer } from "lucide-react";
 import { toast } from "sonner";
@@ -29,6 +29,8 @@ export default function RoiCalculator() {
   const ar = lang === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
   const [f, setF] = useState<RoiForm>(EMPTY_ROI);
+  const [brand, setBrand] = useState<{ company: string; logoDataUrl?: string }>({ company: "" });
+  useEffect(() => { try { const b = JSON.parse(localStorage.getItem("tpl-brand-v1") || "{}"); setBrand({ company: typeof b.company === "string" ? b.company : "", logoDataUrl: typeof b.logo === "string" ? b.logo : undefined }); } catch { /* ignore */ } }, []);
   const [cur, setCur] = useState("");
   const untouched = JSON.stringify(f) === JSON.stringify(EMPTY_ROI);
   const unit = cur.trim() ? ` ${cur.trim()}` : "";
@@ -104,7 +106,7 @@ export default function RoiCalculator() {
         [t("نسبة العائد إلى التكلفة (BCR)", "Benefit-cost ratio (BCR)"), { formula: 'IF(B11>0,B16/B11,"")' }, t("العائد ÷ التكلفة", "Benefits / costs")],
         [t("العائد على الاستثمار ROI %", "ROI %"), { formula: 'IF(B11>0,(B16-B11)/B11*100,"")' }, t("(العائد - التكلفة) ÷ التكلفة × 100", "(benefits - costs) / costs x 100")],
       ];
-      const buf = await buildWorkbook({ company: "" }, [{ name: "ROI", rtl: ar, title: t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI") + (sample ? t(" (مثال معهد ROI)", " (ROI Institute example)") : "") + (cu ? ` - ${cu}` : ""), header: [t("البند", "Item"), cu ? `${t("القيمة", "Value")} (${cu})` : t("القيمة", "Value"), t("ملاحظة", "Note")], rows, widths: [38, 18, 46] }, ...extraSheets()]);
+      const buf = await buildWorkbook(brand, [{ name: "ROI", rtl: ar, title: t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI") + (sample ? t(" (مثال معهد ROI)", " (ROI Institute example)") : "") + (cu ? ` - ${cu}` : ""), header: [t("البند", "Item"), cu ? `${t("القيمة", "Value")} (${cu})` : t("القيمة", "Value"), t("ملاحظة", "Note")], rows, widths: [38, 18, 46] }, ...extraSheets()]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "training-roi.xlsx"; a.click();
     } finally { setBusy(false); }
   }
@@ -167,7 +169,8 @@ export default function RoiCalculator() {
         <p className="text-xs text-foreground/55">{t("الصيغة: ROI = (العائد - التكلفة) ÷ التكلفة × ١٠٠، وBCR = العائد ÷ التكلفة، حسب منهج معهد ROI (جاك فيليبس). تعمل الأداة داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Formula: ROI = (benefits - costs) / costs x 100 and BCR = benefits / costs, per the ROI Institute (Jack Phillips) method. Runs in your browser; nothing is saved or sent.")}</p>
       </div>
     </div>
-    {hasValues && <PrintSheet title={t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI")} head={[t("البند", "Item"), t("القيمة", "Value")]} rows={printRows()} sample={JSON.stringify(f) === JSON.stringify(EXAMPLE)} note={t("الصيغة: ROI = (العائد - التكلفة) ÷ التكلفة × ١٠٠، وBCR = العائد ÷ التكلفة، حسب منهج معهد ROI (جاك فيليبس). التعادل والسيناريوهات والحساسية حسابات على إدخالك أنت وليست توقعات؛ حد الهامش الضيق (٢٥٪) من وضعنا وليس معيارًا.", "Formula: ROI = (benefits - costs) / costs x 100 and BCR = benefits / costs, per the ROI Institute (Jack Phillips) method. Break-even, scenarios and sensitivity are arithmetic on your own entries, not forecasts; the 25% thin-margin line is our wording rule, not a standard.")} />}
+    {hasValues && brand.company ? <p className="text-xs text-foreground/60 print:hidden">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
+    {hasValues && <PrintSheet title={t("حاسبة تكلفة وعائد البرنامج التدريبي", "Training cost and ROI")} head={[t("البند", "Item"), t("القيمة", "Value")]} rows={printRows()} sample={JSON.stringify(f) === JSON.stringify(EXAMPLE)} brand={brand} note={t("الصيغة: ROI = (العائد - التكلفة) ÷ التكلفة × ١٠٠، وBCR = العائد ÷ التكلفة، حسب منهج معهد ROI (جاك فيليبس). التعادل والسيناريوهات والحساسية حسابات على إدخالك أنت وليست توقعات؛ حد الهامش الضيق (٢٥٪) من وضعنا وليس معيارًا.", "Formula: ROI = (benefits - costs) / costs x 100 and BCR = benefits / costs, per the ROI Institute (Jack Phillips) method. Break-even, scenarios and sensitivity are arithmetic on your own entries, not forecasts; the 25% thin-margin line is our wording rule, not a standard.")} />}
     </>
   );
 }

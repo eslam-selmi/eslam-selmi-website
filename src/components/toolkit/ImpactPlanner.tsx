@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import TwoStepGrid from "./TwoStepGrid";
 import { Copy, RotateCcw, AlertTriangle, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +25,8 @@ export default function ImpactPlanner() {
   const ar = lang === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
   const [f, setF] = useState<PlanForm>(EMPTY_PLAN);
+  const [brand, setBrand] = useState<{ company: string; logoDataUrl?: string }>({ company: "" });
+  useEffect(() => { try { const b = JSON.parse(localStorage.getItem("tpl-brand-v1") || "{}"); setBrand({ company: typeof b.company === "string" ? b.company : "", logoDataUrl: typeof b.logo === "string" ? b.logo : undefined }); } catch { /* ignore */ } }, []);
   const [shown, setShown] = useState(false);
   const issues = useMemo(() => validatePlan(f), [f]);
   const blocked = planHasErrors(issues);
@@ -47,7 +49,7 @@ export default function ImpactPlanner() {
       ];
       const sample = JSON.stringify(f) === JSON.stringify(ar ? EXAMPLE_AR : EXAMPLE_EN);
       const title = `${t("خطة قياس الأثر", "Impact measurement plan")}: ${f.program} | ${t("النتيجة المستهدفة", "Target result")}: ${f.outcome}` + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("الخطة", "Plan"), rtl: ar, title, header: [t("المستوى", "Level"), t("ما يُقاس", "What is measured"), t("الأداة", "Tool"), t("المرجع قبل التدريب", "Before-training reference"), t("بعد كم يومًا", "Days after training"), t("المسؤول", "Owner")], rows, widths: [18, 36, 28, 32, 14, 20] }]);
+      const buf = await buildWorkbook(brand, [{ name: t("الخطة", "Plan"), rtl: ar, title, header: [t("المستوى", "Level"), t("ما يُقاس", "What is measured"), t("الأداة", "Tool"), t("المرجع قبل التدريب", "Before-training reference"), t("بعد كم يومًا", "Days after training"), t("المسؤول", "Owner")], rows, widths: [18, 36, 28, 32, 14, 20] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "impact-plan.xlsx"; a.click();
     } finally { setBusy(false); }
   }
@@ -81,6 +83,7 @@ export default function ImpactPlanner() {
           <Button type="button" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" variant="ghost" onClick={() => { setF(EMPTY_PLAN); setShown(false); }}><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
+        {brand.company ? <p className="text-xs text-foreground/60">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
       </div>
       <div className="space-y-4">
         <section aria-label={t("الجدول الزمني", "Timeline")} className="rounded-2xl border border-foreground/15 p-4">
