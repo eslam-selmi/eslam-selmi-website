@@ -18,11 +18,12 @@ const valid = (v: unknown): v is Need => !!v && typeof v === "object" && Array.i
 /** Tool 5. Device-only persistence. Structure follows the UCC individual training needs analysis; the 0 to 4 scale and ordering by gap are ours. */
 export default function NeedsCheck() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [sample, setSample] = useState(false);
-  const [n, setN, clear] = usePersisted<Need>(KEY, blank, valid, sample);
+  const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
+  const [n, setN, clear] = usePersisted<Need>(KEY, blank, valid, prov !== null);
   const [busy, setBusy] = useState(false);
   const res = useMemo(() => rank(n.rows), [n.rows]);
-  const edit = (f: (x: Need) => Need) => { setSample(false); setN(f); };
+  const edit = (f: (x: Need) => Need) => { if (prov) setProv("adapted"); setN(f); };
   const setR = (i: number, patch: Partial<Need["rows"][0]>) => edit((x) => ({ ...x, rows: x.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   const wl = (w: string) => (w ? WHEN_LABEL[w as keyof typeof WHEN_LABEL][ar ? "ar" : "en"] : "-");
   const touched = n.rows.some((r) => r.name.trim());
@@ -36,7 +37,7 @@ export default function NeedsCheck() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const rows = res.ranked.map((r, i) => [r.gap > 0 ? i + 1 : t("لا حاجة", "none"), r.name, Number(r.cur), Number(r.tgt), { formula: `MAX(0,D${4 + i}-C${4 + i})` }, r.why, r.train, wl(r.when)] as (string | number | { formula: string })[]);
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("الاحتياج", "Needs"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: [...rows, ...evalLines.map((l) => [l] as (string | number | { formula: string })[])], widths: [10, 26, 10, 12, 10, 36, 32, 26] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("الاحتياج", "Needs"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark), header: head, rows: [...rows, ...evalLines.map((l) => [l] as (string | number | { formula: string })[])], widths: [10, 26, 10, 12, 10, 36, 32, 26] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "personal-needs-check.xlsx"; a.click();
     } finally { setBusy(false); }
   };
@@ -66,12 +67,12 @@ export default function NeedsCheck() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" disabled={n.rows.length >= MAX_NEEDS} onClick={() => edit((x) => ({ ...x, rows: [...x.rows, blankNeed()] }))}><Plus className="size-4" />{t("كفاءة", "Competency")}</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => { setN(ar ? SAMPLE.ar : SAMPLE.en); setSample(true); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setSample(false); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => { setN(ar ? SAMPLE.ar : SAMPLE.en); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
           <Button type="button" size="sm" disabled={busy || res.ranked.length === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.ranked.length === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {sample && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
+        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("الأولويات", "Priorities")}</div>
           {!touched ? <p className="text-sm">{t("اكتب كفاءة وقيّمها لتظهر الأولويات.", "Enter and rate a competency to see priorities.")}</p> : (<>
@@ -83,7 +84,7 @@ export default function NeedsCheck() {
           <p className="text-xs text-foreground/70">{t("هيكل الخطوات (التقييم الذاتي، تحديد الكفاءات التي تحتاج تطويرًا، تفصيل التدريب، المواعيد القصيرة والمتوسطة والطويلة، ثم طريقة التقييم ومعيار النجاح) مأخوذ من نموذج تحليل الاحتياج التدريبي الفردي لجامعة كورك (UCC) ضمن مشروع CARDEA. مقياس 0 إلى 4 وترتيب الأولويات بحسب الفجوة من وضعنا. الأرقام تقديرك أنت وليست اختبارًا.", "The steps (self-assessment, pick the competencies to develop, detail the training, short, medium and long timelines, then evaluation method and criteria for success) follow the individual training needs analysis form from University College Cork (UCC), CARDEA project. The 0 to 4 scale and the ordering by gap are our own. The numbers are your own judgement, not a test.")}</p>
         </div>
       </div>
-      <PrintSheet title={title} head={head} rows={body()} sample={sample} extra={evalLines} />
+      <PrintSheet title={title} head={head} rows={body()} sample={sample} adapted={prov === "adapted"} extra={evalLines} />
     </div>
   );
 }

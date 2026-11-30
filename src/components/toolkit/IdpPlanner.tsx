@@ -9,11 +9,12 @@ const blank = (): IdpRow => ({ skill: "", action: "", measure: "", due: "", revi
 /** Tool 26. A development plan in rows: target skill, action, success measure, due date, review date. Checks completeness and date order only. Nothing is saved or sent. */
 export default function IdpPlanner() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [goal, setGoal] = useState(""); const [role, setRole] = useState(""); const [rows, setRows] = useState<IdpRow[]>([blank(), blank()]); const [sample, setSample] = useState(false); const [busy, setBusy] = useState(false);
-  const edit = (f: (x: IdpRow[]) => IdpRow[]) => { setSample(false); setRows(f); };
+  const [goal, setGoal] = useState(""); const [role, setRole] = useState(""); const [rows, setRows] = useState<IdpRow[]>([blank(), blank()]); const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample"; const [busy, setBusy] = useState(false);
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
+  const edit = (f: (x: IdpRow[]) => IdpRow[]) => { if (prov) setProv("adapted"); setRows(f); };
   const set = (i: number, p: Partial<IdpRow>) => edit((x) => x.map((a, j) => (j === i ? { ...a, ...p } : a)));
   const r = computeIdp({ goal, role, rows }); const touched = r.filled.length > 0 || goal.trim() !== "";
-  const title = t("خطة التطوير الفردي", "Individual development plan") + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
+  const title = t("خطة التطوير الفردي", "Individual development plan") + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark);
   const head = [t("المهارة المستهدفة", "Target skill"), t("الإجراء", "Action"), t("مؤشر النجاح", "Success measure"), t("الموعد", "Due"), t("المراجعة", "Review")];
   const body = () => r.filled.map((x) => [x.skill, x.action, x.measure, x.due, x.review]);
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الخطة", "Plan"), rtl: ar, title: `${title}: ${goal}`, header: head, rows: body(), widths: [28, 40, 36, 14, 14] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "development-plan.xlsx"; a.click(); } finally { setBusy(false); } };
@@ -22,8 +23,8 @@ export default function IdpPlanner() {
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب هدفك المهني ثم صفًّا لكل مهارة: الإجراء، ومؤشر النجاح، والموعد، وموعد المراجعة.", "Write your career goal, then one row per skill: the action, the success measure, the due date and a review date.")}</p>
-        <label className="block text-xs font-semibold">{t("الهدف المهني", "Career goal")}<Input value={goal} onChange={(e) => { setSample(false); setGoal(e.target.value); }} /></label>
-        <label className="block text-xs font-semibold">{t("الدور الحالي (اختياري)", "Current role (optional)")}<Input value={role} onChange={(e) => { setSample(false); setRole(e.target.value); }} /></label>
+        <label className="block text-xs font-semibold">{t("الهدف المهني", "Career goal")}<Input value={goal} onChange={(e) => { if (prov) setProv("adapted"); setGoal(e.target.value); }} /></label>
+        <label className="block text-xs font-semibold">{t("الدور الحالي (اختياري)", "Current role (optional)")}<Input value={role} onChange={(e) => { if (prov) setProv("adapted"); setRole(e.target.value); }} /></label>
         {rows.map((a, i) => (
           <div key={i} className="grid grid-cols-2 gap-2 rounded-lg border border-foreground/10 p-2">
             <label className="col-span-2 text-xs font-semibold">{head[0]}<Input value={a.skill} onChange={(e) => set(i, { skill: e.target.value })} /></label>
@@ -33,7 +34,7 @@ export default function IdpPlanner() {
             <label className="text-xs font-semibold">{head[4]}<Input type="date" dir="ltr" value={a.review} onChange={(e) => set(i, { review: e.target.value })} /></label>
             <Button type="button" variant="ghost" size="icon" className="col-span-2 justify-self-end" aria-label={t("حذف", "Remove")} onClick={() => edit((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : x))}><Trash2 className="size-4" /></Button>
           </div>))}
-        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => edit((x) => [...x, blank()])}><Plus className="size-4" />{t("مهارة", "Skill")}</Button><Button type="button" variant="outline" size="sm" onClick={() => { const s = ar ? IDP_SAMPLE.ar : IDP_SAMPLE.en; setGoal(s.goal); setRole(s.role); setRows(s.rows); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setGoal(""); setRole(""); setRows([blank(), blank()]); setSample(false); }}>{t("مسح", "Clear")}</Button></div>
+        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => edit((x) => [...x, blank()])}><Plus className="size-4" />{t("مهارة", "Skill")}</Button><Button type="button" variant="outline" size="sm" onClick={() => { const s = ar ? IDP_SAMPLE.ar : IDP_SAMPLE.en; setGoal(s.goal); setRole(s.role); setRows(s.rows); setProv("sample"); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setGoal(""); setRole(""); setRows([blank(), blank()]); setProv(null); }}>{t("مسح", "Clear")}</Button></div>
       </div>
       <div className="space-y-3 self-start rounded-2xl border border-foreground/15 p-5" aria-live="polite">
         <h2 className="text-lg font-extrabold print:hidden">{title}</h2>

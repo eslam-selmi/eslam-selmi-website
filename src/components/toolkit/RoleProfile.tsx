@@ -23,13 +23,14 @@ const valid = (v: unknown): v is Profile => !!v && typeof v === "object" && type
 /** Tool 4. Device-only persistence. Four levels and their generic meaning follow the GIZ manual; the indicators are the user's own text. */
 export default function RoleProfile() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [sample, setSample] = useState(false);
-  const [p, setP, clear] = usePersisted<Profile>(KEY, blank, valid, sample);
+  const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
+  const [p, setP, clear] = usePersisted<Profile>(KEY, blank, valid, prov !== null);
   const [busy, setBusy] = useState(false);
   const res = useMemo(() => check(p), [p]);
   const LVALL = [t("أساسي", "Basic"), t("متوسط", "Intermediate"), t("متقدم", "Advanced"), t("خبير", "Expert"), t("ريادي (من وضعنا)", "Leading (ours)")]; const LV = LVALL.slice(0, p.levels); const NL = p.levels;
   const HINT = [t("يحتاج مساعدة غالبًا ويفهم المصطلحات الأساسية", "Usually needs help; knows the basic terms"), t("ينجز باستقلال ويحتاج خبيرًا أحيانًا", "Works on their own; occasionally needs an expert"), t("ينجز دون مساعدة ويدرّب غيره", "Works without help and coaches others"), t("مرجع في المجال ويرشد غيره", "A recognised expert who guides others"), t("يضع المعايير للمنشأة ويقود تطوير غيره من الخبراء", "Sets the standard for the organization and develops other experts")];
-  const edit = (f: (x: Profile) => Profile) => { setSample(false); setP(f); };
+  const edit = (f: (x: Profile) => Profile) => { if (prov) setProv("adapted"); setP(f); };
   const setC = (i: number, patch: Partial<Profile["comps"][0]>) => edit((x) => ({ ...x, comps: x.comps.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
   const setInd = (i: number, k: number, v: string) => edit((x) => ({ ...x, comps: x.comps.map((c, j) => (j === i ? { ...c, ind: c.ind.map((y, m) => (m === k ? v : y)) as typeof c.ind } : c)) }));
   const used = p.comps.filter((c) => c.name.trim());
@@ -39,7 +40,7 @@ export default function RoleProfile() {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("الملف", "Profile"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: [t("الكفاءة", "Competency"), t("التعريف", "Definition"), t("المستوى المطلوب", "Required level"), ...LV], rows: used.map((c) => [c.name, c.def, /^[1-4]$/.test(c.req.trim()) ? Number(c.req) : "", ...c.ind]), widths: [24, 36, 12, 38, 38, 38, 38] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("الملف", "Profile"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark), header: [t("الكفاءة", "Competency"), t("التعريف", "Definition"), t("المستوى المطلوب", "Required level"), ...LV], rows: used.map((c) => [c.name, c.def, /^[1-4]$/.test(c.req.trim()) ? Number(c.req) : "", ...c.ind]), widths: [24, 36, 12, 38, 38, 38, 38] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "role-competency-profile.xlsx"; a.click();
     } finally { setBusy(false); }
   };
@@ -65,12 +66,12 @@ export default function RoleProfile() {
           </section>))}
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" disabled={p.comps.length >= MAX_COMPS} onClick={() => edit((x) => ({ ...x, comps: [...x.comps, blankComp()] }))}><Plus className="size-4" />{t("كفاءة", "Competency")}</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => { setP(ar ? SAMPLE.ar : SAMPLE.en); setSample(true); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setSample(false); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => { setP(ar ? SAMPLE.ar : SAMPLE.en); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
           <Button type="button" size="sm" disabled={busy || !touched} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={!touched} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {sample && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
+        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("فحص الاكتمال", "Completeness check")}</div>
           {!touched ? <p className="text-sm">{t("اكتب كفاءة لتبدأ.", "Enter a competency to start.")}</p> : (<>
@@ -80,7 +81,7 @@ export default function RoleProfile() {
           <p className="text-xs text-foreground/70">{t("المستويات الأربعة الأولى (أساسي، متوسط، متقدم، خبير) ومعناها العام من دليل GIZ لمصفوفة الكفاءات. المستوى الخامس «ريادي» إضافة منّا لا يرد في الدليل، ويمكنك اختيار أربعة مستويات فقط. صياغة التلميحات إعادة صياغة منّا. فحص الاكتمال وعدم التكرار طريقتنا. السلوكيات من كتابتك.", "The first four levels (basic, intermediate, advanced, expert) and their general meaning come from the GIZ competency matrix manual. The fifth level, Leading, is our addition and is not in the manual; you can choose four levels only. The hint wording is our own paraphrase. The completeness and repetition check is our method. The behaviors are what you write.")}</p>
         </div>
       </div>
-      <PrintSheet title={title} head={[t("الكفاءة", "Competency"), t("المطلوب", "Required"), ...LV]} rows={used.map((c) => [c.name, c.req || "-", ...c.ind])} sample={sample} extra={used.filter((c) => c.def.trim()).map((c) => `${c.name}: ${c.def}`)} />
+      <PrintSheet title={title} head={[t("الكفاءة", "Competency"), t("المطلوب", "Required"), ...LV]} rows={used.map((c) => [c.name, c.req || "-", ...c.ind])} sample={sample} adapted={prov === "adapted"} extra={used.filter((c) => c.def.trim()).map((c) => `${c.name}: ${c.def}`)} />
     </div>
   );
 }

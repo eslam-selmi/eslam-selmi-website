@@ -10,11 +10,12 @@ const blank = (): Act => ({ name: "", kind: "work", hours: "" });
 /** Tool 27. Shows how your own learning hours split across three types, next to the 70/20/10 reference. A reference, not a target. Nothing is saved or sent. */
 export default function MixPlanner() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [acts, setActs] = useState<Act[]>([blank(), blank(), blank()]); const [sample, setSample] = useState(false); const [busy, setBusy] = useState(false);
-  const edit = (f: (x: Act[]) => Act[]) => { setSample(false); setActs(f); };
+  const [acts, setActs] = useState<Act[]>([blank(), blank(), blank()]); const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample"; const [busy, setBusy] = useState(false);
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
+  const edit = (f: (x: Act[]) => Act[]) => { if (prov) setProv("adapted"); setActs(f); };
   const set = (i: number, p: Partial<Act>) => edit((x) => x.map((a, j) => (j === i ? { ...a, ...p } : a)));
   const r = computeMix(acts); const touched = acts.some((a) => a.name.trim() || a.hours.trim());
-  const title = t("موزّع ٧٠/٢٠/١٠", "70/20/10 mix") + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
+  const title = t("موزّع ٧٠/٢٠/١٠", "70/20/10 mix") + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark);
   const kname = (k: Kind) => { const x = KINDS.find((y) => y.id === k)!; return ar ? x.ar : x.en; };
   const rows = () => KINDS.map((k) => [kname(k.id), `${r.hours[k.id]}`, r.shares[k.id] === null ? "" : `${r.shares[k.id]}%`, `${k.ref}%`, r.gapPts[k.id] === null ? "" : `${r.gapPts[k.id]! > 0 ? "+" : ""}${r.gapPts[k.id]}`]);
   const head = [t("النوع", "Type"), t("الساعات", "Hours"), t("حصتك", "Your share"), t("المرجع", "Reference"), t("الفرق (نقطة)", "Gap (points)")];
@@ -30,7 +31,7 @@ export default function MixPlanner() {
             <label className="text-xs font-semibold">{t("الساعات", "Hours")}<Input dir="ltr" inputMode="decimal" value={a.hours} onChange={(e) => set(i, { hours: e.target.value })} /></label>
             <Button type="button" variant="ghost" size="icon" className="col-span-3 justify-self-end" aria-label={t("حذف", "Remove")} onClick={() => edit((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : x))}><Trash2 className="size-4" /></Button>
           </div>))}
-        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => edit((x) => [...x, blank()])}><Plus className="size-4" />{t("نشاط", "Activity")}</Button><Button type="button" variant="outline" size="sm" onClick={() => { setActs(ar ? MIX_SAMPLE.ar : MIX_SAMPLE.en); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setActs([blank(), blank(), blank()]); setSample(false); }}>{t("مسح", "Clear")}</Button></div>
+        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => edit((x) => [...x, blank()])}><Plus className="size-4" />{t("نشاط", "Activity")}</Button><Button type="button" variant="outline" size="sm" onClick={() => { setActs(ar ? MIX_SAMPLE.ar : MIX_SAMPLE.en); setProv("sample"); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setActs([blank(), blank(), blank()]); setProv(null); }}>{t("مسح", "Clear")}</Button></div>
       </div>
       <div className="space-y-3 self-start rounded-2xl border border-foreground/15 p-5 print:hidden" aria-live="polite">
         <h2 className="text-lg font-extrabold">{title}</h2>

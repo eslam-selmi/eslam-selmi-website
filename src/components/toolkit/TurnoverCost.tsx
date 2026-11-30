@@ -9,12 +9,13 @@ const L: Record<TKey, [string, string]> = { recruit: ["الإعلان والاس
 /** Tool 18. Sum of the cost lines the user estimates for one departure, times departures per year. No benchmark percentages are built in. */
 export default function TurnoverCost() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [f, setF] = useState<TurnoverForm>(EMPTY_TURNOVER); const [cur, setCur] = useState(""); const [sample, setSample] = useState(false); const [busy, setBusy] = useState(false);
+  const [f, setF] = useState<TurnoverForm>(EMPTY_TURNOVER); const [cur, setCur] = useState(""); const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample"; const [busy, setBusy] = useState(false);
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const r = computeTurnover(f); const touched = TURNOVER_KEYS.some((k) => f.costs[k].trim()) || f.departures.trim() || f.headcount.trim(); const u = cur.trim() ? ` ${cur.trim()}` : "";
   const num = (x: number | null) => (x === null ? "-" : x.toLocaleString("en-US", { maximumFractionDigits: 2 }));
-  const title = t("تكلفة دوران الموظفين", "Employee turnover cost") + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
-  const setC = (k: TKey, v: string) => { setSample(false); setF((x) => ({ ...x, costs: { ...x.costs, [k]: v } })); };
-  const setN = (k: "departures" | "headcount", v: string) => { setSample(false); setF((x) => ({ ...x, [k]: v })); };
+  const title = t("تكلفة دوران الموظفين", "Employee turnover cost") + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark);
+  const setC = (k: TKey, v: string) => { if (prov) setProv("adapted"); setF((x) => ({ ...x, costs: { ...x.costs, [k]: v } })); };
+  const setN = (k: "departures" | "headcount", v: string) => { if (prov) setProv("adapted"); setF((x) => ({ ...x, [k]: v })); };
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const nv = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(",", ".")) || 0; const buf = await buildWorkbook({ company: "" }, [{ name: t("الدوران", "Turnover"), rtl: ar, title: title + (cur.trim() ? ` (${cur.trim()})` : ""), header: [t("البند", "Item"), t("القيمة", "Value")], rows: [...TURNOVER_KEYS.map((k): [string, number] => [t(L[k][0], L[k][1]), nv(f.costs[k])]), [t("عدد المغادرين سنويًا", "Departures per year"), nv(f.departures)], [t("متوسط عدد الموظفين", "Average headcount"), nv(f.headcount)], [t("تكلفة مغادرة واحدة", "Cost of one departure"), { formula: "SUM(B4:B9)" }], [t("التكلفة السنوية", "Yearly cost"), { formula: "B12*B10" }], [t("نسبة الدوران %", "Turnover rate %"), { formula: "IF(B11>0,ROUND(B10/B11*100,1),\"\")" }]], widths: [48, 18] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "turnover-cost.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
@@ -24,7 +25,7 @@ export default function TurnoverCost() {
         {TURNOVER_KEYS.map((k) => <label key={k} className="block text-sm font-semibold">{t(L[k][0], L[k][1])}<Input dir="ltr" inputMode="decimal" value={f.costs[k]} onChange={(e) => setC(k, e.target.value)} aria-invalid={r.issues.includes(k)} /></label>)}
         <label className="block text-sm font-semibold">{t("عدد المغادرين في السنة", "Departures per year")}<Input dir="ltr" inputMode="decimal" value={f.departures} onChange={(e) => setN("departures", e.target.value)} /></label>
         <label className="block text-sm font-semibold">{t("متوسط عدد الموظفين (اختياري، لنسبة الدوران)", "Average headcount (optional, for the turnover rate)")}<Input dir="ltr" inputMode="decimal" value={f.headcount} onChange={(e) => setN("headcount", e.target.value)} /></label>
-        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => { setF(TURNOVER_SAMPLE); setSample(true); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setF(EMPTY_TURNOVER); setSample(false); }}>{t("مسح", "Clear")}</Button></div>
+        <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => { setF(TURNOVER_SAMPLE); setProv("sample"); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setF(EMPTY_TURNOVER); setProv(null); }}>{t("مسح", "Clear")}</Button></div>
       </div>
       <div className="space-y-3 self-start rounded-2xl border border-foreground/15 p-5" aria-live="polite">
         <h2 className="text-lg font-extrabold">{title}</h2>

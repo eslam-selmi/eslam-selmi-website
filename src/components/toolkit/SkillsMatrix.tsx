@@ -19,12 +19,13 @@ const COLOR: Record<CellState, string> = { empty: "", ok: "bg-emerald-100 dark:b
 /** Tool 3. Device-only persistence. Levels 0 to 4 follow the GIZ manual scale; the colour rule is ours. */
 export default function SkillsMatrix() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [sample, setSample] = useState(false);
-  const [m, setM, clear] = usePersisted<Matrix>(KEY, blank, valid, sample);
+  const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
+  const [m, setM, clear] = usePersisted<Matrix>(KEY, blank, valid, prov !== null);
   const [busy, setBusy] = useState(false);
   const res = useMemo(() => compute(m), [m]);
   const touched = m.skills.some((s) => s.name.trim()) && m.people.some((p) => p.name.trim());
-  const edit = (f: (x: Matrix) => Matrix) => { setSample(false); setM(f); };
+  const edit = (f: (x: Matrix) => Matrix) => { if (prov) setProv("adapted"); setM(f); };
   const setSkill = (i: number, k: "name" | "req", v: string) => edit((x) => ({ ...x, skills: x.skills.map((s, j) => (j === i ? { ...s, [k]: v } : s)) }));
   const setLv = (pi: number, si: number, v: string) => edit((x) => ({ ...x, people: x.people.map((p, j) => (j === pi ? { ...p, lv: x.skills.map((_, k) => (k === si ? v : p.lv[k] ?? "")) } : p)) }));
   const setName = (pi: number, v: string) => edit((x) => ({ ...x, people: x.people.map((p, j) => (j === pi ? { ...p, name: v } : p)) }));
@@ -41,7 +42,7 @@ export default function SkillsMatrix() {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const n = sk.length; const col = (k: number) => String.fromCharCode(66 + k);
       const num = (v: string): number | string => { const l = level(v); return l === null ? "" : l; };
-      const title = t("مصفوفة المهارات والفجوة", "Skills matrix and gap") + (sample ? t(" (مثال تجريبي)", " (sample data)") : "");
+      const title = t("مصفوفة المهارات والفجوة", "Skills matrix and gap") + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark);
       const head = [t("الشخص", "Person"), ...sk.map(({ s }) => s.name)];
       const levels = [[t("المستوى المطلوب", "Required level"), ...sk.map(({ s }) => num(s.req))], ...pp.map((p) => [p.name, ...sk.map(({ i }) => num(p.lv[i] ?? ""))])];
       const L = `'${t("المستويات", "Levels").replace(/'/g, "''")}'!`;
@@ -84,12 +85,12 @@ export default function SkillsMatrix() {
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" disabled={m.skills.length >= MAX_SKILLS} onClick={addSkill}><Plus className="size-4" />{t("مهارة", "Skill")}</Button>
           <Button type="button" variant="outline" size="sm" disabled={m.people.length >= MAX_PEOPLE} onClick={addPerson}><Plus className="size-4" />{t("شخص", "Person")}</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => { setM(ar ? SAMPLE.ar : SAMPLE.en); setSample(true); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setSample(false); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => { setM(ar ? SAMPLE.ar : SAMPLE.en); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
           <Button type="button" size="sm" disabled={busy || !touched} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={!touched} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {sample && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
+        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.") : t("هذه بيانات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "This content was adapted from a sample and may still contain parts of it. It is not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
           {!touched ? <p className="text-sm">{t("اكتب مهارة واسم شخص ومستويات لتظهر الفجوة.", "Enter a skill, a person and levels to see the gap.")}</p> : (<>
@@ -102,7 +103,7 @@ export default function SkillsMatrix() {
           <p className="text-xs text-foreground/70">{t("المقياس من 0 إلى 4 وتعريف الفجوة من دليل GIZ لمصفوفة الكفاءات. تلوين الفجوات وترتيب الأولويات وحساب التغطية طريقة هذا الموقع وليست من الدليل. المستوى الذي تدخله تقديرك أنت وليس اختبارًا.", "The 0 to 4 scale and the definition of the gap come from the GIZ competency matrix manual. The gap colours, the priority order and the coverage figure are this site's method, not the manual's. A level you enter is your own judgement, not a test.")}</p>
         </div>
       </div>
-      <PrintSheet title={t("مصفوفة المهارات والفجوة", "Skills matrix and gap")} head={printHead} rows={printRows} sample={sample} extra={[...lead, t("المستويات: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير", "Levels: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert")]} />
+      <PrintSheet title={t("مصفوفة المهارات والفجوة", "Skills matrix and gap")} head={printHead} rows={printRows} sample={sample} adapted={prov === "adapted"} extra={[...lead, t("المستويات: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير", "Levels: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert")]} />
     </div>
   );
 }

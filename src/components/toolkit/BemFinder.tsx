@@ -10,9 +10,10 @@ const valid = (v: unknown): v is BemForm => !!v && typeof v === "object" && type
 /** Tool 2. Rate six Gilbert factors from 1 to 5, see the weak ones in Gilbert's suggested order with a starter action each. Kept on this device only. */
 export default function BemFinder() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [sample, setSample] = useState(false); const [f, setF, , restored] = usePersisted<BemForm>("toolkit.t2.v1", emptyBem, valid, sample); const [busy, setBusy] = useState(false);
-  const r = analyze(f); const title = t("مشخّص أسباب فجوة الأداء", "Performance gap cause finder") + (sample ? t(" (مثال تجريبي)", " (sample)") : "");
-  const edit = (p: Partial<BemForm>) => { setSample(false); setF((x) => ({ ...x, ...p })); };
+  const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample"; const [f, setF, , restored] = usePersisted<BemForm>("toolkit.t2.v1", emptyBem, valid, prov !== null); const [busy, setBusy] = useState(false);
+ const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
+  const r = analyze(f); const title = t("مشخّص أسباب فجوة الأداء", "Performance gap cause finder") + (sample ? t(" (مثال تجريبي)", " (sample)") : adaptedMark);
+  const edit = (p: Partial<BemForm>) => { if (prov) setProv("adapted"); setF((x) => ({ ...x, ...p })); };
   const rate = (id: FactorId, v: Rating) => edit({ ratings: { ...f.ratings, [id]: v } });
   const note = (id: FactorId, v: string) => edit({ notes: { ...f.notes, [id]: v } });
   const fname = (x: (typeof FACTORS)[number]) => (ar ? x.ar : x.en);
@@ -24,7 +25,7 @@ export default function BemFinder() {
         <label className="block text-sm font-bold">{t("ما فجوة الأداء؟", "What is the performance gap?")}<Input className="mt-1" value={f.gap} onChange={(e) => edit({ gap: e.target.value })} /></label>
         <label className="block text-sm font-bold">{t("من أو أي فريق؟", "Who or which team?")}<Input className="mt-1" value={f.who} onChange={(e) => edit({ who: e.target.value })} /></label>
       </div>
-      <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setSample(true); setF(BEM_SAMPLE(ar ? "ar" : "en")); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setSample(false); setF(emptyBem()); }}>{t("مسح", "Clear")}</Button>{restored && !sample && <span className="self-center text-xs text-foreground/70">{t("استُعيدت بياناتك المحفوظة على هذا الجهاز.", "Restored from this device.")}</span>}</div>
+      <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" variant="outline" size="sm" onClick={() => { setProv("sample"); setF(BEM_SAMPLE(ar ? "ar" : "en")); }}>{t("جرّب مثالًا", "Try an example")}</Button><Button type="button" variant="ghost" size="sm" onClick={() => { setProv(null); setF(emptyBem()); }}>{t("مسح", "Clear")}</Button>{restored && !sample && <span className="self-center text-xs text-foreground/70">{t("استُعيدت بياناتك المحفوظة على هذا الجهاز.", "Restored from this device.")}</span>}</div>
       <h2 className="text-xl font-extrabold">{title}</h2>
       {(f.gap || f.who) && <p className="text-sm">{f.gap}{f.gap && f.who ? " - " : ""}{f.who}</p>}
       <div className="grid gap-3 lg:grid-cols-2">{FACTORS.map((x) => (
