@@ -5,3 +5,6 @@
  */
 export const DEVICE_SAVING_TOOLS = ["t2", "t3", "t4", "t5", "t6", "t9", "t12", "t13", "t19", "t20", "t22", "t24", "t28", "t29", "t30", "t34", "t35", "t36", "t39"] as const;
 export const savesOnDevice = (id: string) => (DEVICE_SAVING_TOOLS as readonly string[]).includes(id);
+/** Tools that save nothing and do not say so in their own text (found by the audit); the page shell adds one line for them. t13 is special: it reads t12 data. */
+export const SHELL_NOTICE_TOOLS = ["t11", "t13", "t25", "t31", "t41", "t42"] as const;
+export const needsShellNotice = (id: string) => (SHELL_NOTICE_TOOLS as readonly string[]).includes(id);

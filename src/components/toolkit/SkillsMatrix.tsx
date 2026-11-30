@@ -66,6 +66,7 @@ export default function SkillsMatrix() {
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("اكتب المهارات ومستوى كل منها المطلوب للوظيفة، ثم مستوى كل شخص الحالي. المستويات من 0 إلى 4: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير. الفجوة = المطلوب ناقص الحالي.", "Enter the skills and the level each needs for the role, then each person's current level. Levels run 0 to 4: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert. Gap = required minus current.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
+        {m.skills.length > 4 && <p className="text-xs font-semibold text-foreground/70 print:hidden" data-testid="scroll-hint">{ar ? `الجدول أعرض من الشاشة: مرّر أفقيًا لترى كل المهارات (${m.skills.length}).` : `The table is wider than the screen: scroll sideways to see all ${m.skills.length} skills.`}</p>}
         <div className="overflow-x-auto rounded-2xl border border-foreground/15">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead><tr className="bg-foreground/5">

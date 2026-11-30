@@ -7,7 +7,7 @@ import { useSiteContent } from "@/lib/site-content";
 import { TOOL_CATS, type ToolCat } from "@/lib/toolkit/registry";
 import { hubTools, effectiveState, priceLabel, settingOf, useToolkitConfig, DEFAULT_TOOLKIT } from "@/lib/toolkit/config";
 import { HubHome } from "./HubHome";
-import { savesOnDevice } from "@/lib/toolkit/storage";
+import { needsShellNotice } from "@/lib/toolkit/storage";
 import { IMPLEMENTED } from "./implemented";
 
 const BUILTIN = [
@@ -59,7 +59,7 @@ export function ToolkitPage({ toolId }: { toolId?: string }) {
               <p className="mt-2 text-base leading-8 text-foreground/75">{ar ? active.descAr : active.descEn}</p>
               {settingOf(cfg, active.id).access === "paid" && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1 text-xs font-bold"><Lock className="size-3.5" />{t("أداة مدفوعة: التسعير والوصول لم يُفعَّلا بعد", "Paid tool: pricing and access are not enabled yet")}</p>}
             </header>
-            {!(savesOnDevice(active.id) && active.id !== "t13") && <p className="print:hidden mt-5 text-sm text-foreground/70" data-testid="storage-line">{active.id === "t13" ? t("هذه الأداة تقرأ بيانات لوحة المتابعة المحفوظة على هذا الجهاز ولا ترسلها. ما تكتبه من أسباب وإجراءات لا يُحفظ.", "This tool reads the tracker data saved on this device and sends nothing. The causes and actions you type are not saved.") : savesOnDevice(active.id) ? null : t("هذه الأداة لا تحفظ إدخالك ولا ترسله: يبقى في الصفحة ويضيع عند إعادة التحميل.", "This tool does not save or send your entries: they stay on the page and are lost when you reload.")}</p>}
+            {needsShellNotice(active.id) && <p className="print:hidden mt-5 text-sm text-foreground/70" data-testid="storage-line">{active.id === "t13" ? t("هذه الأداة تقرأ بيانات لوحة المتابعة المحفوظة على هذا الجهاز ولا ترسلها. ما تكتبه من أسباب وإجراءات لا يُحفظ.", "This tool reads the tracker data saved on this device and sends nothing. The causes and actions you type are not saved.") : t("هذه الأداة لا تحفظ إدخالك ولا ترسله: يبقى في الصفحة ويضيع عند إعادة التحميل.", "This tool does not save or send your entries: they stay on the page and are lost when you reload.")}</p>}
             <div className="tool-ws mt-3 rounded-3xl border border-foreground/10 bg-card p-4 shadow-sm sm:p-8 print:border-0 print:p-0 print:shadow-none"><Suspense fallback={<p className="text-sm text-foreground/60">{t("جارٍ التحميل…", "Loading…")}</p>}><Active /></Suspense></div>
           </section>
         ) : (
