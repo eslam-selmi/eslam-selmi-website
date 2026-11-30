@@ -65,7 +65,7 @@ export default function ObjectiveWriter() {
           <div className="space-y-3 rounded-2xl border border-foreground/15 p-4">
             <h3 className="text-sm font-bold">{t("الهدف", "Objective")}</h3>
             <p className="rounded-lg bg-foreground/5 p-3 text-base font-semibold" aria-live="polite">{sentence(d, ar)}</p>
-            <p className="text-xs">{t("الفعل المستخدم: ", "Verb used: ")}<bdi>{verbText(d, ar)}</bdi>{cellLabel(d, ar) && <> {t("، الخانة: ", ", cell: ")}<bdi>{cellLabel(d, ar)}</bdi></>}</p>
+            <p className="text-xs">{t("الفعل المستخدم: ", "Verb used: ")}<bdi>{verbText(d, ar)}</bdi>{cellLabel(d, ar) && <>{t("، الخانة: ", ", cell: ")}<bdi>{cellLabel(d, ar)}</bdi></>}</p>
             <ul className="space-y-1 text-sm" aria-live="polite">{cs.length === 0 ? <li className="font-bold">{t("الأجزاء الأربعة مكتوبة.", "All four parts are written.")}</li> : cs.map((c) => <li key={c} className="text-amber-700 dark:text-amber-300">{msg[c][ar ? 0 : 1]}</li>)}</ul>
             <Button type="button" size="sm" disabled={list.length >= 12 || !d.obj.trim() || !d.aud.trim()} onClick={add}><Plus className="size-4" />{t("أضف إلى قائمتي", "Add to my list")}</Button>
           </div>
