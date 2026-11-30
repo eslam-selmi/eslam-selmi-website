@@ -6,10 +6,12 @@ export const ACTS = [
   { id: "DO", ar: "نفّذ", en: "Do", dAr: "تعليمات لعمل مثل عرض عملي أو تمرين", dEn: "instructions for actions such as demonstrations and exercises" },
 ] as const;
 export type Act = (typeof ACTS)[number]["id"];
-export type Mod = { title: string; obj: string; min: number; acts: Act[]; supplies: string };
+export type Lesson = { title: string; min: number };
+export type Mod = { title: string; obj: string; min: number; acts: Act[]; supplies: string; purpose?: string; points?: string; lessons?: Lesson[] };
 export type Plan = { title: string; total: number; seq: "tasks" | "topic"; mods: Mod[] };
-export type Flag = "title" | "obj" | "min" | "acts" | "check";
-export const EMPTY_MOD: Mod = { title: "", obj: "", min: 0, acts: [], supplies: "" };
+export type Flag = "title" | "obj" | "min" | "acts" | "check" | "lessons";
+export const EMPTY_MOD: Mod = { title: "", obj: "", min: 0, acts: [], supplies: "", purpose: "", points: "", lessons: [] };
+export const lessonSum = (m: Mod) => (m.lessons ?? []).reduce((a, l) => a + Math.max(0, Math.round(l.min) || 0), 0);
 export const hm = (m: number) => { const h = Math.floor(m / 60); const r = m % 60; return h ? `${h}:${String(r).padStart(2, "0")}` : `0:${String(r).padStart(2, "0")}`; };
 export function flagsOf(m: Mod): Flag[] {
   const f: Flag[] = [];
@@ -18,11 +20,12 @@ export function flagsOf(m: Mod): Flag[] {
   if (!(m.min > 0)) f.push("min");
   if (m.acts.length === 0) f.push("acts");
   else if (!m.acts.includes("ASK") && !m.acts.includes("DO")) f.push("check");
+  const ls = lessonSum(m); if ((m.lessons ?? []).length > 0 && ls !== Math.round(m.min || 0)) f.push("lessons");
   return f;
 }
 export function evaluate(p: Plan) {
   let at = 0;
-  const rows = p.mods.map((m) => { const start = at; at += Math.max(0, Math.round(m.min) || 0); return { m, start, end: at, flags: flagsOf(m) }; });
+  const rows = p.mods.map((m) => { const start = at; at += Math.max(0, Math.round(m.min) || 0); let ls = start; const lessons = (m.lessons ?? []).map((l) => { const a = ls; ls += Math.max(0, Math.round(l.min) || 0); return { l, start: a, end: ls }; }); return { m, start, end: at, flags: flagsOf(m), lessons }; });
   const sum = at; const diff = p.total > 0 ? sum - p.total : null;
   const supplies = [...new Set(p.mods.flatMap((m) => m.supplies.split(/[\n,،]/).map((x) => x.trim()).filter(Boolean)))];
   return { rows, sum, diff, supplies };

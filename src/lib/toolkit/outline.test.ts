@@ -17,5 +17,11 @@ describe("training package outline", () => {
   it("spreads minutes evenly with the remainder to the first modules", () => {
     expect(spreadEven({ title: "", total: 100, seq: "tasks", mods: [mod({}), mod({}), mod({})] }).mods.map((m) => m.min)).toEqual([34, 33, 33]);
   });
+  it("lays lessons inside their module and flags a lesson total that differs from the module minutes", () => {
+    const p: Plan = { title: "", total: 0, seq: "tasks", mods: [mod({ title: "a", obj: "b", min: 60, acts: ["ASK"], lessons: [{ title: "x", min: 20 }, { title: "y", min: 30 }] }), mod({ min: 10 })] };
+    const r = evaluate(p);
+    expect(r.rows[0].lessons.map((x) => [x.start, x.end])).toEqual([[0, 20], [20, 50]]);
+    expect(r.rows[0].flags).toEqual(["lessons"]); expect(r.rows[1].lessons).toEqual([]);
+  });
   it("formats minutes as h:mm", () => { expect(hm(150)).toBe("2:30"); expect(hm(5)).toBe("0:05"); });
 });
