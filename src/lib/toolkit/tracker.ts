@@ -11,6 +11,19 @@ export type Trend = "better" | "worse" | "flat" | "none";
 export const DEFAULT_AMBER = 10;
 export const MAX_KPIS = 10;
 export const KEY = "kpi-tracker-v1";
+export const FIELD_MAX = 200;
+export const ENTRIES_MAX = 120;
+export type Over = { kpi: number; field: "name" | "unit" | "baseline" | "target" | "month" | "value" | "entries"; n: number };
+/** Lists every field or row count above what the saved copy can hold. Nothing is changed or cut. */
+export function overLimits(kpis: Tracked[]): Over[] {
+  const out: Over[] = [];
+  kpis.forEach((k, i) => {
+    for (const f of ["name", "unit", "baseline", "target"] as const) if (k[f].length > FIELD_MAX) out.push({ kpi: i + 1, field: f, n: k[f].length });
+    if (k.entries.length > ENTRIES_MAX) out.push({ kpi: i + 1, field: "entries", n: k.entries.length });
+    for (const f of ["month", "value"] as const) { const m = Math.max(0, ...k.entries.map((e) => e[f].length)); if (m > FIELD_MAX) out.push({ kpi: i + 1, field: f, n: m }); }
+  });
+  return out;
+}
 const kf = (k: Tracked): Pick<KpiForm, "baseline" | "target" | "direction"> => ({ baseline: k.baseline, target: k.target, direction: k.direction });
 export const validMonth = (m: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
 /** Entries with a valid month and a numeric value, oldest first. A repeated month keeps the last typed value. */

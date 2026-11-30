@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TRACKER_SAMPLE, cleanEntries, parseSaved, serialize, statusFor, summarize, trendOf, type Tracked } from "./tracker";
+import { TRACKER_SAMPLE, cleanEntries, overLimits, parseSaved, serialize, statusFor, summarize, trendOf, type Tracked } from "./tracker";
 const k = (o: Partial<Tracked>): Tracked => ({ id: "x", name: "n", unit: "", direction: "higher", baseline: "", target: "100", entries: [], ...o });
 describe("KPI tracker", () => {
   it("ignores rows with a bad month or non-number value, keeps the last value for a repeated month, sorts by month", () => {
@@ -29,5 +29,29 @@ describe("KPI tracker", () => {
     const s = parseSaved(serialize(TRACKER_SAMPLE.en, 15)); expect(s.amber).toBe(15); expect(s.kpis).toHaveLength(2); expect(s.kpis[0].entries[2].value).toBe("84");
     for (const bad of [null, "", "{", "[]", '{"v":2,"kpis":[]}', '{"v":1,"kpis":"x"}']) expect(parseSaved(bad).kpis).toEqual([]);
     expect(parseSaved('{"v":1,"amber":500,"kpis":[null,{"name":5,"entries":[{"month":1}]}]}')).toMatchObject({ amber: 10 });
+  });
+});
+
+describe("overLimits (non-destructive validation)", () => {
+  const base = (): Tracked => ({ id: "a", name: "n", unit: "u", direction: "higher", baseline: "1", target: "2", entries: [{ month: "2026-01", value: "5" }] });
+  it("returns nothing for data inside the limits", () => {
+    expect(overLimits([base()])).toEqual([]);
+  });
+  it("flags an over-long field and does not change the data", () => {
+    const k = { ...base(), name: "x".repeat(300) };
+    const before = JSON.stringify([k]);
+    expect(overLimits([k])).toEqual([{ kpi: 1, field: "name", n: 300 }]);
+    expect(JSON.stringify([k])).toBe(before);
+  });
+  it("flags too many month rows and over-long entry values", () => {
+    const k = { ...base(), entries: Array.from({ length: 121 }, () => ({ month: "2026-01", value: "y".repeat(250) })) };
+    const f = overLimits([k]).map((o) => o.field).sort();
+    expect(f).toEqual(["entries", "value"]);
+  });
+  it("a saved copy that is already valid reloads unchanged", () => {
+    const k = { ...base(), name: "x".repeat(150) };
+    const back = parseSaved(serialize([k], 10));
+    expect(back.kpis[0].name.length).toBe(150);
+    expect(overLimits(back.kpis)).toEqual([]);
   });
 });
