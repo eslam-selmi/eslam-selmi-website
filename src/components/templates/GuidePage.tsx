@@ -26,7 +26,7 @@ export function GuidePage() {
         <p className="mt-2 text-foreground/80">{t("كيف تستخدم الأدوات والقوالب وبناء الإجراءات والألعاب، ومتى تستخدم كل واحدة. هذا الدليل مسودة قيد المراجعة ولم يكتمل. اضغط زر PDF ثم اختر «حفظ بصيغة PDF» من نافذة الطباعة.", "How to use the tools, templates, SOP builder and games, and when to use each. This guide is a draft under review and not complete. Press the PDF button and choose Save as PDF to download the guide.")}</p>
 
         <h2 className={H}>{t("أولًا: الأدوات", "1. Tools")}</h2>
-        <p className="mt-2">{t(`تتوفر الآن ${open.length} أداة من ${TOOL_DEFS.length} كنسخ أولى، ولكل أداة حدودها المذكورة في صفحتها. الباقي قيد البناء ولا يظهر كأداة تعمل.`, `${open.length} of ${TOOL_DEFS.length} tools are available now as first versions, each with the limits stated on its page. The rest are being built and are not shown as working.`)} {t("افتحها من ", "Open them from ")}<Link to="/toolkit" className="font-bold underline">{t("صفحة الأدوات", "the Tools page")}</Link>.</p>
+        <p className="mt-2">{t(`تتوفر الآن ${open.length} أداة من ${TOOL_DEFS.length} كنسخ أولى، ولكل أداة حدودها المذكورة في صفحتها. ${open.length < TOOL_DEFS.length ? "الباقي قيد البناء ولا يظهر كأداة تعمل." : ""}`, `${open.length} of ${TOOL_DEFS.length} tools are available now as first versions, each with the limits stated on its page. ${open.length < TOOL_DEFS.length ? "The rest are being built and are not shown as working tools." : ""}`)} {t("افتحها من ", "Open them from ")}<Link to="/toolkit" className="font-bold underline">{t("صفحة الأدوات", "the Tools page")}</Link>.</p>
         <ol className="mt-3 list-decimal space-y-4 ps-6">
           {open.map((d) => { const h = HOWTO[d.id]; const f = h?.files ?? []; const outAr = [f.includes("xlsx") && "ملف Excel", f.includes("pptx") && "عرض PowerPoint", f.includes("print") && "PDF من نافذة الطباعة", f.includes("copy") && "نسخ النص"].filter(Boolean).join("، "); const outEn = [f.includes("xlsx") && "an Excel file", f.includes("pptx") && "a PowerPoint deck", f.includes("print") && "PDF from the print dialog", f.includes("copy") && "copy as text"].filter(Boolean).join(", ");
             const st = (h ? (ar ? h.steps.ar : h.steps.en) : []).map(iso);
@@ -87,7 +87,7 @@ export function GuidePage() {
         <ul className="mt-2 list-disc space-y-1 ps-6">
           <li>{t("ملفات PDF تأتي من نافذة طباعة المتصفح، وليست ملفًا يُنشأ على الخادم.", "PDF files come from the browser print dialog, not a file built on a server.")}</li>
           <li>{t("لم يُفتح Excel وPowerPoint الحقيقيان بعد في اختبارنا، فُحصا بمُصيِّر LibreOffice.", "We have not opened the exports in Microsoft Excel or PowerPoint yet. We checked them with LibreOffice.")}</li>
-          <li>{t("الأدوات المتبقية قيد البناء ولا تُعرض أدوات تعمل.", "The remaining tools are still being built.")}</li>
+          {open.length < TOOL_DEFS.length && <li>{t("الأدوات المتبقية قيد البناء ولا تُعرض كأدوات تعمل.", "The remaining tools are still being built.")}</li>}
         </ul>
       </main>
       <div className="print:hidden"><Footer /></div>

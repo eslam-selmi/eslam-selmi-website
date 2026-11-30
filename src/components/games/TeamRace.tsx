@@ -8,22 +8,18 @@ import { activePlayer, activeTeam, next, pick, result, startGame, validateSetup,
 import { DEBRIEF, SAMPLE_DECK, SAMPLE_TOPIC } from "@/lib/games/sampleDeck";
 import { loadDeck, playableDeck, saveDeck } from "@/lib/games/deckEdit";
 import { DeckEditor } from "./DeckEditor";
+import { Character, CHARACTER_CSS, type CharState } from "./Characters";
 
 const TRACK = 12;
 const COLORS = ["#14b8a6", "#f59e0b"];
 const pt = (i: number) => ({ x: 70 + (i * 660) / TRACK, y: 150 + 62 * Math.sin(i * 0.85) });
 
 /** On-screen board game for one shared screen. Nothing is saved or sent. */
-function Pawn({ color, x, y, label, moving }: { color: string; x: number; y: number; label: string; moving: boolean }) {
+function Pawn({ color, x, y, variant, state, label }: { color: string; x: number; y: number; variant: 0 | 1; state: CharState; label: string }) {
   return (
-    <g style={{ transform: `translate(${x}px, ${y}px)`, transition: "transform 900ms cubic-bezier(.3,1.4,.5,1)" }} aria-hidden="true">
-      <g className={moving ? "pawn-hop" : undefined}>
-        <ellipse cx="0" cy="12" rx="12" ry="4" fill="rgba(0,0,0,.25)" />
-        <path d="M-9 10 Q-9 -6 0 -6 Q9 -6 9 10 Z" fill={color} stroke="#0b1b33" strokeWidth="2" />
-        <circle cx="0" cy="-15" r="8" fill="#fde7c7" stroke="#0b1b33" strokeWidth="2" />
-        <circle cx="-3" cy="-16" r="1.3" fill="#0b1b33" /><circle cx="3" cy="-16" r="1.3" fill="#0b1b33" />
-        <text x="0" y="6" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0b1b33">{label}</text>
-      </g>
+    <g style={{ transform: `translate(${x}px, ${y}px) scale(.9)`, transition: "transform 900ms cubic-bezier(.3,1.4,.5,1)" }}>
+      <Character variant={variant} color={color} state={state} />
+      <text x="0" y={variant === 0 ? -42 : 31} textAnchor="middle" fontSize="11" fontWeight="800" fill="#e6fffb" stroke="#0b2a4a" strokeWidth="3" paintOrder="stroke">{label}</text>
     </g>
   );
 }
@@ -79,13 +75,13 @@ export default function TeamRace() {
   const moving = g.phase === "result" || g.phase === "done";
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"} key={round}>
-      <style>{`@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-16px)}70%{transform:translateY(0)}85%{transform:translateY(-4px)}100%{transform:translateY(0)}}.pawn-hop{animation:hop 900ms ease-out}@media (prefers-reduced-motion:reduce){.pawn-hop{animation:none}}`}</style>
+      <style>{CHARACTER_CSS}</style>
       <div className="overflow-x-auto rounded-2xl border border-foreground/15 bg-[#0b2a4a] p-2" role="img" aria-label={t("لوحة اللعبة", "Game board")}>
         <svg viewBox="0 0 800 300" className="h-auto w-full min-w-[560px]">
           <polyline points={Array.from({ length: TRACK + 1 }, (_, i) => `${pt(i).x},${pt(i).y}`).join(" ")} fill="none" stroke="#5eead4" strokeOpacity=".35" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
           {Array.from({ length: TRACK + 1 }, (_, i) => <g key={i}><circle cx={pt(i).x} cy={pt(i).y} r="13" fill="#12395f" stroke="#5eead4" strokeWidth="2" /><text x={pt(i).x} y={pt(i).y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#e6fffb">{i === 0 ? "S" : i}</text></g>)}
           <g transform={`translate(${pt(TRACK).x + 4} ${pt(TRACK).y - 46})`}><line x1="0" y1="0" x2="0" y2="34" stroke="#fff" strokeWidth="3" /><path d="M0 0 L26 8 L0 16 Z" fill="#f43f5e" /></g>
-          {g.teams.map((tm) => { const p = pt(tm.position); return <Pawn key={tm.id} color={COLORS[tm.id]} x={p.x + (tm.id === 0 ? -9 : 9)} y={p.y - 24 + (tm.id === 0 ? -4 : 6)} label={tm.name.slice(0, 1).toUpperCase()} moving={moving && g.last?.teamId === tm.id} />; })}
+          {g.teams.map((tm) => { const p = pt(tm.position); return <Pawn key={tm.id} color={COLORS[tm.id]} variant={tm.id === 0 ? 0 : 1} x={p.x + (tm.id === 0 ? -12 : 12)} y={p.y - 22 + (tm.id === 0 ? -4 : 6)} label={tm.name.slice(0, 12)} state={(g.phase === "done" && res?.winnerId === tm.id ? "cheer" : moving && g.last?.teamId === tm.id ? "hop" : "idle") as CharState} />; })}
         </svg>
       </div>
       <div className="flex justify-end"><Button type="button" variant="outline" size="sm" onClick={toggleMute} aria-pressed={muted}>{muted ? t("تشغيل الصوت", "Sound on") : t("كتم الصوت", "Mute sound")}</Button></div>
