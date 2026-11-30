@@ -13,6 +13,7 @@ const KEY = "toolkit.t9.v1";
 const valid = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 /** Tool 9. The list of chosen metrics is saved on this device only. Entries come from two documents we read; area and role tags are ours. */
+const MAX_LIST = 12;
 export default function KpiLibrary() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
   const [q, setQ] = useState(""); const [area, setArea] = useState(""); const [role, setRole] = useState("");
@@ -22,7 +23,7 @@ export default function KpiLibrary() {
   const list = useMemo(() => search(q, area, role), [q, area, role]);
   const chosen = METRICS.filter((m) => mine.includes(m.id));
   const nm = (m: Metric) => (ar ? m.ar : m.en);
-  const toggle = (id: string) => setMine((x) => (x.includes(id) ? x.filter((y) => y !== id) : x.length >= 12 ? x : [...x, id]));
+  const toggle = (id: string) => setMine((x) => (x.includes(id) ? x.filter((y) => y !== id) : x.length >= MAX_LIST ? x : [...x, id]));
   const head = [t("المؤشر", "Metric"), t("المجال", "Area"), t("التعريف", "Definition"), t("المعادلة", "Formula"), t("المصدر", "Source")];
   const srcNote = [...new Set(chosen.map((m) => m.src))].map((k) => ar ? `\u2066${srcName(k)}\u2069` : SOURCES[k].name).join(ar ? "، " : "; ") + ".";
   const rows = () => chosen.map((m) => [nm(m), AREAS[m.area][ar ? "ar" : "en"], ar ? m.defAr : m.defEn, ar ? m.fAr : m.fEn, srcName(m.src)]);
@@ -58,7 +59,7 @@ export default function KpiLibrary() {
               <div className="min-h-6 text-sm font-bold" aria-live="polite">{r !== null ? <>{t("النتيجة: ", "Result: ")}<bdi dir="ltr">{r}{unit(m, ar)}</bdi></> : b === 0 ? <span className="font-normal text-amber-700 dark:text-amber-300">{t("المقام صفر.", "The divisor is zero.")}</span> : null}</div>
               <div className="flex flex-wrap gap-2">
                 {m.ex && <Button type="button" variant="outline" size="sm" onClick={() => setVals((x) => ({ ...x, [m.id]: [String(m.ex![0]), String(m.ex![1])] }))}>{t("أرقام مثال المصدر", "Use the source's example numbers")}</Button>}
-                <Button type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => toggle(m.id)}>{on ? <Check className="size-4" /> : <Plus className="size-4" />}{on ? t("في قائمتي", "In my list") : t("أضف إلى قائمتي", "Add to my list")}</Button>
+                <Button type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} disabled={!on && chosen.length >= MAX_LIST} onClick={() => toggle(m.id)}>{on ? <Check className="size-4" /> : <Plus className="size-4" />}{on ? t("في قائمتي", "In my list") : t("أضف إلى قائمتي", "Add to my list")}</Button>
               </div>
               <p className="text-xs text-foreground/60">{t("المصدر: ", "Source: ")}<a className="underline" href={SOURCES[m.src].url} target="_blank" rel="noreferrer">{srcName(m.src)}</a></p>
             </section>); })}
@@ -70,6 +71,7 @@ export default function KpiLibrary() {
           <Button type="button" size="sm" disabled={chosen.length === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => clear()}><RotateCcw className="size-4" />{t("مسح قائمتي", "Clear my list")}</Button>
         </div>
+        {chosen.length >= MAX_LIST && <p role="status" className="text-sm font-semibold text-amber-800">{t("وصلت إلى الحد (12 مؤشرًا). أزل مؤشرًا من قائمتي لتضيف غيره. لم يُحذف شيء.", "You reached the limit (12 metrics). Remove one from my list to add another. Nothing was deleted.")}</p>}
         <p className="text-xs text-foreground/70">{t("مؤشرات الموارد البشرية والتدريب (ستة عشر) من وثيقتين قرأناهما: دليل البنك الدولي «Essential HR Metrics» وفهرس مفوضية الخدمة العامة الأسترالية «APS HR Metrics Catalogue». مؤشرات المبيعات والخدمة (ثلاثة: رضا العملاء، ونسبة الفوز بالصفقات، والحل من أول تواصل) مأخوذة من صفحات IBM وHubSpot وAtlassian، وهي مقالات شركات وليست معايير رسمية، وتختلف تعريفات هذه المؤشرات بين المنشآت فاكتب تعريفك قبل القياس. هذه تسعة عشر مؤشرًا فقط، وليست مكتبة شاملة. تصنيف المجال والدور وصياغة العربية من وضعنا. لا نعرض مستهدفات أو معايير مرجعية.", "The HR and training metrics (sixteen) come from two documents we read: the World Bank guide Essential HR Metrics and the Australian Public Service Commission's APS HR Metrics Catalogue. The sales and service metrics (three: customer satisfaction, sales win rate and first contact resolution) come from pages by IBM, HubSpot and Atlassian. These are company articles, not official standards, and teams define these metrics differently, so write down your own definition before measuring. This is nineteen metrics, not a complete library. The area and role tags and the Arabic wording are ours. We show no targets or benchmarks.")}</p>
       </div>
       <PrintSheet title={t("قائمة تعريفات المؤشرات", "Metric definitions list")} head={head} rows={rows()} note={t("هذه قائمة تعريفات ومعادلات فقط، دون نتائج محسوبة. المصادر: ", "Definitions and formulas only, no calculated results. Sources: ") + srcNote} />
