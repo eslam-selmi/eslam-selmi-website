@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { EMPTY_PLAN, LEVELS, METHOD_HINTS, planHasErrors, planText, timeline, validatePlan, type Level, type LevelPlan, type PlanForm } from "@/lib/toolkit/impactPlan";
 
-const EXAMPLE_AR: PlanForm = { program: "مهارات التوجيه للمدراء", outcome: "خفض الشكاوى المتكررة", support: "جلسة متابعة فردية من المدير كل أسبوعين", levels: {
+const EXAMPLE_AR: PlanForm = { program: "مهارات التوجيه للمديرين", outcome: "خفض الشكاوى المتكررة", support: "جلسة متابعة فردية من المدير كل أسبوعين", levels: {
   1: { measure: "مدى ارتباط التدريب بعملهم", method: "استمارة تقييم نهاية الجلسة", baseline: "", days: "0", owner: "المدرب" },
   2: { measure: "درجة اختبار مهارات التوجيه", method: "اختبار قبلي وبعدي", baseline: "نفس الاختبار في أول يوم من التدريب", days: "0", owner: "المدرب" },
   3: { measure: "عدد جلسات التوجيه التي أجراها المدير", method: "ملاحظة المدير المباشر", baseline: "عدد الجلسات في الـ٣٠ يومًا قبل التدريب", days: "60", owner: "المدير المباشر" },

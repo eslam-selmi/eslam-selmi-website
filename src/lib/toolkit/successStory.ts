@@ -27,7 +27,7 @@ export const EMPTY_STORY: StoryForm = {
 };
 
 export const EXAMPLE_STORY: StoryForm = {
-  program: "مهارات التوجيه للمدراء",
+  program: "مهارات التوجيه للمديرين",
   impact: "يعقد كل مدير جلسة توجيه كل أسبوعين وتنخفض الشكاوى المتكررة",
   cases: [
     { name: "مدير المبيعات (مثال)", degree: "5", notes: "جلسات أسبوعية منتظمة منذ شهر، وانخفضت الشكاوى في فريقه" },

@@ -39,7 +39,7 @@ export function logRows(entries: PdEntry[], ar: boolean): (string | number)[][] 
   return sorted(entries).map((e) => [e.date, ar ? KIND_LABEL[e.kind].ar : KIND_LABEL[e.kind].en, e.name, e.provider, num(e.hours) || 0, e.note]);
 }
 export const SAMPLE_LOG_AR: PdEntry[] = [
-  { id: "s1", date: "2026-03-14", kind: "delivery", name: "برنامج مهارات التوجيه للمدراء", provider: "شركة الأفق للتدريب", hours: "12", note: "يومان" },
+  { id: "s1", date: "2026-03-14", kind: "delivery", name: "برنامج مهارات التوجيه للمديرين", provider: "شركة الأفق للتدريب", hours: "12", note: "يومان" },
   { id: "s2", date: "2026-04-02", kind: "development", name: "دورة تصميم التجارب التعليمية", provider: "منصة تعليمية", hours: "6", note: "" },
   { id: "s3", date: "2026-05-20", kind: "delivery", name: "ورشة كتابة أهداف التعلم", provider: "شركة الأفق للتدريب", hours: "4", note: "" },
   { id: "s4", date: "2026-06-09", kind: "development", name: "قراءة منهجية قياس الأثر وتطبيقها", provider: "ذاتي", hours: "3", note: "ملخص موثق" },
