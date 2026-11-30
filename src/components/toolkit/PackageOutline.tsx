@@ -28,7 +28,7 @@ export default function PackageOutline() {
   };
   const actTxt = (m: Mod) => ACTS.filter((a) => m.acts.includes(a.id)).map((a) => (ar ? a.ar : a.en)).join("، ").replace(/، /g, ar ? "، " : ", ") || "-";
   const mark = prov === "sample" ? t(" (مثال تجريبي)", " (sample)") : prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
-  const head = [t("#", "#"), t("الوحدة", "Module"), t("الهدف", "Objective"), t("من", "From"), t("إلى", "To"), t("الدقائق", "Minutes"), t("إجراءات المدرب", "Facilitator actions")];
+  const head = [t("#", "#"), t("الوحدة", "Module"), t("الهدف", "Objective"), t("من (زمن منقضٍ س:د)", "From (elapsed h:mm)"), t("إلى (زمن منقضٍ س:د)", "To (elapsed h:mm)"), t("الدقائق", "Minutes"), t("إجراءات المدرب", "Facilitator actions")];
   const rows = () => ev.rows.map((r, i) => [String(i + 1), r.m.title || "-", r.m.obj || "-", hm(r.start), hm(r.end), String(r.m.min || 0), actTxt(r.m)]);
   const timing = ev.diff === null ? "" : ev.diff === 0 ? t("المجموع يساوي الوقت المتاح.", "The total equals the available time.") : ev.diff > 0 ? t(`المجموع يزيد على الوقت المتاح بمقدار ${ev.diff} دقيقة.`, `The total is ${ev.diff} minutes over the available time.`) : t(`المجموع أقل من الوقت المتاح بمقدار ${-ev.diff} دقيقة.`, `The total is ${-ev.diff} minutes under the available time.`);
   const xlsx = async () => {
@@ -36,7 +36,7 @@ export default function PackageOutline() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const buf = await buildWorkbook({ company: "" }, [
-        { name: t("الهيكل", "Outline"), rtl: ar, title: (p.title || t("هيكل الحقيبة التدريبية", "Training package outline")) + mark, header: head, rows: rows(), widths: [5, 28, 50, 9, 9, 10, 28] },
+        { name: t("الهيكل", "Outline"), rtl: ar, title: (p.title || t("هيكل الحقيبة التدريبية", "Training package outline")) + mark, header: head, rows: rows(), widths: [5, 28, 50, 16, 16, 10, 28] },
         { name: t("المستلزمات", "Supplies"), rtl: ar, title: t("قائمة المستلزمات", "Supplies list"), header: [t("المستلزم", "Item")], rows: ev.supplies.map((s) => [s]), widths: [50] },
       ]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "training-package-outline.xlsx"; a.click();
