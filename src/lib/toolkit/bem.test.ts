@@ -7,3 +7,12 @@ describe("bem", () => {
   it("an unrated factor is never weak", () => { const f = emptyBem(); f.ratings.capacity = 5; expect(analyze(f).weak).toEqual([]); });
   it("sample gives data and instruments, average 3.2", () => { const r = analyze(BEM_SAMPLE("en")); expect(r.weak.map((x) => x.id)).toEqual(["data", "instruments"]); expect(r.average).toBe(3.2); expect(r.state).toBe("complete"); });
 });
+
+import { bemNext } from "./bem";
+describe("bemNext", () => {
+  it("maps weak factors to tools and is empty for environment-only weak factors other than information", () => {
+    expect(bemNext([{ id: "data" }, { id: "knowledge" }]).map((n) => n.tool)).toEqual(["t4", "t3", "t26"]);
+    expect(bemNext([{ id: "capacity" }]).map((n) => n.tool)).toEqual(["t3", "t26"]);
+    expect(bemNext([{ id: "instruments" }, { id: "incentives" }, { id: "motives" }])).toEqual([]);
+  });
+});

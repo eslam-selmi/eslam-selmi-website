@@ -31,3 +31,15 @@ export const BEM_SAMPLE = (lang: "ar" | "en"): BemForm => ({
   ratings: { data: 2, instruments: 2, incentives: 4, knowledge: 4, capacity: 3, motives: 4 },
   notes: { data: lang === "ar" ? "لا يعرفون موعد التسليم بالضبط" : "They do not know the exact deadline", instruments: lang === "ar" ? "النظام بطيء ويستغرق إعداد التقرير ساعتين" : "The system is slow and the report takes two hours", incentives: "", knowledge: "", capacity: "", motives: "" },
 });
+
+export type BemNext = { tool: "t3" | "t4" | "t26"; ar: string; en: string };
+/** Which other tool to open for the weak factors. The mapping and wording are this site's suggestions, not part of Gilbert's model. */
+export function bemNext(weak: Pick<Factor, "id">[]): BemNext[] {
+  const ids = new Set(weak.map((w) => w.id)); const out: BemNext[] = [];
+  if (ids.has("data")) out.push({ tool: "t4", ar: "المعلومات والتوقعات ضعيفة: اكتب مؤشرات سلوكية يمكن ملاحظتها لكل مستوى.", en: "Information and expectations are weak: write observable behaviour indicators per level." });
+  if (ids.has("knowledge") || ids.has("capacity")) {
+    out.push({ tool: "t3", ar: "المعرفة أو القدرة ضعيفة: اعرف من تحت المطلوب وفي أي مهارة.", en: "Knowledge or capacity is weak: see who is below the required level and in which skill." });
+    out.push({ tool: "t26", ar: "حوّل الفجوة إلى خطة تطوير بإجراءات ومقاييس وتواريخ.", en: "Turn the gap into a development plan with actions, measures and dates." });
+  }
+  return out;
+}

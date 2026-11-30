@@ -3,7 +3,7 @@ import { Plus, Trash2, RotateCcw, FileSpreadsheet, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
-import { rank, blankNeed, MAX_NEEDS, WHEN_LABEL, type Need } from "@/lib/toolkit/needsCheck";
+import { rank, planLines, blankNeed, MAX_NEEDS, WHEN_LABEL, type Need } from "@/lib/toolkit/needsCheck";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 import ProvBanner from "./ProvBanner";
@@ -22,7 +22,7 @@ export default function NeedsCheck() {
   const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
  const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const [n, setN, clear] = usePersisted<Need>(KEY, blank, valid, prov !== null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); const [copied, setCopied] = useState(false);
   const res = useMemo(() => rank(n.rows), [n.rows]);
   const edit = (f: (x: Need) => Need) => { if (prov) setProv("adapted"); setN(f); };
   const setR = (i: number, patch: Partial<Need["rows"][0]>) => edit((x) => ({ ...x, rows: x.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
@@ -80,6 +80,8 @@ export default function NeedsCheck() {
             <p className="text-sm font-bold">{t(`تحت المستهدف: ${res.belowTarget} من ${res.ranked.length}`, `Below target: ${res.belowTarget} of ${res.ranked.length}`)}</p>
             <ol className="list-decimal space-y-1 ps-5 text-sm">{res.ranked.filter((r) => r.gap > 0).map((r) => <li key={r.name}>{r.name}: {t("من", "from")} <bdi dir="ltr">{r.cur}</bdi> {t("إلى", "to")} <bdi dir="ltr">{r.tgt}</bdi>, {t("الفجوة", "gap")} <bdi dir="ltr">{gapTxt(r.gap)}</bdi></li>)}</ol>
             {res.ranked.some((r) => r.gap <= 0) && <p className="text-sm text-foreground/80">{t("عند المستهدف أو فوقه (لا حاجة لتدريب الآن): ", "At or above target (no training need now): ")}{res.ranked.filter((r) => r.gap <= 0).map((r) => r.name).join(t("، ", ", "))}</p>}
+            {res.belowTarget > 0 && <div className="flex flex-wrap gap-2 pt-1 print:hidden" data-testid="needs-next"><Button type="button" variant="outline" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(planLines(res.ranked, ar ? "ar" : "en").join("\n")); setCopied(true); } catch { setCopied(false); } }}>{t("انسخ الأولويات لخطة التطوير", "Copy the priorities for a development plan")}</Button><Button asChild variant="outline" size="sm"><a href="/toolkit?tool=t26" target="_blank" rel="noopener">{t("افتح خطة التطوير الفردي", "Open the individual development plan")}</a></Button></div>}
+            {copied && <p role="status" className="text-xs font-bold">{t("نُسخ. تُفتح أداة الخطة في تبويب جديد فتبقى بياناتك هنا؛ الصق فيها، فلا يُنقل شيء تلقائيًا.", "Copied. The plan tool opens in a new tab so your entries stay here; paste into it, nothing is passed automatically.")}</p>}
             {res.skipped.length > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t("لم تُرتَّب لأن مستواها ليس رقمًا من 0 إلى 4: ", "Not ranked because a level is not a number from 0 to 4: ")}{res.skipped.join(t("، ", ", "))}</p>}
           </>)}
           <p className="text-xs text-foreground/70">{t("هيكل الخطوات (التقييم الذاتي، تحديد الكفاءات التي تحتاج تطويرًا، تفصيل التدريب، المواعيد القصيرة والمتوسطة والطويلة، ثم طريقة التقييم ومعيار النجاح) مأخوذ من نموذج تحليل الاحتياج التدريبي الفردي لجامعة كورك (UCC) ضمن مشروع CARDEA. مقياس 0 إلى 4 وترتيب الأولويات بحسب الفجوة من وضعنا. الأرقام تقديرك أنت وليست اختبارًا.", "The steps (self-assessment, pick the competencies to develop, detail the training, short, medium and long timelines, then evaluation method and criteria for success) follow the individual training needs analysis form from University College Cork (UCC), CARDEA project. The 0 to 4 scale and the ordering by gap are our own. The numbers are your own judgement, not a test.")}</p>

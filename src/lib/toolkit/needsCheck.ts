@@ -16,3 +16,14 @@ export function rank(rows: NeedRow[]): { ranked: Ranked[]; skipped: string[]; be
   return { ranked: order, skipped, belowTarget: order.filter((r) => r.gap > 0).length };
 }
 export const WHEN_LABEL = { short: { ar: "قصير المدى (خلال 6 أشهر)", en: "Short term (within 6 months)" }, medium: { ar: "متوسط المدى (خلال سنة)", en: "Medium term (within 1 year)" }, long: { ar: "طويل المدى (أكثر من سنة)", en: "Long term (over 1 year)" } } as const;
+
+/** Plain-text lines for the ranked needs that are below target, for pasting into a development plan. Uses only what the user typed. */
+export function planLines(ranked: Ranked[], lang: "ar" | "en"): string[] {
+  const ar = lang === "ar";
+  return ranked.filter((r) => r.gap > 0).map((r) => {
+    const parts = [`${r.name.trim()}: ${ar ? "من" : "from"} ${r.cur} ${ar ? "إلى" : "to"} ${r.tgt}`];
+    if (r.train.trim()) parts.push(`${ar ? "التدريب" : "Training"}: ${r.train.trim()}`);
+    if (r.when) parts.push(`${ar ? "الموعد" : "When"}: ${WHEN_LABEL[r.when][ar ? "ar" : "en"]}`);
+    return parts.join(" | ");
+  });
+}
