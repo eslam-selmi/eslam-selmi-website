@@ -3,7 +3,7 @@ import { Plus, Trash2, RotateCcw, FileSpreadsheet, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
-import { compute, cellState, level, MAX_SKILLS, MAX_PEOPLE, type Matrix, type CellState } from "@/lib/toolkit/skillsGap";
+import { compute, personGaps, cellState, level, MAX_SKILLS, MAX_PEOPLE, type Matrix, type CellState } from "@/lib/toolkit/skillsGap";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 import ProvBanner from "./ProvBanner";
@@ -24,6 +24,7 @@ export default function SkillsMatrix() {
  const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const [m, setM, clear] = usePersisted<Matrix>(KEY, blank, valid, prov !== null);
   const [busy, setBusy] = useState(false);
+  const [who, setWho] = useState(0); const [copied, setCopied] = useState(false);
   const res = useMemo(() => compute(m), [m]);
   const touched = m.skills.some((s) => s.name.trim()) && m.people.some((p) => p.name.trim());
   const edit = (f: (x: Matrix) => Matrix) => { if (prov) setProv("adapted"); setM(f); };
@@ -104,6 +105,17 @@ export default function SkillsMatrix() {
           <div className="flex flex-wrap gap-3 text-xs"><span className="rounded bg-emerald-100 px-2 py-0.5 dark:bg-emerald-900/40">{t("لا فجوة", "No gap")}</span><span className="rounded bg-amber-100 px-2 py-0.5 dark:bg-amber-900/40">{t("فجوة مستوى واحد", "One level short")}</span><span className="rounded bg-red-100 px-2 py-0.5 dark:bg-red-900/40">{t("فجوة مستويين أو أكثر", "Two or more levels short")}</span></div>
           <p className="text-xs text-foreground/70">{t("المقياس من 0 إلى 4 وتعريف الفجوة من دليل GIZ لمصفوفة الكفاءات. تلوين الفجوات وترتيب الأولويات وحساب التغطية طريقة هذا الموقع وليست من الدليل. المستوى الذي تدخله تقديرك أنت وليس اختبارًا.", "The 0 to 4 scale and the definition of the gap come from the GIZ competency matrix manual. The gap colours, the priority order and the coverage figure are this site's method, not the manual's. A level you enter is your own judgement, not a test.")}</p>
         </div>
+        {touched && (() => { const wi = Math.min(who, m.people.length - 1); const person = m.people[wi]; const gaps = person && person.name.trim() ? personGaps(m, wi) : []; const lines = gaps.map((g) => `${g.skill}: ${t("من", "from")} ${g.cur} ${t("إلى", "to")} ${g.req}`).join("\n");
+          return (<div className="space-y-3 rounded-2xl border border-foreground/15 p-5" data-testid="person-focus">
+            <div className="flex flex-wrap items-center gap-3"><div className="text-xs font-bold text-foreground/70">{t("أين يبدأ هذا الشخص", "Where this person should start")}</div>
+              <select aria-label={t("اختر الشخص", "Choose a person")} className="rounded-lg border border-foreground/20 bg-background px-2 py-1 text-sm" value={wi} onChange={(e) => { setWho(Number(e.target.value)); setCopied(false); }}>{m.people.map((p, i) => <option key={i} value={i}>{p.name.trim() || t(`الشخص ${i + 1}`, `Person ${i + 1}`)}</option>)}</select></div>
+            {!person?.name.trim() ? <p className="text-sm">{t("اكتب اسم هذا الشخص أولًا.", "Enter this person's name first.")}</p> : gaps.length === 0 ? <p className="text-sm">{t("لا فجوة في المهارات التي لها مستوى مطلوب ومستوى حالي صحيحان.", "No gap in the skills that have a valid required and current level.")}</p> : (<>
+              <ol className="list-decimal space-y-1 ps-5 text-sm">{gaps.map((g) => <li key={g.skill}>{g.skill}: {t("من", "from")} <bdi dir="ltr">{g.cur}</bdi> {t("إلى", "to")} <bdi dir="ltr">{g.req}</bdi> ({t("فجوة", "gap")} <bdi dir="ltr">{g.gap}</bdi>)</li>)}</ol>
+              <p className="text-xs text-foreground/70">{t("الترتيب بحجم الفجوة فقط وهو ترتيب أولي من عندنا؛ القرار لك ولمديره حسب أهمية المهارة للعمل.", "Ordered by gap size only. This first ordering is ours; you and the manager decide by how much each skill matters for the work.")}</p>
+              <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(lines); setCopied(true); } catch { setCopied(false); } }}>{t("انسخ المهارات لخطة التطوير", "Copy skills for a development plan")}</Button>
+                <Button asChild variant="outline" size="sm"><a href="/toolkit?tool=t26">{t("افتح خطة التطوير الفردي", "Open the individual development plan")}</a></Button></div>
+              {copied && <p role="status" className="text-xs font-bold">{t("نُسخ. الصقه في أداة الخطة؛ لا يُنقل شيء تلقائيًا بين الأداتين.", "Copied. Paste it into the plan tool; nothing is passed between the two tools automatically.")}</p>}</>)}
+          </div>); })()}
       </div>
       <PrintSheet title={t("مصفوفة المهارات والفجوة", "Skills matrix and gap")} head={printHead} rows={printRows} sample={sample} adapted={prov === "adapted"} extra={[...lead, t("المستويات: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير", "Levels: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert")]} />
     </div>

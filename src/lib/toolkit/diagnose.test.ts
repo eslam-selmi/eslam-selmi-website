@@ -17,3 +17,19 @@ describe("diagnose", () => {
   it("changing the skill answer clears stale follow-ups and cannot affect the result", () => { const stale = mk({ couldDo: "yes", usedTo: "yes", oftenUsed: "no", resources: "no" }); expect(normalizeAnswers(stale.ans).usedTo).toBe(""); expect(diagnose(stale).trainingKind).toBeNull(); expect(normalizeAnswers(mk({ couldDo: "no", usedTo: "no", oftenUsed: "yes" }).ans).oftenUsed).toBe(""); });
   it("contradiction: 'not important' wins even if a skill gap was answered", () => { expect(diagnose(mk({ matters: "no", couldDo: "no", usedTo: "no" })).verdict).toBe("monitor"); });
 });
+
+import { nextSteps } from "./diagnose";
+describe("nextSteps", () => {
+  const base = { provisional: false, causes: [], check: [], trainingKind: null, missing: [] } as never;
+  it("is empty while incomplete or monitor-only", () => {
+    expect(nextSteps({ ...(base as object), verdict: "incomplete" } as never)).toEqual([]);
+    expect(nextSteps({ ...(base as object), verdict: "monitor" } as never)).toEqual([]);
+  });
+  it("points a pure training verdict to t3 and t26 only", () => {
+    expect(nextSteps({ ...(base as object), verdict: "training", causes: [{ cause: "skill" }] } as never).map((s) => s.tool)).toEqual(["t3", "t26"]);
+  });
+  it("adds t4 for unclear expectations and t2 when other causes exist", () => {
+    const r = nextSteps({ ...(base as object), verdict: "not-training", causes: [{ cause: "expectations" }, { cause: "obstacles" }] } as never).map((s) => s.tool);
+    expect(r).toEqual(["t4", "t2"]);
+  });
+});

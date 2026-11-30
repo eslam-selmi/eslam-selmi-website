@@ -11,3 +11,13 @@ describe("skills gap", () => {
     expect(r.overall).toBe(70);
   });
 });
+
+import { personGaps } from "./skillsGap";
+describe("personGaps", () => {
+  const m = { skills: [{ name: "A", req: "3" }, { name: "B", req: "4" }, { name: "C", req: "2" }, { name: " ", req: "4" }], people: [{ name: "P", lv: ["2", "1", "2", "0"] }, { name: "Q", lv: ["x", "", "1", ""] }] };
+  it("orders by gap size and skips ok, blank and invalid cells", () => {
+    expect(personGaps(m, 0).map((g) => [g.skill, g.gap])).toEqual([["B", 3], ["A", 1]]);
+    expect(personGaps(m, 1).map((g) => g.skill)).toEqual(["C"]);
+    expect(personGaps(m, 9)).toEqual([]);
+  });
+});

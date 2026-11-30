@@ -87,3 +87,17 @@ export function briefText(f: DiagForm, r: DiagResult, lang: "ar" | "en"): string
   return lines.join("\n");
 }
 export const trainingKindText = (k: Exclude<TrainingKind, null>, lang: "ar" | "en") => T.kind[k][lang === "ar" ? 0 : 1];
+
+export type NextStep = { tool: "t2" | "t3" | "t4" | "t26"; ar: string; en: string };
+/** Which other tool to open next. The mapping and wording are this site's own suggestions, not part of the Mager and Pipe flow. */
+export function nextSteps(r: DiagResult): NextStep[] {
+  if (r.verdict === "incomplete" || r.verdict === "monitor") return [];
+  const out: NextStep[] = []; const causes = new Set(r.causes.map((c) => c.cause));
+  if (r.verdict === "training" || r.verdict === "training-plus") {
+    out.push({ tool: "t3", ar: "اعرف من يحتاج التدريب وفي أي مهارة بمقارنة المستوى المطلوب بالحالي.", en: "See who needs the training and in which skill by comparing required and current levels." });
+    out.push({ tool: "t26", ar: "حوّل الفجوة إلى خطة تطوير بإجراءات ومقاييس وتواريخ.", en: "Turn the gap into a development plan with actions, measures and dates." });
+  }
+  if (causes.has("expectations")) out.push({ tool: "t4", ar: "اكتب مؤشرات سلوكية يمكن ملاحظتها لكل مستوى حتى يتضح المطلوب.", en: "Write observable behaviour indicators per level so the expectation is clear." });
+  if (r.verdict !== "training" || causes.size > 1 || r.check.length > 0) out.push({ tool: "t2", ar: "قيّم العوامل الستة عند جيلبرت للحصول على قائمة أسباب أوسع قبل أي قرار.", en: "Rate the six Gilbert factors for a wider list of causes before deciding." });
+  return out;
+}

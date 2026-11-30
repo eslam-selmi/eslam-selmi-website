@@ -51,3 +51,17 @@ export function compute(m: Matrix): { people: PersonResult[]; skills: SkillResul
   m.skills.forEach((s, i) => { if (s.name.trim() && s.req.trim() && level(s.req) === null) issues.push(`s${i}`); });
   return { people, skills, priority, overall: need > 0 ? Math.round((have / need) * 1000) / 10 : null, issues };
 }
+
+export type PersonGap = { skill: string; req: number; cur: number; gap: number };
+/** Skills where one person is below the required level, biggest gap first (ties keep the matrix order). Unrated or invalid cells are skipped. */
+export function personGaps(m: Matrix, personIndex: number): PersonGap[] {
+  const p = m.people[personIndex]; if (!p) return [];
+  const out: PersonGap[] = [];
+  m.skills.forEach((s, i) => {
+    if (!s.name.trim()) return;
+    const req = level(s.req), cur = level(p.lv[i] ?? "");
+    if (req === null || cur === null || req <= cur) return;
+    out.push({ skill: s.name.trim(), req, cur, gap: req - cur });
+  });
+  return out.map((g, i) => ({ g, i })).sort((a, b) => b.g.gap - a.g.gap || a.i - b.i).map((x) => x.g);
+}
