@@ -21,6 +21,8 @@ export default function PackageOutline() {
   const setMod = (i: number, q: Partial<Mod>) => edit((x) => ({ ...x, mods: x.mods.map((m, j) => (j === i ? { ...m, ...q } : m)) }));
   const toggle = (i: number, a: Act) => { const m = p.mods[i]; setMod(i, { acts: m.acts.includes(a) ? m.acts.filter((y) => y !== a) : [...m.acts, a] }); };
   const ev = evaluate(p);
+  const cnt = (v?: string) => (v ?? "").split(/\n/).filter((x) => x.trim()).length;
+  const over = p.mods.flatMap((m, i) => (m.lessons ?? []).map((l, k) => ({ id: `${i + 1}.${k + 1}`, n: cnt(l.topics) })).filter((x) => x.n > 10));
   const msg: Record<Flag, [string, string]> = {
     title: ["بلا عنوان.", "No title."], obj: ["بلا هدف.", "No objective."], min: ["بلا مدة.", "No duration."],
     acts: ["لم تختر أي إجراء للمدرب.", "No facilitator actions chosen."],
@@ -83,7 +85,7 @@ export default function PackageOutline() {
                   <label className={lab}>{t(`الدرس ${i + 1}.${k + 1}`, `Lesson ${i + 1}.${k + 1}`)}<Input value={l.title} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, title: e.target.value } : y)) })} /></label>
                   <label className={lab}>{t("الدقائق", "Minutes")}<Input type="number" min={0} value={l.min || ""} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, min: Math.max(0, Number(e.target.value) || 0) } : y)) })} /></label>
                   <Button type="button" variant="ghost" size="sm" aria-label={t("حذف الدرس", "Delete lesson")} onClick={() => setMod(i, { lessons: (m.lessons ?? []).filter((_, j) => j !== k) })}><Trash2 className="size-4" /></Button>
-                  <label className={lab + " col-span-3"}>{t(`مواضيع الدرس ${i + 1}.${k + 1} (موضوع في كل سطر، حتى 10، بلا دقائق)`, `Topics of lesson ${i + 1}.${k + 1} (one per line, up to 10, no minutes)`)}<textarea className="min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={l.topics ?? ""} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, topics: e.target.value } : y)) })} /></label>
+                  <label className={lab + " col-span-3"}>{t(`مواضيع الدرس ${i + 1}.${k + 1} (موضوع في كل سطر، حتى 10، بلا دقائق)`, `Topics of lesson ${i + 1}.${k + 1} (one per line, up to 10, no minutes)`)}<textarea className="min-h-16 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={l.topics ?? ""} onChange={(e) => setMod(i, { lessons: (m.lessons ?? []).map((y, j) => (j === k ? { ...y, topics: e.target.value } : y)) })} />{cnt(l.topics) > 10 && <span className="text-xs font-bold text-destructive">{t(`عدد المواضيع ${cnt(l.topics)} ويزيد على الحد 10. لن يُصدَّر الجدول ولن يُطبع حتى تختصر المواضيع إلى 10 أو أقل أو تنقل الزائد إلى درس آخر. لم يُحذف شيء مما كتبته.`, `You entered ${cnt(l.topics)} topics, over the limit of 10. Export and print are blocked until you reduce them to 10 or fewer or move the extra to another lesson. Nothing you typed was deleted.`)}</span>}</label>
                 </div>))}
               <Button type="button" variant="outline" size="sm" disabled={(m.lessons ?? []).length >= 8} onClick={() => setMod(i, { lessons: [...(m.lessons ?? []), { title: "", min: 0 }] })}><Plus className="size-4" />{t("أضف درسًا (الحد 8)", "Add lesson (max 8)")}</Button>
             </div>
@@ -100,8 +102,9 @@ export default function PackageOutline() {
           <p className="text-sm">{t("المجموع: ", "Total: ")}<bdi dir="ltr">{hm(ev.sum)}</bdi> ({ev.sum} {t("دقيقة", "min")}). {timing}</p>
           <ul className="space-y-1 text-sm">{ev.rows.map((r, i) => <li key={i}><bdi dir="ltr">{hm(r.start)} - {hm(r.end)}</bdi> {r.m.title || t("(بلا عنوان)", "(no title)")}{r.lessons.length > 0 && <ul className="ms-6 list-disc">{r.lessons.map((x, k) => <li key={k}><bdi dir="ltr">{hm(x.start)} - {hm(x.end)}</bdi> {x.l.title || t("(بلا عنوان)", "(no title)")}{topicsOf(x.l).length > 0 && <ul className="ms-6 list-[circle]">{topicsOf(x.l).map((tp, j) => <li key={j}>{tp}</li>)}</ul>}</li>)}</ul>}</li>)}</ul>
           {ev.supplies.length > 0 && <p className="text-sm">{t("المستلزمات: ", "Supplies: ")}{ev.supplies.join(t("، ", ", "))}</p>}
-          <div className="flex gap-2"><Button type="button" size="sm" disabled={busy || !ev.sum} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
-            <Button type="button" size="sm" disabled={!ev.sum} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
+          {over.length > 0 && <p className="text-sm font-bold text-destructive">{t(`التصدير والطباعة موقوفان: الدروس ${over.map((x) => x.id).join("، ")} فيها أكثر من 10 مواضيع.`, `Export and print are blocked: lessons ${over.map((x) => x.id).join(", ")} have more than 10 topics.`)}</p>}
+          <div className="flex gap-2"><Button type="button" size="sm" disabled={busy || !ev.sum || over.length > 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
+            <Button type="button" size="sm" disabled={!ev.sum || over.length > 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
         </div>
         <p className="text-xs text-foreground/70">{t("بنية الهيكل (وحدات بعناوين وأهداف، جدول الدورة وتوقيتها، قائمة المستلزمات، وسوم قل وناقش واسأل ونفّذ، والترتيب حسب المهام أو الموضوع) من وثيقة ATD «Creating a Participant/Facilitator Guide»، قرأنا نصها. الحساب الزمني وفحص النواقص وتقسيم الوقت بالتساوي من وضعنا. الأداة لا تقترح محتوى ولا مددًا.", "The outline structure (modules with titles and objectives, course agenda and timing, supplies list, Say, Discuss, Ask and Do tags, order by tasks or topic) comes from the ATD document Creating a Participant/Facilitator Guide, whose text we read. The time arithmetic, the missing-part checks and the even time split are ours. The tool does not suggest content or durations.")}</p>
       </div>
