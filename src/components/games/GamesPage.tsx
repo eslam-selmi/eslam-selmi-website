@@ -14,8 +14,8 @@ export function GamesPage({ game }: { game?: "race" | "cards" | "play" }) {
   const Back = ar ? ArrowRight : ArrowLeft;
   const items = [
     { id: "play" as const, icon: Gamepad2, ar: "المتدرب في أول يوم", en: "First Day on the Floor", dAr: "لعبة مراحل: تجري وتقفز وتجمع النجوم، وكل بوابة تفتح بإجابة صحيحة عن موقف عمل. مرحلة واحدة نموذج أول.", dEn: "A level-based game: run, jump, collect stars, and open each gate with the right answer to a work situation. One first-prototype level.", tag: ar ? "للعب الفردي" : "Single player" },
-    { id: "race" as const, icon: Gamepad2, ar: "سباق الفرق", en: "Team Race", dAr: "لعبة على الشاشة: فريقان وشخصيات تتحرك على لوحة، ومواقف عمل ونقاط ودور لكل لاعب.", dEn: "On-screen game: two teams, characters moving on a board, work situations, points and a turn for every player.", tag: t("تفاعلية", "Interactive") },
-    { id: "cards" as const, icon: Printer, ar: "كروت الفرق المطبوعة", en: "Printable team cards", dAr: "كروت مواقف تُطبع وتُقص وتُلعب في القاعة، مع صفحة إجابات للمدرب ودليل.", dEn: "Situation cards to print, cut and play in the room, with a facilitator answer page and guide.", tag: t("للطباعة", "Printable") },
+    { id: "race" as const, icon: Gamepad2, ar: "سباق الفرق", en: "Team Race", dAr: "لعبة على الشاشة: فريقان وشخصيات تتحرك على لوحة، ومواقف عمل تعدّلها بنفسك ونقاط ودور لكل لاعب.", dEn: "On-screen game: two teams, characters moving on a board, work situations you edit yourself, points and a turn for every player.", tag: t("تفاعلية", "Interactive") },
+    { id: "cards" as const, icon: Printer, ar: "كروت الفرق المطبوعة", en: "Printable team cards", dAr: "كروت مواقف تُطبع وتُقص وتُلعب في القاعة، مع صفحة إجابات للمدرب ودليل، ومحرر لكتابة مواقفك.", dEn: "Situation cards to print, cut and play in the room, with a facilitator answer page, a guide, and an editor for your own situations.", tag: t("للطباعة", "Printable") },
   ];
   const cur = items.find((x) => x.id === game);
   return (

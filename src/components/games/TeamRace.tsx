@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
-import { activePlayer, activeTeam, next, pick, result, startGame, validateSetup, type RaceState } from "@/lib/games/race";
+import { activePlayer, activeTeam, next, pick, result, startGame, validateSetup, type Challenge, type RaceState } from "@/lib/games/race";
 import { DEBRIEF, SAMPLE_DECK, SAMPLE_TOPIC } from "@/lib/games/sampleDeck";
+import { loadDeck, playableDeck, saveDeck } from "@/lib/games/deckEdit";
+import { DeckEditor } from "./DeckEditor";
 
 const TRACK = 12;
 const COLORS = ["#14b8a6", "#f59e0b"];
@@ -32,18 +34,21 @@ export default function TeamRace() {
   const [tn, setTn] = useState<[string, string]>(["", ""]);
   const [pl, setPl] = useState<[string, string]>(["", ""]);
   const [g, setG] = useState<RaceState | null>(null);
+  const [deck, setDeckState] = useState<Challenge[]>(() => loadDeck() || SAMPLE_DECK);
+  const setDeck = (d: Challenge[]) => { setDeckState(d); saveDeck(d); };
+  const play = useMemo(() => playableDeck(deck), [deck]);
   const [shown, setShown] = useState(false);
   const [round, setRound] = useState(0);
   const names = (i: 0 | 1) => pl[i].split(/[\n,،]/).map((x) => x.trim()).filter(Boolean);
   const issues = useMemo(() => validateSetup([names(0), names(1)], tn), [tn, pl]);
-  const begin = () => { setShown(true); if (issues.length) return; const s = startGame(tn, [names(0), names(1)], SAMPLE_DECK, { rounds: SAMPLE_DECK.length, trackLength: TRACK, seed: Date.now() % 100000 }); if (s) { setG(s); setRound((x) => x + 1); } };
+  const begin = () => { setShown(true); if (issues.length || !play.length) return; const s = startGame(tn, [names(0), names(1)], play, { rounds: play.length, trackLength: TRACK, seed: Date.now() % 100000 }); if (s) { setG(s); setRound((x) => x + 1); } };
   const fill = () => { setTn([ar ? "النسور" : "Eagles", ar ? "الصقور" : "Falcons"]); setPl([ar ? "سارة، عمر، هدى" : "Sara, Omar, Huda", ar ? "ليلى، خالد، منى" : "Lina, Khaled, Dana"]); };
 
   if (!g) {
     return (
       <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
         <div className="space-y-4">
-          <p className="text-sm text-foreground/80">{t("لعبة لشاشة واحدة في القاعة. فريقان، وكل فريق يختار الإجابة الأقوى في موقف عمل. الإجابة الأفضل تتقدم بشخصية فريقك أكثر. لا يتم حفظ أي شيء.", "A game for one shared screen in the room. Two teams, each picks the strongest answer to a work situation. A better answer moves your team's character further. Nothing is saved.")}</p>
+          <p className="text-sm text-foreground/80">{t("لعبة لشاشة واحدة في القاعة. فريقان، وكل فريق يختار الإجابة الأقوى في موقف عمل. الإجابة الأفضل تتقدم بشخصية فريقك أكثر. اللعبة نفسها لا تحفظ شيئًا؛ مواقفك المعدّلة تُحفظ على هذا الجهاز فقط.", "A game for one shared screen in the room. Two teams, each picks the strongest answer to a work situation. A better answer moves your team's character further. The game itself saves nothing; your edited situations are kept on this device only.")}</p>
           {([0, 1] as const).map((i) => (
             <fieldset key={i} className="space-y-2 rounded-xl border border-foreground/15 p-3">
               <legend className="px-1 text-sm font-bold" style={{ color: COLORS[i] }}>{t(`الفريق ${i + 1}`, `Team ${i + 1}`)}</legend>
@@ -53,11 +58,12 @@ export default function TeamRace() {
           ))}
           {shown && issues.map((x, k) => <p key={k} role="alert" className="text-sm text-destructive">{ar ? x.ar : x.en}</p>)}
           <div className="flex flex-wrap gap-2"><Button type="button" onClick={begin}>{t("ابدأ اللعبة", "Start the game")}</Button><Button type="button" variant="outline" onClick={fill}>{t("جرّب بأسماء جاهزة", "Try with sample names")}</Button></div>
+          <DeckEditor deck={deck} onChange={setDeck} />
         </div>
         <div className="space-y-2 self-start rounded-2xl border border-foreground/15 p-5 text-sm">
           <div className="font-extrabold">{t("موضوع اللعبة التجريبي", "Sample game topic")}: {ar ? SAMPLE_TOPIC.ar : SAMPLE_TOPIC.en}</div>
-          <p>{t("المواقف هنا نموذج للتجربة، كتبته بنفسي ولم أنقله من مصدر منشور. يغيّره المدرب بمواقفه.", "The situations are a sample for trying the game. They are written for this page, not copied from a published source. The facilitator replaces them with real cases.")}</p>
-          <p>{t(`${SAMPLE_DECK.length} مواقف، ثلاث إجابات لكل موقف: ٣ نقاط، نقطة، أو صفر. الفائز من يصل إلى النهاية أولًا، أو الأقرب إليها بعد آخر جولة.`, `${SAMPLE_DECK.length} situations, three answers each: 3 points, 1 point or 0. The winner reaches the end first, or is closest after the last round.`)}</p>
+          <p>{t("المواقف هنا نموذج للتجربة، كتبته بنفسي ولم أنقله من مصدر منشور. عدّلها من المحرر تحت الإعداد أو اكتب مواقفك.", "The situations are a sample for trying the game. They are written for this page, not copied from a published source. Edit them in the editor below the setup or write your own.")}</p>
+          <p>{t(`${deck.length} مواقف، ولكل موقف إجابات بنقاط من صفر إلى ٣. الفائز من يصل إلى النهاية أولًا، أو الأقرب إليها بعد آخر جولة.`, `${deck.length} situations, each with answers worth 0 to 3 points. The winner reaches the end first, or is closest after the last round.`)}</p>
         </div>
       </div>
     );
