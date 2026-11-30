@@ -15,15 +15,25 @@ export const FACTORS: Factor[] = [
   { id: "motives", group: "person", ar: "الدافع", en: "Motives", qAr: "هل لديه الرغبة في أداء المهمة بالمستوى المطلوب؟", qEn: "Does the person want to do the task at the level required?", actAr: "تحدث معه عن معنى المهمة وما يهمه، وراجع الملاءمة بين الشخص والدور.", actEn: "Talk with the person about what the task means and what matters to them, and check the fit with the role." },
 ];
 export type Rating = 0 | 1 | 2 | 3 | 4 | 5; // 0 means not rated
+/** Anchored descriptors for ratings 1, 3 and 5, so different raters read the scale the same way. These anchors are this tool's own wording, not from Gilbert. */
+export const ANCHORS: Record<FactorId, { ar: [string, string, string]; en: [string, string, string] }> = {
+  data: { ar: ["لا يعرف المطلوب ولا يصله رأي عن أدائه", "يعرف المطلوب عمومًا، والرأي يصله أحيانًا", "معيار واضح ورأي منتظم في موعد ثابت"], en: ["Does not know what is expected and gets no feedback", "Knows the expectation broadly, feedback comes sometimes", "Clear standard and regular feedback at a fixed time"] },
+  instruments: { ar: ["تنقصه أدوات أو وقت أو صلاحيات أساسية", "الأدوات موجودة لكن بعوائق متكررة", "كل ما يلزم متاح بلا عوائق تُذكر"], en: ["Missing basic tools, time or authority", "Tools exist but with recurring obstacles", "Everything needed is available with hardly any obstacles"] },
+  incentives: { ar: ["الأداء الجيد يُتجاهَل أو يُعاقَب عليه فعليًا", "تقدير متذبذب لا يرتبط بالأداء بوضوح", "للأداء الجيد أثر محسوس ومتسق"], en: ["Good performance is ignored or effectively punished", "Inconsistent recognition, not clearly tied to performance", "Good performance has a felt, consistent payoff"] },
+  knowledge: { ar: ["لا يعرف كيف يؤدي المهمة", "يعرف الأساسيات ويتعثر في غير المعتاد", "يؤدي المهمة بثقة ويستطيع شرحها لغيره"], en: ["Does not know how to do the task", "Knows the basics, struggles with the unusual", "Does the task confidently and can teach it"] },
+  capacity: { ar: ["العبء أو المطلوب يفوق قدرته الحالية", "يؤدي المهمة بجهد كبير أو تحت ضغط", "القدرة والعبء مناسبان مع هامش"], en: ["The load or demands exceed current capacity", "Manages with great effort or under strain", "Capacity and load fit, with room to spare"] },
+  motives: { ar: ["لا يرى معنى للمهمة ويتجنبها", "يؤديها عند المتابعة دون حماس", "يريد الإنجاز ويبادر دون طلب"], en: ["Sees no point in the task and avoids it", "Does it when followed up, without drive", "Wants the result and takes initiative unasked"] },
+};
+export const anchorFor = (id: FactorId, r: Rating, lang: "ar" | "en"): string | null => { if (r !== 1 && r !== 3 && r !== 5) return null; const a = ANCHORS[id][lang]; return a[r === 1 ? 0 : r === 3 ? 1 : 2]; };
 export type BemForm = { gap: string; who: string; ratings: Record<FactorId, Rating>; notes: Record<FactorId, string> };
 export const emptyBem = (): BemForm => ({ gap: "", who: "", ratings: { data: 0, instruments: 0, incentives: 0, knowledge: 0, capacity: 0, motives: 0 }, notes: { data: "", instruments: "", incentives: "", knowledge: "", capacity: "", motives: "" } });
 export const WEAK_MAX = 2;
-export type BemResult = { rated: number; missing: FactorId[]; weak: Factor[]; average: number | null; state: "none" | "partial" | "complete" };
+export type BemResult = { rated: number; missing: FactorId[]; weak: Factor[]; average: number | null; envAverage: number | null; personAverage: number | null; state: "none" | "partial" | "complete" };
 export function analyze(f: BemForm): BemResult {
   const rated = FACTORS.filter((x) => f.ratings[x.id] >= 1);
   const weak = rated.filter((x) => f.ratings[x.id] <= WEAK_MAX);
-  const avg = rated.length ? Math.round((rated.reduce((s, x) => s + f.ratings[x.id], 0) / rated.length) * 10) / 10 : null;
-  return { rated: rated.length, missing: FACTORS.filter((x) => f.ratings[x.id] < 1).map((x) => x.id), weak, average: avg, state: rated.length === 0 ? "none" : rated.length < FACTORS.length ? "partial" : "complete" };
+  const avgOf = (xs: Factor[]) => xs.length ? Math.round((xs.reduce((s, x) => s + f.ratings[x.id], 0) / xs.length) * 10) / 10 : null;
+  return { rated: rated.length, missing: FACTORS.filter((x) => f.ratings[x.id] < 1).map((x) => x.id), weak, average: avgOf(rated), envAverage: avgOf(rated.filter((x) => x.group === "env")), personAverage: avgOf(rated.filter((x) => x.group === "person")), state: rated.length === 0 ? "none" : rated.length < FACTORS.length ? "partial" : "complete" };
 }
 export const BEM_SAMPLE = (lang: "ar" | "en"): BemForm => ({
   gap: lang === "ar" ? "تأخر تسليم تقارير المبيعات الأسبوعية" : "Weekly sales reports are handed in late",
