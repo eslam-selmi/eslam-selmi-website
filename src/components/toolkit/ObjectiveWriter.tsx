@@ -9,7 +9,7 @@ import PrintSheet from "./PrintSheet";
 
 const KEY = "toolkit.t20.v1";
 const strs = ["lvl", "custom", "obj", "aud", "cond", "deg", "know"] as const;
-const valid = (v: unknown): v is Draft[] => Array.isArray(v) && v.every((x) => x && typeof x === "object" && strs.every((k) => typeof (x as Record<string, unknown>)[k] === "string") && typeof (x as Draft).proc === "number" && typeof (x as Draft).vi === "number");
+const valid = (v: unknown): v is Draft[] => Array.isArray(v) && v.every((x) => x && typeof x === "object" && strs.every((k) => typeof (x as Record<string, unknown>)[k] === "string") && typeof (x as Draft).proc === "number" && typeof (x as Draft).vi === "number" && ["undefined", "boolean"].includes(typeof (x as Draft).sample));
 
 /** Tool 20. Taxonomy categories and the ABCD parts come from two documents we read; Arabic verbs, sentence order and checks are ours. The list is saved on this device only. */
 export default function ObjectiveWriter() {
@@ -17,7 +17,7 @@ export default function ObjectiveWriter() {
   const [d, setD] = useState<Draft>(EMPTY);
   const [list, setList, clear] = usePersisted<Draft[]>(KEY, () => [], valid);
   const [busy, setBusy] = useState(false);
-  const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+  const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p, sample: false }));
   const lv = levelOf(d.lvl); const pr = processOf(d); const cs = checks(d);
   const msg: Record<Check, [string, string]> = {
     aud: ["لم تحدد الفئة (من المتعلم؟).", "No audience yet: who is the learner?"],
@@ -26,7 +26,9 @@ export default function ObjectiveWriter() {
     deg: ["لم تحدد درجة الإتقان. يقبل المصدر وضعها في طريقة التقييم بدل الجملة، لكن اكتبها في مكان ما.", "No degree of mastery yet. The source accepts putting it in the assessment method instead of the sentence, but write it somewhere."],
     vague: ["الفعل الذي كتبته غامض ولا يُلاحَظ. أشار المصدر إلى أن «يفهم» قد تعني أي شيء من التذكّر إلى الإبداع. اختر فعلًا من القائمة أو اكتب فعلًا يُرى أثره.", "The verb you typed is vague and cannot be observed. The source notes that \"understand\" can mean anything from Remember to Create. Pick a verb from the list or type one whose result can be seen."],
   };
-  const cells = (x: Draft) => [sentence(x, ar), levelOf(x.lvl)[ar ? "ar" : "en"], ar ? processOf(x).verbs[0] : processOf(x).en, cellLabel(x, ar) || "-"];
+  const mark = (x: Draft) => (x.sample ? t("(مثال تجريبي) ", "(sample) ") : "");
+  const anySample = list.some((x) => x.sample);
+  const cells = (x: Draft) => [mark(x) + sentence(x, ar), levelOf(x.lvl)[ar ? "ar" : "en"], ar ? processOf(x).verbs[0] : processOf(x).en, cellLabel(x, ar) || "-"];
   const head = [t("الهدف", "Objective"), t("المستوى المعرفي", "Cognitive level"), t("العملية المعرفية", "Cognitive process"), t("خانة جدول التصنيف", "Taxonomy table cell")];
   const rows = () => list.map(cells);
   const add = () => { if (list.length < 12 && d.obj.trim() && d.aud.trim()) setList((x) => [...x, d]); };
@@ -34,11 +36,11 @@ export default function ObjectiveWriter() {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("أهدافي", "My objectives"), rtl: ar, title: t("قائمة أهداف التعلم", "Learning objectives list"), header: head, rows: rows(), widths: [70, 18, 20, 30] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("أهدافي", "My objectives"), rtl: ar, title: t("قائمة أهداف التعلم", "Learning objectives list") + (anySample ? t(" (تتضمن مثالًا تجريبيًا)", " (includes a sample item)") : ""), header: head, rows: rows(), widths: [70, 18, 20, 30] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "learning-objectives.xlsx"; a.click();
     } finally { setBusy(false); }
   };
-  const example = () => setD({ lvl: "apply", proc: 1, vi: 0, custom: "", aud: t("المتدرب", "the trainee"), cond: t("في نهاية ورشة المقابلات", "at the end of the interview workshop"), obj: t("قائمة فحص إجابات المرشحين على إجابات مسجلة", "the candidate-answer checklist to recorded answers"), deg: t("مع تغطية جميع بنود القائمة", "covering every item on the checklist"), know: "C" });
+  const example = () => setD({ lvl: "apply", proc: 1, vi: 0, custom: "", aud: t("المتدرب", "the trainee"), cond: t("في نهاية ورشة المقابلات", "at the end of the interview workshop"), obj: t("قائمة فحص إجابات المرشحين على إجابات مسجلة", "the candidate-answer checklist to recorded answers"), deg: t("مع تغطية جميع بنود القائمة", "covering every item on the checklist"), know: "C", sample: true });
   const sel = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
   const lab = "block space-y-1 text-xs font-semibold";
   return (
@@ -78,12 +80,12 @@ export default function ObjectiveWriter() {
             <Button type="button" variant="ghost" size="sm" onClick={() => clear()}><RotateCcw className="size-4" />{t("مسح قائمتي", "Clear my list")}</Button>
           </div>
           <ol className="space-y-2">{list.map((x, i) => (
-            <li key={i} className="flex items-start justify-between gap-2 rounded-lg border border-foreground/15 p-3 text-sm"><span>{sentence(x, ar)}</span>
+            <li key={i} className="flex items-start justify-between gap-2 rounded-lg border border-foreground/15 p-3 text-sm"><span>{mark(x)}{sentence(x, ar)}</span>
               <Button type="button" variant="ghost" size="sm" aria-label={t("حذف", "Delete")} onClick={() => setList((y) => y.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button></li>))}</ol>
         </div>
         <p className="text-xs text-foreground/70">{t("المستويات الستة والعمليات التسع عشرة وأنواع المعرفة الأربعة من مقالة Krathwohl (2002) «A Revision of Bloom's Taxonomy: An Overview»، قرأنا نصها. الأجزاء الأربعة (الفئة والسلوك والظرف والدرجة) من ورقة «ABCD Outcome Writing Model» لجامعة تكساس في أرلنغتون التي تنسبها إلى Heinich وزملائه (1996). الأفعال العربية وترتيب الجملة وقائمة الأفعال الغامضة وفحوصها من وضعنا، والمقالة لا تقدّم قوائم أفعال.", "The six levels, 19 processes and four knowledge types come from Krathwohl (2002), A Revision of Bloom's Taxonomy: An Overview, whose text we read. The four parts (audience, behavior, condition, degree) come from the University of Texas at Arlington sheet ABCD Outcome Writing Model, which credits Heinich and colleagues (1996). The Arabic verbs, sentence order, vague-verb list and checks are ours, and the article gives no verb lists.")}</p>
       </div>
-      <PrintSheet title={t("قائمة أهداف التعلم", "Learning objectives list")} head={head} rows={rows()} note={t("المصدر: \u2066Krathwohl 2002, A Revision of Bloom's Taxonomy\u2069؛ \u2066UT Arlington, ABCD Outcome Writing Model\u2069.", "Sources: Krathwohl 2002, A Revision of Bloom's Taxonomy; UT Arlington, ABCD Outcome Writing Model.")} />
+      <PrintSheet title={t("قائمة أهداف التعلم", "Learning objectives list")} head={head} rows={rows()} sample={anySample} note={t("المصدر: \u2066Krathwohl 2002, A Revision of Bloom's Taxonomy\u2069؛ \u2066UT Arlington, ABCD Outcome Writing Model\u2069.", "Sources: Krathwohl 2002, A Revision of Bloom's Taxonomy; UT Arlington, ABCD Outcome Writing Model.")} />
     </div>
   );
 }
