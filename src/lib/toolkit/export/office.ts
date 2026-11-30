@@ -46,8 +46,10 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     for (let i = 1; i <= cols; i++) ws.getCell(3, i).border = { top: thin, bottom: thin, left: thin, right: thin };
     ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 22; });
     // Row height from the text length, so wrapped cells are never cut off or overlapped (formulas count as one line).
-    s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? v.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(6, (s.widths?.[i] ?? 22) * (/[\u0600-\u06FF]/.test(part) ? 0.8 : 1.05)))), 0) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
+    s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? v.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(6, (r.length === 1 && cols > 1 ? Array.from({ length: cols }, (_, k) => s.widths?.[k] ?? 22).reduce((a, b) => a + b, 0) : (s.widths?.[i] ?? 22)) * (/[\u0600-\u06FF]/.test(part) ? 0.8 : 1.05)))), 0) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
     s.rows.forEach((r, ri) => r.forEach((v, i) => { const c = ws.getRow(4 + ri).getCell(i + 1); if (typeof v === "object") c.numFmt = "#,##0.00"; else if (typeof v === "number") c.numFmt = Number.isInteger(v) ? "#,##0" : "#,##0.00"; }));
+    // A row with one cell is a note under the table: span it across all columns instead of squeezing it into the first one.
+    if (cols > 1) s.rows.forEach((r, ri) => { if (r.length === 1) ws.mergeCells(4 + ri, 1, 4 + ri, cols); });
     ws.pageSetup.printTitlesRow = "3:3";
     ws.headerFooter.oddFooter = `&C&9&P / &N`;
   }

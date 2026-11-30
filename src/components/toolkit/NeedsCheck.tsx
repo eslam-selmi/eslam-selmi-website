@@ -36,7 +36,7 @@ export default function NeedsCheck() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const rows = res.ranked.map((r, i) => [r.gap > 0 ? i + 1 : t("لا حاجة", "none"), r.name, Number(r.cur), Number(r.tgt), { formula: `MAX(0,D${4 + i}-C${4 + i})` }, r.why, r.train, wl(r.when)] as (string | number | { formula: string })[]);
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("الاحتياج", "Needs"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: [...rows, ...evalLines.map((l) => [l] as (string | number | { formula: string })[])], widths: [10, 26, 10, 10, 10, 36, 32, 26] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("الاحتياج", "Needs"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: [...rows, ...evalLines.map((l) => [l] as (string | number | { formula: string })[])], widths: [10, 26, 10, 12, 10, 36, 32, 26] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "personal-needs-check.xlsx"; a.click();
     } finally { setBusy(false); }
   };
