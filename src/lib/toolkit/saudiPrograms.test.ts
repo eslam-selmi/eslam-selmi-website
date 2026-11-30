@@ -11,5 +11,5 @@ describe("saudi programs", () => {
     expect(tamheerCheck("private", 100, 2, "medium-green-up", 8)?.stipend).toBeNull();
   });
   it("government skips nitaqat; bad input is null", () => { expect(tamheerCheck("gov", 100, 1, "unknown", 3)?.nitaqat).toBe("na"); expect(tamheerCheck("private", 0, 1, "unknown", 3)).toBeNull(); });
-  it("every program has both languages", () => { expect(PROGRAMS.every((p) => p.ar_f.length && p.en_f.length === p.ar_f.length)).toBe(true); });
+  it("every program has both languages, its own official page and a date", () => { expect(PROGRAMS.every((p) => p.url.startsWith("https://www.hrdf.org.sa/") && /^\d{4}-\d{2}-\d{2}$/.test(p.updated))).toBe(true); expect(PROGRAMS.every((p) => p.ar_f.length && p.en_f.length === p.ar_f.length)).toBe(true); });
 });
