@@ -8,8 +8,8 @@ describe("tools registry", () => {
     expect(new Set(TOOL_DEFS.map((t) => t.id)).size).toBe(42);
     for (const t of TOOL_DEFS) { expect(t.ar.length).toBeGreaterThan(2); expect(t.en.length).toBeGreaterThan(2); expect(t.descAr).toBeTruthy(); expect(t.descEn).toBeTruthy(); }
   });
-  it("marks 40 and 42 as needing research first", () => {
-    expect(TOOL_DEFS.filter((t) => t.needsResearch).map((t) => t.n)).toEqual([40, 42]);
+  it("marks only 40 as still needing research (42 was researched and built)", () => {
+    expect(TOOL_DEFS.filter((t) => t.needsResearch).map((t) => t.n)).toEqual([40]);
   });
 });
 describe("tools config", () => {
