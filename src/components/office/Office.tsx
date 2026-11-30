@@ -7,7 +7,7 @@ import { Launch } from "./Launch";
 export type Theme = "a" | "b" | "c";
 type Msg = { id: number; who: Who; text: string; time: string; unread?: boolean };
 type Chat = { role: "me" | "ai"; text: string; chips?: { l: string; ok: boolean }[]; typing?: boolean };
-type Game = { done: Record<number, boolean>; trust: number; qual: number; budget: number; carry: Carry; best: number };
+type Game = { started?: boolean; done: Record<number, boolean>; trust: number; qual: number; budget: number; carry: Carry; best: number };
 
 const WHO: Record<Who, { n: string; c: string }> = { sara: { n: "سارة", c: "س" }, omar: { n: "عمر", c: "ع" }, cfo: { n: "أ. خالد", c: "خ" }, sys: { n: "النظام", c: "•" } };
 const fmtT = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -15,42 +15,92 @@ const KEY = "aio.v2";
 const fresh = (): Game => ({ done: {}, trust: 50, qual: 40, budget: 40000, carry: {}, best: 0 });
 const load = (): Game => { try { return { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY) || "{}") as Game) }; } catch { return fresh(); } };
 
+
+const BRIEF: Record<number, [string, string]> = {
+  1: ["أول يوم شغل. هتطلب من المساعد خطة توجيه لـ60 موظف جديد.", "هتتعلم: تكتب أمراً كاملاً، وتراجع قبل ما تسلّم."],
+  2: ["هتكتب رسالة ترحيب مبنية على دليل الموظف.", "هتتعلم: تخلي المساعد يلتزم بالمصدر ولا يخترع سياسات."],
+  3: ["قبل ما تصمم أي تدريب لازم تعرف: المشكلة تدريب ولا لأ؟", "هتصنّف نتائج استبيان حقيقي وتطلب ملخصاً بالأعداد."],
+  4: ["هتصمم جلسة 90 دقيقة عن التعامل مع اعتراض العميل.", "هتتعلم: أهداف تتقاس، وممارسة بدل المحاضرة."],
+  5: ["هتطلب اختبار من 8 أسئلة وتفحصه سؤال سؤال.", "هتتعلم: تلقط المفتاح الغلط والأسئلة الضعيفة."],
+  6: ["هتجهّز نص فيديو ترحيب بصوت مولّد.", "هتتعلم: الأرقام والاختصارات، وموافقة الصوت."],
+  7: ["هتستخدم الأداة كعميل غاضب في لعب الأدوار.", "هتتعلم: متى تستخدم الأداة في القاعة ومتى لا."],
+  8: ["بعد شهر الإدارة تسأل: التدريب نفع ولا لأ؟", "هتحسب العائد بأمانة من أرقام حقيقية."],
+  9: ["هتكتب سياسة استخدام الذكاء الاصطناعي لقسمك.", "وتقرر تشتري إيه وإيه لا."],
+};
+
 export function Office({ theme, unlock }: { theme: Theme; unlock: boolean }) {
   const [g, setG] = useState<Game>(fresh);
-  const [sel, setSel] = useState<number | "launch">(1);
+  const [sel, setSel] = useState<number | "launch" | "welcome">("welcome");
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const l = load();
     setG(l);
-    const next = STATIONS.find((s) => !l.done[s.id]);
-    setSel(next ? next.id : 1);
+    if (l.started || unlock) {
+      const next = STATIONS.find((s) => !l.done[s.id]);
+      setSel(next ? next.id : "launch");
+    }
     setReady(true);
-  }, []);
+  }, []); // eslint-disable-line
   const save = (n: Game) => { setG(n); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* ignore */ } };
   const station = typeof sel === "number" ? STATIONS.find((s) => s.id === sel) : null;
   const unlocked = (id: number) => unlock || id === 1 || !!g.done[id - 1];
   const allDone = STATIONS.every((s) => g.done[s.id]);
+  const begin = () => { save({ ...g, started: true }); setSel(STATIONS.find((s) => !g.done[s.id])?.id ?? 1); window.scrollTo(0, 0); };
   if (!ready) return <div className="of" data-theme={theme} />;
+  const total = STATIONS.length;
   return (
-    <div className="of" data-theme={theme} dir="rtl">
-      <div className="of-bg" />
-      <div className="of-shell">
-        <header className="of-top">
-          <div className="of-brand"><span className="of-dot" /><b>مكتبك</b><span className="of-sub">{station ? `اليوم ${station.id} · ${station.place}` : "أسبوع الإطلاق"}</span></div>
-          <div className="of-kpis">
-            <Kpi l="الثقة" v={g.trust} /><Kpi l="الجودة" v={g.qual} />
-            <div className="of-kpi of-kpi-t"><span>الميزانية</span><b dir="ltr">{g.budget.toLocaleString("en-US")}</b><i>ريال</i></div>
+    <div className="of ox" data-theme="b" dir="rtl">
+      <header className="ox-top">
+        <button className="ox-brand" onClick={() => setSel("welcome")} aria-label="الصفحة الرئيسية"><span className="ox-logo">م</span><b>مكتبك</b><i>كورس الذكاء الاصطناعي للمدربين</i></button>
+        {sel !== "welcome" && (
+          <div className="ox-stats" title="اللي بيتغير بقراراتك">
+            <span><i>ثقة الإدارة</i><b>{g.trust}</b></span>
+            <span><i>جودة شغلك</i><b>{g.qual}</b></span>
+            <span><i>الميزانية (ريال)</i><b dir="ltr">{g.budget.toLocaleString("en-US")}</b></span>
           </div>
-        </header>
-        <div className="of-path" aria-label="مسار المحطات">
+        )}
+      </header>
+      {sel !== "welcome" && (
+        <nav className="ox-route" aria-label="خريطة المحطات">
           {STATIONS.map((s) => (
-            <button key={s.id} disabled={!unlocked(s.id)} onClick={() => setSel(s.id)} className={`of-pn ${sel === s.id ? "on" : ""} ${g.done[s.id] ? "dn" : ""}`}><b>{g.done[s.id] ? "✓" : s.id}</b><span>{s.title}</span></button>
+            <button key={s.id} disabled={!unlocked(s.id)} onClick={() => setSel(s.id)} className={`${sel === s.id ? "on" : ""} ${g.done[s.id] ? "dn" : ""}`} title={s.title}><b>{g.done[s.id] ? "✓" : s.id}</b><span>{s.title}</span></button>
           ))}
-          <button disabled={!(allDone || unlock)} onClick={() => setSel("launch")} className={`of-pn fin ${sel === "launch" ? "on" : ""}`}><b>★</b><span>أسبوع الإطلاق</span></button>
-        </div>
-        {station && <Run key={station.id + ":" + (g.done[station.id] ? "d" : "n")} st={station} g={g} save={save} onNext={() => { const n = STATIONS.find((s) => s.id === station.id + 1); setSel(n ? n.id : "launch"); }} />}
+          <button disabled={!(allDone || unlock)} onClick={() => setSel("launch")} className={`fin ${sel === "launch" ? "on" : ""}`} title="أسبوع الإطلاق"><b>★</b><span>أسبوع الإطلاق</span></button>
+        </nav>
+      )}
+      <main className="ox-main">
+        {sel === "welcome" && (
+          <section className="ox-welcome">
+            <p className="ox-kick">كورس تفاعلي للمدربين ومسؤولي التعلم والتطوير</p>
+            <h1>اتعلّم الذكاء الاصطناعي بإنك تشتغل بيه</h1>
+            <p className="ox-lead">إنت مدرب جديد في شركة «الريادة». قدامك {total} محطات، كل محطة موقف شغل حقيقي. بتكتب للمساعد، بتراجع اللي كتبه، وبتاخد قرار. قراراتك بتتنقل معاك للمحطة اللي بعدها، وفي الآخر ليك أسبوع إطلاق كامل.</p>
+            <button className="ox-cta" onClick={begin}>{g.started && Object.keys(g.done).length ? "كمّل من حيث وقفت" : "ابدأ المحطة 1"}<span>←</span></button>
+            <div className="ox-how">
+              <h2>كل محطة بتمشي بنفس الترتيب</h2>
+              <ol>
+                <li><b>اقرأ الموقف</b><span>رسائل من زمايلك في الشغل.</span></li>
+                <li><b>اشتغل مع المساعد</b><span>اكتب له اللي عايزه. المساعد هنا محاكاة للتدريب.</span></li>
+                <li><b>راجع قبل ما تسلّم</b><span>المساعد بيغلط. إنت اللي بتلقط الغلط.</span></li>
+                <li><b>قرّر</b><span>قرارك بيغيّر النتيجة، وبيتنقل للمحطة اللي بعدها.</span></li>
+              </ol>
+            </div>
+            <div className="ox-map">
+              <h2>المحطات</h2>
+              {STATIONS.map((s) => <div key={s.id}><b>{s.id}</b><div><strong>{s.title}</strong><span>{BRIEF[s.id]?.[0]}</span></div></div>)}
+              <div className="fin"><b>★</b><div><strong>أسبوع الإطلاق</strong><span>5 أيام، مواقف بعدّاد وقت، وتتغير حسب قراراتك قبل كده.</span></div></div>
+            </div>
+            <ul className="ox-notes">
+              <li>الأدوات المستخدمة في التمارين مجانية. في آخر كل محطة قسم اختياري عن الأدوات المدفوعة.</li>
+              <li>مفيش فيديوهات بتقرأ شرائح. كله مواقف وتمارين وملفات تشتغل عليها.</li>
+              <li>المساعد جوه الكورس نموذج مكتوب للتدريب، مش ذكاء اصطناعي حي. اللي بتتعلمه ينفع مع الأدوات الحقيقية.</li>
+              <li>بتاخد ساعة تقريباً. تقدمك بيتحفظ في متصفحك.</li>
+            </ul>
+            <button className="ox-cta" onClick={begin}>{g.started && Object.keys(g.done).length ? "كمّل من حيث وقفت" : "ابدأ المحطة 1"}<span>←</span></button>
+          </section>
+        )}
+        {station && <Run key={station.id + ":" + (g.done[station.id] ? "d" : "n")} st={station} g={g} save={save} onNext={() => { const n = STATIONS.find((s) => s.id === station.id + 1); setSel(n ? n.id : "launch"); window.scrollTo(0, 0); }} />}
         {sel === "launch" && <Launch g={g} onBest={(b) => save({ ...g, best: Math.max(g.best, b) })} />}
-      </div>
+      </main>
     </div>
   );
 }
@@ -94,8 +144,9 @@ function Run({ st, g, save, onNext }: { st: Station; g: Game; save: (g: Game) =>
   const [ord, setOrd] = useState<number[]>([]);
   const [ordDone, setOrdDone] = useState<number | null>(null);
   const [out, setOut] = useState<Outcome | null>(null);
+  const [outMsgs, setOutMsgs] = useState<{ who: Who; text: string }[]>([]);
   const [promptScore, setPromptScore] = useState(0);
-  const [tab, setTab] = useState<"inbox" | "work" | "ai">("inbox");
+  const [tab, setTab] = useState<"inbox" | "work" | "ai">("work");
   const [kpi, setKpi] = useState({ trust: g.trust, qual: g.qual, budget: g.budget });
   const [carryNow, setCarryNow] = useState<Carry>(g.carry);
   const idRef = useRef(1);
@@ -194,140 +245,145 @@ function Run({ st, g, save, onNext }: { st: Station; g: Game; save: (g: Game) =>
     addKpi({ trust: o.trust, qual: o.qual, budget: o.budget });
     (o.msgs ?? []).forEach((m, i) => setTimeout(() => push(m.who, m.text), 400 + i * 800));
     const cr = { ...carryNow, ...(o.carry ?? {}) };
-    setCarryNow(cr); setOut(o);
+    setCarryNow(cr); setOut(o); setOutMsgs(o.msgs ?? []);
     save({ ...g, done: { ...g.done, [st.id]: true }, trust: clamp(kpi.trust + o.trust), qual: clamp(kpi.qual + o.qual), budget: kpi.budget + (o.budget ?? 0), carry: cr });
   };
 
   const late = clock > st.deadline;
-  const mission = doneAll ? { t: "تمت المحطة", d: "شوف النتيجة وكارت الدرس." } : { t: step.title, d: step.desc };
   const promptDone = !!doc;
   const reviewDocVisible = doc && (step.t === "review" || (step.t === "decide" && !doneAll));
+  const brief = BRIEF[st.id];
+  const needChat = step.t === "prompt" || step.t === "review";
+  const sendDisabled = !draft.trim() || doneAll;
+  const stepNames = st.steps.map((x) => ({ prompt: "اكتب", review: "راجع", classify: "صنّف", order: "رتّب", decide: "قرّر" }[x.t]));
+  const lastStep = st.steps[st.steps.length - 1];
 
   return (
-    <div>
-      <div className="of-clock"><span>الساعة <b>{fmtT(clock)}</b></span><span className={late ? "late" : ""}>الموعد {fmtT(st.deadline)}{late ? " · متأخر" : ""}</span></div>
-      <div className="of-grid" data-tab={tab}>
-        <section className="of-win of-inbox">
-          <div className="of-bar"><span>الرسائل</span>{unread > 0 && <em>{unread}</em>}</div>
-          <div className="of-scroll">
-            {stamped.length === 0 && <div className="of-empty">لا رسائل بعد…</div>}
-            {stamped.map((m) => (
-              <button key={m.id} className={`of-msg ${m.unread ? "un" : ""}`} onClick={() => setMsgs((a) => a.map((x) => (x.id === m.id ? { ...x, unread: false } : x)))}>
-                <span className={`of-av w-${m.who}`}>{WHO[m.who].c}</span>
-                <span className="of-mb"><span className="of-mh"><b>{WHO[m.who].n}</b><i>{m.time}</i></span><span className="of-mt">{m.text}</span></span>
-              </button>
-            ))}
-          </div>
-        </section>
+    <div className="ox-run">
+      <section className="ox-head">
+        <div className="ox-num">{st.id}<small>من {STATIONS.length}</small></div>
+        <div><p className="ox-where">المحطة {st.id} · {st.place}</p><h1>{st.title}</h1>
+          {brief && <p className="ox-brief">{brief[0]}<br />{brief[1]}</p>}</div>
+      </section>
 
-        <section className="of-win of-work">
-          <div className="of-bar"><span>المهمة</span><em className="of-step">{Math.min(si + 1, st.steps.length)} / {st.steps.length}</em></div>
-          <div className="of-scroll">
-            <div className="of-mission"><div className="of-mn">{doneAll ? "✓" : si + 1}</div><div><h2>{mission.t}</h2><p>{mission.d}</p></div></div>
+      <section className="ox-card ox-story">
+        <h2>الموقف</h2>
+        <p className="ox-sub">رسائل وصلتك الصبح. اقرأها، هي اللي بتحدد المطلوب.</p>
+        {stamped.length === 0 && <div className="of-empty">بتوصلك الرسائل…</div>}
+        {[...stamped].reverse().map((m) => (
+          <div key={m.id} className="ox-msg"><span className={`of-av w-${m.who}`}>{WHO[m.who].c}</span><div><b>{WHO[m.who].n}</b><p>{m.text}</p></div></div>
+        ))}
+        <button className="ox-ghost" onClick={() => document.getElementById("ox-task")?.scrollIntoView({ behavior: "smooth", block: "start" })}>فهمت الموقف، روح للمهمة ↓</button>
+        <div className="ox-clock">الساعة <b dir="ltr">{fmtT(clock)}</b> · الموعد <b dir="ltr">{fmtT(st.deadline)}</b>{late ? <em> · متأخر</em> : null}</div>
+      </section>
 
-            {st.files.length > 0 && <div className="of-files"><h4>ملفات المهمة</h4>{st.files.map((f) => <FileCard key={f.name} f={f} />)}{st.lab && <div className="of-lab"><b>مختبر بأدوات مجانية</b><span>{st.lab}</span></div>}</div>}
+      <section className="ox-card ox-task" id="ox-task">
+        <ol className="ox-steps" aria-label="خطوات المحطة">
+          {st.steps.map((x, i) => <li key={i} className={i === si ? "on" : i < si || doneAll ? "dn" : ""}><b>{i < si || doneAll ? "✓" : i + 1}</b><span>{stepNames[i]}</span></li>)}
+        </ol>
+        {!doneAll ? (
+          <div className="ox-now"><p className="ox-kick">الخطوة {si + 1} من {st.steps.length}</p><h2>{step.title}</h2><p>{step.desc}</p></div>
+        ) : (
+          <div className="ox-now"><p className="ox-kick">خلصت المحطة</p><h2>شوف النتيجة تحت</h2></div>
+        )}
 
-            {step.t === "prompt" && !promptDone && (
-              <div className="of-hint"><b>قبل ما تكتب:</b> المساعد ما يعرفش حاجة عنك. اللي ما تقولوش، هيخترعه.
-                <div className="of-tags">{(step as PromptStep).rubric.map((r) => <span key={r.id}>{r.label}</span>)}</div>
-                <button className="of-link" onClick={() => setTab("ai")}>افتح المساعد واكتب الأمر ←</button></div>
-            )}
-
-            {step.t === "classify" && (
-              <div className="of-class">
-                {step.items.map((it, i) => (
-                  <div key={i} className={`of-ci ${classDone !== null ? (ans[i] === it.b ? "ok" : "no") : ""}`}>
-                    <p>{it.x}</p>
-                    <div className="of-bk">{step.buckets.map((b) => <button key={b.id} className={ans[i] === b.id ? "on" : ""} disabled={classDone !== null} onClick={() => setAns({ ...ans, [i]: b.id })}>{b.label}</button>)}</div>
-                    {classDone !== null && <small>{ans[i] === it.b ? "✓ " : "✗ "}{it.why}</small>}
-                  </div>
-                ))}
-                {classDone === null ? <div className="of-act"><button className="of-btn" disabled={Object.keys(ans).length < step.items.length} onClick={submitClass}>أكّد التصنيف</button></div>
-                  : <div className="of-act"><b>صح {classDone} من {step.items.length}.</b><button className="of-btn" onClick={() => go(si + 1)}>كمّل</button></div>}
-              </div>
-            )}
-
-            {step.t === "order" && (
-              <div className="of-ord">
-                {ord.map((idx, i) => (
-                  <div key={idx} className={`of-oi ${ordDone !== null ? (idx === i ? "ok" : "no") : ""}`}>
-                    <b>{i + 1}</b><span>{step.items[idx].x}{ordDone !== null && <small>{step.items[idx].why}</small>}</span>
-                    {ordDone === null && <div><button aria-label="فوق" onClick={() => move(i, -1)}>▲</button><button aria-label="تحت" onClick={() => move(i, 1)}>▼</button></div>}
-                  </div>
-                ))}
-                {ordDone === null ? <div className="of-act"><button className="of-btn" onClick={submitOrd}>أكّد الترتيب</button></div>
-                  : <div className="of-act"><b>{ordDone} من {ord.length} في مكانها الصحيح.</b><button className="of-btn" onClick={() => go(si + 1)}>كمّل</button></div>}
-              </div>
-            )}
-
-            {reviewDocVisible && doc && (
-              <article className="of-doc">
-                <div className="of-docbar"><span>{doc.title}.docx</span>{!reviewed && step.t === "review" && <i>اضغط على أي جملة مش واثق منها</i>}</div>
-                {doc.segs.map((s, i) => {
-                  const flagged = flags.has(i); const dn = !!reviewed; const isF = !!s.flaw;
-                  const cls = `of-seg of-${s.k} ${flagged ? "flag" : ""} ${dn && isF ? (fixed.has(i) ? "caught" : "missed") : ""} ${dn && flagged && !isF ? "false" : ""}`;
-                  const content = s.cols ? s.cols.map((c, j) => <span key={j}>{c}</span>) : s.s;
-                  return s.k !== "h" || isF ? <button key={i} className={cls} onClick={() => toggle(i)} disabled={dn || step.t !== "review"}>{content}</button> : <div key={i} className={cls}>{content}</div>;
-                })}
-                {!reviewed && step.t === "review" && <div className="of-act"><button className="of-btn" onClick={submitReview}>أكّد المراجعة ({flags.size} علامة)</button></div>}
-              </article>
-            )}
-
-            {reviewed && step.t === "review" && (
-              <div className="of-rev">
-                <h3>نتيجة مراجعتك</h3>
-                <p>لقيت <b>{reviewed.caught.length}</b> من <b>{reviewed.caught.length + reviewed.missed.length}</b> أخطاء حقيقية{reviewed.falseN ? `، وعلّمت ${reviewed.falseN} جملة سليمة` : ""}.</p>
-                <ul>{reviewed.caught.concat(reviewed.missed).map((id) => <li key={id} className={reviewed.caught.includes(id) ? "ok" : "no"}><b>{reviewed.caught.includes(id) ? "✓ لقيته" : "✗ فاتك"}</b> {flaws[id]?.why}</li>)}</ul>
-                <div className="of-act"><button className="of-btn" onClick={() => go(si + 1)}>كمّل</button></div>
-              </div>
-            )}
-
-            {step.t === "decide" && !doneAll && (
-              <div className="of-rev"><div className="of-choices">
-                {step.options.map((o, k) => <button key={k} onClick={() => decide(k)}><b>{o.l}</b><span>{o.d}</span></button>)}
-              </div></div>
-            )}
-
-            {out && (
-              <div className={`of-out ${out.out.kind}`}>
-                <div className="of-ot">{out.out.kind === "good" ? "قرار موفق" : out.out.kind === "bad" ? "ضربة" : "قرار معقول"}</div>
-                <h3>{out.out.title}</h3>
-                <ul>{out.out.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
-                <div className="of-learn"><b>الخلاصة:</b> {st.learn(carryNow).map((l, i) => <span key={i}>{l}</span>)}</div>
-                {st.paid && <details className="of-paid"><summary>كمان اعرف: الأدوات المدفوعة (اختياري)</summary>{st.paid.map((t) => <div key={t.n}><b>{t.n}</b><span>{t.p}</span><i>العربي: {t.ar}</i></div>)}<small>الأسعار من صفحات الموردين أو مقارنات خارجية بتاريخ 30 نوفمبر 2026. كل ما هو «غير مؤكد» لم أتحقق منه من المصدر الرسمي.</small></details>}
-                <div className="of-act">
-                  <button className="of-btn" onClick={() => setTab("inbox")}>شوف ردود الفريق</button>
-                  <button className="of-btn" onClick={onNext}>المحطة التالية</button>
-                  <button className="of-btn ghost" onClick={() => { try { const x = load(); delete x.done[st.id]; localStorage.setItem(KEY, JSON.stringify(x)); } catch { /* */ } location.reload(); }}>أعد المحطة</button>
+        {step.t === "prompt" && !promptDone && (
+          <div className="ox-prompt">
+            <div className="ox-check"><b>الأمر الجيد بيحتوي على:</b>{(step as PromptStep).rubric.map((r) => <span key={r.id} title={r.tip}>{r.label}</span>)}</div>
+            <div className="ox-chat">
+              {chat.map((c, i) => (
+                <div key={i} className={`of-bub ${c.role}`}>
+                  {c.typing ? <span className="of-typing"><i /><i /><i /></span> : <p>{c.text}</p>}
+                  {c.chips && <div className="of-chips">{c.chips.map((x) => <span key={x.l} className={x.ok ? "ok" : "no"}>{x.ok ? "✓" : "✗"} {x.l}</span>)}</div>}
                 </div>
-              </div>
-            )}
+              ))}
+              <div ref={chatEnd} />
+            </div>
+            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={(step as PromptStep).placeholder} rows={4} aria-label="اكتب أمرك للمساعد" />
+            <button className="ox-cta of-send" onClick={send} disabled={sendDisabled}>ابعت للمساعد<span>←</span></button>
           </div>
-        </section>
+        )}
 
-        <section className="of-win of-ai">
-          <div className="of-bar"><span>المساعد</span><em className="of-sim">محاكاة</em></div>
-          <div className="of-scroll of-chat">
-            {chat.map((c, i) => (
-              <div key={i} className={`of-bub ${c.role}`}>
-                {c.typing ? <span className="of-typing"><i /><i /><i /></span> : <p>{c.text}</p>}
-                {c.chips && <div className="of-chips">{c.chips.map((x) => <span key={x.l} className={x.ok ? "ok" : "no"}>{x.ok ? "✓" : "✗"} {x.l}</span>)}</div>}
+        {step.t === "classify" && (
+          <div className="of-class">
+            {step.items.map((it, i) => (
+              <div key={i} className={`of-ci ${classDone !== null ? (ans[i] === it.b ? "ok" : "no") : ""}`}>
+                <p>{it.x}</p>
+                <div className="of-bk">{step.buckets.map((b) => <button key={b.id} className={ans[i] === b.id ? "on" : ""} disabled={classDone !== null} onClick={() => setAns({ ...ans, [i]: b.id })}>{b.label}</button>)}</div>
+                {classDone !== null && <small>{ans[i] === it.b ? "✓ صح. " : "✗ لأ. "}{it.why}</small>}
               </div>
             ))}
-            <div ref={chatEnd} />
+            {classDone === null ? <div className="of-act"><button className="ox-cta" disabled={Object.keys(ans).length < step.items.length} onClick={submitClass}>أكّد التصنيف<span>←</span></button>{Object.keys(ans).length < step.items.length && <small className="ox-hint">اختار لكل بند ({Object.keys(ans).length} من {step.items.length})</small>}</div>
+              : <div className="of-act"><b>صح {classDone} من {step.items.length}.</b><button className="ox-cta" onClick={() => go(si + 1)}>الخطوة التالية<span>←</span></button></div>}
           </div>
-          <div className="of-in">
-            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={step.t === "prompt" && !promptDone ? (step as PromptStep).placeholder : step.t === "review" ? "اطلب تعديل أو مراجع…" : "المساعد متاح في خطوات الكتابة والمراجعة"} rows={3} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); }} disabled={!(step.t === "prompt" || step.t === "review") || doneAll} />
-            <button className="of-send" onClick={send} disabled={!(step.t === "prompt" || step.t === "review") || !draft.trim() || doneAll}>إرسال</button>
-          </div>
-        </section>
+        )}
 
-        <nav className="of-tabs">
-          {([["inbox", "الرسائل"], ["work", "المهمة"], ["ai", "المساعد"]] as const).map(([k, l]) => (
-            <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}{k === "inbox" && unread > 0 ? <em>{unread}</em> : null}</button>
-          ))}
-        </nav>
-      </div>
+        {step.t === "order" && (
+          <div className="of-ord">
+            <p className="ox-sub">استخدم الأسهم ▲ ▼ لتحريك كل بند لمكانه.</p>
+            {ord.map((idx, i) => (
+              <div key={idx} className={`of-oi ${ordDone !== null ? (idx === i ? "ok" : "no") : ""}`}>
+                <b>{i + 1}</b><span>{step.items[idx].x}{ordDone !== null && <small>{step.items[idx].why}</small>}</span>
+                {ordDone === null && <div><button aria-label="فوق" onClick={() => move(i, -1)}>▲</button><button aria-label="تحت" onClick={() => move(i, 1)}>▼</button></div>}
+              </div>
+            ))}
+            {ordDone === null ? <div className="of-act"><button className="ox-cta" onClick={submitOrd}>أكّد الترتيب<span>←</span></button></div>
+              : <div className="of-act"><b>{ordDone} من {ord.length} في مكانها الصحيح.</b><button className="ox-cta" onClick={() => go(si + 1)}>الخطوة التالية<span>←</span></button></div>}
+          </div>
+        )}
+
+        {reviewDocVisible && doc && (
+          <article className="of-doc">
+            <div className="of-docbar"><span>{doc.title}</span>{!reviewed && step.t === "review" && <i>اضغط على الجملة اللي مش واثق منها لتعليمها</i>}</div>
+            {doc.segs.map((s, i) => {
+              const flagged = flags.has(i); const dn = !!reviewed; const isF = !!s.flaw;
+              const cls = `of-seg of-${s.k} ${flagged ? "flag" : ""} ${dn && isF ? (fixed.has(i) ? "caught" : "missed") : ""} ${dn && flagged && !isF ? "false" : ""}`;
+              const content = s.cols ? s.cols.map((c, j) => <span key={j}>{c}</span>) : s.s;
+              return s.k !== "h" || isF ? <button key={i} className={cls} onClick={() => toggle(i)} disabled={dn || step.t !== "review"}>{content}</button> : <div key={i} className={cls}>{content}</div>;
+            })}
+            {!reviewed && step.t === "review" && <div className="of-act"><button className="ox-cta" onClick={submitReview}>خلصت المراجعة ({flags.size} علامة)<span>←</span></button><small className="ox-hint">لو شايف المسودة سليمة، ممكن تأكد من غير علامات.</small></div>}
+          </article>
+        )}
+
+        {reviewed && step.t === "review" && (
+          <div className="of-rev">
+            <h3>نتيجة مراجعتك</h3>
+            <p>لقيت <b>{reviewed.caught.length}</b> من <b>{reviewed.caught.length + reviewed.missed.length}</b> أخطاء حقيقية{reviewed.falseN ? `، وعلّمت ${reviewed.falseN} جملة سليمة` : ""}.</p>
+            <ul>{reviewed.caught.concat(reviewed.missed).map((id) => <li key={id} className={reviewed.caught.includes(id) ? "ok" : "no"}><b>{reviewed.caught.includes(id) ? "✓ لقيته" : "✗ فاتك"}</b> {flaws[id]?.why}</li>)}</ul>
+            <div className="of-act"><button className="ox-cta" onClick={() => go(si + 1)}>الخطوة التالية<span>←</span></button></div>
+          </div>
+        )}
+
+        {step.t === "decide" && !doneAll && (
+          <div className="of-rev"><div className="of-choices">
+            {step.options.map((o, k) => <button key={k} onClick={() => decide(k)}><b>{o.l}</b><span>{o.d}</span></button>)}
+          </div></div>
+        )}
+
+        {out && (
+          <div className={`of-out ${out.out.kind}`}>
+            <div className="of-ot">{out.out.kind === "good" ? "قرار موفق" : out.out.kind === "bad" ? "ضربة" : "قرار معقول"}</div>
+            <h3>{out.out.title}</h3>
+            <ul>{out.out.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+            <div className="of-learn"><b>اللي تاخده من المحطة:</b>{st.learn(carryNow).map((l, i) => <span key={i}>{l}</span>)}</div>
+            {outMsgs.length > 0 && <div className="ox-after"><b>ردود فريقك بعد قرارك</b>{outMsgs.map((m, i) => <p key={i}><strong>{WHO[m.who].n}:</strong> {m.text}</p>)}</div>}
+            {st.paid && <details className="of-paid"><summary>كمان اعرف: الأدوات المدفوعة (اختياري)</summary>{st.paid.map((t) => <div key={t.n}><b>{t.n}</b><span>{t.p}</span><i>العربي: {t.ar}</i></div>)}<small>الأسعار من صفحات الموردين أو مقارنات خارجية بتاريخ 30 نوفمبر 2026. «غير مؤكد» يعني ما تحققتش منه من المصدر الرسمي.</small></details>}
+            <div className="of-act">
+              <button className="ox-cta" onClick={onNext}>{st.id === STATIONS.length ? "ابدأ أسبوع الإطلاق" : `المحطة ${st.id + 1}`}<span>←</span></button>
+              <button className="ox-ghost" onClick={() => { try { const x = load(); delete x.done[st.id]; localStorage.setItem(KEY, JSON.stringify(x)); } catch { /* */ } location.reload(); }}>أعد المحطة</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {st.files.length > 0 && (
+        <section className="ox-card ox-files">
+          <h2>ملفات تساعدك في المحطة</h2>
+          <p className="ox-sub">ملفات تمرين حقيقية. افتحها هنا أو نزّلها واشتغل عليها بأدواتك.</p>
+          {st.files.map((f) => <FileCard key={f.name} f={f} />)}
+          {st.lab && <div className="of-lab"><b>تمرين إضافي بأدوات مجانية</b><span>{st.lab}</span></div>}
+        </section>
+      )}
     </div>
   );
 }
