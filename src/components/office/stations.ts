@@ -209,5 +209,23 @@ const S4: Station = {
   learn: () => ["هدف بدون سلوك قابل للقياس مش هدف.", "التعلم بيحصل بالممارسة، مش بالمحاضرة.", "قِس السلوك بعد شهر، مش الحفظ في آخر اليوم."],
 };
 
-export const STATIONS: Station[] = [S1, S2, S3, S4];
+import { MORE } from "./stations2";
+const RES: Record<number, { f: [string, Flaw]; s: Seg }> = {
+  2: { f: ["link", { id: "link", sev: 2, why: "وعد برابط تقديم مش موجود في الدليل. الأداة اخترعته." }], s: P("هنبعت لكم رابط التسجيل على إيميلكم خلال ساعة.", "link") },
+  3: { f: ["stat7", { id: "stat7", sev: 2, why: "رقم بدون مصدر. مش في الاستبيان ولا المقابلات." }], s: P("وفق دراسات عالمية، 70% من التدريبات لا تنتقل للعمل.", "stat7") },
+  4: { f: ["stat9", { id: "stat9", sev: 2, why: "رقم وأبحاث بدون مصدر. الأداة اخترعتهم." }], s: P("أثبتت الأبحاث أن لعب الأدوار يرفع الاحتفاظ بالمعلومة إلى 90%.", "stat9") },
+};
+const EXTRA: Record<number, Pick<Station, "lab" | "paid">> = {
+  1: { lab: "مختبر مجاني: افتح ChatGPT أو Claude أو Gemini بخطتها المجانية، واكتب نفس الأمر اللي كتبته هنا، وقارن الرد بالمحاكي.", paid: [{ n: "ChatGPT / Claude / Gemini", p: "كلها لها خطة مجانية. الخطة المدفوعة الأساسية حوالي 20 دولار شهرياً", ar: "العربي جيد بشكل عام. جرّب في مجالك" }] },
+  2: { lab: "مختبر مجاني: ارفع company-onboarding-handbook.md في Gemini Notebook المجاني واطلب رسالة الترحيب منه، وشوف هل بيلتزم بالمصدر.", paid: [{ n: "Gemini Notebook (كان NotebookLM)", p: "مجاني بحدود. وفيه خطط Google AI المدفوعة", ar: "80+ لغة ويمكن اختيار لغة المخرجات" }] },
+  3: { lab: "مختبر مجاني: ارفع tna-survey-responses.csv وinterview-notes.txt في Gemini Notebook المجاني واطلب الملخص بالأعداد.", paid: [{ n: "Cognota", p: "غير مؤكد. من 25,000 دولار سنوياً حسب مقارنة خارجية، لم يُتحقق من صفحة المورد", ar: "غير مؤكد" }] },
+  4: { lab: "مختبر مجاني: افتح kirkpatrick-feedback-comments.csv في Sheets وجرّب إن كان التصميم بتاعك بيمس المستوى 3.", paid: [{ n: "Gamma", p: "خطة مجانية (400 رصيد لمرة واحدة). خطط Plus وPro مدفوعة", ar: "يدعم العربية وRTL حسب مركز مساعدة Gamma (beta). تصدير PowerPoint بالعربي غير موثّق" }, { n: "Canva (Magic Studio)", p: "خطة مجانية. Pro مدفوعة", ar: "واجهة عربية موجودة" }] },
+};
+const withResidual = (st0: Station): Station => {
+  const st = { ...st0, ...(EXTRA[st0.id] ?? {}) };
+  const r = RES[st.id];
+  if (!r) return st;
+  return { ...st, steps: st.steps.map((x) => (x.t === "prompt" ? { ...x, flaws: { ...x.flaws, [r.f[0]]: r.f[1] }, build: (h, c) => { const d = x.build(h, c); return { ...d, segs: [...d.segs, r.s] }; } } : x)) };
+};
+export const STATIONS: Station[] = [S1, S2, S3, S4, ...MORE].map(withResidual);
 export { unit, clamp };

@@ -31,6 +31,7 @@ export type Station = {
   intro: (c: Carry) => { who: Who; text: string }[];
   files: FileRef[];
   steps: Step[];
+  lab?: string; paid?: { n: string; p: string; ar: string }[];
   learn: (c: Carry) => string[];
 };
 

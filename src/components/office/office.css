@@ -254,3 +254,18 @@ button.of-pn { color: inherit; font-family: inherit; }
 .of-learn { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--accent-bg); font-size: 14px; display: grid; gap: 2px; }
 .of-act b { align-self: center; font-size: 14px; }
 @media (max-width: 999px) { .of-clock { padding-bottom: 6px; } }
+
+.of-lab { border: 1px dashed var(--ac); border-radius: 8px; padding: 8px 12px; display: grid; gap: 2px; font-size: 13px; background: var(--accent-bg); } .of-lab b { color: var(--linkc); }
+.of-paid { margin-top: 10px; border: var(--bw) solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; } .of-paid summary { cursor: pointer; font-weight: 800; }
+.of-paid div { display: grid; gap: 1px; padding: 6px 0; border-top: 1px solid var(--line); margin-top: 6px; } .of-paid i { opacity: .7; font-style: normal; } .of-paid small { display: block; opacity: .65; margin-top: 6px; }
+.of-path { overflow-x: auto; }
+.of-launch { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; padding: 4px 2px 40px; }
+.of-launch h2 { font-size: 26px; } .of-launch p { line-height: 1.9; }
+.of-days { display: flex; gap: 6px; } .of-days span { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; opacity: .5; } .of-days .on { opacity: 1; background: var(--ac); color: var(--ink); font-weight: 800; } .of-days .dn { opacity: .85; }
+.of-inc { border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--panel); padding: 14px; display: grid; gap: 10px; }
+.of-ih { display: flex; align-items: center; gap: 8px; } .of-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 900; } .of-count[data-low="true"] { color: var(--badc); }
+.of-bar2 { height: 5px; background: var(--track); border-radius: 3px; overflow: hidden; } .of-bar2 div { height: 100%; background: var(--ac); transition: width 1s linear; }
+.of-draft { display: grid; gap: 6px; } .of-draft > button { text-align: right; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); font-size: 14.5px; } .of-draft > button.flag { border-color: var(--badc); background: rgba(255,90,90,.12); } .of-draft i { font-size: 12.5px; opacity: .7; font-style: normal; }
+.of-res { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--line); } .of-res.ok { border-color: var(--okc); } .of-res.no { border-color: var(--badc); }
+.of-flags { display: grid; gap: 6px; } .of-flags span { padding: 6px 10px; border-radius: 8px; background: var(--accent-bg); font-size: 14px; } .of-flags h4 { margin: 0; opacity: .7; }
+.of-lk { display: flex; gap: 8px; }

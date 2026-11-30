@@ -39,14 +39,13 @@ export function Office({ theme, unlock }: { theme: Theme; unlock: boolean }) {
           <div className="of-brand"><span className="of-dot" /><b>مكتبك</b><span className="of-sub">{station ? `اليوم ${station.id} · ${station.place}` : "أسبوع الإطلاق"}</span></div>
           <div className="of-kpis">
             <Kpi l="الثقة" v={g.trust} /><Kpi l="الجودة" v={g.qual} />
-            <div className="of-kpi of-kpi-t"><span>الميزانية</span><b>{g.budget.toLocaleString("en-US")}</b><i>ريال</i></div>
+            <div className="of-kpi of-kpi-t"><span>الميزانية</span><b dir="ltr">{g.budget.toLocaleString("en-US")}</b><i>ريال</i></div>
           </div>
         </header>
         <div className="of-path" aria-label="مسار المحطات">
           {STATIONS.map((s) => (
             <button key={s.id} disabled={!unlocked(s.id)} onClick={() => setSel(s.id)} className={`of-pn ${sel === s.id ? "on" : ""} ${g.done[s.id] ? "dn" : ""}`}><b>{g.done[s.id] ? "✓" : s.id}</b><span>{s.title}</span></button>
           ))}
-          <div className="of-pn soon"><b>5</b><span>قريباً: 5 إلى 9</span></div>
           <button disabled={!(allDone || unlock)} onClick={() => setSel("launch")} className={`of-pn fin ${sel === "launch" ? "on" : ""}`}><b>★</b><span>أسبوع الإطلاق</span></button>
         </div>
         {station && <Run key={station.id + ":" + (g.done[station.id] ? "d" : "n")} st={station} g={g} save={save} onNext={() => { const n = STATIONS.find((s) => s.id === station.id + 1); setSel(n ? n.id : "launch"); }} />}
@@ -226,7 +225,7 @@ function Run({ st, g, save, onNext }: { st: Station; g: Game; save: (g: Game) =>
           <div className="of-scroll">
             <div className="of-mission"><div className="of-mn">{doneAll ? "✓" : si + 1}</div><div><h2>{mission.t}</h2><p>{mission.d}</p></div></div>
 
-            {st.files.length > 0 && <div className="of-files"><h4>ملفات المهمة</h4>{st.files.map((f) => <FileCard key={f.name} f={f} />)}</div>}
+            {st.files.length > 0 && <div className="of-files"><h4>ملفات المهمة</h4>{st.files.map((f) => <FileCard key={f.name} f={f} />)}{st.lab && <div className="of-lab"><b>مختبر بأدوات مجانية</b><span>{st.lab}</span></div>}</div>}
 
             {step.t === "prompt" && !promptDone && (
               <div className="of-hint"><b>قبل ما تكتب:</b> المساعد ما يعرفش حاجة عنك. اللي ما تقولوش، هيخترعه.
@@ -295,6 +294,7 @@ function Run({ st, g, save, onNext }: { st: Station; g: Game; save: (g: Game) =>
                 <h3>{out.out.title}</h3>
                 <ul>{out.out.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
                 <div className="of-learn"><b>الخلاصة:</b> {st.learn(carryNow).map((l, i) => <span key={i}>{l}</span>)}</div>
+                {st.paid && <details className="of-paid"><summary>كمان اعرف: الأدوات المدفوعة (اختياري)</summary>{st.paid.map((t) => <div key={t.n}><b>{t.n}</b><span>{t.p}</span><i>العربي: {t.ar}</i></div>)}<small>الأسعار من صفحات الموردين أو مقارنات خارجية بتاريخ 30 نوفمبر 2026. كل ما هو «غير مؤكد» لم أتحقق منه من المصدر الرسمي.</small></details>}
                 <div className="of-act">
                   <button className="of-btn" onClick={() => setTab("inbox")}>شوف ردود الفريق</button>
                   <button className="of-btn" onClick={onNext}>المحطة التالية</button>
