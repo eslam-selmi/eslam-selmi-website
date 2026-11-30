@@ -2,23 +2,13 @@ import { DeferredBookingDialog } from "@/components/booking/DeferredBookingDialo
 import { motion } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { fadeUp } from "@/components/home/data";
-import { ThemeLogo } from "@/components/ThemeLogo";
+import { TrainingBrand } from "@/components/home/Identity";
 export function CalendlyDialog() {
   return <DeferredBookingDialog />;
 }
 /* ---------- BRAND MARK ---------- */
 export function BrandMark({ size = 62 }: { size?: number }) {
-  const { lang } = useI18n();
-  const displayName = lang === "ar" ? "إسلام سلمي" : "Eslam Selmi";
-  return (
-    <div className="flex items-center gap-2">
-      <ThemeLogo
-        size={size}
-        alt={displayName}
-        className="shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(80,120,255,0.2)]"
-      />
-    </div>
-  );
+  return <TrainingBrand className={size < 50 ? "idn-brand-sm" : "idn-brand-nav"} />;
 }
 export function Stat({ n, l }: { n: string; l: string }) {
   return (

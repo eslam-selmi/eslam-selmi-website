@@ -5,7 +5,7 @@ import { MotionConfig } from "motion/react";
 import { lazy, useEffect, useState } from "react";
 import { useTheme } from "@/lib/theme";
 import { useSiteContent } from "@/lib/site-content";
-import { Hero } from "@/components/home/Hero";
+import { IdentityHero, ServicesLedger, ProofLedger } from "@/components/home/Identity";
 import { Nav } from "@/components/home/Nav";
 import { ScrollTop } from "@/components/home/Floating";
 import { CalendlyDialog } from "@/components/home/shared";
@@ -124,11 +124,11 @@ function Portfolio() {
     <MotionConfig reducedMotion={isMobile ? "always" : "user"}>
     <div className="home-page min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-accent/25">
       <Nav theme={theme as ThemeMode} onThemeToggle={toggle} />
-      {isVisible("home.hero") && <Hero />}
+      {isVisible("home.hero") && <IdentityHero />}
+      {isVisible("home.services") && <ServicesLedger />}
+      {isVisible("home.hero") && <ProofLedger />}
       
       {isVisible("home.brands") && <DeferredSection id="brands"><Brands /></DeferredSection>}
-      {isVisible("home.pillars") && <DeferredSection id="pillars"><Pillars /></DeferredSection>}
-      {isVisible("home.services") && <DeferredSection id="services"><Services /></DeferredSection>}
       {isVisible("home.programs") && <DeferredSection id="programs"><Programs /></DeferredSection>}
       {isVisible("home.current_courses") && <DeferredSection id="current-courses"><CurrentCourses /></DeferredSection>}
       <ToolsSection />

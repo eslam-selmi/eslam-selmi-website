@@ -19,6 +19,7 @@ import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SopRouteImport } from './routes/sop'
 import { Route as SuccessCasesRouteImport } from './routes/success-cases'
@@ -78,6 +79,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
+  '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
+  '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
+  '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/onboarding'
     | '/portal'
+    | '/services'
     | '/sitemap.xml'
     | '/sop'
     | '/success-cases'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/onboarding'
     | '/portal'
+    | '/services'
     | '/sitemap.xml'
     | '/sop'
     | '/success-cases'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/onboarding'
     | '/portal'
+    | '/services'
     | '/sitemap.xml'
     | '/sop'
     | '/success-cases'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   OnboardingRoute: typeof OnboardingRoute
   PortalRoute: typeof PortalRoute
+  ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SopRoute: typeof SopRoute
   SuccessCasesRoute: typeof SuccessCasesRoute
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -446,6 +466,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   OnboardingRoute: OnboardingRoute,
   PortalRoute: PortalRoute,
+  ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SopRoute: SopRoute,
   SuccessCasesRoute: SuccessCasesRoute,
