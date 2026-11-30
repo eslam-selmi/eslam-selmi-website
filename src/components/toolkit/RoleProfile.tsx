@@ -8,6 +8,7 @@ import { check, blankComp, vagueIndicator, MAX_COMPS, type Profile } from "@/lib
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 import ProvBanner from "./ProvBanner";
+import TwoStepGrid from "./TwoStepGrid";
 
 const KEY = "toolkit.t4.v1";
 const blank = (): Profile => ({ role: "", levels: 5, comps: [blankComp(), blankComp()] });
@@ -51,6 +52,7 @@ export default function RoleProfile() {
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
       <ProvBanner prov={prov} />
+      <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-5 print:hidden">
         <p className="max-w-3xl text-sm text-foreground/80">{t("اكتب اسم الوظيفة، ثم كل كفاءة بتعريفها، واكتب سلوكًا يمكن ملاحظته لكل مستوى، واختر المستوى المطلوب للوظيفة.", "Enter the role, then each competency with its definition. Write an observable behavior for each level and pick the level the role needs.")}</p>
         <p className="max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
@@ -72,6 +74,10 @@ export default function RoleProfile() {
           <Button type="button" variant="outline" size="sm" disabled={p.comps.length >= MAX_COMPS} onClick={() => edit((x) => ({ ...x, comps: [...x.comps, blankComp()] }))}><Plus className="size-4" />{t("كفاءة", "Competency")}</Button>
           <Button type="button" variant="outline" size="sm" onClick={() => { setP(ar ? SAMPLE.ar : SAMPLE.en); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
+        </div>
+      </div>
+      <div className="space-y-4 print:hidden" data-testid="t4-result">
+        <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" disabled={busy || !touched} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={!touched} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
@@ -83,8 +89,9 @@ export default function RoleProfile() {
           </>)}
           <p className="text-xs text-foreground/70">{t("المستويات الأربعة الأولى (أساسي، متوسط، متقدم، خبير) ومعناها العام من دليل GIZ لمصفوفة الكفاءات. المستوى الخامس «ريادي» إضافة منّا لا يرد في الدليل، ويمكنك اختيار أربعة مستويات فقط. صياغة التلميحات إعادة صياغة منّا. فحص الاكتمال وعدم التكرار وتنبيه الأفعال غير القابلة للملاحظة طريقتنا. السلوكيات من كتابتك.", "The first four levels (basic, intermediate, advanced, expert) and their general meaning come from the GIZ competency matrix manual. The fifth level, Leading, is our addition and is not in the manual; you can choose four levels only. The hint wording is our own paraphrase. The completeness and repetition check and the inner-state verb hint are our method. The behaviors are what you write.")}</p>
         </div>
+        {brand.company ? <p className="text-xs text-foreground/60">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
       </div>
-      {brand.company ? <p className="text-xs text-foreground/60 print:hidden">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
+      </TwoStepGrid>
       <PrintSheet title={title} head={[t("الكفاءة", "Competency"), t("المطلوب", "Required"), ...LV]} rows={used.map((c) => [c.name, c.req || "-", ...c.ind])} sample={sample} adapted={prov === "adapted"} brand={brand} extra={used.filter((c) => c.def.trim()).map((c) => `${c.name}: ${c.def}`)} />
     </div>
   );
