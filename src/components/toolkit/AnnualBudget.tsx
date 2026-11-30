@@ -10,7 +10,7 @@ import PrintSheet from "./PrintSheet";
 type State = { limit: number; unitName: string; lines: Line[] };
 const KEY = "toolkit.t39.v1";
 const FRESH = (): State => ({ limit: 0, unitName: "", lines: [{ ...EMPTY_LINE }] });
-const valid = (v: unknown): v is State => { const s = v as State; return !!s && typeof s.limit === "number" && typeof s.unitName === "string" && Array.isArray(s.lines) && s.lines.every((l) => l && typeof l.prog === "string" && typeof l.item === "string" && typeof l.month === "number" && typeof l.qty === "number" && typeof l.unit === "number" && CATS.some((c) => c.id === l.cat) && (l.actual === null || typeof l.actual === "number")); };
+const valid = (v: unknown): v is State => { const s = v as State; return !!s && typeof s.limit === "number" && typeof s.unitName === "string" && Array.isArray(s.lines) && s.lines.every((l) => l && typeof l.prog === "string" && typeof l.item === "string" && typeof l.month === "number" && typeof l.qty === "number" && typeof l.unit === "number" && CATS.some((c) => c.id === l.cat) && (l.actual === null || typeof l.actual === "number") && (l.need === undefined || typeof l.need === "string")); };
 const MAR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const MEN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const num = (v: string) => (v === "" ? 0 : Math.max(0, Number(v) || 0));
@@ -31,8 +31,9 @@ export default function AnnualBudget() {
   const mark = prov === "sample" ? t(" (مثال تجريبي)", " (sample)") : prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const monthHead = [t("الشهر", "Month"), t("المخطط", "Budgeted"), t("الفعلي", "Actual")];
   const monthRows = () => ev.byMonth.map((m, i) => [mn(i), f(m.budget), m.hasActual ? f(m.actual) : "-"]).filter((_, i) => ev.byMonth[i].budget > 0 || ev.byMonth[i].hasActual);
-  const lineHead = [t("البرنامج", "Program"), t("الشهر", "Month"), t("الفئة", "Category"), t("البند", "Item"), t("الكمية", "Quantity"), t("تكلفة الوحدة", "Unit cost"), t("المخطط", "Budgeted"), t("الفعلي", "Actual")];
-  const lineRows = () => s.lines.map((l) => [l.prog || "-", mn(Math.min(12, Math.max(1, l.month)) - 1), cn(l.cat), l.item || "-", f(l.qty), f(l.unit), f(lineTotal(l)), l.actual === null ? "-" : f(l.actual)]);
+  const needTxt = [...ev.byNeed.keys()].some((k) => k !== "-") ? t("حسب الحاجة: ", "By need: ") + [...ev.byNeed.entries()].map(([k, v]) => `${k === "-" ? t("(بلا حاجة محددة)", "(no need given)") : k} ${f(v)}`).join(t("، ", ", ")) : "";
+  const lineHead = [t("البرنامج", "Program"), t("الحاجة التي يخدمها", "Need served"), t("الشهر", "Month"), t("الفئة", "Category"), t("البند", "Item"), t("الكمية", "Quantity"), t("تكلفة الوحدة", "Unit cost"), t("المخطط", "Budgeted"), t("الفعلي", "Actual")];
+  const lineRows = () => s.lines.map((l) => [l.prog || "-", (l.need ?? "").trim() || "-", mn(Math.min(12, Math.max(1, l.month)) - 1), cn(l.cat), l.item || "-", f(l.qty), f(l.unit), f(lineTotal(l)), l.actual === null ? "-" : f(l.actual)]);
   const limitTxt = ev.overLimit === null ? "" : ev.overLimit > 0 ? t(`المجموع المخطط يتجاوز الحد السنوي بمقدار ${f(ev.overLimit)}.`, `The budgeted total is ${f(ev.overLimit)} over the annual limit.`) : ev.overLimit === 0 ? t("المجموع المخطط يساوي الحد السنوي.", "The budgeted total equals the annual limit.") : t(`المجموع المخطط أقل من الحد السنوي بمقدار ${f(-ev.overLimit)}.`, `The budgeted total is ${f(-ev.overLimit)} under the annual limit.`);
   const totalTxt = t("مجموع المخطط: ", "Budgeted total: ") + f(ev.total) + (unit ? " " + unit : "");
   const xlsx = async () => {
@@ -40,18 +41,19 @@ export default function AnnualBudget() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const buf = await buildWorkbook({ company: "" }, [
-        { name: t("البنود", "Lines"), rtl: ar, title: t("خطة وميزانية التدريب السنوية", "Annual training plan and budget") + mark + (unit ? ` (${unit})` : ""), header: lineHead, rows: lineRows(), widths: [24, 12, 22, 28, 10, 14, 14, 14] },
+        { name: t("البنود", "Lines"), rtl: ar, title: t("خطة وميزانية التدريب السنوية", "Annual training plan and budget") + mark + (unit ? ` (${unit})` : ""), header: lineHead, rows: lineRows(), widths: [24, 28, 12, 22, 28, 10, 14, 14, 14] },
         { name: t("الأشهر", "Months"), rtl: ar, title: t("المجموع حسب الشهر", "Total by month") + mark, header: monthHead, rows: monthRows(), widths: [16, 16, 16] },
         { name: t("الفئات", "Categories"), rtl: ar, title: t("المجموع حسب الفئة", "Total by category") + mark, header: [t("الفئة", "Category"), t("المخطط", "Budgeted")], rows: [...ev.byCat.entries()].map(([c, v]) => [cn(c), f(v)]), widths: [28, 16] },
+        { name: t("الحاجات", "Needs"), rtl: ar, title: t("المجموع حسب الحاجة التي يخدمها البرنامج", "Total by need served") + mark, header: [t("الحاجة", "Need"), t("المخطط", "Budgeted")], rows: [...ev.byNeed.entries()].map(([c, v]) => [c, f(v)]), widths: [40, 16] },
         { name: t("البرامج", "Programs"), rtl: ar, title: t("المجموع حسب البرنامج", "Total by program") + mark, header: [t("البرنامج", "Program"), t("المخطط", "Budgeted")], rows: [...ev.byProg.entries()].map(([c, v]) => [c, f(v)]), widths: [32, 16] },
       ]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "annual-training-budget.xlsx"; a.click();
     } finally { setBusy(false); }
   };
   const example = () => { setProv("sample"); setS({ limit: 1000, unitName: "", lines: [
-    { prog: t("ورشة المقابلات", "Interview workshop"), month: 3, cat: "staff", item: t("أجر المدرب", "Trainer fee"), qty: 1, unit: 400, actual: null },
-    { prog: t("ورشة المقابلات", "Interview workshop"), month: 3, cat: "learning", item: t("حقيبة المتدرب", "Participant workbook"), qty: 15, unit: 10, actual: null },
-    { prog: t("برنامج التهيئة", "Induction program"), month: 6, cat: "venue", item: t("حجز القاعة", "Venue hire"), qty: 2, unit: 250, actual: null },
+    { prog: t("ورشة المقابلات", "Interview workshop"), need: t("ضعف مهارات المقابلة", "Weak interview skills"), month: 3, cat: "staff", item: t("أجر المدرب", "Trainer fee"), qty: 1, unit: 400, actual: null },
+    { prog: t("ورشة المقابلات", "Interview workshop"), need: t("ضعف مهارات المقابلة", "Weak interview skills"), month: 3, cat: "learning", item: t("حقيبة المتدرب", "Participant workbook"), qty: 15, unit: 10, actual: null },
+    { prog: t("برنامج التهيئة", "Induction program"), need: t("تهيئة الموظفين الجدد", "Onboarding new staff"), month: 6, cat: "venue", item: t("حجز القاعة", "Venue hire"), qty: 2, unit: 250, actual: null },
   ] }); };
   const lab = "block space-y-1 text-xs font-semibold";
   const sel = "h-10 w-full rounded-md border border-input bg-background px-2 text-sm";
@@ -71,6 +73,7 @@ export default function AnnualBudget() {
               <Button type="button" variant="ghost" size="sm" aria-label={t("حذف", "Delete")} disabled={s.lines.length < 2} onClick={() => edit((x) => ({ ...x, lines: x.lines.filter((_, j) => j !== i) }))}><Trash2 className="size-4" /></Button></div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className={lab}>{t("البرنامج", "Program")}<Input value={l.prog} onChange={(e) => setLine(i, { prog: e.target.value })} /></label>
+              <label className={lab}>{t("الحاجة التي يخدمها (اختياري)", "Need served (optional)")}<Input value={l.need ?? ""} onChange={(e) => setLine(i, { need: e.target.value })} /></label>
               <label className={lab}>{t("الشهر", "Month")}<select className={sel} value={l.month} onChange={(e) => setLine(i, { month: Number(e.target.value) })}>{Array.from({ length: 12 }, (_, k) => <option key={k} value={k + 1}>{mn(k)}</option>)}</select></label>
               <label className={lab}>{t("الفئة", "Category")}<select className={sel} value={l.cat} onChange={(e) => setLine(i, { cat: e.target.value as Cat })}>{CATS.map((c) => <option key={c.id} value={c.id}>{ar ? c.ar : c.en}</option>)}</select></label>
               <label className={lab}>{t("البند", "Item")}<Input value={l.item} onChange={(e) => setLine(i, { item: e.target.value })} /></label>
@@ -91,13 +94,14 @@ export default function AnnualBudget() {
           {limitTxt && <p className="text-sm">{limitTxt}</p>}
           {ev.hasActual && <p className="text-sm">{t("الفعلي للبنود المدخلة: ", "Actual for lines entered: ")}<bdi dir="ltr">{f(ev.actualTotal)}</bdi>{t("، الفرق عن المخطط لتلك البنود: ", ", difference from budget for those lines: ")}<bdi dir="ltr">{f(ev.variance)}</bdi></p>}
           {ev.missing > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t(`${ev.missing} بند ينقصه اسم البرنامج أو البند أو تكلفة الوحدة.`, `${ev.missing} line(s) lack a program, item or unit cost.`)}</p>}
+          {needTxt && <p className="text-sm">{needTxt}</p>}
           <table className="w-full max-w-xl text-sm"><thead><tr>{monthHead.map((h) => <th key={h} className="text-start">{h}</th>)}</tr></thead><tbody>{monthRows().map((r, i) => <tr key={i}><td>{r[0]}</td><td><bdi dir="ltr">{r[1]}</bdi></td><td><bdi dir="ltr">{r[2]}</bdi></td></tr>)}</tbody></table>
           <div className="flex gap-2"><Button type="button" size="sm" disabled={busy || ev.total === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
             <Button type="button" size="sm" disabled={ev.total === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
         </div>
         <p className="text-xs text-foreground/70">{t("صيغة البند (الكمية × تكلفة الوحدة) وتجميع النفقات في فئات ومقارنة الفعلي بالمخطط من دليل «Prepare and monitor a training budget» (PNG EOSDP، 2006)، قرأنا نصه. الدليل يخص دورة قصيرة واحدة، أما توزيع البنود على أشهر السنة ومجاميع البرامج والحد السنوي فمن وضعنا. فئات الدليل تسع وأضفنا «أخرى». لا تضع الأداة أسعارًا ولا عملة ولا تقترح حدًّا.", "The line formula (quantity times unit cost), grouping of expenses into categories and comparing actual with budgeted come from the guide Prepare and monitor a training budget (PNG EOSDP, 2006), whose text we read. The guide covers one short course; spreading lines over the months of a year, program totals and the annual limit are ours. The guide has nine categories and we added Other. The tool supplies no prices or currency and suggests no limit.")}</p>
       </div>
-      <PrintSheet title={t("خطة وميزانية التدريب السنوية", "Annual training plan and budget") + mark} head={lineHead} rows={lineRows()} sample={prov === "sample"} extra={[totalTxt, limitTxt, t("حسب الشهر: ", "By month: ") + monthRows().map((r) => `${r[0]} ${r[1]}`).join(t("، ", ", ")), prov === "adapted" ? t("معدَّل من مثال تجريبي وقد يبقى فيه نص أو أرقام منه.", "Adapted from a sample and may still contain sample text or numbers.") : ""].filter(Boolean)} note={t("المصدر: \u2066PNG EOSDP, Prepare and monitor a training budget, 2006\u2069. توزيع البنود على الأشهر والمجاميع من وضعنا.", "Source: PNG EOSDP, Prepare and monitor a training budget, 2006. The month spread and totals are ours.")} />
+      <PrintSheet title={t("خطة وميزانية التدريب السنوية", "Annual training plan and budget") + mark} head={lineHead} rows={lineRows()} sample={prov === "sample"} extra={[totalTxt, limitTxt, needTxt, t("حسب الشهر: ", "By month: ") + monthRows().map((r) => `${r[0]} ${r[1]}`).join(t("، ", ", ")), prov === "adapted" ? t("معدَّل من مثال تجريبي وقد يبقى فيه نص أو أرقام منه.", "Adapted from a sample and may still contain sample text or numbers.") : ""].filter(Boolean)} note={t("المصدر: \u2066PNG EOSDP, Prepare and monitor a training budget, 2006\u2069. توزيع البنود على الأشهر والمجاميع من وضعنا.", "Source: PNG EOSDP, Prepare and monitor a training budget, 2006. The month spread and totals are ours.")} />
     </div>
   );
 }

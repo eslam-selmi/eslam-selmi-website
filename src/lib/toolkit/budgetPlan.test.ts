@@ -14,3 +14,11 @@ describe("annual training budget", () => {
   });
   it("counts lines missing a program, an item or a unit cost", () => { expect(evaluate([L({ item: "" }), L({ unit: 0 }), L({})], 0).missing).toBe(2); });
 });
+
+describe("totals by need served", () => {
+  it("groups line totals by the need text and keeps blanks under a dash", () => {
+    const L = (need: string | undefined, unit: number) => ({ ...EMPTY_LINE, prog: "p", item: "i", qty: 1, unit, need });
+    const r = evaluate([L("skills", 10), L(" skills ", 5), L(undefined, 7)], 0);
+    expect([...r.byNeed.entries()]).toEqual([["skills", 15], ["-", 7]]);
+  });
+});
