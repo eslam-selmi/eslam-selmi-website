@@ -14,13 +14,14 @@ const valid = (v: unknown): v is Answers => !!v && typeof v === "object" && !Arr
 /** Tool 6. Device-only persistence. Phases and key actions follow the ATD CTDO Next model (translated or condensed by us); the scoring rule is ours. */
 function Phases() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [sample, setSample] = useState(false);
-  const [a, setA, clear] = usePersisted<Answers>(KEY, () => ({}), valid, sample);
+  const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
+  const [a, setA, clear] = usePersisted<Answers>(KEY, () => ({}), valid, prov !== null);
   const [busy, setBusy] = useState(false);
   const res = useMemo(() => evaluate(a), [a]);
-  const set = (k: string, v: Ans) => { setSample(false); setA((x) => ({ ...x, [k]: x[k] === v ? "" : v })); };
+  const set = (k: string, v: Ans) => { if (prov) setProv("adapted"); setA((x) => ({ ...x, [k]: x[k] === v ? "" : v })); };
   const A_LAB: Record<string, string> = { yes: t("نعم", "Yes"), partly: t("جزئيًا", "Partly"), no: t("لا", "No"), "": "-" };
   const pn = (id: string) => { const p = PHASES.find((x) => x.id === id)!; return ar ? p.ar : p.en; };
+  const mark = prov === "sample" ? t(" (مثال تجريبي)", " (sample data)") : prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const title = t("مقياس نضج التطوير القائم على المهارات", "Skills-based talent development maturity scale");
   const head = [t("المرحلة", "Phase"), t("الإجراء", "Key action"), t("الإجابة", "Answer")];
   const rows = () => PHASES.flatMap((p) => p.actions.map((x, i) => [ar ? p.ar : p.en, ar ? x.ar : x.en, A_LAB[a[key(p.id, i)] ?? ""]]));
@@ -31,7 +32,7 @@ function Phases() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const buf = await buildWorkbook({ company: "" }, [
-        { name: t("الإجابات", "Answers"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: rows(), widths: [16, 70, 12] },
+        { name: t("الإجابات", "Answers"), rtl: ar, title: title + mark, header: head, rows: rows(), widths: [16, 70, 12] },
         { name: t("الملخص", "Summary"), rtl: ar, title: workLine || title, header: [t("المرحلة", "Phase"), t("نعم", "Yes"), t("جزئيًا", "Partly"), t("لا", "No"), t("بلا إجابة", "Blank"), t("الإجراءات", "Actions"), t("الدرجة %", "Score %")], rows: res.phases.map((p, i) => [pn(p.id), p.yes, p.partly, p.no, p.blank, p.total, { formula: `ROUND((B${4 + i}+C${4 + i}/2)/F${4 + i}*100,0)` }]), widths: [16, 8, 10, 8, 12, 12, 12] },
       ]);
       const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); l.download = "maturity-scale.xlsx"; l.click();
@@ -53,12 +54,12 @@ function Phases() {
               </li>); })}</ul>
           </section>))}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => { setA(SAMPLE); setSample(true); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setSample(false); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => { setA(SAMPLE); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح كل بياناتي", "Clear all my data")}</Button>
           <Button type="button" size="sm" disabled={busy || res.answered === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.answered === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {sample && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
+        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ.", "This is sample data, not yours. It is not saved.") : t("هذه إجابات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "These answers were adapted from a sample and may still contain parts of it. They are not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
           {res.answered === 0 ? <p className="text-sm">{t("أجب عن إجراء واحد على الأقل لتظهر النتيجة.", "Answer at least one action to see the result.")}</p> : (<>
@@ -69,7 +70,7 @@ function Phases() {
           <p className="text-xs text-foreground/70">{t("المراحل الخمس وإجراءاتها الرئيسية من نموذج النضج للتطوير القائم على المهارات الصادر عن CTDO Next التابعة لـ ATD، وقد ترجمناها واختصرناها. النموذج يخص التطوير القائم على المهارات وليس كل وظائف إدارة التدريب. قاعدة اعتبار المرحلة مكتملة (كل إجراءاتها نعم) والدرجة المئوية (جزئيًا بنصف نقطة) من وضعنا، فالمصدر لا يحدد طريقة تسجيل. الإجابات تقديرك أنت وليست تدقيقًا.", "The five phases and key actions come from the Skills-Based Talent Development Maturity Model by CTDO Next at ATD, translated and condensed by us. The model covers skills-based talent development, not every training management function. The rule that a phase is complete only when all its actions are Yes, and the percentage (Partly counts half), are ours: the source gives no scoring method. The answers are your own judgement, not an audit.")}</p>
         </div>
       </div>
-      <PrintSheet title={title} head={head} rows={rows()} sample={sample} extra={[workLine, ...sum].filter(Boolean)} />
+      <PrintSheet title={title + mark} head={head} rows={rows()} sample={sample} extra={[workLine, ...sum].filter(Boolean)} />
     </div>
   );
 }

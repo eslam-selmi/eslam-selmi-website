@@ -13,13 +13,14 @@ const valid = (v: unknown): v is Ratings => !!v && typeof v === "object" && !Arr
 /** Tool 34. Device-only persistence. Items condense ATD's Talent Development Capability Model definitions; area names, the 1 to 4 scale and the priority rule are ours. */
 export default function TrainerSelf() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
-  const [sample, setSample] = useState(false);
-  const [r, setR, clear] = usePersisted<Ratings>(KEY, () => ({}), valid, sample);
+  const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
+  const [r, setR, clear] = usePersisted<Ratings>(KEY, () => ({}), valid, prov !== null);
   const [busy, setBusy] = useState(false);
   const res = useMemo(() => evaluateSelf(r), [r]);
-  const set = (k: string, v: number) => { setSample(false); setR((x) => { const n = { ...x }; if (n[k] === v) delete n[k]; else n[k] = v; return n; }); };
+  const set = (k: string, v: number) => { if (prov) setProv("adapted"); setR((x) => { const n = { ...x }; if (n[k] === v) delete n[k]; else n[k] = v; return n; }); };
   const sc = (v: number | undefined) => { const s = SCALE.find((x) => x.v === v); return s ? `${s.v} ${ar ? s.ar : s.en}` : "-"; };
   const an = (id: string) => { const x = AREAS.find((y) => y.id === id)!; return ar ? x.ar : x.en; };
+  const mark = prov === "sample" ? t(" (مثال تجريبي)", " (sample data)") : prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const title = t("تقييم مهارات المدرب الذاتي", "Trainer skills self-assessment");
   const head = [t("المحور", "Area"), t("البند", "Item"), t("التقييم", "Rating")];
   const rows = () => AREAS.flatMap((x) => x.items.map((it, i) => [ar ? x.ar : x.en, ar ? it.ar : it.en, sc(r[akey(x.id, i)])]));
@@ -31,7 +32,7 @@ export default function TrainerSelf() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const buf = await buildWorkbook({ company: "" }, [
-        { name: t("التقييم", "Ratings"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: rows(), widths: [18, 70, 28] },
+        { name: t("التقييم", "Ratings"), rtl: ar, title: title + mark, header: head, rows: rows(), widths: [18, 70, 28] },
         { name: t("الملخص", "Summary"), rtl: ar, title: low || title, header: [t("المحور", "Area"), t("البنود المقيَّمة", "Items rated"), t("البنود", "Items"), t("المتوسط", "Average")], rows: res.areas.map((x) => [an(x.id), x.rated, x.total, x.avg ?? ""]), widths: [18, 16, 10, 12] },
       ]);
       const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); l.download = "trainer-self-assessment.xlsx"; l.click();
@@ -53,12 +54,12 @@ export default function TrainerSelf() {
               </li>); })}</ul>
           </section>))}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => { setR(SAMPLE); setSample(true); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setSample(false); }}><RotateCcw className="size-4" />{t("مسح بياناتي", "Clear my data")}</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => { setR(SAMPLE); setProv("sample"); }}>{t("جرّب مثالًا (لا يحفظ)", "Try an example (not saved)")}</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => { clear(); setProv(null); }}><RotateCcw className="size-4" />{t("مسح بياناتي", "Clear my data")}</Button>
           <Button type="button" size="sm" disabled={busy || res.rated === 0} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" size="sm" disabled={res.rated === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
         </div>
-        {sample && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ ما دمت لم تعدّله.", "This is sample data, not yours. It is not saved until you edit it.")}</p>}
+        {prov && <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">{prov === "sample" ? t("هذا مثال تجريبي وليس بياناتك. لا يُحفظ.", "This is sample data, not yours. It is not saved.") : t("هذه إجابات معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه. لا تُحفظ حتى تبدأ من جديد.", "These answers were adapted from a sample and may still contain parts of it. They are not saved until you start fresh.")}</p>}
         <div className="space-y-2 rounded-2xl border border-foreground/15 p-5" aria-live="polite">
           <div className="text-xs font-bold text-foreground/70">{t("النتيجة", "Result")}</div>
           {res.rated === 0 ? <p className="text-sm">{t("قيّم بندًا واحدًا على الأقل لتظهر النتيجة.", "Rate at least one item to see the result.")}</p> : (<>
@@ -69,7 +70,7 @@ export default function TrainerSelf() {
           <p className="text-xs text-foreground/70">{t("صياغة البنود مختصرة من تعريفات نموذج القدرات في التطوير المهني الصادر عن ATD (نوفمبر 2024) تحت «التصميم التعليمي» و«تنفيذ التدريب والتيسير» و«تقييم الأثر»، وقرأنا نص الوثيقة. أسماء المحاور الأربعة وسلّم التقييم من 1 إلى 4 وقاعدة البنود ذات الأولوية (التقييم 1 أو 2) من وضعنا، فالوثيقة لا تنشر سلّم تقييم. الأداة لا تمنح رخصة ولا تقيس كفاءتك فعليًا.", "The item wording condenses the definitions in ATD's Talent Development Capability Model (November 2024) under Instructional Design, Training Delivery and Facilitation, and Evaluating Impact, whose text we read. The four area names, the 1 to 4 scale and the rule for priority items (rated 1 or 2) are ours: the document publishes no rating scale. The tool grants no licence and does not measure your actual competence.")}</p>
         </div>
       </div>
-      <PrintSheet title={title} head={head} rows={rows()} sample={sample} extra={[low, ...sum].filter(Boolean)} />
+      <PrintSheet title={title + mark} head={head} rows={rows()} sample={sample} extra={[low, ...sum].filter(Boolean)} />
     </div>
   );
 }
