@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AiJourneyRouteImport } from './routes/ai-journey'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as GraduatesRouteImport } from './routes/graduates'
@@ -43,6 +44,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiJourneyRoute = AiJourneyRouteImport.update({
+  id: '/ai-journey',
+  path: '/ai-journey',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/ai-journey': typeof AiJourneyRoute
   '/auth': typeof AuthRoute
   '/games': typeof GamesRoute
   '/graduates': typeof GraduatesRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/ai-journey': typeof AiJourneyRoute
   '/auth': typeof AuthRoute
   '/games': typeof GamesRoute
   '/graduates': typeof GraduatesRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/ai-journey': typeof AiJourneyRoute
   '/auth': typeof AuthRoute
   '/games': typeof GamesRoute
   '/graduates': typeof GraduatesRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/ai-journey'
     | '/auth'
     | '/games'
     | '/graduates'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/ai-journey'
     | '/auth'
     | '/games'
     | '/graduates'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/ai-journey'
     | '/auth'
     | '/games'
     | '/graduates'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
+  AiJourneyRoute: typeof AiJourneyRoute
   AuthRoute: typeof AuthRoute
   GamesRoute: typeof GamesRoute
   GraduatesRoute: typeof GraduatesRoute
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-journey': {
+      id: '/ai-journey'
+      path: '/ai-journey'
+      fullPath: '/ai-journey'
+      preLoaderRoute: typeof AiJourneyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -439,6 +459,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
+  AiJourneyRoute: AiJourneyRoute,
   AuthRoute: AuthRoute,
   GamesRoute: GamesRoute,
   GraduatesRoute: GraduatesRoute,
