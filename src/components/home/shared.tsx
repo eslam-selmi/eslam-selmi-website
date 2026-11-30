@@ -7,9 +7,20 @@ export function CalendlyDialog() {
   return <DeferredBookingDialog />;
 }
 /* ---------- BRAND MARK ---------- */
-export function BrandMark({ size = 62 }: { size?: number }) {
+export function BrandMark({ size = 62, lockup = false }: { size?: number; lockup?: boolean }) {
   const { lang } = useI18n();
   const displayName = lang === "ar" ? "إسلام سلمي" : "Eslam Selmi";
+  if (lockup) {
+    return (
+      <div className="flex items-center gap-2.5" aria-label={lang === "ar" ? "إسلام سلمي للتدريب" : "Eslam Selmi Training"}>
+        <ThemeLogo size={undefined} alt="" className="h-9 sm:h-10 w-auto shrink-0 object-contain" />
+        <span className="grid leading-[1.05]">
+          <span className="text-[1.05rem] sm:text-[1.2rem] text-foreground" style={{ fontFamily: '"Thmanyah Serif Display", serif', fontWeight: 700 }}>{displayName}</span>
+          <span className="mt-0.5 text-[0.72rem] font-bold" style={{ color: "var(--accent-ink)", fontFamily: '"Thmanyah Sans", sans-serif', letterSpacing: lang === "ar" ? 0 : "0.3em" }}>{lang === "ar" ? "للتدريب" : "TRAINING"}</span>
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="flex items-center gap-2">
       <ThemeLogo
