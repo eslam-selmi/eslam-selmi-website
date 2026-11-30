@@ -44,7 +44,7 @@ export default function AnnualBudget() {
         { name: t("البنود", "Lines"), rtl: ar, title: t("خطة وميزانية التدريب السنوية", "Annual training plan and budget") + mark + (unit ? ` (${unit})` : ""), header: lineHead, rows: lineRows(), widths: [24, 28, 12, 22, 28, 10, 14, 14, 14] },
         { name: t("الأشهر", "Months"), rtl: ar, title: t("المجموع حسب الشهر", "Total by month") + mark, header: monthHead, rows: monthRows(), widths: [16, 16, 16] },
         { name: t("الفئات", "Categories"), rtl: ar, title: t("المجموع حسب الفئة", "Total by category") + mark, header: [t("الفئة", "Category"), t("المخطط", "Budgeted")], rows: [...ev.byCat.entries()].map(([c, v]) => [cn(c), f(v)]), widths: [28, 16] },
-        { name: t("الحاجات", "Needs"), rtl: ar, title: t("المجموع حسب الحاجة التي يخدمها البرنامج", "Total by need served") + mark, header: [t("الحاجة", "Need"), t("المخطط", "Budgeted")], rows: [...ev.byNeed.entries()].map(([c, v]) => [c, f(v)]), widths: [40, 16] },
+        { name: t("الحاجات", "Needs"), rtl: ar, title: t("المجموع حسب الحاجة", "Total by need") + mark, header: [t("الحاجة", "Need"), t("المخطط", "Budgeted")], rows: [...ev.byNeed.entries()].map(([c, v]) => [c, f(v)]), widths: [60, 16] },
         { name: t("البرامج", "Programs"), rtl: ar, title: t("المجموع حسب البرنامج", "Total by program") + mark, header: [t("البرنامج", "Program"), t("المخطط", "Budgeted")], rows: [...ev.byProg.entries()].map(([c, v]) => [c, f(v)]), widths: [32, 16] },
       ]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "annual-training-budget.xlsx"; a.click();

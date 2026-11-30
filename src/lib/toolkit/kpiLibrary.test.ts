@@ -10,8 +10,12 @@ describe("kpi library", () => {
   });
   it("division by zero gives null; every entry has a source and 2 inputs", () => {
     expect(compute(by("offer"), 1, 0)).toBeNull();
-    METRICS.forEach((m) => { expect(["WB", "APS"]).toContain(m.src); expect(m.inAr.length).toBe(2); expect(m.fAr).not.toMatch(/÷|×/); });
+    METRICS.forEach((m) => { expect(["WB", "APS", "IBM", "HS", "ATL"]).toContain(m.src); expect(m.inAr.length).toBe(2); expect(m.fAr).not.toMatch(/÷|×/); });
     expect(new Set(METRICS.map((m) => m.id)).size).toBe(METRICS.length);
+  });
+  it("sales and service metrics compute the formula the source states", () => {
+    expect(compute(by("csat"), 42, 50)).toBe(84); expect(compute(by("winrate"), 12, 40)).toBe(30); expect(compute(by("fcr"), 70, 100)).toBe(70);
+    expect(search("", "sales", "").map((m) => m.id)).toEqual(["winrate"]); expect(search("", "", "service").map((m) => m.id)).toEqual(["csat", "fcr"]);
   });
   it("search by area and text", () => { expect(search("", "training", "").map((m) => m.id)).toEqual(["participation", "hours"]); expect(search("offer", "", "").length).toBeGreaterThan(0); });
 });

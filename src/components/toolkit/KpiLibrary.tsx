@@ -8,6 +8,7 @@ import { parseNum } from "@/lib/toolkit/kpi";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 
+const srcName = (k: Metric["src"]) => ({ WB: "World Bank", APS: "APS Commission", IBM: "IBM", HS: "HubSpot", ATL: "Atlassian" })[k];
 const KEY = "toolkit.t9.v1";
 const valid = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
@@ -23,12 +24,13 @@ export default function KpiLibrary() {
   const nm = (m: Metric) => (ar ? m.ar : m.en);
   const toggle = (id: string) => setMine((x) => (x.includes(id) ? x.filter((y) => y !== id) : x.length >= 12 ? x : [...x, id]));
   const head = [t("المؤشر", "Metric"), t("المجال", "Area"), t("التعريف", "Definition"), t("المعادلة", "Formula"), t("المصدر", "Source")];
-  const rows = () => chosen.map((m) => [nm(m), AREAS[m.area][ar ? "ar" : "en"], ar ? m.defAr : m.defEn, ar ? m.fAr : m.fEn, m.src === "WB" ? "World Bank" : "APS Commission"]);
+  const srcNote = [...new Set(chosen.map((m) => m.src))].map((k) => ar ? `\u2066${srcName(k)}\u2069` : SOURCES[k].name).join(ar ? "، " : "; ") + ".";
+  const rows = () => chosen.map((m) => [nm(m), AREAS[m.area][ar ? "ar" : "en"], ar ? m.defAr : m.defEn, ar ? m.fAr : m.fEn, srcName(m.src)]);
   const xlsx = async () => {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("مؤشراتي", "My metrics"), rtl: ar, title: t("قائمة تعريفات مؤشرات الموارد البشرية والتدريب", "HR and training metric definitions list"), header: head, rows: rows(), widths: [30, 18, 44, 50, 18] }]);
+      const buf = await buildWorkbook({ company: "" }, [{ name: t("مؤشراتي", "My metrics"), rtl: ar, title: t("قائمة تعريفات المؤشرات", "Metric definitions list"), header: head, rows: rows(), widths: [30, 18, 44, 50, 18] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "metrics-list.xlsx"; a.click();
     } finally { setBusy(false); }
   };
@@ -58,7 +60,7 @@ export default function KpiLibrary() {
                 {m.ex && <Button type="button" variant="outline" size="sm" onClick={() => setVals((x) => ({ ...x, [m.id]: [String(m.ex![0]), String(m.ex![1])] }))}>{t("أرقام مثال المصدر", "Use the source's example numbers")}</Button>}
                 <Button type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => toggle(m.id)}>{on ? <Check className="size-4" /> : <Plus className="size-4" />}{on ? t("في قائمتي", "In my list") : t("أضف إلى قائمتي", "Add to my list")}</Button>
               </div>
-              <p className="text-xs text-foreground/60">{t("المصدر: ", "Source: ")}<a className="underline" href={SOURCES[m.src].url} target="_blank" rel="noreferrer">{m.src === "WB" ? "World Bank" : "APS Commission"}</a></p>
+              <p className="text-xs text-foreground/60">{t("المصدر: ", "Source: ")}<a className="underline" href={SOURCES[m.src].url} target="_blank" rel="noreferrer">{srcName(m.src)}</a></p>
             </section>); })}
         </div>
         {list.length === 0 && <p className="text-sm">{t("لا نتائج. غيّر البحث أو الفلتر.", "No results. Change the search or filter.")}</p>}
@@ -68,9 +70,9 @@ export default function KpiLibrary() {
           <Button type="button" size="sm" disabled={chosen.length === 0} onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => clear()}><RotateCcw className="size-4" />{t("مسح قائمتي", "Clear my list")}</Button>
         </div>
-        <p className="text-xs text-foreground/70">{t("اسم كل مؤشر ومعادلته ومثاله من وثيقتين قرأناهما: دليل البنك الدولي «Essential HR Metrics» وفهرس مفوضية الخدمة العامة الأسترالية «APS HR Metrics Catalogue». هذه ستة عشر مؤشرًا فقط، وليست مكتبة شاملة. تصنيف المجال والدور وصياغة العربية من وضعنا. لا نعرض مستهدفات أو معايير مرجعية لأن الوثيقتين لا تحددها لمنشأتك.", "Each metric's name, formula and example come from two documents we read: the World Bank guide Essential HR Metrics and the Australian Public Service Commission's APS HR Metrics Catalogue. This is sixteen metrics, not a complete library. The area and role tags and the Arabic wording are ours. We show no targets or benchmarks because neither document sets them for your organization.")}</p>
+        <p className="text-xs text-foreground/70">{t("مؤشرات الموارد البشرية والتدريب (ستة عشر) من وثيقتين قرأناهما: دليل البنك الدولي «Essential HR Metrics» وفهرس مفوضية الخدمة العامة الأسترالية «APS HR Metrics Catalogue». مؤشرات المبيعات والخدمة (ثلاثة: رضا العملاء، ونسبة الفوز بالصفقات، والحل من أول تواصل) مأخوذة من صفحات IBM وHubSpot وAtlassian، وهي مقالات شركات وليست معايير رسمية، وتختلف تعريفات هذه المؤشرات بين المنشآت فاكتب تعريفك قبل القياس. هذه تسعة عشر مؤشرًا فقط، وليست مكتبة شاملة. تصنيف المجال والدور وصياغة العربية من وضعنا. لا نعرض مستهدفات أو معايير مرجعية.", "The HR and training metrics (sixteen) come from two documents we read: the World Bank guide Essential HR Metrics and the Australian Public Service Commission's APS HR Metrics Catalogue. The sales and service metrics (three: customer satisfaction, sales win rate and first contact resolution) come from pages by IBM, HubSpot and Atlassian. These are company articles, not official standards, and teams define these metrics differently, so write down your own definition before measuring. This is nineteen metrics, not a complete library. The area and role tags and the Arabic wording are ours. We show no targets or benchmarks.")}</p>
       </div>
-      <PrintSheet title={t("قائمة تعريفات مؤشرات الموارد البشرية والتدريب", "HR and training metric definitions list")} head={head} rows={rows()} note={t("هذه قائمة تعريفات ومعادلات فقط، دون نتائج محسوبة. المصادر: \u2066World Bank, Essential HR Metrics\u2069؛ \u2066APS Commission, APS HR Metrics Catalogue\u2069.", "Definitions and formulas only, no calculated results. Sources: World Bank, Essential HR Metrics; APS Commission, APS HR Metrics Catalogue.")} />
+      <PrintSheet title={t("قائمة تعريفات المؤشرات", "Metric definitions list")} head={head} rows={rows()} note={t("هذه قائمة تعريفات ومعادلات فقط، دون نتائج محسوبة. المصادر: ", "Definitions and formulas only, no calculated results. Sources: ") + srcNote} />
     </div>
   );
 }
