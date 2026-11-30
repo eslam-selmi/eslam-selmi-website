@@ -33,7 +33,7 @@ export function TemplatesPage() {
       <div className="print:hidden"><Nav /></div>
       <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-28 pb-20 print:pt-0">
         <h1 className="text-3xl sm:text-4xl font-extrabold print:hidden">{t("مكتبة القوالب", "Template library")}</h1>
-        <p className="mt-2 max-w-2xl text-foreground/75 print:hidden">{t("اختر قالبًا، اكتب اسم شركتك وارفع شعارك، عدّل البيانات، ثم صدّر. كل شيء يتم في متصفحك ولا يُرفع لأي مكان. القوالب الحالية أربعة، والمزيد سيُضاف.", "Pick a template, add your company name and logo, edit the data, then export. Everything runs in your browser and nothing is uploaded. Four templates for now, more to come.")}</p>
+        <p className="mt-2 max-w-2xl text-foreground/75 print:hidden">{t(`اختر قالبًا، اكتب اسم شركتك وارفع شعارك، عدّل البيانات، ثم صدّر. كل شيء يتم في متصفحك ولا يُرفع لأي مكان. عدد القوالب الآن: ${TEMPLATES.length} `, `Pick a template, add your company name and logo, edit the data, then export. Everything runs in your browser and nothing is uploaded. Templates now: ${TEMPLATES.length}.`)}</p>
         <p className="mt-3 print:hidden"><Link to="/sop" className="text-sm font-bold underline">{t("تبني إجراءً (SOP) للمنضمين الجدد وتذكر فيه هذه النماذج", "Build an SOP for new joiners and name these forms in it")}</Link></p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
           {TEMPLATES.map((x) => (
@@ -41,6 +41,10 @@ export function TemplatesPage() {
               <div className="font-extrabold">{ar ? x.ar : x.en}</div><div className="mt-1 text-sm text-foreground/75">{ar ? x.dAr : x.dEn}</div>
             </button>
           ))}
+        </div>
+        <div className="mt-4 rounded-2xl border border-foreground/10 bg-foreground/5 p-4 print:hidden">
+          <p className="text-sm">{ar ? tpl.gAr : tpl.gEn}</p>
+          <p className="mt-2 text-xs text-foreground/70">{ar ? tpl.sAr : tpl.sEn}</p>
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto] items-end print:hidden">
           <label className="text-sm font-semibold">{t("اسم الشركة", "Company name")}<Input value={company} onChange={(e) => setCompany(e.target.value)} /></label>
