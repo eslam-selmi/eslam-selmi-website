@@ -1,6 +1,6 @@
 import type { Unit } from "./types";
 
-const F = "/ai-journey/files/";
+const F = `${import.meta.env.BASE_URL}ai-journey/files/`;
 
 export const UNITS_B: Unit[] = [
   {

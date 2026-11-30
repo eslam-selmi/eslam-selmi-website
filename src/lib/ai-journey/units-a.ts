@@ -1,6 +1,6 @@
 import type { Unit } from "./types";
 
-const F = "/ai-journey/files/";
+const F = `${import.meta.env.BASE_URL}ai-journey/files/`;
 const N = "https://support.google.com/gemininotebook/answer/16164461";
 
 export const UNITS_A: Unit[] = [
