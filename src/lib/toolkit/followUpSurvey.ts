@@ -66,7 +66,7 @@ export interface FollowUpForm {
 export const EMPTY_FUP: FollowUpForm = { program: "", behaviors: ["", "", ""], d30: true, d60: false, d90: true, picked: [], custom: "" };
 
 export const EXAMPLE_FUP: FollowUpForm = {
-  program: "مهارات التوجيه للمدراء",
+  program: "مهارات التوجيه للمديرين",
   behaviors: ["يعقد المدير جلسة توجيه مع كل عضو فريق كل أسبوعين", "يستخدم المدير أسئلة مفتوحة قبل تقديم النصيحة", ""],
   d30: true, d60: true, d90: false,
   picked: ["app1", "drv2", "bar1", "led2"],
