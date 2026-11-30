@@ -3,6 +3,14 @@ export type SkillRow = { name: string; req: string };
 export type PersonRow = { name: string; lv: string[] };
 export type Matrix = { skills: SkillRow[]; people: PersonRow[] };
 export const MAX_LEVEL = 4;
+/** What each current-level number means in practice, so different raters score the same person the same way. These anchors are this tool's own wording; the 0 to 4 scale itself follows the GIZ competency matrix manual. */
+export const LEVEL_ANCHORS: { ar: string; en: string }[] = [
+  { ar: "لا يؤديها", en: "Cannot do it" },
+  { ar: "يؤديها بمساعدة دائمة", en: "Does it with constant help" },
+  { ar: "يؤديها بإشراف", en: "Does it with supervision" },
+  { ar: "يؤديها مستقلًا", en: "Does it independently" },
+  { ar: "يؤديها ويوجّه غيره", en: "Does it and coaches others" },
+];
 export const MAX_SKILLS = 12;
 export const MAX_PEOPLE = 15;
 export type CellState = "empty" | "ok" | "gap1" | "gap2";

@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, RotateCcw, FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
-import { compute, personGaps, cellState, level, MAX_SKILLS, MAX_PEOPLE, type Matrix, type CellState } from "@/lib/toolkit/skillsGap";
+import { compute, personGaps, cellState, level, LEVEL_ANCHORS, MAX_SKILLS, MAX_PEOPLE, type Matrix, type CellState } from "@/lib/toolkit/skillsGap";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 import ProvBanner from "./ProvBanner";
@@ -21,6 +21,8 @@ const COLOR: Record<CellState, string> = { empty: "", ok: "bg-emerald-100 dark:b
 export default function SkillsMatrix() {
   const { lang } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
   const [prov, setProv] = useState<null | "sample" | "adapted">(null); const sample = prov === "sample";
+  const [brand, setBrand] = useState<{ company: string; logoDataUrl?: string }>({ company: "" });
+  useEffect(() => { try { const b = JSON.parse(localStorage.getItem("tpl-brand-v1") || "{}"); setBrand({ company: typeof b.company === "string" ? b.company : "", logoDataUrl: typeof b.logo === "string" ? b.logo : undefined }); } catch { /* ignore */ } }, []);
  const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const [m, setM, clear] = usePersisted<Matrix>(KEY, blank, valid, prov !== null);
   const [busy, setBusy] = useState(false);
@@ -50,7 +52,7 @@ export default function SkillsMatrix() {
       const L = `'${t("المستويات", "Levels").replace(/'/g, "''")}'!`;
       const gapRows = pp.map((p, r) => { const row = 5 + r; return [p.name, ...sk.map((_, k) => ({ formula: `IF(AND(ISNUMBER(${L}${col(k)}${row}),ISNUMBER(${L}${col(k)}$4)),MAX(0,${L}${col(k)}$4-${L}${col(k)}${row}),"")` })), { formula: `SUM(B${row}:${col(n - 1)}${row})` }]; });
       const gapSheetRows = [[t("المستوى المطلوب", "Required level"), ...sk.map((_, k) => ({ formula: `${L}${col(k)}4` })), ""], ...gapRows] as (string | number | { formula: string })[][];
-      const buf = await buildWorkbook({ company: "" }, [
+      const buf = await buildWorkbook(brand, [
         { name: t("المستويات", "Levels"), rtl: ar, title: title + t(" - المقياس: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير", " - scale: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert"), header: head, rows: levels, widths: [30, ...sk.map(() => 18)] },
         { name: t("الفجوة", "Gap"), rtl: ar, title: t("الفجوة = المطلوب ناقص الحالي (لا تقل عن صفر)", "Gap = required minus current (not below zero)"), header: [...head, t("مجموع الفجوة", "Total gap")], rows: gapSheetRows, widths: [30, ...sk.map(() => 18), 14] },
         { name: t("الأولويات", "Priorities"), rtl: ar, title: t("المهارات مرتبة بعدد الأشخاص تحت المطلوب", "Skills ordered by people below the required level"), header: [t("المهارة", "Skill"), t("أشخاص تحت المطلوب", "People below required"), t("مجموع الفجوة", "Total gap")], rows: res.priority.map((s) => [s.name, s.below, s.totalGap]), widths: [36, 22, 14] },
@@ -103,6 +105,7 @@ export default function SkillsMatrix() {
             {res.issues.length > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t("بعض المستويات المطلوبة ليست رقمًا من 0 إلى 4 فلم تُحسب.", "Some required levels are not a number from 0 to 4 and were left out.")}</p>}
           </>)}
           <div className="flex flex-wrap gap-3 text-xs"><span className="rounded bg-emerald-100 px-2 py-0.5 dark:bg-emerald-900/40">{t("لا فجوة", "No gap")}</span><span className="rounded bg-amber-100 px-2 py-0.5 dark:bg-amber-900/40">{t("فجوة مستوى واحد", "One level short")}</span><span className="rounded bg-red-100 px-2 py-0.5 dark:bg-red-900/40">{t("فجوة مستويين أو أكثر", "Two or more levels short")}</span></div>
+          <p className="text-xs text-foreground/70">{t("ماذا يعني المستوى الحالي؟", "What does the current level mean?")} {LEVEL_ANCHORS.map((a, i) => `${i}: ${ar ? a.ar : a.en}`).join(t("، ", ", "))}. {t("هذه الأوصاف من وضعنا لتثبيت التقدير بين مقيّم ومقيّم.", "These anchors are ours, so different raters score the same person the same way.")}</p>
           <p className="text-xs text-foreground/70">{t("المقياس من 0 إلى 4 وتعريف الفجوة من دليل GIZ لمصفوفة الكفاءات. تلوين الفجوات وترتيب الأولويات وحساب التغطية طريقة هذا الموقع وليست من الدليل. المستوى الذي تدخله تقديرك أنت وليس اختبارًا.", "The 0 to 4 scale and the definition of the gap come from the GIZ competency matrix manual. The gap colours, the priority order and the coverage figure are this site's method, not the manual's. A level you enter is your own judgement, not a test.")}</p>
         </div>
         {touched && (() => { const wi = Math.min(who, m.people.length - 1); const person = m.people[wi]; const gaps = person && person.name.trim() ? personGaps(m, wi) : []; const lines = gaps.map((g) => `${g.skill}: ${t("من", "from")} ${g.cur} ${t("إلى", "to")} ${g.req}`).join("\n");
@@ -117,7 +120,8 @@ export default function SkillsMatrix() {
               {copied && <p role="status" className="text-xs font-bold">{t("نُسخ. تُفتح أداة الخطة في تبويب جديد فتبقى مصفوفتك هنا؛ الصق فيها، فلا يُنقل شيء تلقائيًا.", "Copied. The plan tool opens in a new tab so your matrix stays here; paste into it, nothing is passed automatically.")}</p>}</>)}
           </div>); })()}
       </div>
-      <PrintSheet title={t("مصفوفة المهارات والفجوة", "Skills matrix and gap")} head={printHead} rows={printRows} sample={sample} adapted={prov === "adapted"} extra={[...lead, t("المستويات: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير", "Levels: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert")]} />
+      {brand.company ? <p className="text-xs text-foreground/60 print:hidden">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
+      <PrintSheet title={t("مصفوفة المهارات والفجوة", "Skills matrix and gap")} head={printHead} rows={printRows} sample={sample} adapted={prov === "adapted"} brand={brand} extra={[...lead, t("المستويات المطلوبة: 0 غير مطلوب، 1 أساسي، 2 متوسط، 3 متقدم، 4 خبير", "Required levels: 0 not required, 1 basic, 2 intermediate, 3 advanced, 4 expert"), t("المستوى الحالي: ", "Current level: ") + LEVEL_ANCHORS.map((a, i) => `${i} ${ar ? a.ar : a.en}`).join(t("، ", ", "))]} />
     </div>
   );
 }
