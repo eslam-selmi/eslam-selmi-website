@@ -108,7 +108,14 @@ export default function PackageOutline() {
         </div>
         <p className="text-xs text-foreground/70">{t("بنية الهيكل (وحدات بعناوين وأهداف، جدول الدورة وتوقيتها، قائمة المستلزمات، وسوم قل وناقش واسأل ونفّذ، والترتيب حسب المهام أو الموضوع) من وثيقة ATD «Creating a Participant/Facilitator Guide»، قرأنا نصها. الحساب الزمني وفحص النواقص وتقسيم الوقت بالتساوي من وضعنا. الأداة لا تقترح محتوى ولا مددًا.", "The outline structure (modules with titles and objectives, course agenda and timing, supplies list, Say, Discuss, Ask and Do tags, order by tasks or topic) comes from the ATD document Creating a Participant/Facilitator Guide, whose text we read. The time arithmetic, the missing-part checks and the even time split are ours. The tool does not suggest content or durations.")}</p>
       </div>
+      {over.length > 0 ? (
+        <div className="hidden print:block" dir={ar ? "rtl" : "ltr"}>
+          <h1 className="text-2xl font-bold">{t("لا يمكن طباعة هذا الهيكل الآن", "This outline cannot be printed yet")}</h1>
+          <p className="mt-3 text-base">{t(`البيانات غير مكتملة في الطباعة: الدروس ${over.map((x) => `${x.id} (${x.n} موضوعًا)`).join("، ")} فيها أكثر من 10 مواضيع، والحد 10. اختصر المواضيع أو انقل الزائد إلى درس آخر ثم اطبع من جديد. لم يُحذف شيء مما كتبته.`, `The data is incomplete for print: lessons ${over.map((x) => `${x.id} (${x.n} topics)`).join(", ")} have more than 10 topics, and the limit is 10. Reduce the topics or move the extra to another lesson, then print again. Nothing you typed was deleted.`)}</p>
+        </div>
+      ) : (
       <PrintSheet title={(p.title || t("هيكل الحقيبة التدريبية", "Training package outline")) + mark} head={head} rows={rows()} sample={prov === "sample"} extra={[timing, prov === "adapted" ? t("معدَّل من مثال تجريبي وقد يبقى فيه نص منه.", "Adapted from a sample and may still contain sample text.") : "", ev.supplies.length ? t("المستلزمات: ", "Supplies: ") + ev.supplies.join(t("، ", ", ")) : ""].filter(Boolean)} note={t("المصدر: \u2066ATD, Creating a Participant/Facilitator Guide\u2069.", "Source: ATD, Creating a Participant/Facilitator Guide.")} />
+      )}
     </div>
   );
 }
