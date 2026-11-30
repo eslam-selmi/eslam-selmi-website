@@ -1774,3 +1774,8 @@ html[dir="rtl"] .prog-panel .prog-index .prog-tab[data-active="true"] { backgrou
   html, body { background: #fff !important; color: #000 !important; }
   body::before, body::after { display: none !important; }
 }
+
+/* Tool workspace: stop wide tables or inputs from widening the whole page on narrow screens. */
+.tool-ws > .grid > * { min-width: 0; }
+@media (max-width: 1023px) { .tool-ws > .grid { grid-template-columns: minmax(0, 1fr); } }
+.tool-ws { min-width: 0; }

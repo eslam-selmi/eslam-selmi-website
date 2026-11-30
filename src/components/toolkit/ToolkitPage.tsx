@@ -49,11 +49,16 @@ export function ToolkitPage({ toolId }: { toolId?: string }) {
           </section>
         ) : Active && active ? (
           <section>
-            <Link to="/toolkit" className="print:hidden inline-flex items-center gap-1.5 text-sm font-bold text-foreground/70 hover:text-foreground"><Back className="size-4" />{t("كل الأدوات", "All tools")}</Link>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">{ar ? active.ar : active.en}</h1>
-            <p className="mt-2 max-w-2xl text-foreground/70">{ar ? active.descAr : active.descEn}</p>
-            {settingOf(cfg, active.id).access === "paid" && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1 text-xs font-bold"><Lock className="size-3.5" />{t("أداة مدفوعة: التسعير والوصول لم يُفعَّلا بعد", "Paid tool: pricing and access are not enabled yet")}</p>}
-            <div className="mt-8"><Suspense fallback={<p className="text-sm text-foreground/60">{t("جارٍ التحميل…", "Loading…")}</p>}><Active /></Suspense></div>
+            <nav aria-label={t("مسار التنقل", "Breadcrumb")} className="print:hidden flex items-center gap-2 text-sm font-bold text-foreground/70">
+              <Link to="/toolkit" className="inline-flex items-center gap-1.5 hover:text-foreground"><Back className="size-4" />{t("كل الأدوات", "All tools")}</Link>
+              <span aria-hidden="true">/</span><span className="text-foreground/60">{(() => { const c = TOOL_CATS.find((k) => k.id === active.cat); return c ? (ar ? c.ar : c.en) : ""; })()}</span>
+            </nav>
+            <header className="mt-4 max-w-3xl">
+              <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">{ar ? active.ar : active.en}</h1>
+              <p className="mt-2 text-base leading-8 text-foreground/75">{ar ? active.descAr : active.descEn}</p>
+              {settingOf(cfg, active.id).access === "paid" && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1 text-xs font-bold"><Lock className="size-3.5" />{t("أداة مدفوعة: التسعير والوصول لم يُفعَّلا بعد", "Paid tool: pricing and access are not enabled yet")}</p>}
+            </header>
+            <div className="tool-ws mt-6 rounded-3xl border border-foreground/10 bg-card p-4 shadow-sm sm:p-8 print:border-0 print:p-0 print:shadow-none"><Suspense fallback={<p className="text-sm text-foreground/60">{t("جارٍ التحميل…", "Loading…")}</p>}><Active /></Suspense></div>
           </section>
         ) : (
           <HubHome cfg={cfg} ar={ar} builtin={builtin.map((x) => ({ id: x.id, ar: x.ar, en: x.en, icon: x.icon }))} />

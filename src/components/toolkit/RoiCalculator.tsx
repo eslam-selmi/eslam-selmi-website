@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { parseNum } from "@/lib/toolkit/kpi";
+import RoiDecision from "./RoiDecision";
 import { COST_KEYS, EMPTY_ROI, computeRoi, type CostKey, type RoiForm } from "@/lib/toolkit/roi";
 
 const COST_LABELS: Record<CostKey, [string, string]> = {
@@ -81,7 +82,7 @@ export default function RoiCalculator() {
         <label className="block text-sm font-semibold space-y-1">{t("عدد المتدربين", "Number of trainees")}
           <Input inputMode="numeric" dir="ltr" value={f.participants} onChange={(e) => setF({ ...f, participants: e.target.value })} /><Err k="participants" /></label>
         <fieldset className="space-y-3"><legend className="text-sm font-extrabold">{t("تكاليف البرنامج (كل التكاليف، مباشرة وغير مباشرة)", "Program costs (all costs, direct and indirect)")}</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
             {COST_KEYS.map((k) => (
               <label key={k} className="block text-sm font-semibold space-y-1">{COST_LABELS[k][ar ? 0 : 1]}
                 <Input inputMode="decimal" dir="ltr" value={f.costs[k]} onChange={(e) => setCost(k, e.target.value)} /><Err k={`cost.${k}`} /></label>
@@ -113,6 +114,7 @@ export default function RoiCalculator() {
               <dt>{t("العائد على الاستثمار (ROI)", "ROI")}</dt><dd className="font-extrabold" dir="ltr" data-testid="roi-pct">{r.roiPct === null ? "-" : `${fmt(r.roiPct, lang)}%`}</dd>
             </dl>)}
         </div>
+        {!untouched && <RoiDecision f={f} cur={cur} />}
         {shownIssues.length > 0 && <div className="rounded-2xl border border-foreground/10 p-4 text-sm space-y-1.5" aria-live="polite">
           {shownIssues.map((i, n) => <p key={n} className="flex items-start gap-2"><AlertTriangle className="size-4 mt-0.5 shrink-0 text-amber-600" />{ar ? i.ar : i.en}</p>)}</div>}
         <p className="text-xs text-foreground/55">{t("الصيغة: ROI = (العائد - التكلفة) ÷ التكلفة × ١٠٠، وBCR = العائد ÷ التكلفة، حسب منهج معهد ROI (جاك فيليبس). تعمل الأداة داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Formula: ROI = (benefits - costs) / costs x 100 and BCR = benefits / costs, per the ROI Institute (Jack Phillips) method. Runs in your browser; nothing is saved or sent.")}</p>
