@@ -27,17 +27,17 @@ export default function RoiDecision({ f, cur }: { f: RoiForm; cur: string }) {
   const data = rows.filter((x) => x.r).map((x) => ({ name: NAMES[x.s.id][ar ? 0 : 1], roi: x.r!.roiPct }));
   const grid = sensitivity(base);
   const set = (id: string, k: keyof Scenario, val: string) => setSc((x) => x.map((s) => (s.id === id ? { ...s, [k]: val } : s)));
-  const vText = { below: t("دون التعادل", "Below break-even"), thin: t("هامش ضيق", "Thin margin"), clear: t("هامش واسع نسبيًا", "Fairly wide margin") }[v];
+  const vText = v === "below" ? t("دون التعادل", "Below break-even") : `${t("هامش فوق التعادل", "Margin above break-even")} ${fmt(be.marginPct ?? 0)}%`;
   const num = "px-2 py-1.5 text-end";
   return (
     <div className="rounded-2xl border border-foreground/10 bg-card" data-testid="roi-decision">
-      <div role="tablist" aria-label={t("قرار البرنامج", "Program decision")} className="print:hidden flex gap-1 overflow-x-auto border-b border-foreground/10 p-2 [scrollbar-width:none]">
-        {([["read", t("قراءة النتيجة", "Reading")], ["be", t("التعادل", "Break-even")], ["sc", t("السيناريوهات", "Scenarios")], ["sens", t("الحساسية", "Sensitivity")]] as const).map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`shrink-0 rounded-xl px-3.5 py-2 text-sm font-bold ${tab === k ? "bg-foreground text-background" : "hover:bg-foreground/[0.06]"}`}>{l}</button>))}
+      <div role="tablist" aria-label={t("قرار البرنامج", "Program decision")} className="print:hidden grid grid-cols-4 gap-1 border-b border-foreground/10 p-2">
+        {([["read", t("القراءة", "Reading")], ["be", t("التعادل", "Break-even")], ["sc", t("سيناريوهات", "Scenarios")], ["sens", t("حساسية", "Sensitivity")]] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-xl px-1.5 py-2 text-xs font-bold sm:px-3.5 sm:text-sm ${tab === k ? "bg-foreground text-background" : "hover:bg-foreground/[0.06]"}`}>{l}</button>))}
       </div>
       <div role="tabpanel" hidden={tab !== "read"} className={`p-5 ${tab === "read" ? "" : "print:block"}`} style={tab !== "read" ? undefined : undefined}>
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">{t("قراءة النتيجة", "What the result means")}</h3>
-          <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${v === "clear" ? "bg-emerald-100 text-emerald-900" : v === "thin" ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-900"}`} data-testid="roi-verdict">{vText}</span></div>
+          <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${v === "below" ? "bg-red-100 text-red-900" : "bg-foreground/10 text-foreground"}`} data-testid="roi-verdict">{vText}</span></div>
         <ul className="mt-3 space-y-2 text-sm leading-7">{lines.map((l, i) => <li key={i}>{l[ar ? 0 : 1]}</li>)}</ul>
       </div>
       <div role="tabpanel" hidden={tab !== "be"} className={`p-5 ${tab === "be" ? "" : "print:block"}`} style={tab !== "be" ? undefined : undefined}>
@@ -52,7 +52,7 @@ export default function RoiDecision({ f, cur }: { f: RoiForm; cur: string }) {
       <div role="tabpanel" hidden={tab !== "sc"} className={`p-5 ${tab === "sc" ? "" : "print:block"}`} style={tab !== "sc" ? undefined : undefined}>
         <h3 className="font-extrabold">{t("سيناريوهات ماذا لو", "What-if scenarios")}</h3>
         <p className="mt-1 text-xs text-foreground/60">{t("النسب أدناه افتراضات تجريبية قابلة للتعديل وليست توقعات: ١٠٠ تعني نفس الرقم المدخل. اترك العزل فارغًا ليبقى كما أدخلته.", "The percentages below are editable what-if settings, not forecasts: 100 means the number you entered. Leave isolation empty to keep yours.")}</p>
-        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm">
+        <div className="mt-3 hidden overflow-x-auto sm:block"><table className="w-full text-sm">
           <thead><tr className="text-start"><th className="px-2 py-1.5 text-start">{t("السيناريو", "Scenario")}</th><th className={num}>{t("التكلفة %", "Cost %")}</th><th className={num}>{t("العائد %", "Benefit %")}</th><th className={num}>{t("العزل %", "Isolation %")}</th><th className={num}>{t("التكلفة", "Cost")}</th><th className={num}>{t("العائد المنسوب", "Attributed")}</th><th className={num}>{t("الصافي", "Net")}</th><th className={num}>BCR</th><th className={num}>ROI %</th></tr></thead>
           <tbody>{rows.map(({ s, r }) => (
             <tr key={s.id} className="border-t border-foreground/10">
@@ -61,6 +61,18 @@ export default function RoiDecision({ f, cur }: { f: RoiForm; cur: string }) {
               {r ? <><td className={num} dir="ltr">{fmt(r.cost)}</td><td className={num} dir="ltr">{fmt(r.attributed)}</td><td className={num} dir="ltr">{fmt(r.net)}</td><td className={num} dir="ltr">{fmt(r.bcr)}</td><td className={`${num} font-bold`} dir="ltr" data-testid={`roi-sc-${s.id}`}>{fmt(r.roiPct)}</td></>
                 : <td colSpan={5} className="px-2 py-1.5 text-xs text-amber-700">{t("قيمة غير صالحة: أدخل نسبة غير سالبة (العزل حتى ١٠٠)", "Invalid value: enter a non-negative percentage (isolation up to 100)")}</td>}
             </tr>))}</tbody></table></div>
+        <div className="mt-3 space-y-3 sm:hidden print:hidden" data-testid="roi-sc-cards">
+          {rows.map(({ s, r }) => (
+            <div key={s.id} className="rounded-xl border border-foreground/10 p-3">
+              <p className="font-bold">{NAMES[s.id][ar ? 0 : 1]}</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {(["costPct", "benefitPct", "isoPct"] as const).map((k) => <label key={k} className="text-xs font-semibold">{k === "costPct" ? t("التكلفة %", "Cost %") : k === "benefitPct" ? t("العائد %", "Benefit %") : t("العزل %", "Isolation %")}
+                  <Input className="mt-1 h-9 text-end" dir="ltr" inputMode="decimal" value={s[k]} placeholder={k === "isoPct" ? String(base.iso) : ""} onChange={(e) => set(s.id, k, e.target.value)} /></label>)}
+              </div>
+              {r ? <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm"><dt>{t("التكلفة", "Cost")}</dt><dd className="text-end font-semibold" dir="ltr">{fmt(r.cost)}</dd><dt>{t("العائد المنسوب", "Attributed")}</dt><dd className="text-end font-semibold" dir="ltr">{fmt(r.attributed)}</dd><dt>{t("الصافي", "Net")}</dt><dd className="text-end font-semibold" dir="ltr">{fmt(r.net)}</dd><dt>BCR</dt><dd className="text-end font-semibold" dir="ltr">{fmt(r.bcr)}</dd><dt className="font-bold">ROI %</dt><dd className="text-end font-extrabold" dir="ltr">{fmt(r.roiPct)}</dd></dl>
+                : <p className="mt-2 text-xs text-amber-700">{t("قيمة غير صالحة: أدخل نسبة غير سالبة (العزل حتى ١٠٠)", "Invalid value: enter a non-negative percentage (isolation up to 100)")}</p>}
+            </div>))}
+        </div>
         {data.length > 0 && <div className="mt-4 h-52" dir="ltr" role="img" aria-label={t("ROI لكل سيناريو", "ROI by scenario")}><ResponsiveContainer width="100%" height="100%"><BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} unit="%" /><Tooltip formatter={(x: number) => `${fmt(x)}%`} /><ReferenceLine y={0} stroke="#0b2a4a" />
           <Bar dataKey="roi" isAnimationActive={false}>{data.map((d, i) => <Cell key={i} fill={d.roi < 0 ? "#dc2626" : "#14b8a6"} />)}</Bar></BarChart></ResponsiveContainer></div>}

@@ -49,7 +49,7 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
       <header className="pt-2">
         <p className="text-sm font-bold text-accent-ink">{t("أدوات الأداء والتدريب", "Performance and training tools")}</p>
         <h1 className="mt-2 max-w-3xl text-3xl font-extrabold leading-[1.2] tracking-tight sm:text-5xl">{t("ماذا تريد أن تنجز اليوم؟", "What do you need to get done today?")}</h1>
-        <p className="mt-3 max-w-2xl text-base leading-8 text-foreground/75">{t("اختر النتيجة التي تريدها وستجد أداة تقودك إلى قرار أو حساب جاهز. لا تحتاج حسابًا، وما تكتبه يبقى على جهازك.", "Pick the result you need and a tool takes you to a decision or a ready calculation. No account needed, and what you type stays on your device.")}</p>
+        <p className="mt-3 max-w-2xl text-base leading-8 text-foreground/75">{t("اختر النتيجة التي تريدها وستجد أداة تقودك إلى قرار أو حساب جاهز. الأدوات الجديدة تعمل في متصفحك ولا ترسل ما تكتبه. بعضها يحفظ إدخالك على هذا الجهاز وتذكر ذلك، وأدوات المنصة القديمة تحتاج حسابًا.", "Pick the result you need and a tool takes you to a decision or a ready calculation. The new tools run in your browser and send nothing you type. Some keep your entries on this device and say so. The older platform tools need an account.")}</p>
         <label className="relative mt-6 block max-w-xl">
           <Search className="absolute start-4 top-1/2 size-5 -translate-y-1/2 text-foreground/50" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ابحث: عائد، مؤشر، فجوة، أهداف…", "Search: ROI, KPI, gap, objectives…")} aria-label={t("ابحث عن أداة", "Search tools")} className="h-14 w-full rounded-2xl border border-foreground/15 bg-card pe-4 ps-12 text-base shadow-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
@@ -59,13 +59,13 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
       {featured.length > 0 && (
         <section aria-label={t("ابدأ من هنا", "Start here")}>
           <h2 className="text-sm font-extrabold text-foreground/60">{t("ابدأ من هنا", "Start here")}</h2>
-          <div className="mt-3 grid gap-3 md:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-3 md:gap-3">
             {featured.map((x) => { const Ic = CAT_ICON[x.cat]; return (
-              <Link key={x.id} to="/toolkit" search={{ tool: x.id }} className="group flex flex-col rounded-3xl bg-[#0c2a4d] p-4 text-white sm:p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/15 sm:size-11"><Ic className="size-5" /></span>
-                <span className="mt-3 text-lg font-extrabold leading-snug sm:mt-6 sm:text-xl">{ar ? x.ar : x.en}</span>
-                <span className="mt-2 hidden text-sm leading-7 text-white/80 line-clamp-2 sm:block">{ar ? x.descAr : x.descEn}</span>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-teal-200 sm:mt-5">{t("ابدأ", "Start")}<Arrow className="size-4" /></span>
+              <Link key={x.id} to="/toolkit" search={{ tool: x.id }} className="group flex flex-col rounded-2xl bg-[#0c2a4d] p-3.5 text-white sm:rounded-3xl sm:p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
+                <span className="grid size-8 place-items-center rounded-lg bg-white/15 sm:size-11 sm:rounded-xl"><Ic className="size-5" /></span>
+                <span className="mt-2 text-base font-extrabold leading-snug sm:mt-6 sm:text-xl">{ar ? x.ar : x.en}</span>
+                <span className="mt-1 text-sm leading-6 text-white/80 line-clamp-1 sm:mt-2 sm:line-clamp-2 sm:leading-7">{ar ? x.descAr : x.descEn}</span>
+                <span className="mt-2 hidden items-center gap-1.5 text-sm font-bold text-teal-200 sm:mt-5 sm:inline-flex">{t("ابدأ", "Start")}<Arrow className="size-4" /></span>
               </Link>); })}
           </div>
         </section>)}

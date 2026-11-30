@@ -44,6 +44,7 @@ export default function RoiCalculator() {
   ].join("\n");
   const setCost = (k: CostKey, v: string) => setF((x) => ({ ...x, costs: { ...x.costs, [k]: v } }));
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<"in" | "out">("in");
   async function xlsx() {
     if (!hasValues) return toast.error(t("أدخل التكاليف والعائد أولًا", "Enter costs and benefits first"));
     setBusy(true);
@@ -75,7 +76,11 @@ export default function RoiCalculator() {
   const Err = ({ k }: { k: string }) => { const i = issueFor(k); return i ? <p className="mt-1 text-xs text-amber-600">{ar ? i.ar : i.en}</p> : null; };
   return (
     <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
-      <div className="space-y-4">
+      <div role="tablist" aria-label={t("الخطوات", "Steps")} className="print:hidden grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.06] p-1 lg:hidden" data-testid="roi-steps">
+        {([["in", t("١ المدخلات", "1 Inputs")], ["out", t("٢ النتيجة والقرار", "2 Result and decision")]] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={step === k} onClick={() => setStep(k)} className={`rounded-xl px-3 py-2.5 text-sm font-bold ${step === k ? "bg-card shadow-sm" : "text-foreground/70"}`}>{l}</button>))}
+      </div>
+      <div className={`space-y-4 ${step === "out" ? "hidden lg:block print:block" : ""}`}>
         <label className="block text-sm font-semibold space-y-1">{t("العملة (اختياري، اكتب نفس العملة لكل المبالغ)", "Currency (optional, use the same currency for every amount)")}
           <Input value={cur} onChange={(e) => setCur(e.target.value)} placeholder={t("مثال: ريال", "e.g. SAR")} maxLength={12} />
           <span className="block text-xs font-normal text-foreground/60">{t("الأداة لا تحوّل بين العملات: التكاليف والعائد يجب أن تكون بنفس العملة.", "The tool does not convert currencies: costs and benefits must be in the same currency.")}</span></label>
@@ -94,6 +99,7 @@ export default function RoiCalculator() {
           <Input inputMode="decimal" dir="ltr" value={f.isolation} onChange={(e) => setF({ ...f, isolation: e.target.value })} />
           <span className="block text-xs font-normal text-foreground/60">{t("استبعد أثر عوامل أخرى (سوق، أدوات، إدارة) حتى لا تُحتسب القيمة مرتين. هذه تقدير منك، والأداة لا تعرفه.", "Remove the effect of other factors (market, tools, management) to avoid overstating. This is your estimate; the tool cannot know it.")}</span><Err k="isolation" /></label>
         <div className="flex flex-wrap gap-2">
+          <Button className="lg:hidden" disabled={untouched} onClick={() => { setStep("out"); window.scrollTo({ top: 0 }); }}>{t("اعرض النتيجة", "See the result")}</Button>
           <Button onClick={copy}><Copy className="size-4" />{t("نسخ النتيجة", "Copy result")}</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button>
           <Button type="button" variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
@@ -101,7 +107,7 @@ export default function RoiCalculator() {
           <Button variant="ghost" onClick={() => { setF(EMPTY_ROI); setCur(""); }}><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
       </div>
-      <div className="space-y-4">
+      <div className={`space-y-4 ${step === "in" ? "hidden lg:block print:block" : ""}`}>
         <div className="rounded-2xl border border-foreground/10 bg-card p-5">
           <h3 className="font-extrabold">{t("النتيجة", "Result")}</h3>
           {untouched ? <p className="mt-3 text-sm leading-7 text-foreground/60" data-testid="roi-empty">{t("أدخل التكاليف والعائد وستظهر النتيجة هنا، أو اضغط «جرّب مثال معهد ROI».", "Enter costs and benefits and the result appears here, or press \"Load the ROI Institute example\".")}</p> : (
