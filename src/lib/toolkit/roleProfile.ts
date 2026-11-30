@@ -5,6 +5,10 @@ export type Profile = { role: string; levels: 4 | 5; comps: Comp[] };
 export const MAX_COMPS = 8;
 export const blankComp = (): Comp => ({ name: "", def: "", req: "", ind: ["", "", "", "", ""] });
 export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+/** Our heuristic, not the manual's: an indicator that opens with an inner-state verb (knows, understands, is aware) is not observable behavior. Warning only, never an error. */
+const VAGUE_AR = /^(يفهم|يعرف|يدرك|يقدّر|يقدر|يتمتع|يمتلك|يلمّ|يلم\s|يكون قادر)/;
+const VAGUE_EN = /^(knows?\b|understands?\b|is aware\b|be aware\b|appreciates?\b|is able\b|has knowledge\b|familiar with\b)/i;
+export const vagueIndicator = (x: string): boolean => { const s = x.trim(); return !!s && (VAGUE_AR.test(s) || VAGUE_EN.test(s)); };
 export type CompCheck = { name: string; filled: number; missingLevels: number[]; duplicateLevels: number[]; reqOk: boolean };
 /** Our checks, not the manual's: every level has an indicator, no two levels share the same text, a required level within the chosen number of levels is chosen. */
 export function check(p: Profile): { rows: CompCheck[]; complete: number; used: number } {

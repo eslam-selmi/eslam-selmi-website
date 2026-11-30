@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, RotateCcw, FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
-import { check, blankComp, MAX_COMPS, type Profile } from "@/lib/toolkit/roleProfile";
+import { check, blankComp, vagueIndicator, MAX_COMPS, type Profile } from "@/lib/toolkit/roleProfile";
 import { usePersisted } from "./usePersisted";
 import PrintSheet from "./PrintSheet";
 import ProvBanner from "./ProvBanner";
@@ -28,6 +28,8 @@ export default function RoleProfile() {
  const adaptedMark = prov === "adapted" ? t(" (معدَّل من مثال تجريبي)", " (adapted from sample)") : "";
   const [p, setP, clear] = usePersisted<Profile>(KEY, blank, valid, prov !== null);
   const [busy, setBusy] = useState(false);
+  const [brand, setBrand] = useState<{ company: string; logoDataUrl?: string }>({ company: "" });
+  useEffect(() => { try { const b = JSON.parse(localStorage.getItem("tpl-brand-v1") || "{}"); setBrand({ company: typeof b.company === "string" ? b.company : "", logoDataUrl: typeof b.logo === "string" ? b.logo : undefined }); } catch { /* ignore */ } }, []);
   const res = useMemo(() => check(p), [p]);
   const LVALL = [t("أساسي", "Basic"), t("متوسط", "Intermediate"), t("متقدم", "Advanced"), t("خبير", "Expert"), t("ريادي (من وضعنا)", "Leading (ours)")]; const LV = LVALL.slice(0, p.levels); const NL = p.levels;
   const HINT = [t("يحتاج مساعدة غالبًا ويفهم المصطلحات الأساسية", "Usually needs help; knows the basic terms"), t("ينجز باستقلال ويحتاج خبيرًا أحيانًا", "Works on their own; occasionally needs an expert"), t("ينجز دون مساعدة ويدرّب غيره", "Works without help and coaches others"), t("مرجع في المجال ويرشد غيره", "A recognised expert who guides others"), t("يضع المعايير للمنشأة ويقود تطوير غيره من الخبراء", "Sets the standard for the organization and develops other experts")];
@@ -41,7 +43,7 @@ export default function RoleProfile() {
     setBusy(true);
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
-      const buf = await buildWorkbook({ company: "" }, [{ name: t("الملف", "Profile"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark), header: [t("الكفاءة", "Competency"), t("التعريف", "Definition"), t("المستوى المطلوب", "Required level"), ...LV], rows: used.map((c) => [c.name, c.def, /^[1-4]$/.test(c.req.trim()) ? Number(c.req) : "", ...c.ind]), widths: [24, 36, 12, 38, 38, 38, 38] }]);
+      const buf = await buildWorkbook(brand, [{ name: t("الملف", "Profile"), rtl: ar, title: title + (sample ? t(" (مثال تجريبي)", " (sample data)") : adaptedMark), header: [t("الكفاءة", "Competency"), t("التعريف", "Definition"), t("المستوى المطلوب", "Required level"), ...LV], rows: used.map((c) => [c.name, c.def, /^[1-4]$/.test(c.req.trim()) ? Number(c.req) : "", ...c.ind]), widths: [24, 36, 12, 38, 38, 38, 38] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "role-competency-profile.xlsx"; a.click();
     } finally { setBusy(false); }
   };
@@ -63,7 +65,7 @@ export default function RoleProfile() {
               <Button type="button" variant="ghost" size="icon" className="self-end" aria-label={t("حذف الكفاءة", "Remove competency")} onClick={() => edit((x) => ({ ...x, comps: x.comps.length > 1 ? x.comps.filter((_, j) => j !== i) : x.comps }))}><Trash2 className="size-4" /></Button>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
-              {LV.map((l, k) => (<label key={k} className="text-xs font-semibold">{k + 1}. {l}<span className="block font-normal text-foreground/60">{HINT[k]}</span><Textarea rows={3} value={c.ind[k]} onChange={(e) => setInd(i, k, e.target.value)} /></label>))}
+              {LV.map((l, k) => (<label key={k} className="text-xs font-semibold">{k + 1}. {l}<span className="block font-normal text-foreground/60">{HINT[k]}</span><Textarea rows={3} value={c.ind[k]} onChange={(e) => setInd(i, k, e.target.value)} />{vagueIndicator(c.ind[k]) && <span className="block font-normal text-amber-600">{t("يبدأ بفعل لا يُرى (يعرف أو يفهم). اكتب ما يفعله الشخص فيُلاحظ: يشرح، يطبّق، يعدّ، يعرض.", "Starts with an inner-state verb (knows, understands). Write what the person does so it can be seen: explains, applies, prepares, presents.")}</span>}</label>))}
             </div>
           </section>))}
         <div className="flex flex-wrap gap-2">
@@ -79,10 +81,11 @@ export default function RoleProfile() {
             <p className="text-sm font-bold">{done ? t("كل الكفاءات مكتملة.", "Every competency is complete.") : t(`مكتملة: ${res.complete} من ${res.used}`, `Complete: ${res.complete} of ${res.used}`)}</p>
             <ul className="space-y-1 text-sm">{res.rows.map((r) => (<li key={r.name}>{r.name}: {r.missingLevels.length === 0 && r.duplicateLevels.length === 0 && r.reqOk ? t("مكتملة", "complete") : [r.missingLevels.length ? t(`ينقصها سلوك للمستوى ${r.missingLevels.join("، ")}`, `missing behavior for level ${r.missingLevels.join(", ")}`) : "", r.duplicateLevels.length ? t(`النص نفسه مكرر في المستويات ${r.duplicateLevels.join("، ")}`, `same text repeated in levels ${r.duplicateLevels.join(", ")}`) : "", r.reqOk ? "" : t("لم يُحدد المستوى المطلوب", "required level not set")].filter(Boolean).join(t("؛ ", "; "))}</li>))}</ul>
           </>)}
-          <p className="text-xs text-foreground/70">{t("المستويات الأربعة الأولى (أساسي، متوسط، متقدم، خبير) ومعناها العام من دليل GIZ لمصفوفة الكفاءات. المستوى الخامس «ريادي» إضافة منّا لا يرد في الدليل، ويمكنك اختيار أربعة مستويات فقط. صياغة التلميحات إعادة صياغة منّا. فحص الاكتمال وعدم التكرار طريقتنا. السلوكيات من كتابتك.", "The first four levels (basic, intermediate, advanced, expert) and their general meaning come from the GIZ competency matrix manual. The fifth level, Leading, is our addition and is not in the manual; you can choose four levels only. The hint wording is our own paraphrase. The completeness and repetition check is our method. The behaviors are what you write.")}</p>
+          <p className="text-xs text-foreground/70">{t("المستويات الأربعة الأولى (أساسي، متوسط، متقدم، خبير) ومعناها العام من دليل GIZ لمصفوفة الكفاءات. المستوى الخامس «ريادي» إضافة منّا لا يرد في الدليل، ويمكنك اختيار أربعة مستويات فقط. صياغة التلميحات إعادة صياغة منّا. فحص الاكتمال وعدم التكرار وتنبيه الأفعال غير القابلة للملاحظة طريقتنا. السلوكيات من كتابتك.", "The first four levels (basic, intermediate, advanced, expert) and their general meaning come from the GIZ competency matrix manual. The fifth level, Leading, is our addition and is not in the manual; you can choose four levels only. The hint wording is our own paraphrase. The completeness and repetition check and the inner-state verb hint are our method. The behaviors are what you write.")}</p>
         </div>
       </div>
-      <PrintSheet title={title} head={[t("الكفاءة", "Competency"), t("المطلوب", "Required"), ...LV]} rows={used.map((c) => [c.name, c.req || "-", ...c.ind])} sample={sample} adapted={prov === "adapted"} extra={used.filter((c) => c.def.trim()).map((c) => `${c.name}: ${c.def}`)} />
+      {brand.company ? <p className="text-xs text-foreground/60 print:hidden">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
+      <PrintSheet title={title} head={[t("الكفاءة", "Competency"), t("المطلوب", "Required"), ...LV]} rows={used.map((c) => [c.name, c.req || "-", ...c.ind])} sample={sample} adapted={prov === "adapted"} brand={brand} extra={used.filter((c) => c.def.trim()).map((c) => `${c.name}: ${c.def}`)} />
     </div>
   );
 }
