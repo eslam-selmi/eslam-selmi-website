@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import TwoStepGrid from "./TwoStepGrid";
 import { Copy, FileSpreadsheet, Printer, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +27,8 @@ export default function KpiDesigner() {
   const t = (a: string, e: string) => (ar ? a : e);
   const [f, setF] = useState<KpiForm>(EMPTY_KPI);
   const [libSrc, setLibSrc] = useState("");
+  const [brand, setBrand] = useState<{ company: string; logoDataUrl?: string }>({ company: "" });
+  useEffect(() => { try { const b = JSON.parse(localStorage.getItem("tpl-brand-v1") || "{}"); setBrand({ company: typeof b.company === "string" ? b.company : "", logoDataUrl: typeof b.logo === "string" ? b.logo : undefined }); } catch { /* ignore */ } }, []);
   const [shown, setShown] = useState(false);
   const [measured, setMeasured] = useState("");
   const [periods, setPeriods] = useState(""); const [cur, setCur] = useState("");
@@ -41,7 +43,7 @@ export default function KpiDesigner() {
   const Err = ({ k }: { k: keyof KpiForm }) => { const i = field(k); return i ? <p className={`mt-1 text-xs ${i.level === "error" ? "text-destructive" : "text-amber-600"}`}>{ar ? i.ar : i.en}</p> : null; };
   const L = ({ k, ar: a, en, children }: { k: keyof KpiForm; ar: string; en: string; children: React.ReactNode }) => (<label className="block text-sm font-semibold space-y-1">{t(a, en)}{children}<Err k={k} /></label>);
   const [busy, setBusy] = useState(false);
-  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const { textRows } = await import("@/lib/toolkit/export/textsheet"); const buf = await buildWorkbook({ company: "" }, [{ name: t("البطاقة", "Card"), rtl: ar, title: t("بطاقة المؤشر", "KPI card"), header: [t("البند", "Item"), t("القيمة", "Value")], rows: textRows(text), widths: [34, 90] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "kpi-card.xlsx"; a.click(); } finally { setBusy(false); } };
+  const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const { textRows } = await import("@/lib/toolkit/export/textsheet"); const buf = await buildWorkbook(brand, [{ name: t("البطاقة", "Card"), rtl: ar, title: t("بطاقة المؤشر", "KPI card"), header: [t("البند", "Item"), t("القيمة", "Value")], rows: textRows(text), widths: [34, 90] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "kpi-card.xlsx"; a.click(); } finally { setBusy(false); } };
   async function copy() {
     setShown(true);
     if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
@@ -104,8 +106,15 @@ export default function KpiDesigner() {
           <Button onClick={() => { setF(ar ? KPI_EXAMPLE : KPI_EXAMPLE_EN); setShown(true); setMeasured(""); setPeriods(""); setCur(""); }} variant="outline">{t("جرّب مثالًا", "Load an example")}</Button>
           <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); setPeriods(""); setCur(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
+        {brand.company ? <p className="text-xs text-foreground/60">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
       </div>
       <div className="space-y-4">
+        {(brand.company || brand.logoDataUrl) && (
+          <div className="hidden print:flex items-center justify-between border-b border-foreground/40 pb-3" data-testid="kpi-print-brand">
+            <div><div className="text-xl font-extrabold">{brand.company}</div><div className="text-sm text-foreground/70">{t("بطاقة مؤشر أداء", "KPI card")}</div></div>
+            {brand.logoDataUrl && <img src={brand.logoDataUrl} alt="" className="h-12 max-w-[140px] object-contain" />}
+          </div>
+        )}
         <div className="rounded-2xl border border-foreground/10 bg-card p-5">
           <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-extrabold">{t("بطاقة المؤشر", "KPI card")}</h3>
             {untouched ? null : <span data-testid="kpi-status" className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${blocked ? "bg-amber-500/15 text-amber-600" : "bg-emerald-500/15 text-emerald-600"}`}>{blocked ? t("مسودة غير مكتملة", "Incomplete draft") : t("جاهزة", "Ready")}</span>}</div>
