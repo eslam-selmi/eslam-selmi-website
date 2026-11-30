@@ -33,8 +33,10 @@ export default function KpiTracker() {
   useEffect(() => { try { const s = parseSaved(localStorage.getItem(KEY)); setKpis(s.kpis.length ? s.kpis : [newKpi(uid())]); setAmber(s.amber); } catch { setKpis([newKpi(uid())]); } setReady(true); }, []);
   useEffect(() => { if (!ready || sample) return; try { localStorage.setItem(KEY, serialize(kpis, amber)); } catch { /* storage blocked: tool still works for this visit */ } }, [kpis, amber, ready, sample]);
   const edit = (f: (x: Tracked[]) => Tracked[]) => { if (prov) setProv("adapted"); setKpis(f); };
-  const setK = (id: string, p: Partial<Tracked>) => edit((x) => x.map((k) => (k.id === id ? { ...k, ...p } : k)));
-  const setE = (id: string, i: number, f: "month" | "value", v: string) => edit((x) => x.map((k) => (k.id === id ? { ...k, entries: k.entries.map((e, j) => (j === i ? { ...e, [f]: v } : e)) } : k)));
+  const [cut, setCut] = useState<number | null>(null);
+  const lim = (v: string) => { if (v.length > 200) { setCut(v.length); return v.slice(0, 200); } setCut(null); return v; };
+  const setK = (id: string, p: Partial<Tracked>) => { const q: Partial<Tracked> = { ...p }; for (const key of ["name", "unit", "baseline", "target"] as const) { if (typeof q[key] === "string") (q as Record<string, string>)[key] = lim(q[key] as string); } edit((x) => x.map((k) => (k.id === id ? { ...k, ...q } : k))); };
+  const setE = (id: string, i: number, f: "month" | "value", v0: string) => { const v = lim(v0); edit((x) => x.map((k) => (k.id === id ? { ...k, entries: k.entries.map((e, j) => (j === i ? { ...e, [f]: v } : e)) } : k))); }
   const sums = kpis.map((k) => ({ k, s: summarize(k, amber) })); const any = sums.some(({ k }) => k.name.trim() || k.entries.some((e) => e.value.trim()));
   const sLabel = (s: Status) => ({ green: t("أخضر: على المستهدف", "Green: on target"), amber: t("أصفر: قريب من المستهدف", "Amber: close to target"), red: t("أحمر: بعيد عن المستهدف", "Red: far from target"), unknown: t("لا نتيجة: أكمل المستهدف والقيم", "No result: complete target and values") })[s];
   const tLabel = (x: Trend) => ({ better: t("يتحسن", "Improving"), worse: t("يتراجع", "Getting worse"), flat: t("ثابت", "Flat"), none: t("يحتاج قيمتين", "Needs two values") })[x];
@@ -48,21 +50,23 @@ export default function KpiTracker() {
       <p className="print:hidden max-w-3xl rounded-lg bg-foreground/5 p-3 text-sm">{t("بياناتك تُحفظ في هذا المتصفح وهذا الجهاز فقط، ولا تُرسل ولا تظهر على جهاز آخر. إن مسحت بيانات المتصفح تضيع.", "Your data is saved in this browser on this device only. It is not sent anywhere and does not appear on another device. Clearing browser data removes it.")}</p>
       <label className="print:hidden block max-w-xs text-sm font-semibold">{t("الأصفر عند: ضمن كم % من المستهدف", "Amber when within this % of target")}<Input dir="ltr" inputMode="numeric" value={String(amber)} onChange={(e) => { if (prov) setProv("adapted"); const v = Number(e.target.value.replace(/[^0-9.]/g, "")); setAmber(Number.isFinite(v) ? Math.min(100, v) : DEFAULT_AMBER); }} /></label>
       <p className="print:hidden max-w-3xl text-xs text-foreground/70">{t("القيمة الافتراضية 10 مأخوذة من اقتراح مدونة ClearPoint Strategy «ابدأ بالأصفر عند 10% من المستهدف ثم عدّل». هذا اقتراح من شركة برمجيات وليس معيارًا. غيّره حسب مؤشرك.", "The default of 10 comes from a ClearPoint Strategy blog suggestion: start amber at within 10% of target, then adjust. That is a software vendor's suggestion, not a standard. Change it to fit your indicator.")}</p>
+      <p className="print:hidden max-w-3xl text-xs text-foreground/70">{t("الحدود: 200 حرفًا لكل حقل نصي، و120 شهرًا لكل مؤشر، و10 مؤشرات.", "Limits: 200 characters per text field, 120 months per indicator, 10 indicators.")}</p>
+      {cut !== null && <p role="alert" className="print:hidden max-w-3xl rounded-lg border border-destructive p-3 text-sm font-bold text-destructive">{t(`النص الذي لصقته أو كتبته طوله ${cut} حرفًا، والحد 200. حُفظت أول 200 حرف فقط وقُطع الباقي. اختصر النص أو وزّعه على حقول أخرى.`, `The text you pasted or typed was ${cut} characters and the limit is 200. Only the first 200 were kept and the rest was cut. Shorten it or split it across fields.`)}</p>}
       <div className="space-y-5 print:hidden">
         {kpis.map((k) => { const s = summarize(k, amber); return (
           <section key={k.id} className="rounded-2xl border border-foreground/15 p-4">
             <div className="grid gap-2 sm:grid-cols-6">
-              <label className="text-xs font-semibold sm:col-span-3">{t("اسم المؤشر", "Indicator name")}<Input maxLength={200} value={k.name} onChange={(e) => setK(k.id, { name: e.target.value })} /></label>
-              <label className="text-xs font-semibold">{t("الوحدة", "Unit")}<Input maxLength={200} value={k.unit} onChange={(e) => setK(k.id, { unit: e.target.value })} /></label>
+              <label className="text-xs font-semibold sm:col-span-3">{t("اسم المؤشر", "Indicator name")}<Input value={k.name} onChange={(e) => setK(k.id, { name: e.target.value })} /></label>
+              <label className="text-xs font-semibold">{t("الوحدة", "Unit")}<Input value={k.unit} onChange={(e) => setK(k.id, { unit: e.target.value })} /></label>
               <label className="text-xs font-semibold sm:col-span-2">{t("الاتجاه", "Direction")}<select className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm" value={k.direction} onChange={(e) => setK(k.id, { direction: e.target.value as "higher" | "lower" })}><option value="higher">{t("الأعلى أفضل", "Higher is better")}</option><option value="lower">{t("الأقل أفضل", "Lower is better")}</option></select></label>
-              <label className="text-xs font-semibold sm:col-span-3">{t("خط الأساس (اختياري)", "Baseline (optional)")}<Input dir="ltr" inputMode="decimal" maxLength={200} value={k.baseline} onChange={(e) => setK(k.id, { baseline: e.target.value })} /></label>
-              <label className="text-xs font-semibold sm:col-span-3">{t("المستهدف", "Target")}<Input dir="ltr" inputMode="decimal" maxLength={200} value={k.target} onChange={(e) => setK(k.id, { target: e.target.value })} /></label>
+              <label className="text-xs font-semibold sm:col-span-3">{t("خط الأساس (اختياري)", "Baseline (optional)")}<Input dir="ltr" inputMode="decimal" value={k.baseline} onChange={(e) => setK(k.id, { baseline: e.target.value })} /></label>
+              <label className="text-xs font-semibold sm:col-span-3">{t("المستهدف", "Target")}<Input dir="ltr" inputMode="decimal" value={k.target} onChange={(e) => setK(k.id, { target: e.target.value })} /></label>
             </div>
             <div className="mt-3 space-y-2">
               {k.entries.map((e, i) => (
                 <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                  <label className="text-xs font-semibold">{t("الشهر (مثل 2026-03)", "Month (like 2026-03)")}<Input dir="ltr" placeholder="YYYY-MM" maxLength={200} value={e.month} onChange={(ev) => setE(k.id, i, "month", ev.target.value)} /></label>
-                  <label className="text-xs font-semibold">{t("القيمة", "Value")}<Input dir="ltr" inputMode="decimal" maxLength={200} value={e.value} onChange={(ev) => setE(k.id, i, "value", ev.target.value)} /></label>
+                  <label className="text-xs font-semibold">{t("الشهر (مثل 2026-03)", "Month (like 2026-03)")}<Input dir="ltr" placeholder="YYYY-MM" value={e.month} onChange={(ev) => setE(k.id, i, "month", ev.target.value)} /></label>
+                  <label className="text-xs font-semibold">{t("القيمة", "Value")}<Input dir="ltr" inputMode="decimal" value={e.value} onChange={(ev) => setE(k.id, i, "value", ev.target.value)} /></label>
                   <Button type="button" variant="ghost" size="icon" aria-label={t("حذف القيمة", "Remove value")} onClick={() => setK(k.id, { entries: k.entries.length > 1 ? k.entries.filter((_, j) => j !== i) : k.entries })}><Trash2 className="size-4" /></Button>
                 </div>
               ))}
