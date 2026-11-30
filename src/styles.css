@@ -1854,3 +1854,23 @@ html[dir="rtl"] .prog-panel .prog-index .prog-tab[data-active="true"] { backgrou
   --font-body-ar: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
   }
 }
+/* Brand symbol behind the portrait: one composition with the portrait, soft edges, one-time glow on load. */
+.hero-sym { position: absolute; left: 50%; top: 46%; width: 128%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -10; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 82%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 82%); }
+.hero-sym img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .15; animation: hero-sym-glow 3000ms ease-in-out 1300ms 1 both; }
+html:not(.dark) .hero-sym img { opacity: .12; }
+@keyframes hero-sym-glow {
+  0%   { opacity: .12; filter: none; }
+  45%  { opacity: .6; filter: drop-shadow(0 0 22px var(--accent)) drop-shadow(0 0 60px var(--accent)) saturate(1.6); }
+  100% { opacity: .15; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-sym img { animation: none; } }
+
+/* The portrait is opaque over the symbol: knock the portrait's silhouette out of the symbol layer. */
+.hero-sym-clip { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; z-index: -10; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000,#000), var(--pu); mask-image: linear-gradient(#000,#000), var(--pu);
+  -webkit-mask-position: center, center; mask-position: center, center;
+  -webkit-mask-size: 300% 300%, 100% 100%; mask-size: 300% 300%, 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-composite: source-out; mask-composite: subtract; }
+.hero-sym-clip .hero-sym { z-index: auto; }
