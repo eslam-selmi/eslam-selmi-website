@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { Copy, RotateCcw, AlertTriangle, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,7 @@ export default function ImpactPlanner() {
     try { await navigator.clipboard.writeText(text); toast.success(t("تم نسخ الخطة", "Plan copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4">
         <label className="block text-sm font-semibold space-y-1">{t("اسم البرنامج", "Program name")}<Input value={f.program} onChange={(e) => setF({ ...f, program: e.target.value })} />{msg("program")}</label>
         <label className="block text-sm font-semibold space-y-1">{t("النتيجة التي يُراد أن يسهم فيها التدريب", "Result the training should contribute to")}<Input value={f.outcome} onChange={(e) => setF({ ...f, outcome: e.target.value })} />{msg("outcome")}</label>
@@ -108,6 +109,6 @@ export default function ImpactPlanner() {
         </section>
         <p className="text-xs text-foreground/75">{t("أسماء المستويات الأربعة وتعريفاتها وفق وصف Kirkpatrick Partners. أسئلة المراجعة من تصميم الأداة وليست قواعد من ذلك المصدر. تعمل داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "The four level names and definitions follow the Kirkpatrick Partners description. The review prompts are this tool's own design, not rules from that source. Runs in your browser; nothing is saved or sent.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }

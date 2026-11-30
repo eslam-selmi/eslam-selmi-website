@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { Plus, Trash2, RotateCcw, Copy, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export default function WeightedScore() {
     return [...lines, `${t("الدرجة النهائية", "Final score")}: ${res.score ?? "-"}%`, res.rating ? `${t("التقدير", "Rating")}: ${res.rating}` : ""].filter(Boolean).join("\n");
   };
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4">
         <p className="text-sm text-foreground/80">{t("اكتب كل هدف ووزنه ونسبة تحققه. الدرجة = مجموع (الوزن × التحقق) ÷ مجموع الأوزان.", "Enter each goal, its weight and how much was achieved. Score = sum of (weight × achievement) ÷ sum of weights.")}</p>
         {rows.map((r, i) => (
@@ -102,6 +103,6 @@ export default function WeightedScore() {
         )}
         <p className="text-xs text-foreground/70">{t("الحساب متوسط موزون عادي. حدود التقدير من إدخالك. ما تكتبه لا يُحفظ ولا يُرسل.", "Plain weighted average. Rating cut-offs come from you. Nothing you type is saved or sent.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }

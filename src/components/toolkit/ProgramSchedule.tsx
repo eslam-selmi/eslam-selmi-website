@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -46,7 +47,7 @@ export default function ProgramSchedule() {
     <label className="block space-y-1 text-sm font-semibold">{t(a, e)}<Input dir="ltr" inputMode="decimal" value={v[k]} onChange={(x) => setV((o) => ({ ...o, [k]: x.target.value }))} />{hint && <span className="block text-xs font-normal text-foreground/70">{hint}</span>}</label>
   );
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4">
         <F k="contentHours" a="ساعات المحتوى الكلية" e="Total content hours" />
         <F k="hoursPerDay" a="ساعات الجلسات في اليوم (بدون الاستراحات)" e="Session hours per day (breaks not included)" hint={t("الاستراحات تُضاف فوقها، فيطول اليوم عن هذا الرقم.", "Breaks are added on top, so the day runs longer than this number.")} />
@@ -83,6 +84,6 @@ export default function ProgramSchedule() {
         )}
         <p className="text-xs text-foreground/70">{t("حساب بسيط من أرقامك. لا يوجد معيار جاهز للاستراحات. ما تكتبه لا يُحفظ ولا يُرسل.", "Simple arithmetic on your numbers. No standard break rule is applied. Nothing you type is saved or sent.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { Check, X, FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +33,7 @@ export default function GoalChecker() {
   if (mode === "okr") return <div>{tabs}<OkrChecker /></div>;
   return (
     <div>{tabs}
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-3">
         <p className="text-sm text-foreground/80">{t("اكتب هدفك. الفحص على خمسة معايير من ورقة دوران (1981): محدد، قابل للقياس، له مسؤول، واقعي، له وقت. دوران نفسه يقول إن الهدف لا يحتاج كل المعايير الخمسة دائمًا.", "Write your goal. The check uses the five criteria from Doran (1981): specific, measurable, assignable, realistic, time-related. Doran himself says a goal does not always need all five.")}</p>
         <label className="block text-sm font-semibold">{t("الهدف", "Goal")}<Textarea rows={2} value={v.goal} onChange={(e) => set("goal", e.target.value)} /></label>
@@ -54,7 +55,7 @@ export default function GoalChecker() {
         </>)}
         <p className="text-xs text-foreground/70">{t("القياس: يوجد رقم في النص فقط، وأي رقم يكفي حتى لو لا علاقة له بالقياس. الوقت: تاريخ أو رقم مع وحدة (كلمة «خلال» وحدها لا تكفي). هذه إشارات نصية وليست حكمًا على الجودة. المصدر: Doran, Management Review, نوفمبر 1981. ما تكتبه لا يُحفظ ولا يُرسل.", "Measurable: only checks that the text has a number, and any number passes even if unrelated to the measure. Time: a date or a number with a unit (the word \"by\" alone is not enough). These are text signals, not a quality verdict. Source: Doran, Management Review, Nov 1981. What you type is not saved or sent.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { FileSpreadsheet, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,7 @@ export default function TurnoverCost() {
   const setN = (k: "departures" | "headcount", v: string) => { if (prov) setProv("adapted"); setF((x) => ({ ...x, [k]: v })); };
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const nv = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(",", ".")) || 0; const buf = await buildWorkbook({ company: "" }, [{ name: t("الدوران", "Turnover"), rtl: ar, title: title + (cur.trim() ? ` (${cur.trim()})` : ""), header: [t("البند", "Item"), t("القيمة", "Value")], rows: [...TURNOVER_KEYS.map((k): [string, number] => [t(L[k][0], L[k][1]), nv(f.costs[k])]), [t("عدد المغادرين سنويًا", "Departures per year"), nv(f.departures)], [t("متوسط عدد الموظفين", "Average headcount"), nv(f.headcount)], [t("تكلفة مغادرة واحدة", "Cost of one departure"), { formula: "SUM(B4:B9)" }], [t("التكلفة السنوية", "Yearly cost"), { formula: "B12*B10" }], [t("نسبة الدوران %", "Turnover rate %"), { formula: "IF(B11>0,ROUND(B10/B11*100,1),\"\")" }]], widths: [48, 18] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "turnover-cost.xlsx"; a.click(); } finally { setBusy(false); } };
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("قدّر بنفسك كل بند لمغادرة موظف واحد. الأداة تجمعها وتضربها في عدد المغادرين سنويًا. لا توجد نسب جاهزة، فكل رقم منك.", "Estimate each line yourself for one departure. The tool adds them and multiplies by departures per year. No ready-made percentages are used, every number is yours.")}</p>
@@ -42,6 +43,6 @@ export default function TurnoverCost() {
         </>)}
         <p className="text-xs text-foreground/70">{t("الأداة تجمع تقديراتك ولا تتحقق منها. نسبة الدوران = المغادرون ÷ متوسط عدد الموظفين × 100. هذا ليس رقمًا مرجعيًا لقطاعك. الأمثلة تجريبية ولا يُحفظ شيء.", "The tool adds up your estimates and does not check them. Turnover rate = departures ÷ average headcount × 100. It is not a benchmark for your sector. Examples are sample data and nothing is saved.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }

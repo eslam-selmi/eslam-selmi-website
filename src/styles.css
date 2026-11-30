@@ -1783,3 +1783,7 @@ html[dir="rtl"] .prog-panel .prog-index .prog-tab[data-active="true"] { backgrou
 @media print {
   section:has(.print-sheet) > header { display: none !important; }
 }
+
+@media screen and (max-width: 1023.98px) {
+  .ts-hide { display: none !important; }
+}

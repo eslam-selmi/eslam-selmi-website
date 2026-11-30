@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,7 @@ export default function SessionPlanner() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الجلسة", "Session"), rtl: ar, title, header: head, rows: rows(), widths: hasClock ? [10, 10, 44, 16, 10] : [8, 44, 16, 10] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "session-plan.xlsx"; a.click(); } finally { setBusy(false); } };
   const pct = (x: number) => (r.used > 0 ? Math.round((x / r.used) * 1000) / 10 : 0);
   return (
-    <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
       <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب فقرات الجلسة بالترتيب ودقائق كل فقرة. الأداة تحسب المجموع وتعرض الأوقات.", "List the session segments in order with minutes for each. The tool adds them up and shows the clock times.")}</p>
@@ -55,6 +56,6 @@ export default function SessionPlanner() {
         <p className="text-xs text-foreground/70">{t("الأداة تجمع دقائقك ولا تحكم على التصميم. لا توجد نسبة معتمدة للشرح مقابل النشاط. الأمثلة تجريبية ولا يُحفظ شيء.", "The tool adds up your minutes and does not judge the design. No source sets a correct explanation-to-activity ratio. Examples are sample data and nothing is saved.")}</p>
       </div>
       {touched && <PrintSheet title={title} head={head} rows={rows()} note={t("الأداة تجمع دقائقك ولا تحكم على تصميم الجلسة.", "The tool adds your minutes and does not judge the session design.")} />}
-    </div>
+    </TwoStepGrid>
   );
 }

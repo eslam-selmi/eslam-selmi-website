@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +29,7 @@ export default function OkrChecker() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const title = t("فاحص جودة الهدف (OKR)", "Goal quality check (OKR)"); const buf = await buildWorkbook({ company: "" }, [{ name: "OKR", rtl: ar, title, header: [t("البند", "Item"), t("القيمة", "Value")], rows: [[t("الهدف", "Objective"), o.objective], [t("متوسط الدرجة (من 1.0)", "Average grade (of 1.0)"), r.grade === null ? "" : r.grade.toFixed(2)], ...r.notes.map((n, i) => [t(`ملاحظة ${i + 1}`, `Note ${i + 1}`), txt(n)])], widths: [28, 100] }, { name: t("النتائج الرئيسية", "Key results"), rtl: ar, title, header: [t("النتيجة الرئيسية", "Key result"), t("البداية", "Start"), t("المستهدف", "Target"), t("الحالية", "Current")], rows: o.krs.filter((k) => k.text.trim()).map((k) => [k.text, k.start, k.target, k.current]), widths: [60, 14, 14, 14] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "okr-check.xlsx"; a.click(); } finally { setBusy(false); } };
   const zoneTxt = { none: "", below: t("أقل من 0.6. نطاق 0.6 إلى 0.7 في الدليل يخص أهداف الطموح (stretch) فقط، وليس معيار نجاح لكل هدف.", "Below 0.6. The guide's 0.6 to 0.7 range applies to ambitious (stretch) objectives only, not as a pass mark for every objective."), sweet: t("داخل 0.6 إلى 0.7. يعني هذا شيئًا جيدًا فقط إن كان الهدف طموحًا (stretch) بحسب الدليل.", "Inside 0.6 to 0.7. Per the guide this is a good sign only if the objective is an ambitious (stretch) one."), above: t("أعلى من 0.7. إن كان الهدف طموحًا (stretch) فقد لا يكون طموحًا بما يكفي بحسب الدليل. إن لم يكن هدفًا طموحًا فلا ينطبق هذا التفسير.", "Above 0.7. If this is a stretch objective, the guide says it may not be ambitious enough. If it is not a stretch objective, this reading does not apply.") }[r.zone];
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-3">
         <p className="text-sm text-foreground/80">{t("اكتب هدفًا ونحو ثلاث نتائج رئيسية. للتقييم، اكتب لكل نتيجة قيمة البداية والمستهدف والحالية.", "Write an objective and about three key results. To grade, enter start, target and current values for each key result.")}</p>
         <label className="block text-sm font-semibold">{t("الهدف (Objective)", "Objective")}<Input value={o.objective} onChange={(e) => setO({ ...o, objective: e.target.value })} /></label>
@@ -52,6 +53,6 @@ export default function OkrChecker() {
         </>)}
         <p className="text-xs text-foreground/70">{t("المصدر: دليل Google re:Work «Set goals with OKRs». قوائم الكلمات إشارات نصية وليست حكمًا على الجودة، والكلمات العربية ترجمتنا لأمثلة الدليل. ما تكتبه لا يُحفظ ولا يُرسل.", "Source: Google re:Work guide \"Set goals with OKRs\". The word lists are text signals, not a verdict on quality, and the Arabic words are our translation of the guide's examples. What you type is not saved or sent.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }

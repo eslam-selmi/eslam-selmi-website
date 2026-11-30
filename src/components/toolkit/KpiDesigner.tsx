@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { Copy, FileSpreadsheet, Printer, RotateCcw, AlertTriangle, CircleCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export default function KpiDesigner() {
     try { await navigator.clipboard.writeText(text); toast.success(t("تم نسخ البطاقة", "Card copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-2 print:block" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4 print:hidden">
         <L k="goal" ar="هدف العمل الذي يخدمه المؤشر" en="Business goal this serves"><Input value={f.goal} onChange={(e) => set("goal", e.target.value)} placeholder={t("مثال: رفع تطبيق التدريب في العمل", "e.g. raise on-the-job use of training")} /></L>
         <L k="name" ar="اسم المؤشر" en="Indicator name"><Input value={f.name} onChange={(e) => set("name", e.target.value)} /></L>
@@ -120,6 +121,6 @@ export default function KpiDesigner() {
         </div>
         <p className="text-xs text-foreground/55 print:hidden">{t("تعمل الأداة داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "This tool runs in your browser and does not save or send what you type.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }

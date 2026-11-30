@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TwoStepGrid from "./TwoStepGrid";
 import { FileSpreadsheet, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ export default function IdpPlanner() {
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); const buf = await buildWorkbook({ company: "" }, [{ name: t("الخطة", "Plan"), rtl: ar, title: `${title}: ${goal}`, header: head, rows: body(), widths: [28, 40, 36, 14, 14] }]); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "development-plan.xlsx"; a.click(); } finally { setBusy(false); } };
   const lab = (k: string) => ({ skill: t("المهارة", "skill"), action: t("الإجراء", "action"), measure: t("مؤشر النجاح", "success measure"), due: t("الموعد", "due date") } as Record<string, string>)[k];
   return (
-    <div className="grid gap-6 lg:grid-cols-2" dir={ar ? "rtl" : "ltr"}>
+    <TwoStepGrid className="" dir={ar ? "rtl" : "ltr"}>
       <ProvBanner prov={prov} />
       <div className="space-y-3 print:hidden">
         <p className="text-sm text-foreground/80">{t("اكتب هدفك المهني ثم صفًّا لكل مهارة: الإجراء، ومؤشر النجاح، والموعد، وموعد المراجعة.", "Write your career goal, then one row per skill: the action, the success measure, the due date and a review date.")}</p>
@@ -66,6 +67,6 @@ export default function IdpPlanner() {
         </>)}
         <p className="text-xs text-foreground/70 print:hidden">{t("الأداة تتحقق من اكتمال الصفوف وترتيب التواريخ فقط. لا تحكم على صحة المهارة أو الإجراء. الأمثلة تجريبية ولا يُحفظ شيء، فاطبع الخطة أو صدّرها.", "The tool checks only that rows are complete and dates are in order. It does not judge whether a skill or action is right. Examples are sample data and nothing is saved, so print or export your plan.")}</p>
       </div>
-    </div>
+    </TwoStepGrid>
   );
 }
