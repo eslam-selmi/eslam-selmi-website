@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { BEM_SAMPLE, FACTORS, WEAK_MAX, analyze, anchorFor, emptyBem, type BemForm, type FactorId, type Rating } from "@/lib/toolkit/bem";
 import ProvBanner from "./ProvBanner";
+import TwoStepGrid from "./TwoStepGrid";
 
 const valid = (v: unknown): v is BemForm => !!v && typeof v === "object" && typeof (v as BemForm).gap === "string" && typeof (v as BemForm).who === "string" && !!(v as BemForm).ratings && !!(v as BemForm).notes && FACTORS.every((f) => typeof (v as BemForm).ratings[f.id] === "number" && typeof (v as BemForm).notes[f.id] === "string");
 /** Tool 2. Rate six Gilbert factors from 1 to 5, see the weak ones in Gilbert's suggested order with a starter action each. Kept on this device only. */
@@ -32,6 +33,8 @@ export default function BemFinder() {
           {brand.logoDataUrl && <img src={brand.logoDataUrl} alt="" className="h-12 max-w-[140px] object-contain" />}
         </div>
       )}
+      <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
+      <div className="space-y-5">
       <p className="text-sm text-foreground/80 print:hidden">{t("اكتب فجوة الأداء ثم قيّم ستة عوامل من 1 (ضعيف) إلى 5 (قوي). ترى العوامل الضعيفة مرتبة بالترتيب الذي يقترحه جيلبرت، وإجراءً مبدئيًا لكل واحد.", "Describe the performance gap, then rate six factors from 1 (weak) to 5 (strong). You see the weak ones in the order Gilbert suggests, with a starter action for each.")}</p>
       <div className="grid gap-3 sm:grid-cols-2 print:hidden">
         <label className="block text-sm font-bold">{t("ما فجوة الأداء؟", "What is the performance gap?")}<Input className="mt-1" value={f.gap} onChange={(e) => edit({ gap: e.target.value })} /></label>
@@ -49,6 +52,8 @@ export default function BemFinder() {
           {anchorFor(x.id, f.ratings[x.id], ar ? "ar" : "en") && <p className="mt-1.5 text-xs text-foreground/70">{anchorFor(x.id, f.ratings[x.id], ar ? "ar" : "en")}</p>}
           <Input className="mt-2 print:border-0" aria-label={t("ملاحظتك", "Your note")} placeholder={t("ما الدليل؟ (اختياري)", "What is the evidence? (optional)")} value={f.notes[x.id]} onChange={(e) => note(x.id, e.target.value)} />
         </section>))}</div>
+      </div>
+      <div className="space-y-4" data-testid="t2-result">
       <section className="rounded-2xl border border-foreground/15 p-4" aria-live="polite">
         <h3 className="text-base font-extrabold">{t("النتيجة", "Result")}</h3>
         {r.state === "none" && <p className="mt-1 text-sm">{t("قيّم عاملًا واحدًا على الأقل لترى النتيجة.", "Rate at least one factor to see a result.")}</p>}
@@ -63,6 +68,8 @@ export default function BemFinder() {
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" size="sm" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
       {brand.company ? <p className="text-xs text-foreground/60 print:hidden">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}
       <p className="text-xs text-foreground/70">{t("العوامل الستة وترتيبها من نموذج هندسة السلوك لتوماس جيلبرت (1978)، كما تلخّصه صفحة جامعة بويزي ستيت «Evidence for Behavior Engineering Model»؛ لم نقرأ الكتاب نفسه. الأسئلة ومقياس 1 إلى 5 وأوصاف الدرجات وحدّ «ضعيف» والإجراءات المبدئية من وضعنا. التقييم حكمك أنت، وليس تشخيصًا نهائيًا. تُحفظ مدخلاتك على هذا الجهاز وفي هذا المتصفح فقط وليست في حساب.", "The six factors and their order come from Thomas Gilbert's Behavior Engineering Model (1978), as summarized on the Boise State page \"Evidence for Behavior Engineering Model\"; we did not read the book itself. The questions, the 1 to 5 scale, the rating anchors, the weak line and the starter actions are ours. The ratings are your judgment, not a final diagnosis. Your entries are kept on this device in this browser only, not in an account.")}</p>
+      </div>
+      </TwoStepGrid>
     </div>
   );
 }
