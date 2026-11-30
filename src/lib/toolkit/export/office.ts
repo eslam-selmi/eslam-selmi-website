@@ -25,16 +25,22 @@ export function splitText(text: string, width: number): string[] {
   flush(); return out;
 }
 /** Rows whose text is too tall for one Excel row continue on extra rows; numbers and formulas stay on the first. When the first column is a label that is not itself split, each continuation row repeats it with a "continued" mark so the row stays tied to its record. */
-export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number[], cont = "(cont.)"): SheetCell[][] {
-  const out: SheetCell[][] = [];
+export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number[], cont = "(cont.)", lead = 0): SheetCell[][] {
+  const out: SheetCell[][] = []; const first: number[] = [];
   for (const r of rows) {
+    first.push(out.length);
     const wOf = (i: number) => (r.length === 1 && cols > 1 ? Array.from({ length: cols }, (_, k) => widths?.[k] ?? 22).reduce((a, b) => a + b, 0) : (widths?.[i] ?? 22));
     const parts = r.map((v, i) => (typeof v === "string" ? splitText(v, wOf(i)) : null));
     const n = Math.max(1, ...parts.map((x) => x?.length ?? 1));
     if (n === 1) { out.push(r); continue; }
     for (let k = 0; k < n; k++) out.push(r.map((v, i) => (parts[i] ? (parts[i]![k] ?? (i === 0 && parts[i]!.length === 1 && v ? `${v} ${cont}` : "")) : k === 0 ? v : "")));
   }
-  return out;
+  // Formulas name sheet rows (row 4 is the first row after the header). Rows that moved down must be re-pointed, or a total would read the wrong row.
+  if (out.length === rows.length) return out;
+  const last = rows.length - 1;
+  const move = (row: number) => { if (row < 4) return row; const i = row - 4 + lead; return i <= last ? 4 + first[i] : 4 + first[last] + (i - last); };
+  const fix = (f: string) => f.split(/("[^"]*")/).map((seg) => (seg.startsWith('"') ? seg : seg.replace(/(\$?[A-Z]{1,3})(\$?)(\d+)(?![\d(])/g, (_m, c: string, d: string, n: string) => `${c}${d}${move(Number(n))}`))).join("");
+  return out.map((r) => r.map((v) => (typeof v === "object" ? { formula: fix(v.formula) } : v)));
 }
 const TITLE_MAX_LINES = 24;
 const titleCpl = (part: string, widths: number[], cols: number) => Math.max(6, Array.from({ length: cols }, (_, k) => widths[k] ?? 22).reduce((a, b) => a + b, 0) * (/[\u0600-\u06FF]/.test(part) ? 0.62 : 0.8));
@@ -67,7 +73,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: s.rtl, state: "frozen", ySplit: 3 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     const cols = s.header.length; const ft = fitTitle(s.title, s.widths ?? [], cols);
     const fullRow: SheetCell[][] = ft.full ? [cols > 1 ? [s.rtl ? "العنوان الكامل" : "Full title", ft.full, ...Array(cols - 2).fill("")] : [ft.full]] : [];
-    const rows = splitLongRows([...fullRow, ...s.rows], cols, s.widths, s.rtl ? "(تابع)" : "(cont.)");
+    const rows = splitLongRows([...fullRow, ...s.rows], cols, s.widths, s.rtl ? "(تابع)" : "(cont.)", fullRow.length);
     const zz = brand.logoDataUrl ? imageSize(brand.logoDataUrl) : null; const rr = zz && zz.w > 0 && zz.h > 0 ? zz.w / zz.h : 1;
     const logoIndent = Math.ceil((rr >= 1 ? Math.min(40 * rr, 120) : 40 * rr) / 8) + 1;
     ws.mergeCells(1, 1, 1, cols);
