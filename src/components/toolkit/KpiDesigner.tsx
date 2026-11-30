@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
-import { EMPTY_KPI, FREQ_LABELS, achievement, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
+import { EMPTY_KPI, FREQ_LABELS, achievement, milestonePath, pathStatus, MAX_PERIODS, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
 
 const KPI_EXAMPLE: KpiForm = { ...EMPTY_KPI, goal: "رفع تطبيق المهارات المكتسبة في العمل", name: "نسبة تطبيق التدريب بعد ٩٠ يومًا", definition: "نسبة المتدربين الذين يطبقون المهارة في عملهم بعد ٩٠ يومًا من انتهاء البرنامج، حسب تقييم المدير المباشر", numerator: "المتدربون الذين طبقوا المهارة", denominator: "إجمالي المتدربين", baseline: "40", target: "70", owner: "مدير التدريب", source: "استبيان متابعة المدير بعد ٩٠ يومًا" };
 const KPI_EXAMPLE_EN: KpiForm = { ...KPI_EXAMPLE, goal: "Raise on-the-job use of trained skills", name: "Training application rate after 90 days", definition: "Share of trainees who apply the skill in their work 90 days after the program, as rated by their line manager", numerator: "Trainees who applied the skill", denominator: "All trainees", owner: "Training manager", source: "Manager follow-up survey at 90 days" };
@@ -26,6 +26,7 @@ export default function KpiDesigner() {
   const [f, setF] = useState<KpiForm>(EMPTY_KPI);
   const [shown, setShown] = useState(false);
   const [measured, setMeasured] = useState("");
+  const [periods, setPeriods] = useState(""); const [cur, setCur] = useState("");
   const set = <K extends keyof KpiForm>(k: K, v: KpiForm[K]) => setF((x) => ({ ...x, [k]: v }));
   const issues = useMemo(() => validateKpi(f), [f]);
   const blocked = hasErrors(issues);
@@ -73,8 +74,8 @@ export default function KpiDesigner() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setShown(true)} variant="outline">{t("افحص المؤشر", "Check the indicator")}</Button>
           <Button onClick={copy}><Copy className="size-4" />{t("نسخ البطاقة", "Copy card")}</Button><Button variant="outline" disabled={busy} onClick={() => { setShown(true); if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first")); xlsx(); }}><FileSpreadsheet className="size-4" />Excel</Button><Button variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
-          <Button onClick={() => { setF(ar ? KPI_EXAMPLE : KPI_EXAMPLE_EN); setShown(true); setMeasured(""); }} variant="outline">{t("جرّب مثالًا", "Load an example")}</Button>
-          <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
+          <Button onClick={() => { setF(ar ? KPI_EXAMPLE : KPI_EXAMPLE_EN); setShown(true); setMeasured(""); setPeriods(""); setCur(""); }} variant="outline">{t("جرّب مثالًا", "Load an example")}</Button>
+          <Button onClick={() => { setF(EMPTY_KPI); setShown(false); setMeasured(""); setPeriods(""); setCur(""); }} variant="ghost"><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
       </div>
       <div className="space-y-4">
@@ -97,6 +98,25 @@ export default function KpiDesigner() {
             : ach === null ? <p className="mt-2 text-xs text-foreground/60" data-testid="kpi-ach-none">{t("لا يمكن حساب نسبة التحقق: تأكد أن المستهدف رقم صحيح، وأنه في الجهة الأفضل من خط الأساس، وأنه (بدون خط أساس) أكبر من صفر، وأن القيمة أكبر من صفر في حالة «الأقل أفضل».", "Achievement cannot be computed: the target must be a number on the better side of the baseline, above zero when there is no baseline, and the value above zero for lower-is-better without a baseline.")}</p>
             : <p className="mt-2 font-extrabold" data-testid="kpi-ach">{t("نسبة التحقق", "Achievement")}: <bdi>{ach}%</bdi></p>)}
           <p className="mt-2 text-xs text-foreground/55">{t("قاعدة الحساب في هذه الأداة: مع خط الأساس تُقاس المسافة المقطوعة من الأساس إلى المستهدف. وبدونه: القيمة ÷ المستهدف (الأعلى أفضل) أو المستهدف ÷ القيمة (الأقل أفضل). هي اصطلاح للأداة وليست معيارًا رسميًا.", "Rule in this tool: with a baseline, achievement is the share of the distance from baseline to target. Without one: value ÷ target (higher is better) or target ÷ value (lower is better). A convention of this tool, not an official standard.")}</p>
+        </div>
+        <div className="rounded-2xl border border-foreground/10 p-4 print:hidden" data-testid="kpi-path">
+          <p className="text-sm font-extrabold">{t("مسار المراحل نحو المستهدف", "Milestone path to the target")}</p>
+          <p className="mt-1 text-xs text-foreground/60">{t("يحتاج خط أساس ومستهدفًا في الجهة الأفضل. اكتب عدد فترات المتابعة (من 1 إلى ", "Needs a baseline and a target on the better side. Enter the number of review periods (1 to ") + MAX_PERIODS + t(") لتحصل على قيمة متوقعة لكل فترة.", ") to get a value for each period.")}</p>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">{t("عدد الفترات", "Number of periods")}<Input inputMode="numeric" dir="ltr" className="mt-1" value={periods} onChange={(e) => setPeriods(e.target.value)} /></label>
+            <label className="block text-sm font-semibold">{t("الفترة الحالية (اختياري)", "Current period (optional)")}<Input inputMode="numeric" dir="ltr" className="mt-1" value={cur} onChange={(e) => setCur(e.target.value)} /></label>
+          </div>
+          {(() => { const n = parseNum(periods); if (!periods.trim()) return null; const path = n === null ? null : milestonePath(f, n);
+            if (!path) return <p className="mt-2 text-xs text-foreground/60" data-testid="kpi-path-none">{t("لا يمكن رسم المسار: تأكد من خط الأساس، وأن المستهدف في الجهة الأفضل، وأن عدد الفترات عدد صحيح بين 1 و", "Cannot draw the path: check the baseline, that the target is on the better side, and that the periods are a whole number from 1 to ") + MAX_PERIODS}</p>;
+            const c = parseNum(cur); const st = c !== null && mv !== null ? pathStatus(f, n!, c, mv) : null;
+            const fl = FREQ_LABELS[f.frequency][ar ? 0 : 1];
+            return (<>
+              <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[260px] text-sm"><thead><tr className="text-start text-xs text-foreground/60"><th className="p-1 text-start">{t("الفترة", "Period")} ({fl})</th><th className="p-1 text-start">{t("القيمة على المسار", "Value on the path")}</th></tr></thead>
+                <tbody>{path.map((p) => <tr key={p.period} className={`border-t border-foreground/10 ${c === p.period ? "bg-foreground/5 font-bold" : ""}`}><td className="p-1" dir="ltr">{p.period === 0 ? t("0 (خط الأساس)", "0 (baseline)") : p.period}</td><td className="p-1"><bdi>{p.expected}{f.unit.trim() === "%" ? "%" : ""}</bdi></td></tr>)}</tbody></table></div>
+              {st && <p className="mt-2 text-sm font-bold" data-testid="kpi-path-status">{st.diff === 0 ? t("القيمة المقيسة على المسار تمامًا في هذه الفترة.", "The measured value is exactly on the path in this period.") : st.diff > 0 ? t("القيمة المقيسة أفضل من المسار بمقدار ", "The measured value is better than the path by ") : t("القيمة المقيسة أسوأ من المسار بمقدار ", "The measured value is worse than the path by ")}{st.diff !== 0 && <bdi dir="ltr">{Math.abs(st.diff)}</bdi>}{st.diff !== 0 && "."}</p>}
+              {c !== null && mv !== null && !st && <p className="mt-2 text-xs text-foreground/60">{t("الفترة الحالية يجب أن تكون بين 0 وعدد الفترات.", "The current period must be between 0 and the number of periods.")}</p>}
+              <p className="mt-2 text-xs text-foreground/55">{t("المسار خطوات متساوية من خط الأساس إلى المستهدف، وهو أداة تخطيط حسابية من عندنا وليس توقعًا ولا معيارًا. غيّره إن كان التحسن المتوقع غير متساوٍ.", "The path is even steps from baseline to target. It is an arithmetic planning aid of ours, not a forecast or a standard. Adjust it if you expect uneven progress.")}</p>
+            </>); })()}
         </div>
         <p className="text-xs text-foreground/55 print:hidden">{t("تعمل الأداة داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "This tool runs in your browser and does not save or send what you type.")}</p>
       </div>

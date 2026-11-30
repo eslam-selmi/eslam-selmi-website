@@ -48,3 +48,23 @@ describe("numbers and formulas", () => {
   });
   it("renders card text in both languages", () => { expect(kpiCardText(ok, "ar")).toContain("بطاقة مؤشر أداء"); expect(kpiCardText(ok, "en")).toContain("Monthly"); });
 });
+
+import { milestonePath, pathStatus } from "./kpi";
+describe("milestonePath", () => {
+  it("goes evenly from baseline to target, higher and lower", () => {
+    expect(milestonePath({ baseline: "40", target: "80", direction: "higher" }, 4)?.map((p) => p.expected)).toEqual([40, 50, 60, 70, 80]);
+    expect(milestonePath({ baseline: "10", target: "4", direction: "lower" }, 3)?.map((p) => p.expected)).toEqual([10, 8, 6, 4]);
+  });
+  it("rejects missing baseline, wrong-side target and bad period counts", () => {
+    expect(milestonePath({ baseline: "", target: "80", direction: "higher" }, 4)).toBeNull();
+    expect(milestonePath({ baseline: "40", target: "30", direction: "higher" }, 4)).toBeNull();
+    expect(milestonePath({ baseline: "40", target: "80", direction: "higher" }, 0)).toBeNull();
+    expect(milestonePath({ baseline: "40", target: "80", direction: "higher" }, 25)).toBeNull();
+    expect(milestonePath({ baseline: "40", target: "80", direction: "higher" }, 2.5)).toBeNull();
+  });
+  it("signs status so positive is better than the path", () => {
+    expect(pathStatus({ baseline: "40", target: "80", direction: "higher" }, 4, 2, 65)).toEqual({ expected: 60, diff: 5 });
+    expect(pathStatus({ baseline: "10", target: "4", direction: "lower" }, 3, 1, 9)).toEqual({ expected: 8, diff: -1 });
+    expect(pathStatus({ baseline: "10", target: "4", direction: "lower" }, 3, 7, 9)).toBeNull();
+  });
+});

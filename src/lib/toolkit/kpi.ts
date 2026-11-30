@@ -101,3 +101,25 @@ export function kpiCardText(f: KpiForm, lang: "ar" | "en"): string {
   return [L.title, "", ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].join("\n");
 }
 export const FREQ_LABELS = FREQ;
+
+export type PathPoint = { period: number; expected: number };
+export const MAX_PERIODS = 24;
+/**
+ * Even-steps path from baseline to target over a number of reporting periods (period 0 = baseline, last = target).
+ * This is an arithmetic planning aid chosen by this site, not a forecast and not a recognised standard.
+ * Returns null when the baseline or target is not a number, the target is not on the better side of the baseline,
+ * or the period count is not a whole number from 1 to MAX_PERIODS.
+ */
+export function milestonePath(f: Pick<KpiForm, "baseline" | "target" | "direction">, periods: number): PathPoint[] | null {
+  const b = parseNum(f.baseline), t = parseNum(f.target);
+  if (b === null || t === null || !Number.isInteger(periods) || periods < 1 || periods > MAX_PERIODS) return null;
+  if (f.direction === "higher" ? !(t > b) : !(t < b)) return null;
+  return Array.from({ length: periods + 1 }, (_, k) => ({ period: k, expected: Math.round((b + ((t - b) * k) / periods) * 100) / 100 }));
+}
+/** Difference between a measured value and the path value for a period, signed so that positive always means better than the path. */
+export function pathStatus(f: Pick<KpiForm, "baseline" | "target" | "direction">, periods: number, period: number, value: number): { expected: number; diff: number } | null {
+  const p = milestonePath(f, periods)?.find((x) => x.period === period);
+  if (!p || !Number.isFinite(value)) return null;
+  const d = Math.round((f.direction === "higher" ? value - p.expected : p.expected - value) * 100) / 100;
+  return { expected: p.expected, diff: d };
+}
