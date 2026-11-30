@@ -162,10 +162,10 @@ export function Hero() {
         >
           <div className="hero-portrait-stage relative mx-auto w-full max-w-[400px] sm:max-w-[440px] lg:max-w-[480px]">
             {/* the brand symbol, large, behind the portrait */}
-            <div className="hero-sym" aria-hidden>
+            <div className="hero-sym-clip" aria-hidden style={{ ["--pu" as string]: `url("${portrait.src}")` }}><div className="hero-sym">
               <img src={profile.logo} alt="" className="dark:hidden" />
               <img src={profile.logoDark} alt="" className="hidden dark:block" />
-            </div>
+            </div></div>
 
             {/* portrait — transparent cutout, floating */}
             <motion.img
