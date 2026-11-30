@@ -53,12 +53,12 @@ export function tallyIssue(q: Quiz, t: Tally, ar: boolean): string | null {
   }
   return null;
 }
-export const SAMPLE_QUIZ_AR: Quiz = { title: "اختبار برنامج مهارات التوجيه (مثال)", questions: [
+export const SAMPLE_QUIZ_AR: Quiz = { title: "اختبار برنامج مهارات التوجيه", questions: [
   { id: "q1", text: "متى يكون إعطاء الملاحظة أكثر فائدة؟", choices: ["في تقييم نهاية السنة فقط", "قريبًا من وقوع السلوك وعلى انفراد", "أمام الفريق ليعرف الجميع", "بعد أن يتكرر الخطأ عشر مرات"], correct: 1, why: "القرب الزمني والخصوصية يجعلان الملاحظة مقبولة وقابلة للتطبيق" },
   { id: "q2", text: "أي صيغة تصف سلوكًا يمكن ملاحظته؟", choices: ["كن أكثر التزامًا", "حسّن أداءك العام", "تحدث باختصار في الاجتماعات", "قاطعت منى مرتين في اجتماع اليوم"], correct: 3, why: "وصف واقعة محددة لا حكم عام" },
   { id: "q3", text: "ما أفضل ختام لجلسة ملاحظات؟", choices: ["الاتفاق على خطوة تالية محددة", "الاعتذار عن صراحتك", "تكرار النقاط نفسها بحزم", "إنهاء الجلسة دون التزام"], correct: 0, why: "الخطوة التالية تحول الحديث إلى تغيير" },
 ] };
-export const SAMPLE_QUIZ_EN: Quiz = { title: "Coaching skills program test (sample)", questions: [
+export const SAMPLE_QUIZ_EN: Quiz = { title: "Coaching skills program test", questions: [
   { id: "q1", text: "When is feedback most useful?", choices: ["Only in the yearly review", "Close to the behavior and in private", "In front of the team so everyone knows", "After the mistake repeats ten times"], correct: 1, why: "Recency and privacy keep feedback acceptable and actionable" },
   { id: "q2", text: "Which wording describes observable behavior?", choices: ["Be more committed", "Improve your overall performance", "Keep it short in meetings", "You spoke over Dana twice in today's meeting"], correct: 3, why: "A specific event, not a general judgment" },
   { id: "q3", text: "What is the best close for a feedback session?", choices: ["Agreeing one specific next step", "Apologizing for being direct", "Repeating the same points firmly", "Ending with no commitment"], correct: 0, why: "A next step turns talk into change" },
