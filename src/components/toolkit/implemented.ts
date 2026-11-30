@@ -37,4 +37,5 @@ export const IMPLEMENTED: Record<string, ComponentType> = {
   t6: lazy(() => import("./MaturityScale")),
   t9: lazy(() => import("./KpiLibrary")),
   t14: lazy(() => import("./RoiCalculator")),
+  t16: lazy(() => import("./FollowUpSurvey")),
 };
