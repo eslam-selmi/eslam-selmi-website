@@ -1787,3 +1787,70 @@ html[dir="rtl"] .prog-panel .prog-index .prog-tab[data-active="true"] { backgrou
 @media screen and (max-width: 1023.98px) {
   .ts-hide { display: none !important; }
 }
+
+/* Print always on white paper: with the dark theme on, keep the print sheet readable (dark text, white background). */
+@media print {
+  .dark :has(> .print-sheet), .dark main:has(.print-sheet), .dark [class*="min-h-screen"]:has(.print-sheet) { background: #fff !important; }
+  .print-sheet, .print-sheet :is(h1, p, li, td, div) { color: #0f172a; }
+  .print-sheet p[style*="475569"] { color: #475569; }
+}
+
+/* Print always on light tokens, even with the dark theme on. */
+@media print {
+  html.dark, .dark {
+  --radius: 1rem;
+  /* Clean professional — navy + teal with subtle lavender accent */
+  --background: oklch(0.985 0.004 230);
+  --foreground: oklch(0.18 0.04 252);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.04 252);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.04 252);
+  --primary: oklch(0.22 0.06 252);
+  --primary-foreground: oklch(0.99 0.004 230);
+  --secondary: oklch(0.94 0.012 240);
+  --secondary-foreground: oklch(0.22 0.06 252);
+  --muted: oklch(0.95 0.008 240);
+  --muted-foreground: oklch(0.46 0.025 250);
+  --accent: oklch(0.72 0.12 195);
+  --accent-ink: oklch(0.45 0.09 200);
+  --accent-foreground: oklch(0.16 0.04 252);
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.18 0.04 252 / 0.10);
+  --input: oklch(0.18 0.04 252 / 0.14);
+  --ring: oklch(0.72 0.12 195);
+
+  --gold: oklch(0.78 0.14 78);
+  --gold-soft: oklch(0.88 0.09 82);
+  --navy: oklch(0.22 0.06 252);
+  --consultation-surface: oklch(0.20 0.05 252);
+  --navy-deep: oklch(0.14 0.05 252);
+  --steel: oklch(0.62 0.04 240);
+
+  --lavender: oklch(0.72 0.12 195);
+  --lavender-soft: oklch(0.90 0.05 200);
+  --lavender-deep: oklch(0.48 0.13 210);
+
+
+  --glass: oklch(1 0 0 / 0.78);
+  --glass-strong: oklch(1 0 0 / 0.92);
+  --glass-border: oklch(0.18 0.04 252 / 0.08);
+  --shadow-glass: 0 22px 60px -28px oklch(0.20 0.06 260 / 0.24);
+  --notification-success: oklch(0.48 0.13 162);
+  --notification-warning: oklch(0.52 0.13 70);
+  --notification-error: var(--destructive);
+  --notification-info: oklch(0.50 0.11 220);
+  --notification-surface: color-mix(in oklab, var(--card) 82%, transparent);
+  --notification-highlight: oklch(1 0 0 / 0.26);
+  --cover-highlight: oklch(1 0 0);
+  --cover-silver: oklch(0.93 0.008 250);
+  --cover-reflection-gradient: linear-gradient(118deg, transparent 12%, color-mix(in oklab, var(--cover-highlight) 15%, transparent) 12.2%, color-mix(in oklab, var(--cover-highlight) 4%, transparent) 33%, transparent 33.2%, transparent 68%, color-mix(in oklab, var(--cover-silver) 10%, transparent) 68.2%, transparent 85%);
+  --cover-edge-shadow: inset 0 1px 0 color-mix(in oklab, var(--cover-highlight) 50%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--cover-silver) 24%, transparent);
+
+  --font-heading-en: 'Sora', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+  --font-body-en: 'Manrope', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+  --font-heading-ar: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+  --font-body-ar: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+  }
+}

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createAudio } from "@/lib/games/platformer/audio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -38,10 +39,16 @@ export default function TeamRace() {
   const setDeck = (d: Challenge[]) => { setDeckState(d); saveDeck(d); };
   const play = useMemo(() => playableDeck(deck), [deck]);
   const [shown, setShown] = useState(false);
+  const audio = useRef<ReturnType<typeof createAudio> | null>(null);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => { audio.current = createAudio(); return () => audio.current?.stopMusic(); }, []);
+  const sfx = (n: "right" | "wrong" | "star" | "win") => audio.current?.play(n);
+  const choose = (i: number) => { if (!g) return; const n = pick(g, i); const pts = g.current?.choices[i]?.points ?? 0; setG(n); sfx(n.phase === "done" ? "win" : pts >= 2 ? "right" : pts === 1 ? "star" : "wrong"); };
+  const toggleMute = () => { const m = !muted; setMuted(m); audio.current?.setMuted(m); };
   const [round, setRound] = useState(0);
   const names = (i: 0 | 1) => pl[i].split(/[\n,،]/).map((x) => x.trim()).filter(Boolean);
   const issues = useMemo(() => validateSetup([names(0), names(1)], tn), [tn, pl]);
-  const begin = () => { setShown(true); if (issues.length || !play.length) return; const s = startGame(tn, [names(0), names(1)], play, { rounds: play.length, trackLength: TRACK, seed: Date.now() % 100000 }); if (s) { setG(s); setRound((x) => x + 1); } };
+  const begin = () => { setShown(true); void audio.current?.unlock(); if (issues.length || !play.length) return; const s = startGame(tn, [names(0), names(1)], play, { rounds: play.length, trackLength: TRACK, seed: Date.now() % 100000 }); if (s) { setG(s); setRound((x) => x + 1); } };
   const fill = () => { setTn([ar ? "النسور" : "Eagles", ar ? "الصقور" : "Falcons"]); setPl([ar ? "سارة، عمر، هدى" : "Sara, Omar, Huda", ar ? "ليلى، خالد، منى" : "Lina, Khaled, Dana"]); };
 
   if (!g) {
@@ -81,10 +88,11 @@ export default function TeamRace() {
           {g.teams.map((tm) => { const p = pt(tm.position); return <Pawn key={tm.id} color={COLORS[tm.id]} x={p.x + (tm.id === 0 ? -9 : 9)} y={p.y - 24 + (tm.id === 0 ? -4 : 6)} label={tm.name.slice(0, 1).toUpperCase()} moving={moving && g.last?.teamId === tm.id} />; })}
         </svg>
       </div>
+      <div className="flex justify-end"><Button type="button" variant="outline" size="sm" onClick={toggleMute} aria-pressed={muted}>{muted ? t("تشغيل الصوت", "Sound on") : t("كتم الصوت", "Mute sound")}</Button></div>
       <div className="grid grid-cols-2 gap-3" aria-live="polite">
         {g.teams.map((tm) => (
           <div key={tm.id} className={`rounded-xl border p-3 ${g.turn === tm.id && g.phase !== "done" ? "border-2" : "border-foreground/15"}`} style={g.turn === tm.id && g.phase !== "done" ? { borderColor: COLORS[tm.id] } : undefined}>
-            <div className="flex items-center justify-between gap-2"><span className="font-extrabold" style={{ color: COLORS[tm.id] }}>{tm.name}</span><span className="text-xs text-foreground/70">{t("الخطوة", "Step")} <b dir="ltr">{tm.position}/{TRACK}</b></span></div>
+            <div className="flex items-center justify-between gap-2"><span className="font-extrabold" style={{ color: COLORS[tm.id] }}>{tm.name}</span><span className="text-xs text-foreground/70">{t("النقاط", "Score")} <b dir="ltr" data-testid={`score-${tm.id}`}>{tm.score}</b> · {t("الخطوة", "Step")} <b dir="ltr">{tm.position}/{TRACK}</b></span></div>
             <div className="text-xs text-foreground/70">{tm.players.join("، ")}</div>
           </div>
         ))}
@@ -97,7 +105,7 @@ export default function TeamRace() {
             {g.current.choices.map((c, i) => {
               const chosen = g.phase === "result" && g.last?.choice === c;
               return (
-                <button key={i} type="button" disabled={g.phase !== "pick"} onClick={() => setG((s) => (s ? pick(s, i) : s))}
+                <button key={i} type="button" disabled={g.phase !== "pick"} onClick={() => choose(i)}
                   className={`rounded-xl border px-4 py-3 text-start text-sm transition ${chosen ? "border-2 bg-accent/10" : "border-foreground/20 hover:bg-foreground/5"} disabled:cursor-default`}>
                   <span className="me-2 font-extrabold">{"ABC"[i]}.</span>{ar ? c.ar : c.en}
                   {g.phase === "result" && <span className="mt-1 block text-xs text-foreground/80"><b dir="ltr">{c.points}</b> {t("نقاط", "pts")} · {ar ? c.whyAr : c.whyEn}</span>}
