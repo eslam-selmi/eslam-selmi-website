@@ -14,3 +14,12 @@ export function computeEnps(scores: number[]): EnpsResult {
 }
 /** Small groups make the score unstable and can expose individuals; the UI should refuse to show results below this count. */
 export const ENPS_MIN_RESPONSES = 5;
+
+/** Counts typed per score 0..10 (index = score). Expands to answers and reuses computeEnps. Negative or fractional counts are treated as invalid. */
+export function enpsFromCounts(counts: number[]): EnpsResult & { pctP: number | null; pctD: number | null; pctPa: number | null; tooFew: boolean } {
+  const answers: number[] = []; let bad = 0;
+  counts.slice(0, 11).forEach((c, score) => { if (!Number.isInteger(c) || c < 0) { bad += 1; return; } for (let i = 0; i < c; i++) answers.push(score); });
+  const r = computeEnps(answers);
+  const pct = (x: number) => (r.n ? Math.round((x / r.n) * 1000) / 10 : null);
+  return { ...r, invalid: r.invalid + bad, pctP: pct(r.promoters), pctPa: pct(r.passives), pctD: pct(r.detractors), tooFew: r.n < ENPS_MIN_RESPONSES };
+}
