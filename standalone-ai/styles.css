@@ -1,5 +1,0 @@
-@import "tailwindcss";
-@source "../src/components/ai-journey";
-html, body { margin: 0; background: #0a1a30; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
-button { font-family: inherit; cursor: pointer; }
-button:disabled { cursor: not-allowed; }
