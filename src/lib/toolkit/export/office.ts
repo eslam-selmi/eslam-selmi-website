@@ -46,7 +46,7 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     for (let i = 1; i <= cols; i++) ws.getCell(3, i).border = { top: thin, bottom: thin, left: thin, right: thin };
     ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 22; });
     // Row height from the text length, so wrapped cells are never cut off or overlapped (formulas count as one line).
-    s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? Math.ceil(v.length / Math.max(6, (s.widths?.[i] ?? 22) * 1.05)) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
+    s.rows.forEach((r, ri) => { const lines = Math.max(1, ...r.map((v, i) => (typeof v === "string" ? Math.ceil(v.length / Math.max(6, (s.widths?.[i] ?? 22) * (/[\u0600-\u06FF]/.test(v) ? 0.8 : 1.05))) : 1))); if (lines > 1) ws.getRow(4 + ri).height = 15 * lines; });
     s.rows.forEach((r, ri) => r.forEach((v, i) => { const c = ws.getRow(4 + ri).getCell(i + 1); if (typeof v === "object") c.numFmt = "#,##0.00"; else if (typeof v === "number") c.numFmt = Number.isInteger(v) ? "#,##0" : "#,##0.00"; }));
     ws.pageSetup.printTitlesRow = "3:3";
     ws.headerFooter.oddFooter = `&C&9&P / &N`;
