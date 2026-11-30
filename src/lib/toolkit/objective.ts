@@ -28,7 +28,7 @@ export const KNOW = [
   { id: "D", ar: "المعرفة ما وراء المعرفية", en: "Metacognitive knowledge", defAr: "معرفة الإدراك عمومًا ووعي الشخص بإدراكه هو.", defEn: "Knowledge of cognition in general and awareness of one's own cognition." },
 ] as const;
 
-export type Draft = { lvl: string; proc: number; vi: number; custom: string; obj: string; aud: string; cond: string; deg: string; know: string; sample?: boolean };
+export type Draft = { lvl: string; proc: number; vi: number; custom: string; obj: string; aud: string; cond: string; deg: string; know: string; sample?: "sample" | "adapted" };
 export const EMPTY: Draft = { lvl: "apply", proc: 0, vi: 0, custom: "", obj: "", aud: "", cond: "", deg: "", know: "" };
 export const levelOf = (id: string) => LEVELS.find((l) => l.id === id) ?? LEVELS[0];
 export const processOf = (d: Draft) => { const l = levelOf(d.lvl); return l.procs[d.proc] ?? l.procs[0]; };
