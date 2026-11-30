@@ -35,7 +35,7 @@ describe("long text in workbooks", () => {
   });
   it("a very long cell continues on extra rows and keeps the other cells on the first", () => {
     const rows = splitLongRows([["Section", enLong], ["Short", "ok"]], 2, [28, 90]);
-    expect(rows.length).toBeGreaterThan(3); expect(rows[0][0]).toBe("Section"); expect(rows[1][0]).toBe("");
+    expect(rows.length).toBeGreaterThan(3); expect(rows[0][0]).toBe("Section"); expect(rows[1][0]).toBe("Section (cont.)"); expect(rows[1][1]).not.toBe("");
     expect(rows[rows.length - 1]).toEqual(["Short", "ok"]);
   });
   for (const [lang, rtl, long] of [["AR", true, arLong], ["EN", false, enLong]] as const) {
@@ -49,4 +49,15 @@ describe("long text in workbooks", () => {
       expect(norm(body)).toBe(norm(long));
     });
   }
+  for (const [lang, rtl, long] of [["AR", true, arLong], ["EN", false, enLong]] as const) {
+    it(`${lang}: a title too long for one title row is shown in part with a mark and kept whole in the first table rows`, async () => {
+      const title = long.repeat(2).trim(); // far over one title row
+      const buf = await buildWorkbook({ company: "" }, [{ name: "T", rtl, title, header: ["A", "B"], rows: [["x", "y"]], widths: [28, 90] }]);
+      const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); const ws = wb.worksheets[0];
+      expect(Number(ws.getRow(2).height)).toBeLessThanOrEqual(409); expect(String(ws.getCell("A2").value).endsWith("…")).toBe(true);
+      let full = ""; let last: unknown[] = []; ws.eachRow((r, n) => { if (n >= 4) { const a = String(r.getCell(1).value ?? ""); expect(Number(r.height ?? 15)).toBeLessThanOrEqual(409); if (a === (rtl ? "العنوان الكامل" : "Full title") || a.endsWith(rtl ? "(تابع)" : "(cont.)")) full += " " + String(r.getCell(2).value ?? ""); last = [r.getCell(1).value, r.getCell(2).value]; } });
+      expect(norm(full)).toBe(norm(title)); expect(last).toEqual(["x", "y"]);
+    });
+  }
 });
+

@@ -24,17 +24,26 @@ export function splitText(text: string, width: number): string[] {
   }
   flush(); return out;
 }
-/** Rows whose text is too tall for one Excel row continue on extra rows; numbers and formulas stay on the first. */
-export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number[]): SheetCell[][] {
+/** Rows whose text is too tall for one Excel row continue on extra rows; numbers and formulas stay on the first. When the first column is a label that is not itself split, each continuation row repeats it with a "continued" mark so the row stays tied to its record. */
+export function splitLongRows(rows: SheetCell[][], cols: number, widths?: number[], cont = "(cont.)"): SheetCell[][] {
   const out: SheetCell[][] = [];
   for (const r of rows) {
     const wOf = (i: number) => (r.length === 1 && cols > 1 ? Array.from({ length: cols }, (_, k) => widths?.[k] ?? 22).reduce((a, b) => a + b, 0) : (widths?.[i] ?? 22));
     const parts = r.map((v, i) => (typeof v === "string" ? splitText(v, wOf(i)) : null));
     const n = Math.max(1, ...parts.map((x) => x?.length ?? 1));
     if (n === 1) { out.push(r); continue; }
-    for (let k = 0; k < n; k++) out.push(r.map((v, i) => (parts[i] ? (parts[i]![k] ?? "") : k === 0 ? v : "")));
+    for (let k = 0; k < n; k++) out.push(r.map((v, i) => (parts[i] ? (parts[i]![k] ?? (i === 0 && parts[i]!.length === 1 && v ? `${v} ${cont}` : "")) : k === 0 ? v : "")));
   }
   return out;
+}
+const TITLE_MAX_LINES = 24;
+const titleCpl = (part: string, widths: number[], cols: number) => Math.max(6, Array.from({ length: cols }, (_, k) => widths[k] ?? 22).reduce((a, b) => a + b, 0) * (/[\u0600-\u06FF]/.test(part) ? 0.62 : 0.8));
+/** A title too long for the 409 pt title row: the title row shows its first part marked with an ellipsis, and the full title goes in the first rows of the table. Nothing is dropped. */
+export function fitTitle(title: string, widths: number[], cols: number): { shown: string; full: string | null } {
+  const cap = Math.floor(titleCpl(title, widths, cols) * TITLE_MAX_LINES) - 8;
+  if (title.length <= cap) return { shown: title, full: null };
+  let k = title.lastIndexOf(" ", cap); if (k < cap * 0.5) k = cap;
+  return { shown: title.slice(0, k).trimEnd() + " …", full: title };
 }
 export const titleHeight = (title: string, widths: number[], cols: number) => { const w = Array.from({ length: cols }, (_, k) => widths[k] ?? 22).reduce((a, b) => a + b, 0); const lines = title.split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(6, w * (/[\u0600-\u06FF]/.test(part) ? 0.62 : 0.8)))), 0); return Math.min(409, Math.max(22, 17 * lines)); };
 
@@ -56,7 +65,9 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
   const wb = new ExcelJS.Workbook();
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31), { views: [{ rightToLeft: s.rtl, state: "frozen", ySplit: 3 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-    const cols = s.header.length; const rows = splitLongRows(s.rows, cols, s.widths);
+    const cols = s.header.length; const ft = fitTitle(s.title, s.widths ?? [], cols);
+    const fullRow: SheetCell[][] = ft.full ? [cols > 1 ? [s.rtl ? "العنوان الكامل" : "Full title", ft.full, ...Array(cols - 2).fill("")] : [ft.full]] : [];
+    const rows = splitLongRows([...fullRow, ...s.rows], cols, s.widths, s.rtl ? "(تابع)" : "(cont.)");
     const zz = brand.logoDataUrl ? imageSize(brand.logoDataUrl) : null; const rr = zz && zz.w > 0 && zz.h > 0 ? zz.w / zz.h : 1;
     const logoIndent = Math.ceil((rr >= 1 ? Math.min(40 * rr, 120) : 40 * rr) / 8) + 1;
     ws.mergeCells(1, 1, 1, cols);
@@ -67,10 +78,10 @@ export async function buildWorkbook(brand: Brand, sheets: SheetSpec[]): Promise<
     const logo = /^data:image\/(png|jpe?g);base64,/i.exec(brand.logoDataUrl || "");
     if (logo && brand.logoDataUrl) { try { const id = wb.addImage({ base64: brand.logoDataUrl, extension: logo[1].toLowerCase() === "png" ? "png" : "jpeg" }); ws.addImage(id, { tl: { col: 0.1, row: 0.1 }, ext: (() => { const z = imageSize(brand.logoDataUrl); const r = z && z.w > 0 && z.h > 0 ? z.w / z.h : 1; return r >= 1 ? { width: Math.min(40 * r, 120), height: Math.min(40 * r, 120) / r } : { width: 40 * r, height: 40 }; })() }); } catch { /* a logo that cannot be read is skipped */ } }
     ws.mergeCells(2, 1, 2, cols);
-    ws.getCell(2, 1).value = s.title;
+    ws.getCell(2, 1).value = ft.shown;
     ws.getCell(2, 1).font = { name: "Arial", size: 12, color: { argb: "FF555555" } };
     ws.getCell(2, 1).alignment = { vertical: "middle", horizontal: s.rtl ? "right" : "left", ...(s.rtl ? { readingOrder: "rtl" as const } : {}), wrapText: true };
-    ws.getRow(2).height = titleHeight(s.title, s.widths ?? [], cols);
+    ws.getRow(2).height = titleHeight(ft.shown, s.widths ?? [], cols);
     for (let i = 1; i <= cols; i++) ws.getCell(2, i).border = { bottom: { style: "medium", color: { argb: "FF14B8A6" } } };
     const h = ws.getRow(3); h.height = 26;
     s.header.forEach((t, i) => { const c = h.getCell(i + 1); c.value = t; c.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${NAVY}` } }; c.alignment = { horizontal: s.rtl ? "right" : "left", vertical: "middle", wrapText: true }; });
