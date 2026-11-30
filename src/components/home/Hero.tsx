@@ -162,8 +162,10 @@ export function Hero() {
         >
           <div className="hero-portrait-stage relative mx-auto w-full max-w-[400px] sm:max-w-[440px] lg:max-w-[480px]">
             {/* the brand symbol, large, behind the portrait */}
-            <img src={profile.logo} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[44%] -z-10 w-[165%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[.10] dark:hidden" />
-            <img src={profile.logoDark} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[44%] -z-10 hidden w-[165%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[.16] dark:block" />
+            <div className="hero-sym" aria-hidden>
+              <img src={profile.logo} alt="" className="dark:hidden" />
+              <img src={profile.logoDark} alt="" className="hidden dark:block" />
+            </div>
 
             {/* portrait — transparent cutout, floating */}
             <motion.img
