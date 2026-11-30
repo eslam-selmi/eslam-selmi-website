@@ -7,7 +7,7 @@ export default function PrintSheet({ title, head, rows, sample, adapted, note, e
   const pad = rows.length > 12 ? "px-2 py-1" : "px-2 py-1.5";
   const fix = { WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" } as React.CSSProperties;
   return (
-    <section className="hidden print:block" dir={ar ? "rtl" : "ltr"}>
+    <section className="print-sheet hidden print:block" dir={ar ? "rtl" : "ltr"}>
       <h1 className="text-2xl font-extrabold" style={{ borderBottom: "3px solid #14b8a6", paddingBottom: 6 }}>{title}</h1>
       <p className="mt-1 text-sm"><bdi dir="ltr">{date}</bdi>{sample ? (ar ? " · بيانات تجريبية وليست بياناتك" : " · sample data, not your data") : adapted ? (ar ? " · معدَّلة من مثال تجريبي وقد يبقى فيها شيء منه" : " · adapted from a sample, may still contain parts of it") : ""}</p>
       {extra && extra.length > 0 && <ul className="mt-3 space-y-0.5 text-sm">{extra.map((x, i) => <li key={i}>{x}</li>)}</ul>}

@@ -1779,3 +1779,7 @@ html[dir="rtl"] .prog-panel .prog-index .prog-tab[data-active="true"] { backgrou
 .tool-ws > .grid > * { min-width: 0; }
 @media (max-width: 1023px) { .tool-ws > .grid { grid-template-columns: minmax(0, 1fr); } }
 .tool-ws { min-width: 0; }
+
+@media print {
+  section:has(.print-sheet) > header { display: none !important; }
+}

@@ -62,7 +62,7 @@ export default function RoiCalculator() {
     const scLines = sc.map((x) => ({ x, v: scenarioRow(base, x) })).filter((y) => y.v).map(({ x, v }) => `${SCENARIO_NAMES[x.id][ar ? 0 : 1]} (${t("تكلفة", "cost")} ${bi((x.costPct || 100) + "%")}، ${t("عائد", "benefit")} ${bi((x.benefitPct || 100) + "%")}، ${t("عزل", "isolation")} ${bi((x.isoPct || base.iso) + "%")}): ${t("الصافي", "net")} ${bi(n2(v!.net))}، ${bi("BCR " + n2(v!.bcr))}، ${bi("ROI " + n2(v!.roiPct) + "%")}`);
     if (scLines.length) out.push([t("سيناريوهات ماذا لو (افتراضات قابلة للتعديل)", "What-if scenarios (editable settings)"), scLines.join("\n")]);
     const g = sensitivity(base);
-    out.push([t("حساسية ROI (الصفوف العزل، الأعمدة نسبة من قيمة التحسن)", "ROI sensitivity (rows isolation, columns share of improvement value)"), SENS_ISO.map((io, i) => `${t("عزل", "isolation")} ${bi(io + "%")}: ` + SENS_BEN.map((b, j) => `${t("عائد", "benefit")} ${bi(b + "%")} = ${bi(n2(g[i][j]) + "%")}`).join(ar ? "، " : "; ")).join("\n")]);
+    SENS_ISO.forEach((io, i) => out.push([`${t("حساسية ROI، عزل", "ROI sensitivity, isolation")} ${bi(io + "%")}`, SENS_BEN.map((b, j) => `${t("عائد", "benefit")} ${bi(b + "%")}: ${bi(n2(g[i][j]) + "%")}`).join("\n")]));
     return out;
   }
   function extraSheets() {
