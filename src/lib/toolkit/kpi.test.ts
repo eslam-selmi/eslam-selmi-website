@@ -4,10 +4,17 @@ const ok: KpiForm = { ...EMPTY_KPI, goal: "رفع جودة التدريب", name
 describe("kpi validation", () => {
   it("accepts a complete form", () => { expect(validateKpi(ok)).toEqual([]); });
   it("requires fields on an empty form", () => { const e = validateKpi(EMPTY_KPI); expect(hasErrors(e)).toBe(true); expect(e.map((x) => x.field)).toEqual(expect.arrayContaining(["goal", "name", "definition", "owner", "source", "numerator", "denominator", "target"])); });
+  it("warns when wording is not measurable (our rules of thumb, never errors)", () => {
+    expect(validateKpi({ ...ok, definition: "مدى رضا المتدربين عن البرنامج بشكل عام" }).some((i) => i.field === "definition" && i.level === "warn")).toBe(true);
+    expect(validateKpi({ ...ok, numerator: "المتدربون", denominator: "المتدربون" }).some((i) => i.field === "denominator" && i.level === "warn")).toBe(true);
+    expect(validateKpi({ ...ok, unit: "نقطة" }).some((i) => i.field === "unit" && i.level === "warn")).toBe(true);
+    expect(validateKpi({ ...ok, name: "تحسين أداء الفريق" }).some((i) => i.field === "name" && i.level === "warn")).toBe(true);
+    expect(hasErrors(validateKpi({ ...ok, definition: "مدى رضا المتدربين عن البرنامج بشكل عام", numerator: "المتدربون", denominator: "المتدربون", unit: "نقطة", name: "تحسين أداء الفريق" }))).toBe(false);
+  });
   it("rejects direction that contradicts target", () => {
     expect(validateKpi({ ...ok, target: "30" }).some((i) => i.field === "target" && i.level === "error")).toBe(true);
     expect(validateKpi({ ...ok, direction: "lower", target: "70", baseline: "40" }).some((i) => i.level === "error")).toBe(true);
-    expect(validateKpi({ ...ok, direction: "lower", baseline: "9", target: "4", unit: "يوم" })).toEqual([]);
+    expect(hasErrors(validateKpi({ ...ok, direction: "lower", baseline: "9", target: "4", unit: "يوم" }))).toBe(false); // days-unit ratio may warn on wording, never an error
   });
   it("rejects equal baseline and target, non numeric target, warns on percent out of range", () => {
     expect(hasErrors(validateKpi({ ...ok, target: "40" }))).toBe(true);

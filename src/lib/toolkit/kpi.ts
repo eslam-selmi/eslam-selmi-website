@@ -49,6 +49,18 @@ export function validateKpi(f: KpiForm): Issue[] {
   }
   if (f.unit === "%" && ((t !== null && (t < 0 || t > 100)) || (b !== null && (b < 0 || b > 100))))
     out.push({ field: "target", level: "warn", ar: "الوحدة نسبة مئوية لكن القيمة خارج ٠ إلى ١٠٠", en: "Unit is percent but a value is outside 0 to 100" });
+  // Measurable-wording heuristics. These are this tool's own rules of thumb, not a scientific standard; they are warnings, never blockers.
+  const def = f.definition.trim();
+  if (def && def.split(/\s+/).length >= 5 && !/[\d٠-٩%]/.test(def) && !/نسبة|عدد|متوسط|معدل|قيمة|مقدار|ratio|rate|number|average|percent|score|amount/i.test(def))
+    out.push({ field: "definition", level: "warn", ar: "التعريف لا يذكر كيف يتحول إلى رقم (نسبة أو عدد أو متوسط)، فكيف سيُقاس؟", en: "The definition does not say how it becomes a number (a ratio, count or average), so how will it be measured?" });
+  const num = f.numerator.trim().toLowerCase(), den = f.denominator.trim().toLowerCase();
+  if (num && den && num === den)
+    out.push({ field: "denominator", level: "warn", ar: "البسط والمقام متطابقان، والناتج دائمًا ١٠٠٪، فما المقصود بالقياس؟", en: "Numerator and denominator are identical, so the result is always 100%; what is the measurement for?" });
+  if (f.calc === "ratio" && f.unit.trim() && f.unit.trim() !== "%" && f.unit.trim() !== "٪")
+    out.push({ field: "unit", level: "warn", ar: "طريقة الحساب نسبة لكن الوحدة ليست ٪، تأكد أنها مقصودة", en: "Calculation is a ratio but the unit is not %, make sure that is intended" });
+  const nm = f.name.trim();
+  if (/^(تحسين|تطوير|زيادة|رفع|خفض|تقليل)\s/.test(nm) || /^(improve|increase|raise|reduce|develop)\s/i.test(nm))
+    out.push({ field: "name", level: "warn", ar: "الاسم يصف رغبة (تحسين أو زيادة) لا مقياسًا؛ اجعل الاسم ما يُقاس فعلًا، والتحسين يظهر في المستهدف", en: "The name describes a wish (improve, increase) not a measure; name what is actually measured and let the target carry the improvement" });
   return out;
 }
 export const hasErrors = (issues: Issue[]) => issues.some((i) => i.level === "error");
