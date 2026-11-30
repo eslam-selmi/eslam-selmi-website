@@ -17,9 +17,9 @@ const pt = (i: number) => ({ x: 70 + (i * 660) / TRACK, y: 150 + 62 * Math.sin(i
 /** On-screen board game for one shared screen. Nothing is saved or sent. */
 function Pawn({ color, x, y, variant, state, label }: { color: string; x: number; y: number; variant: 0 | 1; state: CharState; label: string }) {
   return (
-    <g style={{ transform: `translate(${x}px, ${y}px) scale(.9)`, transition: "transform 900ms cubic-bezier(.3,1.4,.5,1)" }}>
+    <g transform={`translate(${x} ${y}) scale(.9)`}>
       <Character variant={variant} color={color} state={state} />
-      <text x="0" y={variant === 0 ? -42 : 31} textAnchor="middle" fontSize="11" fontWeight="800" fill="#e6fffb" stroke="#0b2a4a" strokeWidth="3" paintOrder="stroke">{label}</text>
+      {(() => { const w = Math.min(96, Math.max(30, label.length * 6.4)); const y = variant === 0 ? -44 : 33; return (<><rect x={-w / 2 - 5} y={y - 11} width={w + 10} height="15" rx="7.5" fill="#0b2a4a" stroke={color} strokeWidth="1.2" opacity=".95" /><text x="0" y={y} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#e6fffb" textLength={label.length * 6.4 > 96 ? 96 : undefined} lengthAdjust="spacingAndGlyphs">{label}</text></>); })()}
     </g>
   );
 }
@@ -37,6 +37,8 @@ export default function TeamRace() {
   const [shown, setShown] = useState(false);
   const audio = useRef<ReturnType<typeof createAudio> | null>(null);
   const [muted, setMuted] = useState(false);
+  const board = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { const el = board.current; if (!el || !g) return; const tm = g.teams[g.phase === "result" && g.last ? g.last.teamId : g.turn]; const x = (70 + (tm.position * 660) / TRACK) / 800 * el.scrollWidth; el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: "smooth" }); }, [g?.turn, g?.phase, g?.teams[0].position, g?.teams[1].position]);
   useEffect(() => { audio.current = createAudio(); return () => audio.current?.stopMusic(); }, []);
   const sfx = (n: "right" | "wrong" | "star" | "win") => audio.current?.play(n);
   const choose = (i: number) => { if (!g) return; const n = pick(g, i); const pts = g.current?.choices[i]?.points ?? 0; setG(n); sfx(n.phase === "done" ? "win" : pts >= 2 ? "right" : pts === 1 ? "star" : "wrong"); };
@@ -76,12 +78,12 @@ export default function TeamRace() {
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"} key={round}>
       <style>{CHARACTER_CSS}</style>
-      <div className="overflow-x-auto rounded-2xl border border-foreground/15 bg-[#0b2a4a] p-2" role="img" aria-label={t("لوحة اللعبة", "Game board")}>
+      <div ref={board} style={{ direction: "ltr" }} className="overflow-x-auto rounded-2xl border border-foreground/15 bg-[#0b2a4a] p-2" role="img" aria-label={t("لوحة اللعبة", "Game board")}>
         <svg viewBox="0 0 800 300" className="h-auto w-full min-w-[560px]">
           <polyline points={Array.from({ length: TRACK + 1 }, (_, i) => `${pt(i).x},${pt(i).y}`).join(" ")} fill="none" stroke="#5eead4" strokeOpacity=".35" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
           {Array.from({ length: TRACK + 1 }, (_, i) => <g key={i}><circle cx={pt(i).x} cy={pt(i).y} r="13" fill="#12395f" stroke="#5eead4" strokeWidth="2" /><text x={pt(i).x} y={pt(i).y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#e6fffb">{i === 0 ? "S" : i}</text></g>)}
           <g transform={`translate(${pt(TRACK).x + 4} ${pt(TRACK).y - 46})`}><line x1="0" y1="0" x2="0" y2="34" stroke="#fff" strokeWidth="3" /><path d="M0 0 L26 8 L0 16 Z" fill="#f43f5e" /></g>
-          {g.teams.map((tm) => { const p = pt(tm.position); return <Pawn key={tm.id} color={COLORS[tm.id]} variant={tm.id === 0 ? 0 : 1} x={p.x + (tm.id === 0 ? -12 : 12)} y={p.y - 22 + (tm.id === 0 ? -4 : 6)} label={tm.name.length > 12 ? tm.name.slice(0, 11) + "…" : tm.name} state={(g.phase === "done" && res?.winnerId === tm.id ? "cheer" : moving && g.last?.teamId === tm.id ? "hop" : "idle") as CharState} />; })}
+          {g.teams.map((tm) => { const p = pt(tm.position); return <Pawn key={tm.id} color={COLORS[tm.id]} variant={tm.id === 0 ? 0 : 1} x={p.x + (tm.id === 0 ? -12 : 12)} y={p.y - 22 + (tm.id === 0 ? -4 : 6)} label={tm.name} state={(g.phase === "done" && res?.winnerId === tm.id ? "cheer" : moving && g.last?.teamId === tm.id ? "hop" : "idle") as CharState} />; })}
         </svg>
       </div>
       <div className="flex justify-end"><Button type="button" variant="outline" size="sm" onClick={toggleMute} aria-pressed={muted}>{muted ? t("تشغيل الصوت", "Sound on") : t("كتم الصوت", "Mute sound")}</Button></div>
