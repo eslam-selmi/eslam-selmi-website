@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { EMPTY_KPI, FREQ_LABELS, achievement, milestonePath, pathStatus, MAX_PERIODS, hasErrors, kpiCardText, parseNum, validateKpi, type KpiForm } from "@/lib/toolkit/kpi";
+import { AREAS, METRICS, SOURCES, unit as metricUnit } from "@/lib/toolkit/kpiLibrary";
 
 const KPI_EXAMPLE: KpiForm = { ...EMPTY_KPI, goal: "رفع تطبيق المهارات المكتسبة في العمل", name: "نسبة تطبيق التدريب بعد ٩٠ يومًا", definition: "نسبة المتدربين الذين يطبقون المهارة في عملهم بعد ٩٠ يومًا من انتهاء البرنامج، حسب تقييم المدير المباشر", numerator: "المتدربون الذين طبقوا المهارة", denominator: "إجمالي المتدربين", baseline: "40", target: "70", owner: "مدير التدريب", source: "استبيان متابعة المدير بعد ٩٠ يومًا" };
 const KPI_EXAMPLE_EN: KpiForm = { ...KPI_EXAMPLE, goal: "Raise on-the-job use of trained skills", name: "Training application rate after 90 days", definition: "Share of trainees who apply the skill in their work 90 days after the program, as rated by their line manager", numerator: "Trainees who applied the skill", denominator: "All trainees", owner: "Training manager", source: "Manager follow-up survey at 90 days" };
@@ -25,6 +26,7 @@ export default function KpiDesigner() {
   const ar = lang === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
   const [f, setF] = useState<KpiForm>(EMPTY_KPI);
+  const [libSrc, setLibSrc] = useState("");
   const [shown, setShown] = useState(false);
   const [measured, setMeasured] = useState("");
   const [periods, setPeriods] = useState(""); const [cur, setCur] = useState("");
@@ -45,10 +47,34 @@ export default function KpiDesigner() {
     if (blocked) return toast.error(t("أكمل الحقول المطلوبة أولًا", "Complete the required fields first"));
     try { await navigator.clipboard.writeText(text); toast.success(t("تم نسخ البطاقة", "Card copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
   }
+  const pickMetric = (id: string) => {
+    const m = METRICS.find((x) => x.id === id);
+    if (!m) { setLibSrc(""); return; }
+    setF((x) => ({ ...x,
+      name: ar ? m.ar : m.en,
+      definition: ar ? m.defAr : m.defEn,
+      calc: m.calc === "avg" ? "average" : "ratio",
+      numerator: ar ? m.inAr[0] : m.inEn[0],
+      denominator: ar ? m.inAr[1] : m.inEn[1],
+      unit: metricUnit(m, ar).trim(),
+    }));
+    setLibSrc(SOURCES[m.src].name);
+  };
   return (
     <TwoStepGrid className="print:block" dir={ar ? "rtl" : "ltr"}>
       <div className="space-y-4 print:hidden">
         <L k="goal" ar="هدف العمل الذي يخدمه المؤشر" en="Business goal this serves"><Input value={f.goal} onChange={(e) => set("goal", e.target.value)} placeholder={t("مثال: رفع تطبيق التدريب في العمل", "e.g. raise on-the-job use of training")} /></L>
+        <div className="space-y-1.5 text-sm font-semibold">{t("ابدأ من مؤشر جاهز (اختياري)", "Start from a ready-made metric (optional)")}
+          <select data-testid="kpi-lib-pick" defaultValue="" onChange={(e) => pickMetric(e.target.value)}
+            className="w-full rounded-lg border border-foreground/15 bg-card px-3 py-2 text-sm font-normal">
+            <option value="">{t("اختر مؤشرًا من المكتبة", "Pick a metric from the library")}</option>
+            {(Object.keys(AREAS) as (keyof typeof AREAS)[]).map((ak) => (
+              <optgroup key={ak} label={ar ? AREAS[ak].ar : AREAS[ak].en}>
+                {METRICS.filter((m) => m.area === ak).map((m) => <option key={m.id} value={m.id}>{ar ? m.ar : m.en}</option>)}
+              </optgroup>))}
+          </select>
+          {libSrc && <p className="text-xs font-normal leading-6 text-foreground/60">{t("المصدر: ", "Source: ")}<bdi dir="ltr">{libSrc}</bdi>{t(". نقطة بداية من مكتبة المؤشرات تعدّلها على قياسك، والاتجاه والمستهدف والمسؤول من عندك. ", ". A starting point from the metrics library to adjust; direction, target and owner are yours. ")}<a target="_blank" rel="noopener" className="underline" href="/toolkit?tool=t9">{t("المكتبة كاملة في تبويب جديد", "Full library in a new tab")}</a></p>}
+        </div>
         <L k="name" ar="اسم المؤشر" en="Indicator name"><Input value={f.name} onChange={(e) => set("name", e.target.value)} /></L>
         <L k="definition" ar="التعريف: ماذا يُقاس بالضبط، وما الذي لا يُحتسب؟" en="Definition: what exactly is measured, and what is not counted?"><Textarea rows={3} value={f.definition} onChange={(e) => set("definition", e.target.value)} /></L>
         <div className="space-y-1.5 text-sm font-semibold">{t("طريقة الحساب", "Calculation")}

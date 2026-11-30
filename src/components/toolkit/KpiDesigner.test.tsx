@@ -19,4 +19,19 @@ describe("KpiDesigner UI", () => {
     expect(Array.from(host.querySelectorAll("input")).some((i) => (i as HTMLInputElement).value.length > 3)).toBe(true);
     await act(async () => { root.unmount(); });
   });
+  it("prefills from the metrics library and names the source", async () => {
+    const host = document.createElement("div"); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<KpiDesigner />); });
+    const sel = host.querySelector("[data-testid=kpi-lib-pick]") as HTMLSelectElement;
+    expect(sel).toBeTruthy();
+    await act(async () => {
+      sel.value = "participation";
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const inputs = Array.from(host.querySelectorAll("input")) as HTMLInputElement[];
+    expect(inputs.some((i) => i.value === "Training participation rate")).toBe(true);
+    expect(host.textContent).toContain("World Bank");
+    await act(async () => { root.unmount(); });
+  });
 });

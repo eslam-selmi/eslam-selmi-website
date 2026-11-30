@@ -52,7 +52,6 @@ export default function DiagnoseTool() {
           ))}
         </ol>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={copy}><Copy className="size-4" />{t("نسخ الملخص", "Copy summary")}</Button><Button variant="outline" disabled={busy} onClick={() => { if (!done) return toast.error(t("أكمل الإجابات أولًا", "Answer every question first")); xlsx(); }}><FileSpreadsheet className="size-4" />Excel</Button><Button variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
           <Button variant="outline" onClick={() => setF(ar ? EX_AR : EX_EN)}>{t("جرّب مثالًا", "Load an example")}</Button>
           <Button variant="ghost" onClick={() => setF(EMPTY_DIAG)}><RotateCcw className="size-4" />{t("مسح", "Clear")}</Button>
         </div>
@@ -76,6 +75,11 @@ export default function DiagnoseTool() {
           <ul className="mt-2 space-y-2 text-sm">{nextSteps(r).map((n) => (<li key={n.tool} className="flex flex-wrap items-center justify-between gap-2"><span className="max-w-xl text-foreground/75">{ar ? n.ar : n.en}</span><a target="_blank" rel="noopener" className="rounded-full border border-foreground/20 px-3 py-1 text-xs font-bold hover:bg-foreground/5" href={`/toolkit?tool=${n.tool}`}>{(() => { const d = TOOL_DEFS.find((x) => x.id === n.tool); return d ? (ar ? d.ar : d.en) : n.tool; })()}</a></li>))}</ul>
           <p className="mt-2 text-xs text-foreground/60">{t("اقتراحات منا. تُفتح الأداة في تبويب جديد فتبقى إجاباتك هنا، ولا تُنقل إلى الأداة الأخرى تلقائيًا.", "These are our suggestions. The tool opens in a new tab so your answers stay here; they are not passed to it automatically.")}</p></div>)}
         {done && <pre className="whitespace-pre-wrap rounded-2xl border border-foreground/10 p-4 font-[inherit] text-xs leading-6 text-foreground/75" data-testid="diag-brief">{brief}</pre>}
+        {done && <div className="flex flex-wrap gap-2 print:hidden" data-testid="diag-result-actions">
+          <Button onClick={copy}><Copy className="size-4" />{t("نسخ الملخص", "Copy summary")}</Button>
+          <Button variant="outline" disabled={busy} onClick={() => xlsx()}><FileSpreadsheet className="size-4" />Excel</Button>
+          <Button variant="outline" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button>
+        </div>}
         <p className="text-xs text-foreground/55">{t("مقتبسة من فكرة مخطط تحليل مشكلات الأداء لماجر وبايب (١٩٩٧) كما تصفه مصادر ثانوية، وليست نسخة منه. أداة مساعدة للتفكير وليست حكمًا نهائيًا. تعمل داخل المتصفح ولا تحفظ ما تكتبه ولا ترسله.", "Adapted from the idea of the Mager & Pipe performance analysis flowchart (1997) as described in secondary sources, not a copy of it. A thinking aid, not a final judgment. Runs in your browser; nothing is saved or sent.")}</p>
       </div>
     </TwoStepGrid>
