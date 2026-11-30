@@ -161,23 +161,9 @@ export function Hero() {
           className="lg:col-span-5 order-1 lg:order-2 relative"
         >
           <div className="hero-portrait-stage relative mx-auto w-full max-w-[400px] sm:max-w-[440px] lg:max-w-[480px]">
-            {/* soft ambient glow */}
-            <div className="pointer-events-none absolute -inset-10 -z-10" style={{ background: "radial-gradient(ellipse 55% 50% at 50% 42%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%)" }} aria-hidden />
-
-            {/* outer dashed orbit with travelling light */}
-            <motion.div className="pointer-events-none absolute inset-x-2 top-2 aspect-square" animate={reduceMotion ? undefined : { rotate: 360 }} transition={{ duration: isMobile ? 60 : 40, repeat: Infinity, ease: "linear" }} aria-hidden>
-              <svg viewBox="0 0 100 100" className="h-full w-full opacity-60"><circle cx="50" cy="50" r="48.5" fill="none" stroke="var(--accent)" strokeOpacity="0.35" strokeWidth="0.35" strokeDasharray="1.5 3" /></svg>
-              <span className="absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "var(--accent)", boxShadow: "0 0 12px var(--accent)" }} />
-              <span className="absolute left-1/2 bottom-0 size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full" style={{ background: "var(--primary-foreground)", boxShadow: "0 0 10px var(--accent)" }} />
-            </motion.div>
-
-            {/* counter-rotating inner arcs */}
-            <motion.div className="pointer-events-none absolute inset-x-10 top-10 aspect-square" animate={reduceMotion ? undefined : { rotate: -360 }} transition={{ duration: 26, repeat: Infinity, ease: "linear" }} aria-hidden>
-              <svg viewBox="0 0 100 100" className="h-full w-full">
-                <circle cx="50" cy="50" r="48" fill="none" stroke="var(--accent)" strokeOpacity="0.55" strokeWidth="0.6" strokeDasharray="20 282" strokeLinecap="round" />
-                <circle cx="50" cy="50" r="48" fill="none" stroke="var(--accent)" strokeOpacity="0.3" strokeWidth="0.4" strokeDasharray="8 294" strokeDashoffset="-150" strokeLinecap="round" />
-              </svg>
-            </motion.div>
+            {/* the brand symbol, large, behind the portrait */}
+            <img src={profile.logo} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[44%] -z-10 w-[165%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[.10] dark:hidden" />
+            <img src={profile.logoDark} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[44%] -z-10 hidden w-[165%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[.16] dark:block" />
 
             {/* portrait — transparent cutout, floating */}
             <motion.img
