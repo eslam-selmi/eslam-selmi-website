@@ -47,11 +47,11 @@ html[lang="en"] .hra-h1 { line-height: 1.1; font-size: clamp(2.05rem, 7.6vw, 3.9
 }
 @media (min-width: 1024px) {
   .hra { padding-top: 6.5rem; }
-  .hra-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: 1fr auto; grid-template-areas: "copy person" "facts person"; column-gap: 3rem; min-height: calc(100svh - 6.5rem); max-height: 56rem; }
+  .hra-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: 1fr auto; grid-template-areas: "copy person" "facts person"; column-gap: 3rem; min-height: calc(100svh - 6.5rem) ; }
   .hra-copy { padding-top: 4.5rem; align-self: start; }
   .hra-person { align-self: end; margin-top: 0; justify-content: flex-end; }
   .hra-person img { width: 100%; max-width: 34rem; }
-  .hra-facts { grid-template-columns: repeat(3, minmax(0, 12.5rem)); gap: 1.6rem; align-items: end; padding-bottom: 2.4rem; }
-  .hra-f { margin-bottom: var(--o); padding-bottom: 0; }
+  .hra-facts { grid-template-columns: repeat(3, minmax(0, 12.5rem)); gap: 1.6rem; align-items: end; padding-bottom: 3rem; }
+  .hra-f { margin-bottom: var(--o); padding-bottom: .4rem; }
   .hra-wm { inset-inline-end: auto; inset-inline-start: 22%; width: 1150px; top: 4rem; }
 }
