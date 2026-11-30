@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import BenefitLines from "./BenefitLines";
 import { Copy, RotateCcw, AlertTriangle, FileSpreadsheet, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -134,6 +135,7 @@ export default function RoiCalculator() {
           </div><Err k="costs" /></fieldset>
         <label className="block text-sm font-semibold space-y-1">{t("القيمة المالية للتحسن الناتج (بعد التدريب)", "Monetary value of the improvement (after training)")}
           <Input inputMode="decimal" dir="ltr" value={f.benefits} onChange={(e) => setF({ ...f, benefits: e.target.value })} /><Err k="benefits" /></label>
+          <BenefitLines onUse={(v) => setF((x) => ({ ...x, benefits: v }))} />
         <label className="block text-sm font-semibold space-y-1">{t("نسبة التحسن التي يعود سببها للبرنامج وحده %", "Share of the improvement caused by the program alone, %")}
           <Input inputMode="decimal" dir="ltr" value={f.isolation} onChange={(e) => setF({ ...f, isolation: e.target.value })} />
           <span className="block text-xs font-normal text-foreground/60">{t("استبعد أثر عوامل أخرى (سوق، أدوات، إدارة) حتى لا تُحتسب القيمة مرتين. هذه تقدير منك، والأداة لا تعرفه.", "Remove the effect of other factors (market, tools, management) to avoid overstating. This is your estimate; the tool cannot know it.")}</span><Err k="isolation" /></label>

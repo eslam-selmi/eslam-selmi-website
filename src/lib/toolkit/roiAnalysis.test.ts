@@ -48,3 +48,11 @@ describe("fundedView", () => {
     for (const x of ["", " ", "-1", "abc", "88000", "90000"]) expect(fundedView(b, x)).toBeNull();
   });
 });
+
+import { sumBenefitLines } from "./roiAnalysis";
+describe("sumBenefitLines", () => {
+  it("adds valid amounts, ignores blanks and counts bad rows", () => {
+    expect(sumBenefitLines([{ label: "a", amount: "100.5" }, { label: "b", amount: "" }, { label: "c", amount: "x" }, { label: "d", amount: "-5" }, { label: "e", amount: "20" }])).toEqual({ total: 120.5, used: 2, invalid: 2 });
+    expect(sumBenefitLines([{ label: "", amount: "" }])).toEqual({ total: null, used: 0, invalid: 0 });
+  });
+});

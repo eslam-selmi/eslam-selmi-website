@@ -88,3 +88,17 @@ export function fundedView(b: Base, fundingRaw: string): FundedView | null {
   const own = Math.round((b.cost - fund) * 100) / 100; const att = (b.benefits * b.iso) / 100;
   return { ownCost: own, net: Math.round((att - own) * 100) / 100, bcr: Math.round((att / own) * 100) / 100, roiPct: Math.round(((att - own) / own) * 10000) / 100 };
 }
+
+export type BenefitLine = { label: string; amount: string };
+export const MAX_BENEFIT_LINES = 8;
+/** Sum of the benefit lines the user typed. Blank rows are ignored; a row with a bad amount is counted in `invalid` and left out of the total, so the total is never silently wrong. */
+export function sumBenefitLines(lines: BenefitLine[]): { total: number | null; used: number; invalid: number } {
+  let total = 0, used = 0, invalid = 0;
+  for (const l of lines) {
+    if (!l.amount.trim()) continue;
+    const v = parseNum(l.amount);
+    if (v === null || v < 0) { invalid++; continue; }
+    total += v; used++;
+  }
+  return { total: used > 0 ? Math.round(total * 100) / 100 : null, used, invalid };
+}
