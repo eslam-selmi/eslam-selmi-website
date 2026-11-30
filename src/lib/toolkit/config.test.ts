@@ -41,7 +41,8 @@ describe("tools states and prices", () => {
   });
   it("a planned tool cannot be forced open", () => {
     const c = parseToolkit({ settings: { t40: { state: "open" } } });
-    expect(effectiveState(c, TOOL_DEFS.find((t) => t.id === "t40")!)).toBe("coming_soon");
+    const syntheticPlanned = { ...TOOL_DEFS.find((t) => t.id === "t40")!, status: "planned" as const };
+    expect(effectiveState(c, syntheticPlanned)).toBe("coming_soon");
   });
   it("ready tool respects admin state, default open", () => {
     const t7 = TOOL_DEFS.find((t) => t.id === "t7")!;
