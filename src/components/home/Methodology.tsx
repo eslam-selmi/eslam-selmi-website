@@ -112,6 +112,8 @@ export function Methodology() {
               style={near ? { backgroundImage: `url(${s.img})` } : undefined}
             />
           ))}
+          <div className="mth-grade" />
+          <div className="mth-grain" />
           <div className="mth-shade" />
         </div>
         <div className="mth-fade" aria-hidden="true" style={{ opacity: mode === "before" ? 1 : 0 }} />
@@ -145,6 +147,8 @@ const CSS = `
 [dir="ltr"] .mth-photo{clip-path:inset(0 100% 0 0)}
 .mth-photo.on,.mth-photo.past{clip-path:inset(0 0 0 0)!important}
 .mth-photo.on{transform:scale(1.06)}
+.mth-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(7,16,39,.35),rgba(82,205,203,.14) 55%,rgba(7,16,39,.3));mix-blend-mode:soft-light}
+.mth-grain{position:absolute;inset:-20%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:240px 240px}
 .mth-shade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
 [dir="ltr"] .mth-shade{background:linear-gradient(90deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
 .mth-fade{position:absolute;inset-inline:0;top:0;height:clamp(140px,26vh,260px);z-index:2;pointer-events:none;background:linear-gradient(180deg,var(--background) 0%,color-mix(in oklab,var(--background) 70%,transparent) 30%,color-mix(in oklab,var(--background) 25%,transparent) 65%,transparent 100%);transition:opacity .5s ease}
