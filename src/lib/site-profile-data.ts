@@ -29,7 +29,7 @@ export const siteProfileDefaults: SiteProfile = {
   footer_ar: "",
   footer_en: "",
 };
-export function readSiteProfile(content: SiteProfileRow["content"]): SiteProfile {
+export function readSiteProfile(content: SiteProfileRow["content"] | null): SiteProfile {
   const result = { ...siteProfileDefaults };
   if (content && typeof content === "object" && !Array.isArray(content)) {
     for (const key of Object.keys(result) as (keyof SiteProfile)[]) {

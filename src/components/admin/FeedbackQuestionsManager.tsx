@@ -61,7 +61,7 @@ export function FeedbackQuestionsManager() {
     if (draft.kind === "choice" && options.length < 2) return toast.error(t("أضف اختيارين على الأقل", "Add at least two choices"));
     const { error } = await supabase.from("feedback_questions").insert({
       label_ar: draft.label_ar.trim(), label_en: draft.label_en.trim() || draft.label_ar.trim(), kind: draft.kind,
-      options: options as unknown as Json, is_required: draft.is_required,
+      options: options as unknown as NonNullable<Json>, is_required: draft.is_required,
       sort_order: (qs.at(-1)?.sort_order ?? 0) + 1,
     });
     if (error) return toast.error(error.message);

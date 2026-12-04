@@ -48,7 +48,7 @@ export function CourseCertificateSettings({ course }: { course: { id: string; ti
     try {
       if (withTranslate) { await translateAll(); setPreview("en"); toast.success("الترجمة جاهزة للمراجعة، احفظ بعد تعديلها"); return; }
       const value = s;
-      const { error } = await supabase.from("courses").update({ certificate_settings: value as unknown as Json }).eq("id", course.id);
+      const { error } = await supabase.from("courses").update({ certificate_settings: value as unknown as NonNullable<Json> }).eq("id", course.id);
       if (error) throw error;
       toast.success("تم حفظ إعدادات الشهادة");
     } catch (e) { toast.error(e instanceof Error ? e.message : "تعذر الحفظ"); }

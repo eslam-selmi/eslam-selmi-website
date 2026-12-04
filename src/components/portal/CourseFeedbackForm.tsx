@@ -71,7 +71,7 @@ export function CourseFeedbackForm({ courseId, userId, bare = false, onDone }: {
       would_recommend: typeof vals.would_recommend === "boolean" ? vals.would_recommend : null,
       pace: typeof vals.pace === "string" ? vals.pace : null,
       comments: typeof vals.comments === "string" && vals.comments.trim() ? vals.comments.trim().slice(0, 2000) : null,
-      answers: answers as Json,
+      answers: answers as NonNullable<Json>,
     }, { onConflict: "user_id,course_id" });
     setSaving(false);
     if (error) return toast.error(error.message);
