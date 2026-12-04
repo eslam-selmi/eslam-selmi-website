@@ -24,13 +24,13 @@ export function Clients() {
 /* ---------- BRANDS / LOGO MARQUEE ---------- */
 
 const BRAND_WALL_CSS = `
-.brand-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,40px) clamp(18px,4vw,56px);align-items:center;padding:clamp(8px,2vw,24px) 0}
-.brand-logo{height:clamp(60px,7vw,92px);position:relative;display:flex;align-items:center;justify-content:center}
+.brand-wall{--bg:clamp(18px,4vw,56px);--cols:4;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,40px) var(--bg);align-items:center;padding:clamp(8px,2vw,24px) 0}
+.brand-logo{width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(60px,7vw,92px);position:relative;display:flex;align-items:center;justify-content:center}
 .brand-logo img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.62;filter:saturate(.6);transform:scale(.96);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
 .brand-logo.lit img{opacity:1;filter:saturate(1.08) drop-shadow(0 6px 18px rgba(82,205,203,.55));transform:scale(1.06)}
 .dark .brand-wall{background:#fff;border-radius:28px;padding:clamp(18px,3vw,40px)}
-@media(max-width:1000px){.brand-wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.brand-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.brand-wall{--cols:3}}
+@media(max-width:600px){.brand-wall{--cols:2}}
 @media(prefers-reduced-motion:reduce){.brand-logo img{transition:none}}
 `;
 
