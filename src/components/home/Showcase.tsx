@@ -23,14 +23,29 @@ export function Clients() {
 
 /* ---------- BRANDS / LOGO MARQUEE ---------- */
 
+const PARTNER_FILES = import.meta.glob("@/assets/partners/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const PARTNER_ALIAS: Record<string, string> = { "new-brand": "knowledge-city" };
+/** Cleaned transparent PNGs (color + white version) for the logos he provided; anything else uses its own uploaded file. */
+function partnerArt(src: string): { c: string; w?: string } | null {
+  const base = (src.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "").toLowerCase();
+  const key = PARTNER_ALIAS[base] ?? base;
+  const find = (suffix: string) => Object.entries(PARTNER_FILES).find(([k]) => k.endsWith(`/${key}${suffix}.png`))?.[1];
+  const c = find("");
+  return c ? { c, w: find("-w") } : null;
+}
+
 const BRAND_WALL_CSS = `
-.brand-wall{--bg:clamp(18px,4vw,56px);--cols:4;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,40px) var(--bg);align-items:center;padding:clamp(8px,2vw,24px) 0}
-.brand-logo{width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(60px,7vw,92px);position:relative;display:flex;align-items:center;justify-content:center}
-.brand-logo img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.62;filter:saturate(.6);transform:scale(.96);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
-.brand-logo.lit img{opacity:1;filter:saturate(1.08) drop-shadow(0 6px 18px rgba(82,205,203,.55));transform:scale(1.06)}
-.dark .brand-wall{background:#fff;border-radius:28px;padding:clamp(18px,3vw,40px)}
-@media(max-width:1000px){.brand-wall{--cols:3}}
-@media(max-width:600px){.brand-wall{--cols:2}}
+.brand-wall{--bg:clamp(16px,3.4vw,48px);--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(22px,3.6vw,52px) var(--bg);align-items:center;padding:clamp(6px,1.6vw,20px) 0}
+.brand-logo{width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(54px,6vw,72px);display:flex;align-items:center;justify-content:center}
+.brand-logo img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.6;filter:saturate(.7);transform:scale(.97);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.brand-logo img.sq{height:86%;width:auto}
+.brand-logo img.w{display:none}
+.dark .brand-logo img.c.has-w{display:none}
+.dark .brand-logo img.w{display:block;filter:none}
+.brand-logo.lit img{opacity:1;filter:saturate(1.05) drop-shadow(0 0 14px rgba(82,205,203,.65));transform:scale(1.07)}
+.dark .brand-logo.lit img.w{filter:drop-shadow(0 0 14px rgba(82,205,203,.75))}
+@media(max-width:1100px){.brand-wall{--cols:4}}
+@media(max-width:640px){.brand-wall{--cols:3;--bg:14px}}
 @media(prefers-reduced-motion:reduce){.brand-logo img{transition:none}}
 `;
 
@@ -73,11 +88,17 @@ export function Brands() {
         </div>
       </div>
       <div className="brand-wall" role="list">
-        {brands.map((b, i) => (
-          <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={lang === "ar" ? b.nameAr : b.name}>
-            <img src={b.src} alt={lang === "ar" ? b.nameAr : b.name} loading="lazy" decoding="async" />
-          </div>
-        ))}
+        {brands.map((b, i) => {
+          const art = partnerArt(b.src);
+          const alt = lang === "ar" ? b.nameAr : b.name;
+          const sq = /(aramex|imtenan|badreldin)/.test(b.src);
+          return (
+            <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={alt}>
+              <img className={`c${art?.w ? " has-w" : ""}${sq ? " sq" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
+              {art?.w && <img className="w" src={art.w} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+            </div>
+          );
+        })}
       </div>
     </Section>
   );
