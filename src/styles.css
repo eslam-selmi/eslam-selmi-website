@@ -1888,3 +1888,16 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-composite: source-out; mask-composite: subtract; }
 .hero-sym-clip .hero-sym { z-index: auto; }
+
+/* Hero photo backdrop: same treatment as the redesign preview (dim, soft blur, side shade). The hero always uses the dark palette so text stays readable on the photo. */
+.hero-backdrop { background: #071027; overflow: hidden; }
+.hero-backdrop-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transform: scale(1.06); filter: saturate(.8) brightness(.75) blur(3px); transition: opacity 1.6s ease; }
+.hero-backdrop-img.on { opacity: 1; }
+.hero-backdrop-shade { position: absolute; inset: 0; background:
+  linear-gradient(270deg, rgba(7,16,39,.94) 0%, rgba(7,16,39,.7) 38%, rgba(7,16,39,.28) 75%, rgba(7,16,39,.12) 100%),
+  linear-gradient(0deg, rgba(7,16,39,.92) 0%, rgba(7,16,39,0) 38%); }
+[dir="ltr"] .hero-backdrop-shade { background:
+  linear-gradient(90deg, rgba(7,16,39,.94) 0%, rgba(7,16,39,.7) 38%, rgba(7,16,39,.28) 75%, rgba(7,16,39,.12) 100%),
+  linear-gradient(0deg, rgba(7,16,39,.92) 0%, rgba(7,16,39,0) 38%); }
+@media (max-width: 767px) { .hero-backdrop-shade { background: linear-gradient(0deg, rgba(7,16,39,.96) 0%, rgba(7,16,39,.82) 48%, rgba(7,16,39,.5) 100%) !important; } }
+@media (prefers-reduced-motion: reduce) { .hero-backdrop-img { transition: none; } }
