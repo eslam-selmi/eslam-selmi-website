@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
-import { useSiteProfile } from "@/lib/site-profile";
 import { COUNTRIES, SNAPSHOTS, fadeUp } from "@/components/home/data";
 import { Section } from "@/components/home/shared";
 import { CountriesMap } from "@/components/home/CountriesMap";
@@ -35,24 +34,42 @@ function partnerArt(src: string): { c: string; w?: string } | null {
   return c ? { c, w: find("-w") } : null;
 }
 
+/** Natural aspect ratio (w/h) of each cleaned PNG, used for optical sizing so every logo carries a similar visual weight. */
+const LOGO_RATIO: Record<string, number> = { "aller-aqua": 1.95, almajarah: 0.9, "amazon-eg": 3.32, aramex: 1.1, badreldin: 1, daralnokba: 1.875, evno: 2.88, g4s: 1.18, imtenan: 1.03, "knowledge-city-education": 2.13, "mall-of-egypt": 1 };
+const TILES = new Set(["aramex", "badreldin", "imtenan"]);
+function logoBox(key: string | null): { w: number; h: number } {
+  const r = (key && LOGO_RATIO[key]) || 2;
+  const area = key && TILES.has(key) ? 3300 : 5400; // colored squares carry more visual weight, so they get less area
+  let h = Math.sqrt(area / r), w = h * r;
+  if (w > 150) { w = 150; h = w / r; }
+  if (h > 64) { h = 64; w = h * r; }
+  return { w: Math.round(w), h: Math.round(h) };
+}
+
 const BRAND_WALL_CSS = `
-.brand-wall{--bg:clamp(16px,3.4vw,48px);--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(22px,3.6vw,52px) var(--bg);align-items:center;padding:clamp(6px,1.6vw,20px) 0}
-.brand-logo{position:relative;width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(54px,6vw,72px);display:flex;align-items:center;justify-content:center}
-.brand-logo img{position:relative;z-index:1;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.62;filter:saturate(.75);transition:opacity .9s ease,filter .9s ease}
-.brand-logo img.sq{height:86%;width:auto}
-.brand-logo.lit img{opacity:1;filter:none}
-/* the active logo gets the brand symbol behind it, same idea as behind his portrait in the hero: flat, soft, eased in and out */
-.brand-sym{position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;max-width:210px;transform:translate(-50%,-50%) scale(.9);background:var(--sy-l) center/contain no-repeat;opacity:0;transition:opacity 1s ease,transform 1.2s cubic-bezier(.22,.7,.2,1);pointer-events:none}
-.dark .brand-sym{background-image:var(--sy-d)}
-.brand-logo.lit .brand-sym{opacity:.2;transform:translate(-50%,-50%) scale(1)}
-.dark .brand-logo.lit .brand-sym{opacity:.26}
-/* dark-ink logos: white version on the dark section (readable), real color in the light theme */
-.brand-logo img.w{display:none}
-.dark .brand-logo.ink img.c{display:none}
-.dark .brand-logo.ink img.w{display:block}
-@media(max-width:1100px){.brand-wall{--cols:4}}
-@media(max-width:640px){.brand-wall{--cols:3;--bg:14px}}
-@media(prefers-reduced-motion:reduce){.brand-logo img,.brand-sym{transition:none}}
+.brand-wall{--k:1;--cols:5;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(10px,2vw,28px) clamp(8px,1.6vw,24px);padding:clamp(6px,1.6vw,20px) 0}
+.brand-logo{height:clamp(84px,9vw,104px);display:grid;place-items:center}
+.brand-fig{position:relative;width:calc(var(--w) * 1px * var(--k));height:calc(var(--h) * 1px * var(--k));transition:transform 1.1s cubic-bezier(.22,.7,.2,1)}
+.brand-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.62;filter:saturate(.8);transition:opacity .9s ease,filter .9s ease}
+.brand-fig img.w{display:none}
+/* Dark theme, true brand colors: the whole row sits on one full-width soft light band so dark inks stay readable (no card, no per-logo plate). */
+.dark .brand-wall{position:relative;background:#e8eef5;box-shadow:0 0 0 100vmax #e8eef5;clip-path:inset(0 -100vmax);padding-block:clamp(22px,3vw,40px)}
+/* alternative (not default): white versions on the dark section */
+.dark .brand-wall.alt-white{background:transparent;box-shadow:none;clip-path:none}
+.dark .brand-wall.alt-white .brand-fig.ink img.c{display:none}
+.dark .brand-wall.alt-white .brand-fig.ink img.w{display:block}
+.dark .brand-wall.alt-white .brand-fig.inv-w img.c{filter:brightness(0) invert(1)}
+/* the light-on / light-off pulse of the hero glass shape, applied to the logo itself: glassy sweep through its own shape, no halo */
+.brand-fig::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.95) 43%,rgba(210,245,245,.6) 56%,transparent 78%);background-size:250% 100%;background-repeat:no-repeat;background-position:125% 0}
+.brand-logo.lit .brand-fig{transform:translateY(-4px) scale(1.08)}
+.brand-logo.lit .brand-fig img{opacity:1;filter:none}
+.brand-logo.lit .brand-fig::after{animation:bl-sweep 1500ms cubic-bezier(.4,0,.2,1) both,bl-flash 1800ms ease-out both}
+html[dir="rtl"] .brand-logo.lit .brand-fig::after{animation-name:bl-sweep-rtl,bl-flash}
+@keyframes bl-flash{0%{opacity:0}18%{opacity:1}55%{opacity:.65}100%{opacity:0}}
+@keyframes bl-sweep{0%{background-position:125% 0}100%{background-position:-25% 0}}
+@keyframes bl-sweep-rtl{0%{background-position:-25% 0}100%{background-position:125% 0}}
+@media(max-width:700px){.brand-wall{--cols:2;--k:.82}}
+@media(prefers-reduced-motion:reduce){.brand-fig,.brand-fig img{transition:none}.brand-logo.lit .brand-fig::after{animation:none}.brand-logo.lit .brand-fig{transform:none}}
 `;
 
 export function Brands() {
@@ -74,7 +91,6 @@ export function Brands() {
   // The "Knowledge City Schools" row shows his Knowledge City Education logo instead (his request).
   const brandList = brands.map((b) => /new-brand|knowledge-city/i.test(b.src)
     ? { ...b, name: "Knowledge City Education", nameAr: "شركة مدينة المعرفة للتعليم" } : b);
-  const { profile } = useSiteProfile();
   const [lit, setLit] = useState(0);
   useEffect(() => {
     if (brandList.length < 2) return;
@@ -97,18 +113,21 @@ export function Brands() {
           </span>
         </div>
       </div>
-      <div className="brand-wall" role="list" style={{ ["--sy-l" as string]: `url("${profile.logo}")`, ["--sy-d" as string]: `url("${profile.logoDark}")` }}>
+      <div className="brand-wall" role="list">
         {brandList.map((b, i) => {
           const art = partnerArt(b.src);
           const alt = lang === "ar" ? b.nameAr : b.name;
-          const sq = /(aramex|imtenan|badreldin)/.test(b.src);
-          const inv = /new-brand|knowledge-city/i.test(b.src);
-          const ink = !!art?.w;
+          const base = (b.src.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "").toLowerCase();
+          const key = PARTNER_ALIAS[base] ?? base;
+          const inv = key === "knowledge-city-education";
+          const box = logoBox(art ? key : null);
+          const src = art?.c ?? b.src;
           return (
-            <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}${ink ? " ink" : ""}`} title={alt}>
-              <span className="brand-sym" aria-hidden="true" />
-              <img className={`c${sq ? " sq" : ""}${inv ? " inv" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
-              {art?.w && <img className="w" src={art.w} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+            <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={alt}>
+              <div className={`brand-fig${art?.w ? " ink" : ""}${inv ? " inv-w" : ""}`} style={{ ["--w" as string]: box.w, ["--h" as string]: box.h, ["--m" as string]: `url("${src}")` }}>
+                <img className="c" src={src} alt={alt} loading="lazy" decoding="async" />
+                {art?.w && <img className="w" src={art.w} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+              </div>
             </div>
           );
         })}

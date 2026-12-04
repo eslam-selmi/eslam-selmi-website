@@ -141,7 +141,7 @@ export function Methodology() {
 const CSS = `
 .mth{color:#fff}
 .mth-photos{position:absolute;inset:0}
-.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(2.5px) saturate(.9);clip-path:inset(0 0 0 100%);transform:scale(1.12);transition:clip-path 1.1s cubic-bezier(.77,0,.18,1),transform 1.6s cubic-bezier(.22,.7,.2,1)}
+.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.92);clip-path:inset(0 0 0 100%);transform:scale(1.04);transition:clip-path 1.1s cubic-bezier(.77,0,.18,1),transform 1.6s cubic-bezier(.22,.7,.2,1)}
 [dir="ltr"] .mth-photo{clip-path:inset(0 100% 0 0)}
 .mth-photo.on,.mth-photo.past{clip-path:inset(0 0 0 0)!important}
 .mth-photo.on{transform:scale(1.06)}
