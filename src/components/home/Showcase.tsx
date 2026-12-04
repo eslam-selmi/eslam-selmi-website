@@ -36,14 +36,13 @@ function partnerArt(src: string): { c: string; w?: string } | null {
 
 const BRAND_WALL_CSS = `
 .brand-wall{--bg:clamp(16px,3.4vw,48px);--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(22px,3.6vw,52px) var(--bg);align-items:center;padding:clamp(6px,1.6vw,20px) 0}
-.brand-logo{width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(54px,6vw,72px);display:flex;align-items:center;justify-content:center}
-.brand-logo img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.6;filter:saturate(.7);transform:scale(.97);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.brand-logo{position:relative;width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(54px,6vw,72px);display:flex;align-items:center;justify-content:center}
+.brand-logo::before{content:"";position:absolute;inset:-14px -10px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,0),rgba(255,255,255,0));opacity:1;transition:background .9s ease;pointer-events:none}
+.dark .brand-logo::before{background:radial-gradient(closest-side,rgba(226,238,255,.2),rgba(226,238,255,.07) 70%,rgba(226,238,255,0))}
+.dark .brand-logo.lit::before{background:radial-gradient(closest-side,rgba(240,247,255,.5),rgba(190,230,235,.2) 70%,rgba(82,205,203,0))}
+.brand-logo img{position:relative;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.6;filter:saturate(.7);transform:scale(.97);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
 .brand-logo img.sq{height:86%;width:auto}
-.brand-logo img.w{display:none}
-.dark .brand-logo img.c.has-w{display:none}
-.dark .brand-logo img.w{display:block;filter:none}
 .brand-logo.lit img{opacity:1;filter:saturate(1.05) drop-shadow(0 0 14px rgba(82,205,203,.65));transform:scale(1.07)}
-.dark .brand-logo.lit img.w{filter:drop-shadow(0 0 14px rgba(82,205,203,.75))}
 @media(max-width:1100px){.brand-wall{--cols:4}}
 @media(max-width:640px){.brand-wall{--cols:3;--bg:14px}}
 @media(prefers-reduced-motion:reduce){.brand-logo img{transition:none}}
@@ -65,13 +64,15 @@ export function Brands() {
       }));
     },
   });
+  // Removed on his request (Knowledge City Schools). Hidden here, so it still exists in the admin partners list.
+  const brandList = brands.filter((b) => !/(new-brand|knowledge-city)/i.test(b.src));
   const [lit, setLit] = useState(0);
   useEffect(() => {
-    if (brands.length < 2) return;
+    if (brandList.length < 2) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setLit((i) => (i + 1) % brands.length), 2000);
+    const id = window.setInterval(() => setLit((i) => (i + 1) % brandList.length), 2000);
     return () => window.clearInterval(id);
-  }, [brands.length]);
+  }, [brandList.length]);
 
   return (
     <Section id="brands" eyebrow={t("brands_eyebrow")} title={t("brands_title")}>
@@ -80,7 +81,7 @@ export function Brands() {
         <p className="text-muted-foreground max-w-2xl">{t("brands_desc")}</p>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-display text-4xl font-bold text-gradient-gold leading-none">
-            {brands.length}+
+            {brandList.length}+
           </span>
           <span className="text-muted-foreground uppercase tracking-widest text-xs leading-tight">
             {t("brands_meta")}
@@ -88,14 +89,13 @@ export function Brands() {
         </div>
       </div>
       <div className="brand-wall" role="list">
-        {brands.map((b, i) => {
+        {brandList.map((b, i) => {
           const art = partnerArt(b.src);
           const alt = lang === "ar" ? b.nameAr : b.name;
           const sq = /(aramex|imtenan|badreldin)/.test(b.src);
           return (
             <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={alt}>
-              <img className={`c${art?.w ? " has-w" : ""}${sq ? " sq" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
-              {art?.w && <img className="w" src={art.w} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+              <img className={`c${sq ? " sq" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
             </div>
           );
         })}
