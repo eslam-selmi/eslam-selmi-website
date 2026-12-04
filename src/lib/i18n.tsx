@@ -105,7 +105,7 @@ const en: Dict = {
   brands_eyebrow: "Trusted by",
   brands_title: "Companies & Training Partners",
   brands_desc:
-    "A snapshot of companies and partners I've designed, delivered and led L&D programs with across the region.",
+    "A snapshot of companies and partners I've designed, delivered and led L&D programs with.",
   brands_meta: "Brands & partners",
 
   // snapshots
@@ -312,7 +312,7 @@ const ar: Dict = {
 
   brands_eyebrow: "موثوق من",
   brands_title: "الشركات وشركاء التدريب",
-  brands_desc: "لمحة عن الشركات والشركاء الذين صمّمت وقدت معهم برامج التعلم والتطوير عبر المنطقة.",
+  brands_desc: "لمحة عن الشركات والشركاء الذين صمّمت وقدت معهم برامج التعلم والتطوير.",
   brands_meta: "علامة وشريك",
 
   snapshots_eyebrow: "لقطات",

@@ -24,7 +24,7 @@ export function Clients() {
 /* ---------- BRANDS / LOGO MARQUEE ---------- */
 
 const PARTNER_FILES = import.meta.glob("@/assets/partners/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-const PARTNER_ALIAS: Record<string, string> = { "new-brand": "knowledge-city" };
+const PARTNER_ALIAS: Record<string, string> = { "new-brand": "knowledge-city-education" };
 /** Cleaned transparent PNGs (color + white version) for the logos he provided; anything else uses its own uploaded file. */
 function partnerArt(src: string): { c: string; w?: string } | null {
   const base = (src.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "").toLowerCase();
@@ -42,6 +42,8 @@ const BRAND_WALL_CSS = `
 .dark .brand-logo.lit::before{background:radial-gradient(closest-side,rgba(240,247,255,.5),rgba(190,230,235,.2) 70%,rgba(82,205,203,0))}
 .brand-logo img{position:relative;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.6;filter:saturate(.7);transform:scale(.97);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
 .brand-logo img.sq{height:86%;width:auto}
+.dark .brand-logo img.inv{filter:brightness(0) invert(1)}
+.dark .brand-logo.lit img.inv{filter:brightness(0) invert(1) drop-shadow(0 0 14px rgba(82,205,203,.75))}
 .brand-logo.lit img{opacity:1;filter:saturate(1.05) drop-shadow(0 0 14px rgba(82,205,203,.65));transform:scale(1.07)}
 @media(max-width:1100px){.brand-wall{--cols:4}}
 @media(max-width:640px){.brand-wall{--cols:3;--bg:14px}}
@@ -64,8 +66,9 @@ export function Brands() {
       }));
     },
   });
-  // Removed on his request (Knowledge City Schools). Hidden here, so it still exists in the admin partners list.
-  const brandList = brands.filter((b) => !/(new-brand|knowledge-city)/i.test(b.src));
+  // The "Knowledge City Schools" row shows his Knowledge City Education logo instead (his request).
+  const brandList = brands.map((b) => /new-brand|knowledge-city/i.test(b.src)
+    ? { ...b, name: "Knowledge City Education", nameAr: "شركة مدينة المعرفة للتعليم" } : b);
   const [lit, setLit] = useState(0);
   useEffect(() => {
     if (brandList.length < 2) return;
@@ -93,9 +96,10 @@ export function Brands() {
           const art = partnerArt(b.src);
           const alt = lang === "ar" ? b.nameAr : b.name;
           const sq = /(aramex|imtenan|badreldin)/.test(b.src);
+          const inv = /new-brand|knowledge-city/i.test(b.src);
           return (
             <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={alt}>
-              <img className={`c${sq ? " sq" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
+              <img className={`c${sq ? " sq" : ""}${inv ? " inv" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
             </div>
           );
         })}
