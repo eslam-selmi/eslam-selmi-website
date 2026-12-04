@@ -46,9 +46,10 @@ const BRAND_WALL_CSS = `
 .dark .brand-sym{background-image:var(--sy-d)}
 .brand-logo.lit .brand-sym{opacity:.2;transform:translate(-50%,-50%) scale(1)}
 .dark .brand-logo.lit .brand-sym{opacity:.26}
-/* dark-ink logos on the dark section: a flat light plate so they stay readable (no blur, no glow) */
-.dark .brand-logo.ink::after{content:"";position:absolute;inset:-8px -12px;border-radius:14px;background:rgba(232,240,250,.9);z-index:0}
-.dark .brand-logo.ink img{opacity:1;filter:none}
+/* dark-ink logos: white version on the dark section (readable), real color in the light theme */
+.brand-logo img.w{display:none}
+.dark .brand-logo.ink img.c{display:none}
+.dark .brand-logo.ink img.w{display:block}
 @media(max-width:1100px){.brand-wall{--cols:4}}
 @media(max-width:640px){.brand-wall{--cols:3;--bg:14px}}
 @media(prefers-reduced-motion:reduce){.brand-logo img,.brand-sym{transition:none}}
@@ -102,11 +103,12 @@ export function Brands() {
           const alt = lang === "ar" ? b.nameAr : b.name;
           const sq = /(aramex|imtenan|badreldin)/.test(b.src);
           const inv = /new-brand|knowledge-city/i.test(b.src);
-          const ink = /(amazon|g4s|mall-of-egypt|aller|daralnokba|new-brand|knowledge-city)/i.test(b.src);
+          const ink = !!art?.w;
           return (
             <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}${ink ? " ink" : ""}`} title={alt}>
               <span className="brand-sym" aria-hidden="true" />
               <img className={`c${sq ? " sq" : ""}${inv ? " inv" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
+              {art?.w && <img className="w" src={art.w} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
             </div>
           );
         })}
