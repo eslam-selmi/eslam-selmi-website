@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,17 @@ export function Clients() {
 
 /* ---------- BRANDS / LOGO MARQUEE ---------- */
 
+const BRAND_WALL_CSS = `
+.brand-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,40px) clamp(18px,4vw,56px);align-items:center;padding:clamp(8px,2vw,24px) 0}
+.brand-logo{height:clamp(60px,7vw,92px);position:relative;display:flex;align-items:center;justify-content:center}
+.brand-logo img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.62;filter:saturate(.6);transform:scale(.96);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.brand-logo.lit img{opacity:1;filter:saturate(1.08) drop-shadow(0 6px 18px rgba(82,205,203,.55));transform:scale(1.06)}
+.dark .brand-wall{background:#fff;border-radius:28px;padding:clamp(18px,3vw,40px)}
+@media(max-width:1000px){.brand-wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.brand-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.brand-logo img{transition:none}}
+`;
+
 export function Brands() {
   const { t, lang } = useI18n();
   const { data: brands = [] } = useQuery({
@@ -38,44 +50,18 @@ export function Brands() {
       }));
     },
   });
-  const row1 = brands;
-  const row2 = [...brands].reverse();
-
-  const Chip = ({
-    b,
-  }: {
-    b: { src: string; name: string; nameAr: string; specEn: string; specAr: string };
-  }) => (
-    <div className="shrink-0 group">
-      <div
-        className="relative h-16 w-36 md:h-20 md:w-44 rounded-xl bg-white border border-border/30 overflow-hidden flex items-center justify-center px-4 py-2 transition-all duration-500 group-hover:-translate-y-1"
-        style={{
-          boxShadow:
-            "0 1px 2px rgba(0,0,0,0.08)",
-        }}
-      >
-        <img
-          src={b.src}
-          alt={lang === "ar" ? b.nameAr : b.name}
-          loading="lazy"
-          decoding="async"
-          width={180}
-          height={90}
-          className="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-105"
-        />
-      </div>
-      <p className="mt-2 text-center text-[12px] font-semibold tracking-wide text-foreground/85">
-        {lang === "ar" ? b.nameAr : b.name}
-      </p>
-      <p className="text-center text-[11px] tracking-widest uppercase text-muted-foreground mt-0.5">
-        {lang === "ar" ? b.specAr : b.specEn}
-      </p>
-    </div>
-  );
+  const [lit, setLit] = useState(0);
+  useEffect(() => {
+    if (brands.length < 2) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setLit((i) => (i + 1) % brands.length), 2000);
+    return () => window.clearInterval(id);
+  }, [brands.length]);
 
   return (
     <Section id="brands" eyebrow={t("brands_eyebrow")} title={t("brands_title")}>
-      <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-6">
+      <style>{BRAND_WALL_CSS}</style>
+      <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-10">
         <p className="text-muted-foreground max-w-2xl">{t("brands_desc")}</p>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-display text-4xl font-bold text-gradient-gold leading-none">
@@ -86,40 +72,12 @@ export function Brands() {
           </span>
         </div>
       </div>
-
-      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 py-2">
-        {/* edge fades */}
-        <div className="mobile-rail-fade pointer-events-none absolute inset-y-0 left-0 w-24 z-10 bg-gradient-to-r from-background to-transparent" />
-        <div className="mobile-rail-fade pointer-events-none absolute inset-y-0 right-0 w-24 z-10 bg-gradient-to-l from-background to-transparent" />
-
-        {/* row 1 */}
-        <div className="mobile-swipe-rail overflow-hidden" dir="ltr">
-          <div className="flex w-max gap-8 marquee-track py-2" style={{ animationDuration: "45s" }}>
-            {[0, 1, 2].map((copy) => (
-              <div key={`r1-copy-${copy}`} className="flex shrink-0 gap-8" aria-hidden={copy > 0}>
-                {row1.map((b) => (
-                  <Chip key={`r1-${copy}-${b.name}`} b={b} />
-                ))}
-              </div>
-            ))}
+      <div className="brand-wall" role="list">
+        {brands.map((b, i) => (
+          <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={lang === "ar" ? b.nameAr : b.name}>
+            <img src={b.src} alt={lang === "ar" ? b.nameAr : b.name} loading="lazy" decoding="async" />
           </div>
-        </div>
-
-        {/* row 2 — opposite direction */}
-        <div className="mobile-swipe-rail overflow-hidden mt-4" dir="ltr">
-          <div
-            className="flex w-max gap-8 marquee-track-reverse py-2"
-            style={{ animationDuration: "55s" }}
-          >
-            {[0, 1, 2].map((copy) => (
-              <div key={`r2-copy-${copy}`} className="flex shrink-0 gap-8" aria-hidden={copy > 0}>
-                {row2.map((b) => (
-                  <Chip key={`r2-${copy}-${b.name}`} b={b} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </Section>
   );
