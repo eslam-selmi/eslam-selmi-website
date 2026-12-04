@@ -2798,6 +2798,10 @@ export type Database = {
         Returns: undefined
       }
       page_mode: { Args: { p_key: string }; Returns: string }
+      password_reset_cleared: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       request_tool_access: { Args: { p_tool: string }; Returns: string }
       reschedule_my_booking: {
         Args: { _new_slot_id: string; _slot_id: string }
