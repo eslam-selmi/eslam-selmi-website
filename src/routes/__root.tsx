@@ -23,6 +23,7 @@ import { HomeLockGate } from "@/components/HomeLockGate";
 import { SitePopup } from "@/components/SitePopup";
 import { TextEditLayer } from "@/components/home/TextEditLayer";
 import { SiteBranding } from "@/components/SiteBranding";
+import splashLogoAsset from "@/assets/brand-logo-dark.png.asset.json";
 
 function NotFoundComponent() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -125,17 +126,41 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 // page never flashes white during navigation or first paint.
 const NO_FLASH_SCRIPT = `(function(){try{var l=localStorage.getItem('lang');if(l!=='en'&&l!=='ar')l='ar';var pp=location.pathname;var pn=pp==='/portal'||pp.indexOf('/portal/')===0||pp==='/admin'||pp.indexOf('/admin/')===0;var t=localStorage.getItem(pn?'panelTheme':'theme');if(pn){if(t!=='light')t='dark';}else if(t!=='light')t='dark';var e=document.documentElement;e.setAttribute('lang',l);e.setAttribute('dir',l==='ar'?'rtl':'ltr');if(t==='dark')e.classList.add('dark');else e.classList.remove('dark');e.style.colorScheme=t;e.style.backgroundColor=t==='dark'?'#0b1736':'#f5f7fb';}catch(_){}}())`;
 
+
+// Boot splash: logo on the brand navy until fonts, first-screen images and the page load are done,
+// with a hard cap so it can never hang. Home page only. Pure inline HTML/CSS/JS, no library.
+const SPLASH_CSS = `#boot-splash{position:fixed;inset:0;z-index:2147483000;background:#0b1736;display:none;align-items:center;justify-content:center;transition:opacity .55s ease,visibility .55s}
+html.has-splash #boot-splash{display:flex}
+#boot-splash img{width:96px;height:auto;animation:bs-in .8s cubic-bezier(.22,.7,.2,1) both}
+#boot-splash.bs-out{opacity:0;visibility:hidden}
+@keyframes bs-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media(max-width:600px){#boot-splash img{width:76px}}
+@media(prefers-reduced-motion:reduce){#boot-splash img{animation:none}#boot-splash{transition-duration:.01s}}`;
+const SPLASH_HEAD_JS = `(function(){try{var p=location.pathname.replace(/\\/+$/,'');if(p===''){document.documentElement.classList.add('has-splash')}}catch(e){}})();`;
+const SPLASH_END_JS = `(function(){var d=document,h=d.documentElement;if(!h.classList.contains('has-splash'))return;var el=d.getElementById('boot-splash'),t0=Date.now(),done=false;
+function fin(){if(done)return;done=true;var w=Math.max(0,450-(Date.now()-t0));setTimeout(function(){if(el)el.classList.add('bs-out');setTimeout(function(){h.classList.remove('has-splash');if(el)el.style.display='none'},600)},w)}
+function imgsReady(){var l=d.querySelectorAll('img');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0&&r.width>8&&!l[i].complete)return false}return true}
+var loaded=d.readyState==='complete',fonts=false;
+addEventListener('load',function(){loaded=true});
+if(d.fonts&&d.fonts.ready){d.fonts.ready.then(function(){fonts=true})}else fonts=true;
+var iv=setInterval(function(){if(loaded&&fonts&&imgsReady()&&Date.now()-t0>350){clearInterval(iv);fin()}},120);
+setTimeout(function(){clearInterval(iv);fin()},3500)})();`;
+
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" style={{ backgroundColor: "#0b1736" }} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: SPLASH_CSS }} />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_HEAD_JS }} />
         <link rel="preconnect" href="https://flagcdn.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://i.ytimg.com" />
         <HeadContent />
       </head>
       <body style={{ backgroundColor: "#0b1736" }}>
+        <div id="boot-splash" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<img src="${splashLogoAsset.url}" alt="" width="96" height="96" fetchpriority="high">` }} />
         {children}
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_END_JS }} />
         <Scripts />
       </body>
     </html>

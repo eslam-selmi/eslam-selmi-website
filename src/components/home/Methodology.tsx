@@ -51,6 +51,15 @@ export function Methodology() {
   const [mode, setMode] = useState<"before" | "pinned" | "after">("before");
   const [idx, setIdx] = useState(0);
   const [progress, setProgress] = useState(0);
+  // Photos load only when the section is within ~1.5 screens, so they never compete with the first paint.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "150% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = wrap.current;
@@ -100,7 +109,7 @@ export function Methodology() {
             <div
               key={s.n}
               className={`mth-photo${i === idx ? " on" : ""}${i < idx ? " past" : ""}`}
-              style={{ backgroundImage: `url(${s.img})` }}
+              style={near ? { backgroundImage: `url(${s.img})` } : undefined}
             />
           ))}
           <div className="mth-shade" />
