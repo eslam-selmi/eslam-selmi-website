@@ -6,7 +6,7 @@ import { OUTLINES } from "@/components/home/country-outlines";
 
 // One country at a time: its real outline draws itself, its flag and name appear beside it, then it fades and the next follows.
 const ORDER = ["eg", "sa", "ae", "qa", "om", "jo", "ps", "lb", "dz", "ma", "tn"];
-const CYCLE_MS = 4200;
+const CYCLE_MS = 2800;
 
 export function CountriesMap() {
   const { lang } = useI18n();
@@ -18,6 +18,8 @@ export function CountriesMap() {
   const [reduced, setReduced] = useState(false);
   const [flagW, setFlagW] = useState(160);
   useEffect(() => { const f = () => setFlagW(window.innerWidth < 640 ? 124 : 168); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  // Warm the flag files once so each country shows its flag the moment it appears.
+  useEffect(() => { list.forEach((c) => { const im = new Image(); im.src = `https://flagcdn.com/${c}.svg`; }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const nameOf = (code: string) => COUNTRIES.find((c) => c.code === code)?.name[lang] ?? code;
 
   useEffect(() => {
