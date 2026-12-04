@@ -39,16 +39,16 @@ const LOGO_RATIO: Record<string, number> = { "aller-aqua": 1.95, almajarah: 0.9,
 const TILES = new Set(["aramex", "badreldin", "imtenan"]);
 function logoBox(key: string | null): { w: number; h: number } {
   const r = (key && LOGO_RATIO[key]) || 2;
-  const area = key && TILES.has(key) ? 3300 : 5400; // colored squares carry more visual weight, so they get less area
+  const area = key && TILES.has(key) ? 3900 : 6600; // colored squares carry more visual weight, so they get less area
   let h = Math.sqrt(area / r), w = h * r;
-  if (w > 150) { w = 150; h = w / r; }
-  if (h > 64) { h = 64; w = h * r; }
+  if (w > 160) { w = 160; h = w / r; }
+  if (h > 72) { h = 72; w = h * r; }
   return { w: Math.round(w), h: Math.round(h) };
 }
 
 const BRAND_WALL_CSS = `
-.brand-wall{--k:1;--cols:5;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(10px,2vw,28px) clamp(8px,1.6vw,24px);padding:clamp(6px,1.6vw,20px) 0}
-.brand-logo{height:clamp(84px,9vw,104px);display:grid;place-items:center}
+.brand-wall{--k:1;--cols:6;--gx:clamp(8px,1.6vw,24px);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,28px) var(--gx);padding:clamp(6px,1.6vw,20px) 0}
+.brand-logo{width:calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols) - .5px);height:clamp(88px,9vw,108px);display:grid;place-items:center}
 .brand-fig{position:relative;width:calc(var(--w) * 1px * var(--k));height:calc(var(--h) * 1px * var(--k));transition:transform 1.1s cubic-bezier(.22,.7,.2,1)}
 .brand-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.62;filter:saturate(.8);transition:opacity .9s ease,filter .9s ease}
 .brand-fig img.w{display:none}
@@ -68,7 +68,8 @@ html[dir="rtl"] .brand-logo.lit .brand-fig::after{animation-name:bl-sweep-rtl,bl
 @keyframes bl-flash{0%{opacity:0}18%{opacity:1}55%{opacity:.65}100%{opacity:0}}
 @keyframes bl-sweep{0%{background-position:125% 0}100%{background-position:-25% 0}}
 @keyframes bl-sweep-rtl{0%{background-position:-25% 0}100%{background-position:125% 0}}
-@media(max-width:700px){.brand-wall{--cols:2;--k:.82}}
+@media(max-width:1000px){.brand-wall{--cols:4}}
+@media(max-width:700px){.brand-wall{--cols:2;--k:.85}}
 @media(prefers-reduced-motion:reduce){.brand-fig,.brand-fig img{transition:none}.brand-logo.lit .brand-fig::after{animation:none}.brand-logo.lit .brand-fig{transform:none}}
 `;
 
