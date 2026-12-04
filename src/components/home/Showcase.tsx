@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useSiteProfile } from "@/lib/site-profile";
 import { COUNTRIES, SNAPSHOTS, fadeUp } from "@/components/home/data";
 import { Section } from "@/components/home/shared";
 import { CountriesMap } from "@/components/home/CountriesMap";
@@ -37,17 +38,20 @@ function partnerArt(src: string): { c: string; w?: string } | null {
 const BRAND_WALL_CSS = `
 .brand-wall{--bg:clamp(16px,3.4vw,48px);--cols:6;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(22px,3.6vw,52px) var(--bg);align-items:center;padding:clamp(6px,1.6vw,20px) 0}
 .brand-logo{position:relative;width:calc((100% - (var(--cols) - 1) * var(--bg)) / var(--cols) - .5px);height:clamp(54px,6vw,72px);display:flex;align-items:center;justify-content:center}
-.brand-logo::before{content:"";position:absolute;inset:-14px -10px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,0),rgba(255,255,255,0));opacity:1;transition:background .9s ease;pointer-events:none}
-.dark .brand-logo::before{background:radial-gradient(closest-side,rgba(226,238,255,.2),rgba(226,238,255,.07) 70%,rgba(226,238,255,0))}
-.dark .brand-logo.lit::before{background:radial-gradient(closest-side,rgba(240,247,255,.5),rgba(190,230,235,.2) 70%,rgba(82,205,203,0))}
-.brand-logo img{position:relative;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.6;filter:saturate(.7);transform:scale(.97);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.brand-logo img{position:relative;z-index:1;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.62;filter:saturate(.75);transition:opacity .9s ease,filter .9s ease}
 .brand-logo img.sq{height:86%;width:auto}
-.dark .brand-logo img.inv{filter:brightness(0) invert(1)}
-.dark .brand-logo.lit img.inv{filter:brightness(0) invert(1) drop-shadow(0 0 14px rgba(82,205,203,.75))}
-.brand-logo.lit img{opacity:1;filter:saturate(1.05) drop-shadow(0 0 14px rgba(82,205,203,.65));transform:scale(1.07)}
+.brand-logo.lit img{opacity:1;filter:none}
+/* the active logo gets the brand symbol behind it, same idea as behind his portrait in the hero: flat, soft, eased in and out */
+.brand-sym{position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;max-width:210px;transform:translate(-50%,-50%) scale(.9);background:var(--sy-l) center/contain no-repeat;opacity:0;transition:opacity 1s ease,transform 1.2s cubic-bezier(.22,.7,.2,1);pointer-events:none}
+.dark .brand-sym{background-image:var(--sy-d)}
+.brand-logo.lit .brand-sym{opacity:.2;transform:translate(-50%,-50%) scale(1)}
+.dark .brand-logo.lit .brand-sym{opacity:.26}
+/* dark-ink logos on the dark section: a flat light plate so they stay readable (no blur, no glow) */
+.dark .brand-logo.ink::after{content:"";position:absolute;inset:-8px -12px;border-radius:14px;background:rgba(232,240,250,.9);z-index:0}
+.dark .brand-logo.ink img{opacity:1;filter:none}
 @media(max-width:1100px){.brand-wall{--cols:4}}
 @media(max-width:640px){.brand-wall{--cols:3;--bg:14px}}
-@media(prefers-reduced-motion:reduce){.brand-logo img{transition:none}}
+@media(prefers-reduced-motion:reduce){.brand-logo img,.brand-sym{transition:none}}
 `;
 
 export function Brands() {
@@ -69,6 +73,7 @@ export function Brands() {
   // The "Knowledge City Schools" row shows his Knowledge City Education logo instead (his request).
   const brandList = brands.map((b) => /new-brand|knowledge-city/i.test(b.src)
     ? { ...b, name: "Knowledge City Education", nameAr: "شركة مدينة المعرفة للتعليم" } : b);
+  const { profile } = useSiteProfile();
   const [lit, setLit] = useState(0);
   useEffect(() => {
     if (brandList.length < 2) return;
@@ -91,14 +96,16 @@ export function Brands() {
           </span>
         </div>
       </div>
-      <div className="brand-wall" role="list">
+      <div className="brand-wall" role="list" style={{ ["--sy-l" as string]: `url("${profile.logo}")`, ["--sy-d" as string]: `url("${profile.logoDark}")` }}>
         {brandList.map((b, i) => {
           const art = partnerArt(b.src);
           const alt = lang === "ar" ? b.nameAr : b.name;
           const sq = /(aramex|imtenan|badreldin)/.test(b.src);
           const inv = /new-brand|knowledge-city/i.test(b.src);
+          const ink = /(amazon|g4s|mall-of-egypt|aller|daralnokba|new-brand|knowledge-city)/i.test(b.src);
           return (
-            <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={alt}>
+            <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}${ink ? " ink" : ""}`} title={alt}>
+              <span className="brand-sym" aria-hidden="true" />
               <img className={`c${sq ? " sq" : ""}${inv ? " inv" : ""}`} src={art?.c ?? b.src} alt={alt} loading="lazy" decoding="async" />
             </div>
           );
