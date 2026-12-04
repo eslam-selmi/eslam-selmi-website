@@ -11,7 +11,7 @@ export type AdminTabId =
   | "testimonials" | "success_cases" | "bookings" | "packages" | "interviews"
   | "snapshots" | "trainings" | "partners" | "contracts" | "programs" | "services"
   | "pillars" | "videos" | "graduate_tools" | "media" | "effects" | "visibility"
-  | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit";
+  | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit" | "methodology";
 
 export type AdminNavItem = { id: AdminTabId; label: string; icon: any; badge?: number | string };
 export type AdminNavGroup = { id: string; label: string; items: AdminNavItem[] };
@@ -53,6 +53,7 @@ export function buildAdminNav(
       items: [
         { id: "services", label: t("الخدمات", "Services"), icon: Layers },
         { id: "pillars", label: t("ثلاث ركائز", "Three pillars"), icon: Layers },
+        { id: "methodology", label: t("المنهجية", "Methodology"), icon: Layers },
         { id: "toolkit", label: t("مكتبة الأدوات", "Tools library"), icon: Layers },
         { id: "videos", label: t("قسم الفيديوهات", "Videos section"), icon: Video },
         { id: "programs", label: t("البرامج والمسارات", "Programs & tracks"), icon: BookOpen },

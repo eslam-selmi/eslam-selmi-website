@@ -1,44 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useSiteMethod, DEFAULT_METHOD } from "@/lib/site-methodology";
 
-const STEPS = [
-  {
-    n: "01",
-    t: { ar: "الاحتياج", en: "Need" },
-    p: {
-      ar: "نبدأ بتحليل الاحتياجات التدريبية: ما الفجوة بين الأداء الحالي والأداء المطلوب؟",
-      en: "We start with a training needs analysis: what is the gap between current and required performance?",
-    },
-    img: "/methodology/m1.webp",
-  },
-  {
-    n: "02",
-    t: { ar: "التصميم", en: "Design" },
-    p: {
-      ar: "نصمم الأهداف والمحتوى والأنشطة والتقييمات على واقع عمل فريقك.",
-      en: "We design objectives, content, activities and assessments around your team's real work.",
-    },
-    img: "/methodology/m2.webp",
-  },
-  {
-    n: "03",
-    t: { ar: "التنفيذ", en: "Delivery" },
-    p: {
-      ar: "نقدّم التدريب حضوريًا أو أونلاين، بأنشطة عملية وتفاعل حقيقي.",
-      en: "We deliver in person or online, with practical activities and real interaction.",
-    },
-    img: "/methodology/m3.webp",
-  },
-  {
-    n: "04",
-    t: { ar: "القياس", en: "Measurement" },
-    p: {
-      ar: "نقيس الأثر بالأدوات نفسها، فيظهر الفرق في الأداء بالأرقام.",
-      en: "We measure impact with the same tools, so the difference in performance shows in numbers.",
-    },
-    img: "/methodology/m4.webp",
-  },
-];
 
 /**
  * Pinned photo story. The stage is pinned with position:fixed while the section scrolls
@@ -47,6 +10,8 @@ const STEPS = [
 export function Methodology() {
   const { lang } = useI18n();
   const ar = lang === "ar";
+  const { data: cfg = DEFAULT_METHOD } = useSiteMethod();
+  const STEPS = cfg.steps.map((x) => ({ n: x.n, t: { ar: x.titleAr, en: x.titleEn }, p: { ar: x.descAr, en: x.descEn }, img: x.img }));
   const wrap = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<"before" | "pinned" | "after">("before");
   const [idx, setIdx] = useState(0);
@@ -98,7 +63,7 @@ export function Methodology() {
     <section
       ref={wrap}
       id="methodology"
-      aria-label={ar ? "المنهجية" : "Methodology"}
+      aria-label={ar ? cfg.eyebrowAr : cfg.eyebrowEn}
       className="mth relative"
       style={{ height: "430vh", background: "#071027" }}
     >
@@ -120,7 +85,7 @@ export function Methodology() {
         <div className="mth-inner mx-auto max-w-7xl px-4 sm:px-6">
           <p className="mth-label">
             <i />
-            {ar ? "المنهجية" : "Methodology"}
+            {ar ? cfg.eyebrowAr : cfg.eyebrowEn}
           </p>
           <div className="mth-steps">
             {STEPS.map((s, i) => (

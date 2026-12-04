@@ -35,6 +35,7 @@ import { GraduateToolsPanel } from "@/components/admin/GraduateToolsPanel";
 import { SiteMediaPanel } from "@/components/admin/SiteMediaPanel";
 import { ServicesPanel } from "@/components/admin/panels/ServicesPanel";
 import { VideosPanel } from "@/components/admin/panels/VideosPanel";
+import { MethodologyPanel } from "@/components/admin/panels/MethodologyPanel";
 import { PillarsPanel } from "@/components/admin/panels/PillarsPanel";
 import { ToolkitPanel } from "@/components/admin/panels/ToolkitPanel";
 import { AdminTranslationReview } from "@/components/admin/AdminTranslationReview";
@@ -348,6 +349,8 @@ function AdminPage() {
           <ServicesPanel />
         ) : tab === "videos" ? (
           <VideosPanel />
+        ) : tab === "methodology" ? (
+          <MethodologyPanel />
         ) : tab === "pillars" ? (
           <PillarsPanel />
         ) : tab === "toolkit" ? (
