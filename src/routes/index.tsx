@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme";
 import { useSiteContent } from "@/lib/site-content";
 import { Hero } from "@/components/home/Hero";
 import { Nav } from "@/components/home/Nav";
+import { Methodology } from "@/components/home/Methodology";
 import { ScrollTop } from "@/components/home/Floating";
 import { CalendlyDialog } from "@/components/home/shared";
 import { DeferredSection } from "@/components/home/DeferredSection";
@@ -125,6 +126,7 @@ function Portfolio() {
     <div className="home-page min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-accent/25">
       <Nav theme={theme as ThemeMode} onThemeToggle={toggle} />
       {isVisible("home.hero") && <Hero />}
+      {isVisible("home.methodology") && <Methodology />}
       
       {isVisible("home.brands") && <DeferredSection id="brands"><Brands /></DeferredSection>}
       {isVisible("home.pillars") && <DeferredSection id="pillars"><Pillars /></DeferredSection>}
