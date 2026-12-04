@@ -9,7 +9,6 @@ import { useSiteProfile } from "@/lib/site-profile";
 import { portraitSources } from "@/lib/optimized-images";
 import { ThemeLogo } from "@/components/ThemeLogo";
 import { Button } from "@/components/ui/button";
-import { HeroBackdrop } from "./HeroBackdrop";
 
 export function Hero() {
   const { profile, links } = useSiteProfile();
@@ -30,9 +29,16 @@ export function Hero() {
     <section
       id="home"
       ref={ref}
-      className="dark relative isolate min-h-screen pt-28 pb-16 lg:pt-32 overflow-hidden bg-[#071027] text-foreground"
+      className="relative min-h-screen pt-28 pb-16 lg:pt-32 overflow-hidden"
     >
-      <HeroBackdrop />
+      {/* Soft background wash */}
+      <div
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 50% at 85% 12%, oklch(0.72 0.13 180 / 0.18), transparent 60%), radial-gradient(ellipse 50% 40% at 5% 90%, oklch(0.22 0.06 252 / 0.10), transparent 60%)",
+        }}
+      />
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-px"
         style={{
