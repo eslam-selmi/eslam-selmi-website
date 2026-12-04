@@ -52,14 +52,11 @@ const BRAND_WALL_CSS = `
 .brand-fig{position:relative;width:calc(var(--w) * 1px * var(--k));height:calc(var(--h) * 1px * var(--k));transition:transform 1.1s cubic-bezier(.22,.7,.2,1)}
 .brand-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.62;filter:saturate(.8);transition:opacity .9s ease,filter .9s ease}
 .brand-fig img.w{display:none}
-/* Dark theme, true brand colors: the whole row sits on one full-width soft light band so dark inks stay readable (no card, no per-logo plate). */
-.dark .brand-wall{position:relative;background:#e8eef5;box-shadow:0 0 0 100vmax #e8eef5;clip-path:inset(0 -100vmax);padding-block:clamp(22px,3vw,40px)}
-/* alternative (not default): white versions on the dark section */
-.dark .brand-wall.alt-white{background:transparent;box-shadow:none;clip-path:none}
-.dark .brand-wall.alt-white .brand-fig.ink img.c{display:none}
-.dark .brand-wall.alt-white .brand-fig.ink img.w{display:block}
-.dark .brand-wall.alt-white .brand-fig.inv-w img.c{filter:brightness(0) invert(1)}
-/* the light-on / light-off pulse of the hero glass shape, applied to the logo itself: glassy sweep through its own shape, no halo */
+/* Dark theme: dark-ink logos switch to their white version (his choice), others keep their true colors. */
+.dark .brand-fig.ink img.c{display:none}
+.dark .brand-fig.ink img.w{display:block}
+.dark .brand-fig.inv-w img.c{filter:brightness(0) invert(1)}
+/* pulse: the hero's light-on / light-off glass shape applied to the logo itself, no halo */
 .brand-fig::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.95) 43%,rgba(210,245,245,.6) 56%,transparent 78%);background-size:250% 100%;background-repeat:no-repeat;background-position:125% 0}
 .brand-logo.lit .brand-fig{transform:translateY(-4px) scale(1.08)}
 .brand-logo.lit .brand-fig img{opacity:1;filter:none}
