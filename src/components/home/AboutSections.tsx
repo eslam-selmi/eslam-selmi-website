@@ -110,7 +110,7 @@ import { useSiteProfile } from "@/lib/site-profile";
 import { useSiteMedia } from "@/lib/site-media";
 import { programMedia, mediaImage } from "@/lib/site-media-data";
 import { CoverReflection } from "@/components/CoverReflection";
-import { DEFAULT_PROGRAM_TRACKS, useSitePrograms, type ProgramTrack } from "@/lib/site-programs";
+import { useSitePrograms, type ProgramTrack } from "@/lib/site-programs";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_PILLARS, pillarIcons, useSitePillars } from "@/lib/site-pillars";
 
@@ -328,8 +328,11 @@ export function Services() {
 export function Programs() {
   const { t, lang } = useI18n();
   const { data: media } = useSiteMedia();
-  const { data: tracks = DEFAULT_PROGRAM_TRACKS } = useSitePrograms();
+  const { data: tracksData } = useSitePrograms();
+  const tracks = tracksData ?? [];
   const [active, setActive] = useState(0);
+  // Wait for his saved programs and images: never show the built-in defaults while they load.
+  if (!tracksData || !media) return <div id="programs" className="home-section-placeholder" aria-busy="true" />;
   if (!tracks.length) return null;
   const idx = Math.min(active, tracks.length - 1);
   const ar = lang === "ar";

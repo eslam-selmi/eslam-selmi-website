@@ -128,7 +128,7 @@ export function Brands() {
 /* ---------- SNAPSHOTS w/ LIGHTBOX ---------- */
 
 export function Snapshots() {
-  const { data: dbShots = [] } = useQuery({
+  const { data: dbShotsData, isSuccess: shotsReady } = useQuery({
     queryKey: ["home", "visible-snapshots"],
     staleTime: 300_000,
     queryFn: async () => {
@@ -139,7 +139,9 @@ export function Snapshots() {
       return (data ?? []).map(r => r.image_url).filter(Boolean);
     },
   });
-  const shots = dbShots.length > 0 ? dbShots : SNAPSHOTS;
+  const dbShots = dbShotsData ?? [];
+  // Built-in snapshots only when his list loaded and is empty; never while loading.
+  const shots = !shotsReady ? [] : dbShots.length > 0 ? dbShots : SNAPSHOTS;
   const { t, dir } = useI18n();
   // Split snapshots across two tracks so the rows don't show the same images
   const half = Math.ceil(shots.length / 2);
