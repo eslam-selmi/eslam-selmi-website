@@ -51,12 +51,12 @@ export function Methodology() {
   const [mode, setMode] = useState<"before" | "pinned" | "after">("before");
   const [idx, setIdx] = useState(0);
   const [progress, setProgress] = useState(0);
-  // Photos load only when the section is within ~1.5 screens, so they never compete with the first paint.
+  // Photos load only when the section is within ~0.4 screen, so they never compete with the first paint.
   const [near, setNear] = useState(false);
   useEffect(() => {
     const el = wrap.current;
     if (!el || typeof IntersectionObserver === "undefined") { setNear(true); return; }
-    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "150% 0px" });
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "40% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
