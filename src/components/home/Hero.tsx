@@ -29,7 +29,7 @@ export function Hero() {
     <section
       id="home"
       ref={ref}
-      className="relative min-h-screen pt-28 pb-16 lg:pt-32 overflow-hidden"
+      className="relative pt-28 pb-8 lg:pt-32 lg:pb-8 overflow-hidden"
     >
       {/* Soft background wash */}
       <div
