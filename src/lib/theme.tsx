@@ -6,7 +6,7 @@ type Theme = "light" | "dark";
 
 const ThemeCtx = createContext<{ theme: Theme; toggle: () => void } | null>(null);
 
-// Trainee and admin panels have their own theme (default light, easier on the eyes). The public site keeps its own (default dark).
+// Trainee and admin panels have their own theme (default dark). The public site keeps its own (default dark).
 const isPanelPath = (p: string) => p === "/portal" || p.startsWith("/portal/") || p === "/admin" || p.startsWith("/admin/");
 
 function readKey(key: string, fallback: Theme): Theme {
@@ -26,14 +26,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const panel = isPanelPath(pathname);
   const [siteTheme, setSiteTheme] = useState<Theme>(() => readKey("theme", "dark"));
-  const [panelTheme, setPanelTheme] = useState<Theme>(() => readKey("panelTheme", "light"));
+  const [panelTheme, setPanelTheme] = useState<Theme>(() => readKey("panelTheme", "dark"));
   const theme = panel ? panelTheme : siteTheme;
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
   useEffect(() => { try { localStorage.setItem("theme", siteTheme); } catch {} }, [siteTheme]);
-  // The panel choice is saved only after the user picks one, so the default stays light until then.
+  // The panel choice is saved only after the user picks one, so the default stays dark until then.
 
   const toggle = useCallback(() => {
     if (panel) setPanelTheme((t) => { const n = t === "dark" ? "light" : "dark"; try { localStorage.setItem("panelTheme", n); } catch {} return n; });
