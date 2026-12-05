@@ -1952,3 +1952,10 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
 /* No hairline where the methodology section fades into the next one */
 .mth + * section > div.absolute.h-px:first-child,
 .mth + section > div.absolute.h-px:first-child{display:none}
+
+/* Career journey, direction C: a year strip above the untouched grid. */
+.jr-c-strip { list-style: none; margin: 0 auto; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; max-width: 56rem; position: relative; }
+.jr-c-strip::before { content: ""; position: absolute; inset-inline: 1.5rem; top: 50%; height: 0; border-top: 2px dashed color-mix(in oklab, var(--accent) 55%, transparent); z-index: 0; }
+.jr-c-stop { position: relative; z-index: 1; list-style: none; }
+.jr-c-dot { height: 1.9rem; padding-inline: .8rem; border-radius: 999px; font-size: .78rem; }
+@media (max-width: 640px) { .jr-c-dot { padding-inline: .45rem; font-size: .66rem; height: 1.7rem; } }

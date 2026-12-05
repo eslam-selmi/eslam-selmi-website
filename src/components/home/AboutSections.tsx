@@ -170,10 +170,10 @@ export function Pillars() {
 /* ---------- JOURNEY ---------- */
 
 /** Preview only: ?journey=a (road) or b (spine). Live keeps the original grid until he picks. */
-const JOURNEY_VARIANT: "off" | "a" | "b" = (() => {
+const JOURNEY_VARIANT: "off" | "a" | "b" | "c" = (() => {
   if (typeof window === "undefined" || !/^id-preview--.*\.lovable\.app$/.test(window.location.hostname)) return "off";
   const v = new URLSearchParams(window.location.search).get("journey");
-  return v === "b" ? "b" : "a";
+  return v === "b" ? "b" : v === "c" ? "c" : "a";
 })();
 
 /** One continuous dotted road drawn through every milestone, in order, measured from the real dot positions. */
@@ -338,6 +338,23 @@ export function Journey() {
             </div>
           );
         }
+        if (variant === "c") {
+          return (
+            <div className="space-y-6" aria-label={label}>
+              <ol className="jr-c-strip" aria-hidden>
+                {items.map((j, i) => (
+                  <li key={i} className={`jr-c-stop ${i === last ? "jr-now" : ""}`}>
+                    <span className="jr-dot jr-c-dot">{i === last ? (lang === "ar" ? "حاليا" : "Now") : j.year[lang]}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="space-y-5">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{firstRow.map((j, i) => renderCard(j, i))}</div>
+                {secondRow.length > 0 && <div className="grid sm:grid-cols-2 gap-5 lg:max-w-[66.5%] lg:mx-auto">{secondRow.map((j, i) => renderCard(j, i + firstRow.length))}</div>}
+              </div>
+            </div>
+          );
+        }
         if (variant === "b") {
           return (
             <div className="jr-wrap jr-b" aria-label={label}>
@@ -358,6 +375,14 @@ export function Journey() {
 
 /* ---------- SERVICES ---------- */
 
+/** Preview only: ?diag=a (slim line), b (under the header), c (fifth card). Default a. */
+const DIAG_VARIANT: "a" | "b" | "c" = (() => {
+  if (typeof window === "undefined" || !/^id-preview--.*\.lovable\.app$/.test(window.location.hostname)) return "a";
+  const v = new URLSearchParams(window.location.search).get("diag");
+  return v === "b" ? "b" : v === "c" ? "c" : "a";
+})();
+
+
 export function Services() {
   const { t, lang } = useI18n();
   const { links } = useSiteProfile();
@@ -367,7 +392,15 @@ export function Services() {
       <p className="-mt-6 mb-10 text-center text-base text-muted-foreground max-w-2xl mx-auto">
         {(lang === "ar" ? config.subtitleAr : config.subtitleEn) || t("services_subtitle")}
       </p>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {DIAG_VARIANT === "b" && (
+        <div className="-mt-5 mb-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <span className="text-sm text-foreground/75">{lang === "ar" ? "جلسة تشخيص من ثلاثين دقيقة نحدد فيها هدفك وفجوة الأداء." : "A thirty minute diagnostic session to define your goal and performance gap."}</span>
+          <button type="button" onClick={openCalendly} className="inline-flex items-center gap-2 rounded-full border border-accent/60 px-4 py-1.5 text-[13px] font-extrabold text-accent hover:bg-accent/10 transition cursor-pointer">
+            <Calendar className="size-4" />{lang === "ar" ? "احجز جلسة التشخيص" : "Book the session"}
+          </button>
+        </div>
+      )}
+      <div className={`grid sm:grid-cols-2 gap-4 ${DIAG_VARIANT === "c" ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         {config.services.filter(s => s.visible).map((s, i) => {
           const Icon = serviceIcons[s.icon];
           const title = lang === "ar" ? s.titleAr : s.titleEn;
@@ -422,55 +455,28 @@ export function Services() {
             </div>
           </motion.div>
         ); })}
-      </div>
-      {/* First step: the diagnostic session. Compact strip, same text and booking action. */}
-      <motion.div
-        {...fadeUp}
-        className="relative mt-8 mx-auto w-full max-w-xl overflow-hidden rounded-2xl"
-        style={{
-          background: "linear-gradient(100deg, #0a1530 0%, #0a1f36 60%, #0b2c3a 100%)",
-          border: "1px solid color-mix(in oklab, var(--accent) 20%, transparent)",
-        }}
-      >
-                <div className="relative flex flex-col items-center gap-3 px-5 py-5 text-center">
-          <div className="min-w-0">
-            <div className="flex items-center justify-center gap-2.5">
-              <span className="text-[10.5px] font-extrabold tracking-[0.2em] shrink-0" style={{ color: "var(--accent)" }}>
-                {lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}
-              </span>
-              <span aria-hidden className="h-3 w-px shrink-0" style={{ background: "color-mix(in oklab, var(--accent) 45%, transparent)" }} />
-              <h3
-                className="text-base sm:text-lg text-white leading-tight"
-                style={lang === "ar" ? { fontFamily: '"Thmanyah Serif Display", serif', fontWeight: 700 } : { fontFamily: "var(--font-heading-en)", fontWeight: 700 }}
-              >
-                {lang === "ar" ? "ابدأ بجلسة تشخيص مع إسلام" : "Start with a diagnostic session"}
-              </h3>
+        {DIAG_VARIANT === "c" && (
+          <motion.div {...fadeUp} className="relative glass-panel rounded-3xl p-5 flex flex-col" style={{ border: "1px solid color-mix(in oklab, var(--accent) 45%, transparent)" }}>
+            <Calendar className="size-6 text-accent" />
+            <div className="mt-2 text-[11px] font-extrabold tracking-[0.2em] text-accent">{lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}</div>
+            <h3 className="mt-1 text-lg font-bold leading-snug">{lang === "ar" ? "جلسة تشخيص مع إسلام" : "Diagnostic session with Eslam"}</h3>
+            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{lang === "ar" ? "جلسة مركزة نحدد فيها هدفك وفجوة الأداء، ونخرج بتوصية واضحة بالخطوة التالية." : "A focused session to define your goal and performance gap, ending with a clear next step."}</p>
+            <div className="mt-auto pt-3">
+              <button type="button" onClick={openCalendly} className="w-full inline-flex items-center justify-center gap-2 rounded-full py-2 text-[13px] font-extrabold cursor-pointer" style={{ background: "var(--accent)", color: "var(--navy-deep)" }}>
+                <Calendar className="size-4" />{lang === "ar" ? "احجز جلسة التشخيص" : "Book the session"}
+              </button>
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed mx-auto max-w-md" style={{ color: "oklch(0.84 0.02 250)" }}>
-              {lang === "ar"
-                ? "جلسة مركزة من ثلاثين دقيقة نحدد فيها هدفك وفجوة الأداء الفعلية، ونخرج منها بتوصية واضحة بالخدمة المناسبة أو بالخطوة التالية."
-                : "A focused thirty minute session where we define your goal and the real performance gap, and leave with a clear recommendation on the right service or next step."}
-            </p>
-          </div>
-          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11.5px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
-            <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "ثلاثون دقيقة مركزة" : "Thirty focused minutes"}</li>
-            <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "تشخيص لاحتياجك الفعلي" : "A diagnosis of your real need"}</li>
-            <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "توصية واضحة بالخطوة التالية" : "A clear recommended next step"}</li>
-          </ul>
-          <button
-            type="button"
-            onClick={openCalendly}
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-[13px] font-extrabold transition-all hover:-translate-y-0.5 cursor-pointer w-full sm:w-auto sm:px-8"
-            style={{
-              background: "var(--accent)",
-              color: "var(--navy-deep)",
-            }}
-          >
-            <Calendar className="size-4" />
-            {lang === "ar" ? "احجز جلسة التشخيص" : "Book the session"}
+          </motion.div>
+        )}
+      </div>
+      {DIAG_VARIANT === "a" && (
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          {lang === "ar" ? "لست متأكدًا أي خدمة تناسبك؟ " : "Not sure which service fits? "}
+          <button type="button" onClick={openCalendly} className="font-extrabold text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent cursor-pointer">
+            {lang === "ar" ? "ابدأ بجلسة تشخيص مع إسلام" : "Start with a diagnostic session"}
           </button>
-        </div>
-      </motion.div>
+        </p>
+      )}
     </Section>
   );
 }
