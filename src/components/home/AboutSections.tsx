@@ -375,12 +375,6 @@ export function Journey() {
 
 /* ---------- SERVICES ---------- */
 
-/** Preview only: ?diag=a (slim line), b (under the header), c (fifth card). Default a. */
-const DIAG_VARIANT: "a" | "b" | "c" = (() => {
-  if (typeof window === "undefined" || !/^id-preview--.*\.lovable\.app$/.test(window.location.hostname)) return "a";
-  const v = new URLSearchParams(window.location.search).get("diag");
-  return v === "b" ? "b" : v === "c" ? "c" : "a";
-})();
 
 
 export function Services() {
@@ -392,15 +386,13 @@ export function Services() {
       <p className="-mt-6 mb-10 text-center text-base text-muted-foreground max-w-2xl mx-auto">
         {(lang === "ar" ? config.subtitleAr : config.subtitleEn) || t("services_subtitle")}
       </p>
-      {DIAG_VARIANT === "b" && (
-        <div className="-mt-5 mb-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <span className="text-sm text-foreground/75">{lang === "ar" ? "جلسة تشخيص من ثلاثين دقيقة نحدد فيها هدفك وفجوة الأداء." : "A thirty minute diagnostic session to define your goal and performance gap."}</span>
+      <div className="-mt-5 mb-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <span className="text-sm text-foreground/75">{lang === "ar" ? "جلسة تشخيص مجانية من ثلاثين دقيقة نحدد فيها هدفك وفجوة الأداء." : "A free thirty minute diagnostic session to define your goal and performance gap."}</span>
           <button type="button" onClick={openCalendly} className="inline-flex items-center gap-2 rounded-full border border-accent/60 px-4 py-1.5 text-[13px] font-extrabold text-accent hover:bg-accent/10 transition cursor-pointer">
-            <Calendar className="size-4" />{lang === "ar" ? "احجز جلسة التشخيص" : "Book the session"}
+            <Calendar className="size-4" />{lang === "ar" ? "احجز جلسة التشخيص المجانية" : "Book the free session"}
           </button>
         </div>
-      )}
-      <div className={`grid sm:grid-cols-2 gap-4 ${DIAG_VARIANT === "c" ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {config.services.filter(s => s.visible).map((s, i) => {
           const Icon = serviceIcons[s.icon];
           const title = lang === "ar" ? s.titleAr : s.titleEn;
@@ -455,28 +447,9 @@ export function Services() {
             </div>
           </motion.div>
         ); })}
-        {DIAG_VARIANT === "c" && (
-          <motion.div {...fadeUp} className="relative glass-panel rounded-3xl p-5 flex flex-col" style={{ border: "1px solid color-mix(in oklab, var(--accent) 45%, transparent)" }}>
-            <Calendar className="size-6 text-accent" />
-            <div className="mt-2 text-[11px] font-extrabold tracking-[0.2em] text-accent">{lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}</div>
-            <h3 className="mt-1 text-lg font-bold leading-snug">{lang === "ar" ? "جلسة تشخيص مع إسلام" : "Diagnostic session with Eslam"}</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{lang === "ar" ? "جلسة مركزة نحدد فيها هدفك وفجوة الأداء، ونخرج بتوصية واضحة بالخطوة التالية." : "A focused session to define your goal and performance gap, ending with a clear next step."}</p>
-            <div className="mt-auto pt-3">
-              <button type="button" onClick={openCalendly} className="w-full inline-flex items-center justify-center gap-2 rounded-full py-2 text-[13px] font-extrabold cursor-pointer" style={{ background: "var(--accent)", color: "var(--navy-deep)" }}>
-                <Calendar className="size-4" />{lang === "ar" ? "احجز جلسة التشخيص" : "Book the session"}
-              </button>
-            </div>
-          </motion.div>
-        )}
+        
       </div>
-      {DIAG_VARIANT === "a" && (
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          {lang === "ar" ? "لست متأكدًا أي خدمة تناسبك؟ " : "Not sure which service fits? "}
-          <button type="button" onClick={openCalendly} className="font-extrabold text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent cursor-pointer">
-            {lang === "ar" ? "ابدأ بجلسة تشخيص مع إسلام" : "Start with a diagnostic session"}
-          </button>
-        </p>
-      )}
+      
     </Section>
   );
 }
