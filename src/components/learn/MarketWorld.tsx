@@ -594,15 +594,39 @@ export default function MarketWorld({
           ring.rotation.x = -Math.PI / 2;
           ring.position.set(p.x, 0.16, p.z);
           scene.add(ring);
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), colM);
-          pole.position.set(p.x, 0.8, p.z);
-          scene.add(pole);
+          // counter terminal: dark pedestal with a tilted screen, standing behind the pad
+          const term = new THREE.Group();
+          const bx = p.x - fwd.x * 0.95,
+            bz = p.z - fwd.z * 0.95;
+          term.position.set(bx, 0, bz);
+          term.rotation.y = Math.atan2(fwd.x, fwd.z);
+          const ped = new THREE.Mesh(
+            new THREE.BoxGeometry(0.7, 0.9, 0.45),
+            new THREE.MeshStandardMaterial({ color: 0x0f2247, roughness: 0.4, metalness: 0.5 }),
+          );
+          ped.position.y = 0.45;
+          ped.castShadow = true;
+          const stripT = new THREE.Mesh(
+            new THREE.BoxGeometry(0.72, 0.04, 0.47),
+            new THREE.MeshBasicMaterial({ color: 0x2dd4c8 }),
+          );
+          stripT.position.y = 0.9;
+          const frame = new THREE.Mesh(
+            new THREE.BoxGeometry(1.9, 1.0, 0.08),
+            new THREE.MeshStandardMaterial({ color: 0x0b1936, roughness: 0.35, metalness: 0.6 }),
+          );
+          frame.castShadow = true;
           const sg = new THREE.Mesh(
-            new THREE.PlaneGeometry(2.3, 1.15),
+            new THREE.PlaneGeometry(1.8, 0.9),
             new THREE.MeshBasicMaterial({ map: signTex(q.t, "", "#2dd4c8", q.cost) }),
           );
-          sg.position.set(p.x, 2.25, p.z);
-          scene.add(sg);
+          sg.position.z = 0.045;
+          const scr = new THREE.Group();
+          scr.add(frame, sg);
+          scr.position.set(0, 1.5, 0.05);
+          scr.rotation.x = -0.28;
+          term.add(ped, stripT, scr);
+          scene.add(term);
           pads.push({
             kind: "q",
             pos: p,
