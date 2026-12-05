@@ -15,6 +15,8 @@ type Card = { standard_id: string; title: string; domain: string; weight_pct: nu
 type Past = { id: string; submitted_at: string; score: number; count: number };
 
 const L = "أبجد";
+// Real exam format as confirmed by Eslam.
+const EXAM_ESTIMATE = { q: 75, min: 80 };
 
 export function ExamTool({ ar }: { ar: boolean }) {
   const t = (a: string, b: string) => (ar ? a : b);
@@ -38,35 +40,88 @@ export function ExamTool({ ar }: { ar: boolean }) {
 
 function Practice({ ar }: { ar: boolean }) {
   const t = (a: string, b: string) => (ar ? a : b);
-  const [count, setCount] = useState(20);
-  const [minutes, setMinutes] = useState(30);
+  const [mode, setMode] = useState<"sim" | "free">("sim");
+  const [freeCount, setCount] = useState(20);
+  const [freeMinutes, setMinutes] = useState(30);
+  const count = mode === "sim" ? EXAM_ESTIMATE.q : freeCount;
+  const minutes = mode === "sim" ? EXAM_ESTIMATE.min : freeMinutes;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [run, setRun] = useState<Started | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [timedOut, setTimedOut] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function start() {
     setBusy(true); setErr(null);
     const { data, error } = await db.rpc("start_exam", { p_count: count, p_duration_s: Math.round(minutes * 60) });
     setBusy(false);
     if (error) return setErr(error.message.includes("no approved") ? t("لا توجد أسئلة معتمدة متاحة بعد.", "No approved questions are available yet.") : t("تعذّر بدء التدريب.", "Could not start practice."));
-    setResult(null); setTimedOut(false); setRun(data as Started);
+    setResult(null); setTimedOut(false);
+    const got = (data as Started).questions.length;
+    setNotice(got < count ? t(`المتاح من الأسئلة المعتمدة ${got} فقط، فبدأنا بها بدل ${count}.`, `Only ${got} approved questions are available, so we started with those instead of ${count}.`) : null);
+    setRun(data as Started);
   }
   if (result) return <ResultView ar={ar} r={result} timedOut={timedOut} onAgain={() => { setResult(null); setRun(null); }} />;
-  if (run) return <Run ar={ar} run={run} onDone={(r, to) => { setTimedOut(to); setResult(r); setRun(null); }} />;
+  if (run) return <>{notice && <div className="mb-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm">{notice}</div>}<Run ar={ar} run={run} onDone={(r, to) => { setTimedOut(to); setResult(r); setRun(null); }} /></>;
   return (
-    <div className="dash-card p-5 space-y-3">
-      <h2 className="font-bold text-lg">{t("إعداد التدريب", "Practice setup")}</h2>
-      <div className="flex gap-3 flex-wrap">
-        <label className="text-sm space-y-1 block">{t("عدد الأسئلة", "Questions")}
-          <input type="number" min={5} max={200} value={count} onChange={(e) => setCount(Math.max(5, Math.min(200, +e.target.value || 5)))} className="block h-11 w-32 rounded-xl bg-white/5 border border-white/10 px-3" /></label>
-        <label className="text-sm space-y-1 block">{t("الوقت بالدقائق", "Minutes")}
-          <input type="number" min={5} max={240} value={minutes} onChange={(e) => setMinutes(Math.max(5, Math.min(240, +e.target.value || 5)))} className="block h-11 w-32 rounded-xl bg-white/5 border border-white/10 px-3" /></label>
+    <div className="dash-card overflow-hidden">
+      <div className="grid gap-0 md:grid-cols-[1fr_280px]">
+        <div className="p-5 md:p-6 space-y-5">
+          <div>
+            <div className="mb-3 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-4 py-2.5 text-sm font-bold">{t(`الامتحان الفعلي ${EXAM_ESTIMATE.q} سؤالًا في ${EXAM_ESTIMATE.min} دقيقة`, `The real exam is ${EXAM_ESTIMATE.q} questions in ${EXAM_ESTIMATE.min} minutes`)}</div>
+            <h2 className="font-bold text-lg">{t("جهّز جلسة التدريب", "Set up your session")}</h2>
+            <p className="text-xs opacity-70 mt-1">{t("اختر عدد الأسئلة والوقت. الأقسام الأربعة تظهر بالترتيب ولكل قسم مؤقته.", "Pick the number of questions and the time. The four sections run in order, each with its own timer.")}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/5 p-1" role="tablist">
+            {([["sim", t("محاكاة الامتحان", "Exam simulation")], ["free", t("تدريب حر", "Free practice")]] as const).map(([k, l]) => (
+              <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={`h-11 rounded-xl text-sm font-bold ${mode === k ? "bg-[var(--gold)] text-black" : ""}`}>{l}</button>
+            ))}
+          </div>
+          {mode === "sim" ? (
+            <div className="space-y-3">
+              <p className="text-base font-bold">{t(`محاكاة الامتحان: ${EXAM_ESTIMATE.q} سؤالًا في ${EXAM_ESTIMATE.min} دقيقة`, `Exam simulation: ${EXAM_ESTIMATE.q} questions in ${EXAM_ESTIMATE.min} minutes`)}</p>
+              <p className="text-xs opacity-70">{t("أربعة أقسام بالترتيب، لكل قسم مؤقته، ولا يُعاد لقسم أُنهي. لو الأسئلة المعتمدة المتاحة أقل يُقلَّل العدد تلقائيًا.", "Four sections in order, each with its own timer, and a finished section stays locked. If fewer approved questions exist the count is reduced.")}</p>
+            </div>
+          ) : (
+            <>
+              <Chips label={t("عدد الأسئلة", "Questions")} unit="" values={[10, 20, 50, 100]} value={freeCount} onChange={setCount} min={5} max={1000} custom={t("مخصص", "Custom")} />
+              <Chips label={t("الوقت بالدقائق", "Minutes")} unit="" values={[15, 30, 60, 120]} value={freeMinutes} onChange={setMinutes} min={5} max={600} custom={t("مخصص", "Custom")} />
+              <p className="text-xs opacity-70">{t("اختر أي عدد حتى 1000 سؤال وأي وقت. لو الأسئلة المعتمدة المتاحة أقل من اختيارك سنبدأ بما هو متاح ونخبرك بالعدد.", "Pick any count up to 1000 and any time. If fewer approved questions exist than you chose, we start with what is available and tell you the count.")}</p>
+            </>
+          )}
+        </div>
+        <div className="p-5 md:p-6 flex flex-col justify-between gap-5 bg-gradient-to-br from-[#0b1736] to-[#0d2a4a] text-white">
+          <div>
+            <div className="text-xs" style={{ color: "rgba(255,255,255,.65)" }}>{t("جلستك", "Your session")}</div>
+            <div className="mt-2 flex items-end gap-2"><span className="text-5xl font-extrabold tabular-nums text-[var(--gold)]">{count}</span><span className="pb-1.5 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("سؤالًا", "questions")}</span></div>
+            <div className="mt-1 flex items-end gap-2"><span className="text-3xl font-bold tabular-nums">{minutes}</span><span className="pb-1 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("دقيقة", "minutes")}</span></div>
+          </div>
+          <div className="space-y-2">
+            {err && <p className="text-sm text-red-300">{err}</p>}
+            <button type="button" disabled={busy} onClick={start} className="h-12 w-full rounded-xl bg-[var(--gold)] text-black font-bold inline-flex items-center justify-center gap-2">{busy && <Loader2 className="w-4 h-4 animate-spin" />}{t("ابدأ التدريب", "Start practice")}</button>
+            <p className="text-[11px] text-center" style={{ color: "rgba(255,255,255,.55)" }}>{t("لو الأسئلة المتاحة أقل يُقلَّل العدد تلقائيًا.", "If fewer questions are available the count is reduced.")}</p>
+          </div>
+        </div>
       </div>
-      <p className="text-xs opacity-70">{t("لو طلبت أكثر من الأسئلة المتاحة يُقلَّل العدد تلقائيًا. الأسئلة غير المعتمدة لا تظهر.", "If you ask for more than is available, the count is reduced. Unapproved questions are never shown.")}</p>
-      {err && <p className="text-sm text-red-300">{err}</p>}
-      <button type="button" disabled={busy} onClick={start} className="h-11 px-5 rounded-xl bg-[var(--gold)] text-black font-bold text-sm inline-flex items-center gap-2">{busy && <Loader2 className="w-4 h-4 animate-spin" />}{t("ابدأ التدريب", "Start practice")}</button>
+    </div>
+  );
+}
+
+function Chips({ label, values, value, onChange, min, max, custom }: { label: string; unit: string; values: number[]; value: number; onChange: (n: number) => void; min: number; max: number; custom: string }) {
+  const [free, setFree] = useState(!values.includes(value));
+  return (
+    <div className="space-y-2">
+      <div className="text-sm font-semibold">{label}</div>
+      <div className="flex flex-wrap gap-2">
+        {values.map((v) => (
+          <button key={v} type="button" onClick={() => { setFree(false); onChange(v); }} aria-pressed={!free && value === v}
+            className={`h-11 min-w-[3.5rem] px-4 rounded-xl border text-sm font-bold tabular-nums transition ${!free && value === v ? "bg-[var(--gold)] text-black border-[var(--gold)]" : "border-white/15 hover:border-[var(--gold)]/60"}`}>{v}</button>
+        ))}
+        <button type="button" onClick={() => setFree(true)} aria-pressed={free}
+          className={`h-11 px-4 rounded-xl border text-sm font-semibold ${free ? "bg-[var(--gold)] text-black border-[var(--gold)]" : "border-white/15 hover:border-[var(--gold)]/60"}`}>{custom}</button>
+        {free && <input type="number" min={min} max={max} value={value} onChange={(e) => onChange(Math.max(min, Math.min(max, +e.target.value || min)))} className="h-11 w-24 rounded-xl bg-white/5 border border-white/15 px-3 text-center tabular-nums" aria-label={label} />}
+      </div>
     </div>
   );
 }
@@ -167,7 +222,7 @@ function Run({ ar, run, onDone }: { ar: boolean; run: Started; onDone: (r: Resul
             return (
               <button key={x.id} type="button" onClick={() => goto(k)} aria-label={t(`سؤال ${n + 1}`, `Question ${n + 1}`)}
                 className={`h-10 rounded-lg text-xs border relative ${k === i ? "ring-2 ring-[var(--gold)]" : ""} ${ans[x.id] !== undefined ? "bg-emerald-500/20 border-emerald-400/40" : "border-white/15"} ${flag.has(x.id) ? "border-amber-400" : ""}`}>
-                {n + 1}{flag.has(x.id) && <span aria-hidden className="absolute -top-1.5 -end-1.5 grid h-4 w-4 place-items-center rounded-full bg-amber-400 text-[#0b1736] shadow ring-2 ring-[#0b1736]"><Flag className="h-2.5 w-2.5" fill="currentColor" /></span>}
+                {n + 1}{flag.has(x.id) && <Flag aria-hidden className="absolute top-[5px] end-[5px] h-2.5 w-2.5 text-amber-400" fill="currentColor" />}
               </button>
             );
           })}
@@ -299,19 +354,66 @@ function Study({ ar }: { ar: boolean }) {
   }, []);
   if (err) return <div className="dash-card p-4 text-sm">{t("تعذّر تحميل مادة المذاكرة.", "Could not load the study material.")}</div>;
   if (!cards) return <div className="dash-card p-6"><Loader2 className="w-5 h-5 animate-spin" /></div>;
-  const cov: Record<string, string> = { covered: t("مصادر موثقة", "Sourced"), partial: t("مصادر جزئية", "Partial sources"), uncovered: t("لا مصدر موثق", "No verified source") };
+  const DOMAINS: { name: string; w: number; focus: string }[] = [
+    { name: "المعرفة المهنية", w: 31, focus: "فهم المتدرب ونظريات التعلم، ومفاهيم التدريب ونماذجه، وأنماط التدريب واستراتيجياته، وأنواع التقويم." },
+    { name: "الممارسات المهنية", w: 27, focus: "تخطيط التدريب وتصميم الخبرات، وتنفيذه في بيئة آمنة ومحفزة، وتقويمه وإعداد التقارير." },
+    { name: "القيم والمسؤوليات المهنية", w: 21, focus: "أخلاقيات المهنة واللوائح، والمواطنة والأمانة العلمية والسرية، والتطوير المهني المستمر." },
+    { name: "مهارات المستقبل", w: 21, focus: "المهارات الاجتماعية والعاطفية، والتفكير الناقد والإبداعي، والمهارات الرقمية." },
+  ];
+  const page = (id: string) => (Number(id.split(".")[0]) <= 5 ? 5 : 6);
   return (
-    <div className="space-y-3">
-      <p className="text-xs opacity-70">{t("الأوزان المعروضة هي أوزان المعايير في دليل المتقدم الرسمي. أسئلة التدريب هنا غير موزعة بهذه الأوزان، وعددها في كل معيار محدود.", "Weights shown are the standard weights in the official applicant guide. The practice questions here are not distributed by these weights, and each standard has only a few.")}</p>
-      {cards.map((c) => (
-        <div key={c.standard_id} className="dash-card p-5 space-y-2">
-          <div className="flex justify-between gap-2 flex-wrap"><h3 className="font-bold">{c.standard_id} {c.title}</h3><span className="text-xs border border-white/15 rounded-md px-2 py-0.5">{cov[c.source_coverage] || c.source_coverage}</span></div>
-          <div className="text-xs opacity-60">{c.domain} | {t("الوزن في الدليل الرسمي", "Official guide weight")} {c.weight_pct}% <a className="underline" href={`${GUIDE_URL}#page=${Number(c.standard_id.split(".")[0]) <= 5 ? 5 : 6}`} target="_blank" rel="noopener noreferrer">({t("دليل المتقدم 1447-2026، ص", "Applicant guide 1447-2026, p.")}{Number(c.standard_id.split(".")[0]) <= 5 ? 5 : 6})</a></div>
-          {c.source_coverage !== "covered" && <p className="text-xs opacity-70">{t("المادة الموثقة لهذا المعيار محدودة.", "Limited verified material for this standard.")}</p>}
-          <ul className="list-disc ps-5 space-y-1 text-sm">{c.key_points.map((k, n) => <li key={n}>{k.text} <a className="underline text-xs" href={k.source.url} target="_blank" rel="noopener noreferrer">({k.source.title})</a></li>)}</ul>
-          {c.common_trap && <p className="text-sm"><b>{t("فخ شائع:", "Common trap:")}</b> {c.common_trap}</p>}
+    <div className="space-y-6">
+      <section className="dash-card p-5 flex flex-wrap items-center gap-4 justify-between">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 text-[var(--gold)]"><BookOpen className="h-6 w-6" /></div>
+          <div>
+            <h3 className="font-bold">{t("دليل المتقدم الرسمي 1447-2026", "Official applicant guide 1447-2026")}</h3>
+            <p className="text-xs opacity-70 mt-1 leading-relaxed">{t("من هيئة تقويم التعليم والتدريب. يحدد المجالات والمعايير وأوزانها، وفيه نماذج أسئلة وإرشادات الاستعداد. الرابط الرسمي للهيئة وليس نسخة منا.", "From the Education and Training Evaluation Commission. It lists the domains, standards and weights, with sample questions and preparation tips. This is the Commission's own link, not our copy.")}</p>
+          </div>
         </div>
-      ))}
+        <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" className="h-11 px-5 rounded-xl bg-[var(--gold)] text-black font-bold text-sm inline-flex items-center gap-2">{t("فتح الدليل (PDF)", "Open the guide (PDF)")}</a>
+      </section>
+      <p className="text-xs opacity-70">{t("الأوزان من الدليل الرسمي. الشرح تحت كل جزئية مأخوذ من مصادر مذكورة وهو مسودة قيد المراجعة، وليس من الامتحان الفعلي.", "Weights come from the official guide. The explanation under each part is drawn from the listed sources and is a draft under review, not from the real exam.")}</p>
+      {DOMAINS.map((d, di) => {
+        const list = cards.filter((c) => c.domain === d.name);
+        if (!list.length) return null;
+        return (
+          <section key={d.name} className="space-y-3">
+            <div className="rounded-3xl border border-[var(--gold)]/30 bg-gradient-to-br from-[#0b1736] to-[#0d2a4a] p-5 text-white">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 font-extrabold text-[var(--gold)]">{di + 1}</span>
+                <h3 className="text-lg font-bold" style={{ color: "#fff" }}>{d.name}</h3>
+                <span className="ms-auto rounded-lg border border-white/20 px-2.5 py-1 text-xs tabular-nums" style={{ color: "rgba(255,255,255,.85)" }}>{t("الوزن", "Weight")} {d.w}%</span>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed" style={{ color: "rgba(255,255,255,.8)" }}><b style={{ color: "var(--gold)" }}>{t("يركز على: ", "Focus: ")}</b>{d.focus}</p>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {list.map((c) => (
+                <article key={c.standard_id} className="dash-card p-5 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <span className="shrink-0 rounded-lg border border-[var(--gold)]/40 bg-[var(--gold)]/15 px-2 py-1 text-sm font-extrabold tabular-nums text-[var(--gold)]" dir="ltr">{c.standard_id}</span>
+                    <h4 className="font-bold leading-snug">{c.title}</h4>
+                  </div>
+                  {c.key_points.length > 0 ? (
+                    <ul className="space-y-1.5 text-sm">{c.key_points.map((k, n) => <li key={n} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{k.text}</li>)}</ul>
+                  ) : <p className="text-sm opacity-70">{t("لا يوجد شرح موثق لهذه الجزئية بعد.", "No verified explanation for this part yet.")}</p>}
+                  {c.common_trap && <p className="text-sm rounded-xl border border-amber-400/30 bg-amber-400/10 p-3"><b>{t("فخ شائع: ", "Common trap: ")}</b>{c.common_trap}</p>}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs opacity-80">
+                    <span className="tabular-nums">{t("الوزن", "Weight")} {c.weight_pct}%</span>
+                    <a className="underline" href={`${GUIDE_URL}#page=${page(c.standard_id)}`} target="_blank" rel="noopener noreferrer">{t("في الدليل، ص", "In the guide, p.")}{page(c.standard_id)}</a>
+                  </div>
+                  {c.key_points.length > 0 && (
+                    <details className="text-xs opacity-80">
+                      <summary className="cursor-pointer">{t("المصادر", "Sources")}</summary>
+                      <ul className="mt-2 space-y-1">{c.key_points.map((k, n) => <li key={n}><a className="underline" href={k.source.url} target="_blank" rel="noopener noreferrer">{k.source.title}</a></li>)}</ul>
+                    </details>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
