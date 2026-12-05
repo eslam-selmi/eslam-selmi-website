@@ -7,7 +7,7 @@ import { sfx } from "./sfx";
 import { currentStreak, fastestOn, makeAnswer, rankingThrough, streakBefore, totalScore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import type { PlayerAnswer, PlayerRecord } from "@/lib/quiz/types";
-import { Avatar, CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, PhoneTile, PhoneTimer, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
+import { Avatar, CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, PhoneTile, ArcTimer, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
 
 export function Player({ code }: { code: string }) {
   const [ready, setReady] = useState(false);
@@ -124,8 +124,8 @@ function PlayerInner({ code }: { code: string }) {
         )}
 
         {s.phase === "question" && q && (
-          <motion.div key={`q${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-4">
-            <PhoneTimer frac={frac} secs={secs} />
+          <motion.div key={`q${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-3 pt-1">
+            <ArcTimer frac={frac} secs={secs} size={230} />
             <div className="qz-qcard">
               <span dir="ltr" className="qz-chip !px-3 !py-1 tabular-nums">{s.qIndex + 1} / {s.game.questions.length}</span>
               <h2 className="qz-title mt-3 text-[1.65rem] font-extrabold leading-tight">{q.text}</h2>
@@ -140,7 +140,7 @@ function PlayerInner({ code }: { code: string }) {
                 <div className="text-start"><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={5} highlight={mine.id} climb={false} /></div>
               </div>
             ) : q.type === "single" || q.type === "tf" || q.type === "poll" ? (
-              <div className="qz-pgrid grid flex-1 grid-cols-2 gap-3">{optionLabels(q).map((o, i) => <PhoneTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
+              <div className="qz-pgrid flex flex-1 flex-col gap-3">{optionLabels(q).map((o, i) => <PhoneTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
             ) : q.type === "multi" ? (
               <>
                 <div className="grid gap-2.5">{q.options.map((o, i) => <OptionTile key={i} i={i} label={o} state={picked.includes(i) ? "selected" : "idle"} onClick={() => setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])} />)}</div>
@@ -188,9 +188,16 @@ function PlayerInner({ code }: { code: string }) {
           return (
             <motion.div key={`r${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-6">
               <div className="text-center">
-                <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-extrabold ${good ? "bg-[oklch(0.78_0.12_195)]/15 text-[oklch(0.82_0.1_195)]" : "bg-white/10 text-white/70"}`}>{verdict}</span>
+                <div className="qz-pop mx-auto mb-3 grid size-20 place-items-center rounded-full text-4xl font-extrabold" style={good ? { background: "linear-gradient(180deg, oklch(0.92 0.1 192), oklch(0.74 0.13 198))", color: "oklch(0.14 0.05 252)", boxShadow: "0 0 0 10px oklch(0.8 0.13 192 / .16), 0 0 50px oklch(0.8 0.13 192 / .6)" } : { background: "linear-gradient(180deg, oklch(0.72 0.19 28), oklch(0.58 0.22 25))", color: "#fff", boxShadow: "0 0 0 10px oklch(0.65 0.2 28 / .16), 0 0 50px oklch(0.65 0.2 28 / .5)" }}>{good ? "✓" : "✕"}</div>
+                <p className={`text-2xl font-extrabold ${good ? "text-[oklch(0.86_0.1_192)]" : "text-[oklch(0.82_0.12_35)]"}`}>{verdict}</p>
                 {q.type !== "poll" && (
-                  <p dir="ltr" className="mt-3 text-6xl font-extrabold tabular-nums tracking-tight">+<CountUp value={gained} /></p>
+                  <p dir="ltr" className="qz-pts mt-1 text-6xl font-extrabold tabular-nums tracking-tight">+<CountUp value={gained} /></p>
+                )}
+                {(q.type === "single" || q.type === "tf" || q.type === "multi") && q.correct.length > 0 && !myAns?.correct && (
+                  <div className="mx-auto mt-4 max-w-xs text-start">
+                    <p className="mb-1.5 text-center text-xs font-bold text-white/50">الإجابة الصحيحة</p>
+                    <div className="grid gap-2">{q.correct.map((ci) => <OptionTile key={ci} i={ci} label={optionLabels(q)[ci] ?? q.options[ci]} state="correct" />)}</div>
+                  </div>
                 )}
                 {q.type === "text" && !myAns?.correct && <p className="mt-2 text-sm text-white/55">الإجابة: {q.accepted[0]}</p>}
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -211,7 +218,7 @@ function PlayerInner({ code }: { code: string }) {
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-bold text-white/50">أفضل 5</p>
+                <p className="qz-lbhead mb-2"><span>لوحة الصدارة</span></p>
                 <Leaderboard players={players} questions={qs} through={s.qIndex} highlight={mine.id} />
               </div>
             </motion.div>

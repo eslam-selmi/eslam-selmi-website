@@ -86,9 +86,10 @@ export function initials(name: string) {
 export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const hue = 185 + (h % 5) * 14;
   return (
-    <span className="grid shrink-0 place-items-center rounded-full font-extrabold text-white ring-1 ring-white/20" style={{ width: size, height: size, background: AV_TONES[h % AV_TONES.length], fontSize: size * 0.4 }}>
-      {initials(name)}
+    <span className="qz-hexav" style={{ width: size, height: size * 1.1547, fontSize: size * 0.4, ["--hue" as string]: hue }}>
+      <b>{initials(name)}</b>
     </span>
   );
 }
@@ -143,23 +144,22 @@ export function Leaderboard({ players, questions, through, limit = 5, highlight,
     const gain = qid ? r.p.answers[qid]?.points ?? 0 : 0;
     const delta = (prevRank.get(r.p.id) ?? r.rank) - now.find((x) => x.p.id === r.p.id)!.rank;
     const me = r.p.id === highlight;
+    const rk = moved ? now.find((x) => x.p.id === r.p.id)!.rank : r.rank;
     return (
-      <motion.li key={key ?? r.p.id} layout transition={{ type: "spring", stiffness: 380, damping: 36 }} className={`relative overflow-hidden rounded-xl border px-3 py-2.5 ${me ? "border-[oklch(0.78_0.12_195)] bg-[oklch(0.78_0.12_195)]/[0.12]" : "border-white/10 bg-white/[0.04]"}`}>
-        <div className="absolute inset-y-0 start-0 bg-white/[0.04]" style={{ width: `${(r.score / top) * 100}%`, transition: "width .8s cubic-bezier(.2,.8,.2,1)" }} />
+      <motion.li key={key ?? r.p.id} layout transition={{ type: "spring", stiffness: 380, damping: 36 }} data-me={me} className="qz-lb">
+        <div className="qz-lb-fill" style={{ width: `${Math.max(6, (r.score / top) * 100)}%` }} />
         <div className="relative flex items-center gap-3">
-          <span className="w-5 text-center text-sm font-extrabold tabular-nums text-white/60">{moved ? now.find((x) => x.p.id === r.p.id)!.rank : r.rank}</span>
+          <span className="qz-medal" data-r={rk <= 3 ? rk : 0}>{rk}</span>
           <Avatar name={r.p.name} size={34} />
-          <span className="min-w-0 flex-1 truncate text-base font-bold">{r.p.name}{me ? <span className="ms-2 text-xs font-bold text-[oklch(0.8_0.12_195)]">أنت</span> : null}</span>
-          <span className="whitespace-nowrap rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/70">مستوى {level(r.score)}</span>
-          {gain > 0 && <span dir="ltr" className="text-xs font-bold tabular-nums text-[oklch(0.8_0.12_195)]">+{gain}</span>}
+          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-base font-extrabold">{r.p.name}{me ? <span className="ms-2 text-[11px] font-bold text-[oklch(0.82_0.12_195)]">أنت</span> : null}</span><span className="text-[11px] font-bold text-white/45">مستوى {level(r.score)}</span></span>
           <RankDelta delta={moved ? delta : 0} />
-          <span className="w-16 text-end text-base font-extrabold tabular-nums">{r.score.toLocaleString("en-US")}</span>
+          <span className="flex min-w-[3.6rem] flex-col items-end leading-tight"><span className="text-lg font-extrabold tabular-nums">{r.score.toLocaleString("en-US")}</span>{gain > 0 && <span dir="ltr" className="qz-gain">+{gain}</span>}</span>
         </div>
       </motion.li>
     );
   };
   return (
-    <ol className="space-y-1.5">
+    <ol className="space-y-2">
       {rows.map((r) => Row(r))}
       {extra && (<><li className="py-0.5 text-center text-white/30" aria-hidden>···</li>{Row(extra)}</>)}
     </ol>
@@ -200,25 +200,43 @@ export function Podium({ players, questions }: { players: PlayerRecord[]; questi
   );
 }
 
-export function OptionTile({ i, label, state, onClick, big }: { i: number; label: string; state?: "idle" | "selected" | "correct" | "wrong" | "dim"; onClick?: () => void; big?: boolean }) {
-  const [bg, dark] = ACC[i % ACC.length];
+export function OptionTile({ i, label, state, onClick, big, style }: { i: number; label: string; state?: "idle" | "selected" | "correct" | "wrong" | "dim"; onClick?: () => void; big?: boolean; style?: React.CSSProperties }) {
   return (
-    <button type="button" onClick={onClick} disabled={!onClick} data-state={state ?? "idle"} style={{ ["--qz-bg" as string]: bg, ["--qz-dark" as string]: dark }} className={`qz-tile ${big ? "min-h-24 text-xl sm:text-3xl" : "min-h-[4.5rem] text-lg"}`}>
-      <span className="qz-shapebox"><svg viewBox="0 0 24 24" className="size-6" fill="#fff">{SHAPES[i % SHAPES.length]}</svg></span>
+    <button type="button" onClick={onClick} disabled={!onClick} data-state={state ?? "idle"} style={style} className={`qz-gt ${big ? "qz-gt-big" : ""}`}>
+      <span className="qz-gl">{LETTERS[i % LETTERS.length]}</span>
       <span className="min-w-0 flex-1 leading-snug">{label}</span>
-      {state === "correct" && <span className="qz-pop grid size-8 shrink-0 place-items-center rounded-full bg-white text-base font-extrabold text-[oklch(0.4_0.12_160)]">✓</span>}
+      {state === "correct" && <span className="qz-pop qz-gcheck">✓</span>}
     </button>
   );
 }
 
-/** Phone answer tile: big shape on top, label under it, pressable 3D block. */
+/** Phone answer tile: same glass material as the host tiles, with a staggered entrance. */
 export function PhoneTile({ i, label, onClick }: { i: number; label: string; onClick: () => void }) {
-  const [bg, dark] = ACC[i % ACC.length];
+  return <OptionTile i={i} label={label} onClick={onClick} style={{ animationDelay: `${i * 80}ms` }} />;
+}
+
+/** Signature gauge: a half-circle arc with ticks, a glowing head and the seconds under it. */
+export function ArcTimer({ frac, secs, size = 260 }: { frac: number; secs: number; size?: number }) {
+  const f = Math.max(0, Math.min(1, frac)), low = f < 0.25;
+  const hx = 100 - 80 * Math.cos(Math.PI * f), hy = 100 - 80 * Math.sin(Math.PI * f);
+  const ticks = Array.from({ length: 21 }, (_, i) => { const t = i / 20, c = Math.cos(Math.PI * t), sn = Math.sin(Math.PI * t), r1 = i % 5 === 0 ? 62 : 66, r2 = 70; return [100 - r1 * c, 100 - r1 * sn, 100 - r2 * c, 100 - r2 * sn, i % 5 === 0] as const; });
   return (
-    <button type="button" onClick={onClick} style={{ ["--qz-bg" as string]: bg, ["--qz-dark" as string]: dark, animationDelay: `${i * 70}ms` }} className="qz-ptile qz-pop">
-      <span className="qz-pshape"><svg viewBox="0 0 24 24" className="size-9" fill="#fff">{SHAPES[i % SHAPES.length]}</svg></span>
-      <span className="qz-plabel">{label}</span>
-    </button>
+    <div className="relative mx-auto" style={{ width: size, height: size * 0.62 }} dir="ltr">
+      <svg viewBox="0 0 200 124" className="absolute inset-0 overflow-visible">
+        <defs>
+          <linearGradient id="qzarcT" x1="0" x2="1"><stop offset="0" stopColor="oklch(0.62 0.12 215)" /><stop offset="1" stopColor="oklch(0.94 0.1 190)" /></linearGradient>
+          <linearGradient id="qzarcL" x1="0" x2="1"><stop offset="0" stopColor="oklch(0.62 0.2 28)" /><stop offset="1" stopColor="oklch(0.8 0.16 60)" /></linearGradient>
+        </defs>
+        {ticks.map((t, i) => <line key={i} x1={t[0]} y1={t[1]} x2={t[2]} y2={t[3]} stroke="oklch(1 0 0 / .28)" strokeWidth={t[4] ? 1.6 : 0.8} />)}
+        <path d="M20 100 A80 80 0 0 1 180 100" pathLength={1} fill="none" stroke="oklch(1 0 0 / .09)" strokeWidth="9" strokeLinecap="round" />
+        <path d="M20 100 A80 80 0 0 1 180 100" pathLength={1} fill="none" stroke={low ? "url(#qzarcL)" : "url(#qzarcT)"} strokeWidth="9" strokeLinecap="round" strokeDasharray="1" strokeDashoffset={1 - f} style={{ transition: "stroke-dashoffset .1s linear", filter: `drop-shadow(0 0 6px ${low ? "oklch(0.7 0.2 35 / .8)" : "oklch(0.85 0.12 192 / .8)"})` }} />
+        {f > 0.005 && <><circle cx={hx} cy={hy} r="9" fill={low ? "oklch(0.8 0.16 50 / .25)" : "oklch(0.9 0.1 192 / .25)"} /><circle cx={hx} cy={hy} r="4.6" fill="#fff" /></>}
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 grid place-items-center">
+        <span key={secs} className="qz-tick text-5xl font-extrabold leading-none tabular-nums" style={{ fontSize: size * 0.24, color: low ? "oklch(0.88 0.12 60)" : "#fff", textShadow: low ? "0 0 24px oklch(0.7 0.2 35 / .7)" : "0 0 24px oklch(0.85 0.12 192 / .6)" }}>{secs}</span>
+        <span className="mt-1 text-[10px] font-bold tracking-widest text-white/40">ثانية</span>
+      </div>
+    </div>
   );
 }
 

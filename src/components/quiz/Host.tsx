@@ -8,7 +8,7 @@ import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import { Avatar, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { Avatar, ArcTimer, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
 import { Results } from "./Results";
 
@@ -122,17 +122,17 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
 
         <AnimatePresence mode="wait">
           {s.phase === "lobby" && (
-            <motion.main key="lobby" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1fr_1.1fr]">
+            <motion.main key="lobby" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid flex-1 items-center gap-10 py-6 lg:grid-cols-[1fr_1.1fr]">
               <div>
                 <div className="flex flex-wrap gap-2"><span className="qz-chip">مسابقة مباشرة</span><span className="qz-chip">{total} أسئلة</span><span className="qz-chip">نقاط وسرعة</span></div>
-                <h1 className="qz-title mt-5 text-5xl font-extrabold leading-[1.1] tracking-tight sm:text-7xl">انضم من <span className="qz-hl">هاتفك</span> الآن</h1>
+                <h1 className="qz-title mt-5 text-5xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">انضم من <span className="qz-hl">هاتفك</span> الآن</h1>
                 <p className="mt-3 text-xl font-bold text-white/80">{s.game.title}</p>
                 <p className="mt-4 text-white/60">امسح الرمز أو افتح الرابط، اكتب اسمك، وانتظر بدء اللعبة.</p>
-                <div className="mt-8 flex flex-wrap items-center gap-6">
-                  <div className="rounded-2xl bg-white p-2.5">{qr ? <img src={qr} alt="QR" className="size-36 sm:size-44" /> : <div className="size-36" />}</div>
+                <div className="mt-6 flex items-center gap-5">
+                  <div className="shrink-0 rounded-2xl bg-white p-2.5">{qr ? <img src={qr} alt="QR" className="size-32 max-w-none" /> : <div className="size-36" />}</div>
                   <div>
                     <p className="text-xs font-bold text-white/50">رمز اللعبة</p>
-                    <div className="qz-code mt-2"><b dir="ltr">{code}</b></div>
+                    <div className="qz-code mt-2 min-w-0"><b dir="ltr">{code}</b></div>
                     <p className="mt-2 break-all text-xs text-white/45" dir="ltr">{joinUrl.replace(/^https?:\/\//, "")}</p>
                   </div>
                 </div>
@@ -161,9 +161,9 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm font-bold text-white/60">
                   <span>السؤال {s.qIndex + 1} من {total} · {T.ar}</span>
-                  {s.phase === "question" ? <CountdownRing frac={frac} secs={secs} /> : <span>النتيجة</span>}
+                  {s.phase === "question" ? <span className="qz-chip">الوقت يجري</span> : <span className="qz-chip">النتيجة</span>}
                 </div>
-                <TimerBar frac={s.phase === "question" ? frac : 0} />
+                {s.phase === "question" ? <ArcTimer frac={frac} secs={secs} size={300} /> : <TimerBar frac={0} />}
               </div>
               <h2 className="qz-title text-4xl font-extrabold leading-tight sm:text-6xl">{q.text}</h2>
               {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-64 self-start rounded-2xl object-contain" />}
@@ -191,7 +191,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                         <OptionTile i={i} label={o} state={state} big />
                         {s.phase === "reveal" && (
                           <div className="flex items-center gap-2 px-1">
-                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-white/70" style={{ width: `${players.length ? ((counts[i] ?? 0) / players.length) * 100 : 0}%`, transition: "width .7s cubic-bezier(.2,.8,.2,1)" }} /></div>
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-l from-[oklch(0.78_0.12_195)] to-[oklch(0.9_0.1_190)] shadow-[0_0_12px_oklch(0.78_0.12_195/.6)]" style={{ width: `${players.length ? ((counts[i] ?? 0) / players.length) * 100 : 0}%`, transition: "width .7s cubic-bezier(.2,.8,.2,1)" }} /></div>
                             <span className="w-6 text-sm font-bold tabular-nums text-white/70">{counts[i] ?? 0}</span>
                           </div>
                         )}
@@ -202,8 +202,8 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
               )}
 
               </div>
-              <aside className={`qz-card h-fit p-4 ${s.phase === "question" ? "hidden lg:block" : "hidden"}`}><p className="mb-3 flex items-center justify-between text-sm font-bold text-white/70"><span>الترتيب المباشر</span><span className="size-2 animate-pulse rounded-full bg-[oklch(0.8_0.12_195)]" /></p><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={7} climb={false} /></aside></div>
-              <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-end justify-between gap-4 bg-[oklch(0.14_0.05_255)]/90 backdrop-blur px-5 py-4 sm:-mx-10 sm:px-10">
+              <aside className={`qz-card h-fit p-4 hidden lg:block`}><p className="qz-lbhead mb-3"><span>{s.phase === "question" ? "الترتيب المباشر" : "لوحة الصدارة"}</span><i className="qz-live" /></p><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={7} climb={s.phase === "reveal"} /></aside></div>
+              <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-end justify-between gap-4 bg-transparent px-5 py-4 sm:-mx-10 sm:px-10">
                 {s.phase === "question" ? (
                   <>
                     <p className="text-sm font-bold text-white/60"><span className="text-2xl font-extrabold tabular-nums text-white">{answered}</span> / {players.length} أجابوا</p>
@@ -219,8 +219,8 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                   </>
                 ) : (
                   <>
-                    <div className="w-full max-w-md"><p className="mb-2 flex items-center justify-between text-sm font-bold text-white/60"><span>الترتيب الآن</span>{(() => { const f = q.type === "poll" ? null : fastestOn(players, q); return f ? <span className="text-xs font-bold text-[oklch(0.82_0.1_195)]">الأسرع: {f.p.name} · {(f.ms / 1000).toFixed(1)} ث</span> : null; })()}</p><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} /></div>
-                    <button onClick={next} className="inline-flex items-center gap-2 rounded-2xl bg-[oklch(0.78_0.12_195)] px-7 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
+                    <p className="text-sm font-bold text-white/60">{(() => { const f = q.type === "poll" ? null : fastestOn(players, q); return f ? <>الأسرع: <span className="text-[oklch(0.82_0.1_195)]">{f.p.name} · {(f.ms / 1000).toFixed(1)} ث</span></> : null; })()}</p>
+                    <button onClick={next} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[oklch(0.9_0.1_190)] to-[oklch(0.7_0.13_198)] px-9 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] shadow-[0_8px_30px_oklch(0.78_0.12_195/.45),inset_0_2px_0_oklch(1_0_0/.6)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
                   </>
                 )}
               </div>
