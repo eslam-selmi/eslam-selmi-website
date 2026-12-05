@@ -2831,6 +2831,7 @@ export type Database = {
         Returns: boolean
       }
       has_tool_access: { Args: { _tool: string }; Returns: boolean }
+      homepage_locked: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of_course: { Args: { _course_id: string }; Returns: boolean }
       issue_my_certificate: { Args: { _enrollment: string }; Returns: Json }
       item_media_class: {
