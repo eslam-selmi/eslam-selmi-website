@@ -134,7 +134,6 @@ export function PortalShell({ userId, role, userLabel, children }: Props) {
           <div className="flex items-center gap-3 min-w-0">
             <Link to="/" reloadDocument aria-label={isAr ? "العودة إلى الموقع" : "Back to website"} className="flex items-center gap-2.5 group">
               <div className="relative">
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[var(--gold)]/30 to-transparent blur-md opacity-0 group-hover:opacity-100 transition" />
                 <img src={profile.logoDark} alt="Eslam Selmi" className="relative h-9 w-auto max-w-[44px] object-contain" />
               </div>
               <div className="hidden sm:block leading-tight">

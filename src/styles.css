@@ -1959,3 +1959,7 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
 .jr-c-stop { position: relative; z-index: 1; list-style: none; }
 .jr-c-dot { height: 1.9rem; padding-inline: .8rem; border-radius: 999px; font-size: .78rem; }
 @media (max-width: 640px) { .jr-c-dot { padding-inline: .45rem; font-size: .66rem; height: 1.7rem; } }
+
+/* Logo links never glow, tile or lift on hover. */
+a[aria-label="Back to website"]:hover, a[aria-label="العودة إلى الموقع"]:hover, .nx-side-brand:hover { background: transparent; box-shadow: none; }
+a[aria-label="Back to website"] img, a[aria-label="العودة إلى الموقع"] img, .nx-side-brand img { filter: none !important; box-shadow: none !important; transition: none !important; }

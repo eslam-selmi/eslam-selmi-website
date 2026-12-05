@@ -15,7 +15,7 @@ export function BrandMark({ size = 62 }: { size?: number }) {
       <ThemeLogo
         size={size}
         alt={displayName}
-        className="shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(80,120,255,0.2)]"
+        className="shrink-0 object-contain"
       />
     </div>
   );
