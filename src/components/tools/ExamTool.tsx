@@ -33,7 +33,7 @@ export function ExamTool({ ar }: { ar: boolean }) {
           "The current set is a draft under review and does not cover every standard. Scores are for practice only and do not predict passing. Count and time are practice settings, not official.")}
       </div>
       <div className="flex gap-2 flex-wrap">
-        {([["practice", t("التدريب", "Practice"), Timer], ["study", t("المذاكرة", "Study"), BookOpen], ["tips", t("نصائح وحيل الاختبار", "Exam tips and tricks"), Lightbulb], ["history", t("محاولاتي", "My attempts"), History]] as const).map(([id, label, Icon]) => (
+        {([["practice", t("التدريب", "Practice"), Timer], ["study", t("المذاكرة", "Study"), BookOpen], ["tips", t("نصائح واستراتيجيات الاختبار", "Exam tips and strategies"), Lightbulb], ["history", t("محاولاتي", "My attempts"), History]] as const).map(([id, label, Icon]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`h-10 px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border ${tab === id ? "bg-[var(--gold)] text-black border-transparent" : "border-white/15"}`}><Icon className="w-4 h-4" />{label}</button>
         ))}
       </div>
@@ -318,7 +318,7 @@ function Tips({ ar }: { ar: boolean }) {
         <div className="flex items-start gap-4">
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 text-[var(--gold)]"><Lightbulb className="h-6 w-6" /></div>
           <div>
-            <h2 className="text-xl font-bold" style={{ color: "#fff" }}>{t("نصائح وحيل الاختبار", "Exam tips and tricks")}</h2>
+            <h2 className="text-xl font-bold" style={{ color: "#fff" }}>{t("نصائح واستراتيجيات الاختبار", "Exam tips and strategies")}</h2>
             <p className="mt-1 text-sm leading-relaxed" style={{ color: "rgba(255,255,255,.75)" }}>{t("طرق عملية لقراءة السؤال وإدارة الوقت، تنطبق على أي اختبار مواقف. هذه نصائح عامة للتدريب، وليست من الامتحان الفعلي.", "Practical ways to read a question and manage time, for any scenario exam. These are general practice tips, not from the actual exam.")}</p>
           </div>
         </div>

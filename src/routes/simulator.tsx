@@ -25,7 +25,7 @@ function VisitorView({ ar }: { ar: boolean }) {
   const tabs = [
     { i: Timer, a: "التدريب", e: "Practice" },
     { i: BookOpen, a: "المذاكرة", e: "Study" },
-    { i: Lightbulb, a: "نصائح وحيل الاختبار", e: "Exam tips and tricks" },
+    { i: Lightbulb, a: "نصائح واستراتيجيات الاختبار", e: "Exam tips and strategies" },
     { i: History, a: "محاولاتي", e: "My attempts" },
   ];
   return (
