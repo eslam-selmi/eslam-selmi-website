@@ -1,8 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Sparkles, Linkedin, ArrowRight, Menu, X, Calendar, GraduationCap, Languages, Moon, Sun, Rocket, ShieldCheck, KeyRound, Gamepad2 } from "lucide-react";
+import { ChevronDown, Sparkles, Linkedin, ArrowRight, Menu, X, Calendar, GraduationCap, Languages, Moon, Sun, Rocket, ShieldCheck, KeyRound, Gamepad2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { signOut } from "@/lib/portal-auth";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { useSiteContent } from "@/lib/site-content";
@@ -255,6 +256,7 @@ export function Nav({
                       {lang === "ar" ? "بوابة الدخول" : "Access Portal"}
                     </div>
                     {signedIn ? (
+                      <>
                       <Link
                         to={isAdmin ? "/admin" : "/portal"}
                         onClick={() => setPortalOpen(false)}
@@ -282,6 +284,30 @@ export function Nav({
                         </div>
                         <ArrowRight className="size-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 rtl-flip transition-all" />
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => { setPortalOpen(false); void signOut(); }}
+                        className="flex w-full items-center gap-3 px-4 py-3 transition-colors group border-t"
+                        style={{ color: "white", borderColor: "oklch(0.75 0.13 85 / 0.18)" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = "oklch(0.75 0.13 85 / 0.10)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                      >
+                        <span
+                          className="size-9 grid place-items-center rounded-xl shrink-0"
+                          style={{
+                            background: "linear-gradient(135deg, oklch(0.75 0.13 85 / 0.25), oklch(0.75 0.13 85 / 0.08))",
+                            border: "1px solid oklch(0.75 0.13 85 / 0.40)",
+                          }}
+                        >
+                          <LogOut className="size-4 rtl-flip" style={{ color: "var(--accent)" }} />
+                        </span>
+                        <div className="flex-1 min-w-0 text-start">
+                          <div className="text-sm font-bold leading-tight">
+                            {lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+                          </div>
+                        </div>
+                      </button>
+                      </>
                     ) : (
                       <>
                     <Link
@@ -486,7 +512,7 @@ export function Nav({
               </button>
             )}
             {signedIn ? (
-              <div className="mt-2 pt-2 border-t border-foreground/10">
+              <div className="mt-2 pt-2 border-t border-foreground/10 space-y-2">
                 <Link
                   to={isAdmin ? "/admin" : "/portal"}
                   onClick={() => setOpen(false)}
@@ -500,6 +526,14 @@ export function Nav({
                   {isAdmin ? <ShieldCheck className="size-4" /> : <GraduationCap className="size-4" />}
                   {isAdmin ? (lang === "ar" ? "لوحة الإدارة" : "Admin dashboard") : (lang === "ar" ? "حسابي" : "My portal")}
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => { setOpen(false); void signOut(); }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition border border-foreground/15 text-foreground/80"
+                >
+                  <LogOut className="size-4 rtl-flip" />
+                  {lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+                </button>
               </div>
             ) : (
             <div className="mt-2 pt-2 border-t border-foreground/10 grid grid-cols-2 gap-2">
