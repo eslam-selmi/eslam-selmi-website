@@ -98,7 +98,7 @@ export function Methodology() {
             ))}
           </div>
         </div>
-        <div className="mth-rail" aria-hidden="true" style={{ opacity: mode === "after" || progress > 0.94 ? 0 : 1, transition: "opacity .4s" }}>
+        <div className="mth-rail" aria-hidden="true" style={{ display: mode === "after" || progress > 0.94 ? "none" : undefined }}>
           <i style={{ transform: `scaleX(${progress})` }} />
         </div>
       </div>
