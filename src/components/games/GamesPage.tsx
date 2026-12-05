@@ -8,6 +8,8 @@ import { PlatformGuide } from "./PlatformGuide";
 const TeamRace = lazy(() => import("./TeamRace"));
 const PlatformerGame = lazy(() => import("./PlatformerGame"));
 const PrintCards = lazy(() => import("./PrintCards"));
+// learning-games mount (feature/learning-games): next line + the block after the games grid below
+const LearnApp = lazy(() => import("@/components/learn/LearnApp"));
 
 export function GamesPage({ game }: { game?: "race" | "cards" | "play" }) {
   const { lang, dir } = useI18n(); const ar = lang === "ar"; const t = (a: string, e: string) => (ar ? a : e);
@@ -42,6 +44,9 @@ export function GamesPage({ game }: { game?: "race" | "cards" | "play" }) {
                   <span className="mt-auto inline-flex items-center gap-1 text-sm font-bold text-accent-ink">{t("افتح اللعبة", "Open game")}<Back className="size-4 rotate-180" /></span>
                 </Link>
               ))}
+            </div>
+            <div className="mt-16">
+              <Suspense fallback={null}><LearnApp embedded /></Suspense>
             </div>
           </section>
         )}

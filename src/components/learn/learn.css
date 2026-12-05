@@ -14,7 +14,7 @@
 .learn-root .bg-warn\/10 { background: color-mix(in oklab, oklch(0.8 0.15 80) 10%, transparent); }
 .learn-root .bg-warn\/15 { background: color-mix(in oklab, oklch(0.8 0.15 80) 15%, transparent); }
 .learn-root .bg-ok\/20 { background: color-mix(in oklab, oklch(0.72 0.15 155) 20%, transparent); }
-.learn-root {
+.learn-root:not(.learn-embedded) {
   --background: oklch(0.985 0.004 230);
   --foreground: oklch(0.18 0.04 252);
   --card: oklch(1 0 0);
@@ -47,7 +47,8 @@
 @keyframes learn-dash { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .learn-root * { animation: none !important; transition: none !important; } }
 .learn-root input, .learn-root textarea { font: inherit; }
-/* Embedded inside the site games page: drop the section's own chrome. */
+/* Embedded inside the site games page: drop the section's own chrome and inherit the site dark theme. */
+.learn-root.learn-embedded { background: transparent; color: inherit; }
 .learn-embedded header.fixed { display: none; }
 .learn-embedded footer { display: none; }
 .learn-embedded .pt-36 { padding-top: 3rem; }
