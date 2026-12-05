@@ -85,6 +85,13 @@
       "when": 1796447373227,
       "tag": "0011_block_profile_edits_pending_reset",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796447493167,
+      "tag": "0012_submissions_require_active_enrollment",
+      "breakpoints": true
     }
   ]
 }
