@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Sparkles, Linkedin, ArrowRight, Menu, X, Calendar, GraduationCap, Languages, Moon, Sun, Rocket, ShieldCheck, KeyRound } from "lucide-react";
+import { ChevronDown, Sparkles, Linkedin, ArrowRight, Menu, X, Calendar, GraduationCap, Languages, Moon, Sun, Rocket, ShieldCheck, KeyRound, Gamepad2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
@@ -119,6 +119,14 @@ export function Nav({
                     <Calendar className="size-3.5" />
                     {t("nav_manage_booking")}
                   </button>
+                );
+              }
+              if (n.id === "games") {
+                return (
+                  <Link key={n.id} to="/games" aria-label={t(n.key)} title={t(n.key)} className="nav-game group relative grid place-items-center size-8 shrink-0 rounded-full text-accent hover:bg-accent/10 transition-colors">
+                    <Gamepad2 className="nav-game-icon size-[18px]" aria-hidden />
+                    <span className="sr-only">{t(n.key)}</span>
+                  </Link>
                 );
               }
               if (n.to) {
@@ -383,6 +391,14 @@ export function Nav({
                     <span className="flex-1 text-start">{t("nav_manage_booking")}</span>
                     <ArrowRight className="size-4 rtl-flip opacity-70" />
                   </button>
+                );
+              }
+              if (n.id === "games") {
+                return (
+                  <Link key={n.id} to="/games" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold hover:bg-foreground/5">
+                    <span className="nav-game relative size-7 grid place-items-center rounded-lg bg-accent/10 border border-accent/30 text-accent"><Gamepad2 className="nav-game-icon size-4" aria-hidden /></span>
+                    <span className="flex-1 text-start">{t(n.key)}</span>
+                  </Link>
                 );
               }
               if (n.id === "empowerment") {

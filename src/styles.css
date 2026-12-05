@@ -1940,3 +1940,11 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
 .jr-b .jr-cell { padding-inline-start: 4rem; }
 .jr-b .jr-mark { inset-inline-start: 0; top: 1.25rem; }
 .jr-b .jr-dot { width: 2.7rem; height: 2.7rem; border-radius: 999px; font-size: .95rem; }
+
+/* Games icon in the top bar: a slow, subtle wiggle every few seconds */
+.nav-game-icon{transform-origin:50% 60%;animation:nav-game-wiggle 4.8s ease-in-out infinite}
+.nav-game::after{content:"";position:absolute;inset:3px;border-radius:999px;border:1px solid color-mix(in oklab,var(--accent) 55%,transparent);opacity:0;animation:nav-game-ring 4.8s ease-out infinite;pointer-events:none}
+.nav-game:hover .nav-game-icon{animation-duration:1.2s}
+@keyframes nav-game-wiggle{0%,60%,100%{transform:rotate(0) scale(1)}66%{transform:rotate(-14deg) scale(1.12)}72%{transform:rotate(12deg) scale(1.12)}78%{transform:rotate(-8deg) scale(1.06)}84%{transform:rotate(5deg) scale(1.02)}}
+@keyframes nav-game-ring{0%,62%{opacity:0;transform:scale(.9)}70%{opacity:.8}88%,100%{opacity:0;transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.nav-game-icon,.nav-game::after{animation:none}}
