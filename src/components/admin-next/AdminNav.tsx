@@ -11,7 +11,7 @@ export type AdminTabId =
   | "testimonials" | "success_cases" | "bookings" | "packages" | "interviews"
   | "snapshots" | "trainings" | "partners" | "contracts" | "programs" | "services"
   | "pillars" | "videos" | "graduate_tools" | "media" | "effects" | "visibility"
-  | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit" | "methodology";
+  | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit" | "methodology" | "inquiries";
 
 export type AdminNavItem = { id: AdminTabId; label: string; icon: any; badge?: number | string };
 export type AdminNavGroup = { id: string; label: string; items: AdminNavItem[] };
@@ -34,6 +34,7 @@ export function buildAdminNav(
         { id: "leads", label: t("اهتمامات الكورسات", "Course leads"), icon: StickyNote },
         { id: "feedback", label: t("تقييمات الكورسات", "Course feedback"), icon: Star },
         { id: "banned", label: t("الموقوفون", "Banned"), icon: Archive, badge: badges.blockedCount || undefined },
+        { id: "inquiries", label: t("الاستفسارات والملفات", "Inquiries & files"), icon: LifeBuoy },
       ],
     },
     {

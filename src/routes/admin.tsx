@@ -7,6 +7,7 @@ import { AppChrome } from "@/components/shell/AppChrome";
 import { Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { AdminSupportPanel } from "@/components/SupportTickets";
+import { InquiriesPanel } from "@/components/admin/panels/InquiriesPanel";
 import { assertAdmin } from "@/lib/admin-guard.functions";
 import { SiteManagementPanel } from "@/components/admin/SiteManagementPanel";
 import { PageAccessPanel } from "@/components/admin/PageAccessPanel";
@@ -352,6 +353,8 @@ function AdminPage() {
           <ServicesPanel />
         ) : tab === "videos" ? (
           <VideosPanel />
+        ) : tab === "inquiries" ? (
+          <InquiriesPanel />
         ) : tab === "methodology" ? (
           <MethodologyPanel />
         ) : tab === "pillars" ? (

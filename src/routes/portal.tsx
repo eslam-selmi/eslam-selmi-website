@@ -12,6 +12,7 @@ import { LEARNER_PROGRESS_ENABLED, unitsDone, type ItemLite, type ProgressLite }
 import { Calendar, Clock, Layers, Loader2, Sparkles, BookOpen, GraduationCap } from "lucide-react";
 import { TraineeSupportButton } from "@/components/SupportTickets";
 import { MyAccessSection } from "@/components/portal/MyAccessSection";
+import { InquiriesSection } from "@/components/portal/InquiriesSection";
 import { TraineePackagesSection } from "@/components/TraineePackagesSection";
 import { AccountSettingsModal } from "@/components/AccountSettingsModal";
 import type { Course, Enrollment, Profile, ModuleRow } from "@/components/portal/types";
@@ -432,6 +433,7 @@ function PortalPage() {
         <section id="my-access" className="scroll-mt-24">
           <SectionHeader icon={BookOpen} hint={isAr ? "أدواتك التفاعلية وطلبات الوصول" : "Your interactive tools and access requests"} title={isAr ? "أدواتي" : "My tools"} />
           {user?.id && <MyAccessSection />}
+          {user?.id && <InquiriesSection userId={user.id} />}
         </section>
         )}
 

@@ -2554,6 +2554,69 @@ export type Database = {
         }
         Relationships: []
       }
+      inquiries: {
+        Row: {
+          id: string
+          user_id: string
+          subject: string
+          message: string
+          status: string
+          reply: string | null
+          replied_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          subject: string
+          message: string
+          status?: string
+          reply?: string | null
+          replied_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          subject?: string
+          message?: string
+          status?: string
+          reply?: string | null
+          replied_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      inquiry_files: {
+        Row: {
+          id: string
+          inquiry_id: string
+          path: string
+          name: string
+          size: number
+          mime: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          inquiry_id: string
+          path: string
+          name: string
+          size: number
+          mime: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          inquiry_id?: string
+          path?: string
+          name?: string
+          size?: number
+          mime?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
