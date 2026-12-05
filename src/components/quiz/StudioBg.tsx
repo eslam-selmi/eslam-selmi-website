@@ -52,7 +52,7 @@ export default function StudioBg() {
     // crystals
     const crystals: { g: THREE.Group; s: number; b: THREE.Vector3 }[] = [];
     const geo = new THREE.OctahedronGeometry(1, 0); const edges = new THREE.EdgesGeometry(geo);
-    const pos: [number, number, number, number][] = [[-5.6, 2.6, -1, 0.9], [5.8, 1.8, -2, 1.2], [-4.4, -2.8, 0, 0.6], [4.8, -3, -1, 0.8], [-7.2, -0.3, -3, 1.4], [7.4, -1, -3, 1.0], [0.4, 4.6, -4, 0.8], [-2.4, 3.9, -2, 0.4], [2.6, -4.3, 0, 0.5]];
+    const pos: [number, number, number, number][] = [[-5.6, 2.6, -1, 0.9], [5.8, 1.8, -2, 1.2], [-4.4, -2.8, 0, 0.6], [6.0, -1.9, -1, 0.8], [-7.2, -0.3, -3, 1.4], [7.4, -1, -3, 1.0], [0.4, 4.6, -4, 0.8], [-2.4, 3.9, -2, 0.4]];
     pos.forEach(([x, y, z, s], i) => {
       const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
       g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x35b8d8, emissive: 0x06384a, metalness: 0.55, roughness: 0.06, flatShading: true, transparent: true, opacity: 0.55, envMapIntensity: 1.3 })));
@@ -85,12 +85,23 @@ export default function StudioBg() {
     const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: spr, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0x9ffff2, opacity: 0.9 }));
     scene.add(pts);
 
+    const hero = new THREE.Group(); hero.position.set(0, 0.6, -3.5);
+    hero.add(new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x45c8e0, emissive: 0x04303d, metalness: 0.5, roughness: 0.05, flatShading: true, transparent: true, opacity: 0.14, envMapIntensity: 1.1 })));
+    hero.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: glow(0.3, 1.1, 1.0) })));
+    hero.scale.setScalar(0.001); scene.add(hero);
+    const pillarMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {},
+      vertexShader: "varying float h; void main(){ h = uv.y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "varying float h; void main(){ gl_FragColor = vec4(0.1,1.0,0.9, pow(h,2.0)*0.17); }" });
+    const pillars = new THREE.Group(); pillars.visible = false; world.add(pillars);
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.26; const m = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.12, 2.8, 12, 1, true), pillarMat());
+      m.position.set(Math.cos(a) * 6.0, Math.sin(a) * 6.0 * Math.cos(1.4) + 1.3, Math.sin(a) * 6.0 * Math.sin(1.4)); pillars.add(m); }
+    let heroT = 0, hadCorrect = 0, tick = 0;
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.5, 0.72); composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
-    const size = () => { const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; { const wide = w / h >= 1; world.position.set(0, wide ? -3.4 : 0.2, wide ? -5 : -5); rings.forEach((m, i) => { m.rotation.x = wide ? 1.4 - i * 0.02 : 1.15 - i * 0.05; }); dashGroup.rotation.x = wide ? 1.4 : 1.15; crystals.forEach((c, i) => { const k = wide ? 1.55 : 1; const bx = pos[i][0] * k; c.b.x = bx; c.g.position.x = bx; }); } camera.position.z = w / h < 1 ? 15 : 10; camera.updateProjectionMatrix(); };
+    const size = () => { const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; { const wide = w / h >= 1; pillars.visible = wide; world.position.set(0, wide ? -3.4 : 0.2, wide ? -5 : -5); rings.forEach((m, i) => { m.rotation.x = wide ? 1.4 - i * 0.02 : 1.15 - i * 0.05; }); dashGroup.rotation.x = wide ? 1.4 : 1.15; crystals.forEach((c, i) => { const k = wide ? 1.55 : 1.6; const bx = wide ? pos[i][0] * k : Math.sign(pos[i][0]) * (5.0 + (i % 3) * 0.6); c.b.x = bx; c.g.position.x = bx; }); } camera.position.z = w / h < 1 ? 15 : 10; camera.updateProjectionMatrix(); };
     size(); const ro = new ResizeObserver(size); ro.observe(host);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now(); let raf = 0; let mx = 0, my = 0;
@@ -113,11 +124,13 @@ export default function StudioBg() {
       a.needsUpdate = true;
       camera.position.x += (mx * 1.2 - camera.position.x) * 0.04; camera.position.y += (0.5 - my * 0.8 - camera.position.y) * 0.04; camera.lookAt(0, 0, 0);
       bloom.strength += (0.55 - bloom.strength) * 0.05; void dt;
+      if (still || tick++ % 20 === 0) { heroT = document.querySelector(".qz-pcol") ? 1 : document.querySelector(".qz-code") ? 0.62 : 0; const c = document.querySelectorAll('.qz-gt[data-state="correct"]').length; if (c > 0 && hadCorrect === 0) { bloom.strength = 1.3; pulses.forEach((m, i) => { void i; void m; }); } hadCorrect = c; }
+      const hs = still ? (heroT ? 2.3 * heroT : 0.001) : hero.scale.x + ((heroT ? 2.3 * heroT : 0.001) - hero.scale.x) * 0.06; hero.scale.setScalar(hs); hero.rotation.y = t * 0.25; hero.rotation.x = 0.4;
       composer.render();
-      if (!still) raf = requestAnimationFrame(frame);
+      if (!still) raf = requestAnimationFrame(frame); else raf = window.setTimeout(frame, 5000);
     };
     frame();
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", mv); window.removeEventListener("qz-pulse", flash); composer.dispose(); renderer.dispose(); renderer.domElement.remove(); scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); }); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(raf); ro.disconnect(); window.removeEventListener("pointermove", mv); window.removeEventListener("qz-pulse", flash); composer.dispose(); renderer.dispose(); renderer.domElement.remove(); scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); }); };
   }, []);
   return <div ref={ref} className="qz-studio-bg" aria-hidden />;
 }
