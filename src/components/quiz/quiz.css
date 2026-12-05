@@ -115,3 +115,50 @@ button.qz-gt:not(:disabled):active { transform: scale(.985); box-shadow: none; f
 @keyframes qz-ring { 0% { transform: scale(.7); opacity:.8 } 100% { transform: scale(1.7); opacity:0 } }
 .qz-stat { padding: 1rem 1.2rem; border-radius: 1.2rem; background: linear-gradient(160deg, oklch(0.3 0.07 250 / .7), oklch(0.2 0.05 255 / .6)); border: 1px solid oklch(0.8 0.1 195 / .25); box-shadow: inset 0 1px 0 oklch(1 0 0 / .12); }
 .qz-stat b { background: linear-gradient(180deg,#fff,oklch(0.85 0.1 195)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* ===== THEME: ARENA (html.qz-arena) cinematic stage ===== */
+.qz-arena .qz-stage { background: #02060f; }
+.qz-arena .qz-stage::before { inset: 0 -6%; background:
+  conic-gradient(from 198deg at 22% -8%, transparent 0 4deg, oklch(0.88 0.12 195 / .55) 9deg, oklch(0.85 0.12 195 / .12) 20deg, transparent 27deg),
+  conic-gradient(from 168deg at 78% -8%, transparent 0 4deg, oklch(0.88 0.12 195 / .5) 9deg, oklch(0.85 0.12 195 / .1) 20deg, transparent 27deg),
+  conic-gradient(from 178deg at 50% -14%, transparent 0 4deg, oklch(1 0 0 / .22) 9deg, transparent 22deg),
+  radial-gradient(80% 22% at 50% 66%, oklch(0.8 0.13 195 / .22), transparent 70%), radial-gradient(70% 40% at 50% 108%, oklch(0.75 0.14 195 / .75), transparent 70%),
+  linear-gradient(180deg, #030a18 0%, #04122a 60%, #052233 100%);
+  animation: qz-sweep 9s ease-in-out infinite alternate; filter: blur(.3px); }
+@keyframes qz-sweep { 0% { transform: translateX(-2.5%) } 100% { transform: translateX(2.5%) } }
+.qz-arena .qz-stage::after { background-image:
+  repeating-linear-gradient(90deg, oklch(0.85 0.12 195 / .35) 0 1px, transparent 1px 70px),
+  repeating-linear-gradient(180deg, oklch(0.85 0.12 195 / .3) 0 1px, transparent 1px 38px);
+  top: auto; height: 42%; transform-origin: 50% 100%; transform: perspective(380px) rotateX(62deg) scale(2.2);
+  -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent 90%); mask-image: linear-gradient(0deg, #000 10%, transparent 90%); opacity: 1; border-top: 1px solid oklch(0.9 0.12 195 / .8); box-shadow: 0 -2px 40px oklch(0.85 0.13 195 / .7); }
+.qz-arena .qz-title { font-weight: 900; letter-spacing: -.035em; text-shadow: 0 0 40px oklch(0.8 0.13 195 / .55), 0 4px 0 oklch(0 0 0 / .5); }
+.qz-arena .qz-hl { color: oklch(0.9 0.11 190); text-shadow: 0 0 36px oklch(0.8 0.14 195 / .9); }
+.qz-arena .qz-chip { border-radius: 6px; text-transform: uppercase; letter-spacing: .04em; background: oklch(0.85 0.12 195 / .14); border: none; box-shadow: inset 0 -2px 0 oklch(0.85 0.12 195 / .7); }
+.qz-arena .qz-qcard { background: radial-gradient(90% 140% at 50% 0%, oklch(0.3 0.08 240 / .75), transparent 75%); border: none; box-shadow: none; }
+/* answer slabs */
+.qz-arena .qz-gt { --c: 0px; clip-path: none; border-radius: 1.1rem; padding: .85rem 1.1rem; background: linear-gradient(180deg, oklch(0.36 0.08 245), oklch(0.2 0.06 255)); box-shadow: 0 7px 0 oklch(0.1 0.04 255), 0 18px 30px -8px oklch(0 0 0 / .7), inset 0 2px 0 oklch(1 0 0 / .28), inset 0 0 0 1.5px oklch(0.85 0.12 195 / .45); transform: translateY(0); transition: transform .12s, box-shadow .12s; }
+.qz-arena .qz-gt::before { display: none; }
+.qz-arena .qz-gt::after { inset: 0 0 50% 0; border-radius: 1.1rem 1.1rem 0 0; background: linear-gradient(180deg, oklch(1 0 0 / .2), transparent); }
+.qz-arena .qz-gt:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 1px 0 oklch(0.1 0.04 255), inset 0 2px 0 oklch(1 0 0 / .28), inset 0 0 0 1.5px oklch(0.85 0.12 195 / .45); }
+.qz-arena .qz-gl { clip-path: none; width: 3.3rem; height: 3.3rem; border-radius: .9rem; transform: rotate(-6deg); background: linear-gradient(160deg, oklch(0.95 0.1 190), oklch(0.7 0.14 200)); box-shadow: 0 4px 0 oklch(0.4 0.09 215), 0 0 22px oklch(0.8 0.13 195 / .6); font-weight: 900; font-size: 1.5rem; }
+.qz-arena .qz-gt-big .qz-gl { width: 4rem; height: 4rem; }
+.qz-arena .qz-gt[data-state="selected"], .qz-arena .qz-gt[data-state="correct"] { background: linear-gradient(180deg, oklch(0.95 0.1 190), oklch(0.75 0.14 198)); box-shadow: 0 7px 0 oklch(0.42 0.1 215), 0 0 70px oklch(0.8 0.14 195 / .85), inset 0 3px 0 oklch(1 0 0 / .7); }
+.qz-arena .qz-gt[data-state="selected"] .qz-gl, .qz-arena .qz-gt[data-state="correct"] .qz-gl { background: oklch(0.14 0.05 255); color: oklch(0.92 0.1 192); box-shadow: 0 4px 0 #000; }
+.qz-arena .qz-gt[data-state="dim"], .qz-arena .qz-gt[data-state="wrong"] { opacity: .3; box-shadow: 0 3px 0 oklch(0.1 0.04 255); }
+/* rows */
+.qz-arena .qz-lb { --c: 0px; clip-path: none; border-radius: 1rem; padding: 0; background: linear-gradient(180deg, oklch(0.3 0.07 248 / .9), oklch(0.17 0.05 255 / .95)); box-shadow: 0 5px 0 oklch(0.09 0.03 255), inset 0 1.5px 0 oklch(1 0 0 / .2), inset 0 0 0 1px oklch(0.85 0.12 195 / .3); }
+.qz-arena .qz-lb > .relative { padding: .7rem .9rem; }
+.qz-arena .qz-medal { clip-path: none; border-radius: .6rem; transform: skewX(-8deg); }
+.qz-arena .qz-medal[data-r="1"] { box-shadow: 0 0 24px oklch(0.85 0.13 192 / .9); }
+/* buttons */
+.qz-arena .qz-cta { border-radius: 1rem; background: linear-gradient(180deg, oklch(0.95 0.1 190), oklch(0.74 0.14 198)); border: none; box-shadow: 0 7px 0 oklch(0.4 0.1 215), 0 0 50px oklch(0.8 0.14 195 / .55), inset 0 3px 0 oklch(1 0 0 / .7); text-transform: uppercase; letter-spacing: .03em; }
+/* code panel */
+.qz-arena .qz-code { border-radius: 1rem; background: linear-gradient(180deg, #06142c, #020812); box-shadow: 0 8px 0 #000, 0 0 70px oklch(0.8 0.14 195 / .45), inset 0 0 0 2px oklch(0.85 0.12 195 / .6); }
+/* podium */
+.qz-arena .qz-pcol { clip-path: none; border-radius: .5rem .5rem 0 0; background: linear-gradient(180deg, oklch(0.42 0.07 245), oklch(0.16 0.05 255)); box-shadow: inset 0 3px 0 oklch(1 0 0 / .35), inset 0 0 0 1.5px oklch(0.85 0.12 195 / .35), 0 30px 40px -10px oklch(0.8 0.13 195 / .35); }
+.qz-arena .qz-pcol::after { background: linear-gradient(90deg, oklch(1 0 0 / .12), transparent 30%, transparent 70%, oklch(0 0 0 / .3)); }
+.qz-arena .qz-pcol-1 { background: linear-gradient(180deg, oklch(0.97 0.08 190), oklch(0.78 0.14 196) 55%, oklch(0.4 0.1 220)); box-shadow: inset 0 4px 0 #fff, 0 0 120px oklch(0.85 0.14 195 / .85); }
+.qz-arena .qz-halo { box-shadow: 0 0 70px oklch(0.9 0.13 192), 0 0 140px oklch(0.8 0.14 195 / .6); }
+
+.qz-arena .qz-pcol-1::before { content:""; position:absolute; left:50%; bottom:100%; width:240%; height:420px; transform:translateX(-50%); clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); background: linear-gradient(0deg, oklch(0.95 0.1 190 / .55), transparent); pointer-events:none; }
+.qz-arena .qz-pcol { overflow: visible; }

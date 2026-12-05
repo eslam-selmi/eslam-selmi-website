@@ -8,6 +8,14 @@ import { isMuted, setMuted, sfx } from "./sfx";
 
 export const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
 export const STAGE = "qz-stage";
+if (typeof window !== "undefined") {
+  try {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "arena") localStorage.setItem("qz-theme", "arena");
+    else if (q === "hex") localStorage.removeItem("qz-theme");
+    document.documentElement.classList.toggle("qz-arena", localStorage.getItem("qz-theme") === "arena");
+  } catch { /* ignore */ }
+}
 export const level = (score: number) => Math.floor(score / 1500) + 1;
 const ACC = [
   ["oklch(0.62 0.21 25)", "oklch(0.45 0.18 25)"],
