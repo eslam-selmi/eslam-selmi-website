@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { PlayerRecord, QuizGame, SessionState } from "./types";
 import { sampleGame } from "./sample";
+import { liveMode, liveSaveSession, liveSnap, subscribeLive } from "./live";
 
 const P = "quiz-demo:";
 const read = <T,>(k: string): T | null => {
@@ -54,8 +55,8 @@ export function createSession(game: QuizGame): SessionState {
   write(`s:${s.code}`, s);
   return s;
 }
-export const getSession = (code: string) => read<SessionState>(`s:${code}`);
-export const saveSession = (s: SessionState) => write(`s:${s.code}`, s);
+export const getSession = (code: string) => (liveMode.has(code) ? liveSnap(code)?.session ?? null : read<SessionState>(`s:${code}`));
+export const saveSession = (s: SessionState) => (liveMode.has(s.code) ? void liveSaveSession(s.code, s) : write(`s:${s.code}`, s));
 
 export const getPlayer = (code: string, id: string) => read<PlayerRecord>(`p:${code}:${id}`);
 export const savePlayer = (code: string, p: PlayerRecord) => write(`p:${code}:${p.id}`, p);
@@ -78,6 +79,7 @@ export function listPlayers(code: string): PlayerRecord[] {
 export function useSession(code: string) {
   const [s, setS] = useState<SessionState | null>(null);
   useEffect(() => {
+    if (liveMode.has(code)) return subscribeLive(code, () => setS(liveSnap(code)?.session ?? null));
     const load = () => setS(getSession(code));
     load();
     const on = () => load();
@@ -94,6 +96,7 @@ export function useSession(code: string) {
 export function usePlayers(code: string) {
   const [ps, setPs] = useState<PlayerRecord[]>([]);
   useEffect(() => {
+    if (liveMode.has(code)) return subscribeLive(code, () => setPs(liveSnap(code)?.players ?? []));
     const load = () => setPs(listPlayers(code));
     load();
     const on = () => load();

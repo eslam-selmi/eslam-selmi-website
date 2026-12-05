@@ -32,6 +32,10 @@ export interface SessionState {
   startedAt: number;
   /** ids of players who left / were removed by the host */
   removed: string[];
+  /** live mode only */
+  pausedAt?: number;
+  locked?: boolean;
+  live?: "host" | "player";
 }
 
 export interface PlayerAnswer {
@@ -47,4 +51,6 @@ export interface PlayerRecord {
   joinedAt: number;
   answers: Record<string, PlayerAnswer>;
   bot?: boolean;
+  /** live mode: server-side total */
+  score?: number;
 }

@@ -44,14 +44,14 @@ export function optionLabels(q: QuizQuestion) {
 }
 
 /** seconds left, ticking on a short interval, derived from the session start time */
-export function useCountdown(startedAt: number, seconds: number, active: boolean) {
+export function useCountdown(startedAt: number, seconds: number, active: boolean, pausedAt?: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return;
     const t = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(t);
   }, [active]);
-  const elapsed = Math.max(0, now - startedAt);
+  const elapsed = Math.max(0, (pausedAt ?? now) - startedAt);
   const left = Math.max(0, seconds * 1000 - elapsed);
   return { left, frac: left / (seconds * 1000), secs: Math.ceil(left / 1000), done: left <= 0 };
 }

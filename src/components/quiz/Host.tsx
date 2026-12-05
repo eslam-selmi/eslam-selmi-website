@@ -3,6 +3,8 @@ import QRCode from "qrcode";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Bot, Maximize2, Users, X } from "lucide-react";
 import type { QuizGame, SessionState } from "@/lib/quiz/types";
+import { createLiveSession, liveSaveSession } from "@/lib/quiz/live";
+import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
@@ -11,10 +13,14 @@ import { TYPES } from "./QuizBuilder";
 
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
 
-export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: string; onExit: () => void }) {
+export function Host({ game, existing, live, onExit }: { game?: QuizGame; existing?: string; live?: boolean; onExit: () => void }) {
+  const [liveErr, setLiveErr] = useState("");
   const [code, setCode] = useState<string>(existing ?? "");
   useEffect(() => {
-    if (!existing && game && !code) setCode(createSession(game).code);
+    if (!existing && game && !code) {
+      if (live) createLiveSession(game).then(setCode).catch((e) => setLiveErr(String(e?.message ?? e)));
+      else setCode(createSession(game).code);
+    }
   }, [game, existing, code]);
   const s = useSession(code);
   const players = usePlayers(code);
@@ -25,10 +31,12 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
   }, [joinUrl]);
 
   const q = s?.game.questions[s.qIndex];
-  const { frac, secs, done } = useCountdown(s?.startedAt ?? 0, q?.seconds ?? 1, s?.phase === "question");
+  const { frac, secs, done } = useCountdown(s?.startedAt ?? 0, q?.seconds ?? 1, s?.phase === "question", s?.pausedAt);
   const answered = q ? players.filter((p) => p.answers[q.id]).length : 0;
 
+  const isLive = s?.live === "host";
   const set = (patch: Partial<SessionState>) => {
+    if (isLive) { void liveSaveSession(code, patch); return; }
     const cur = getSession(code);
     if (cur) saveSession({ ...cur, ...patch });
   };
@@ -36,21 +44,21 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
   // auto reveal when time is up or everyone answered
   const revealed = useRef("");
   useEffect(() => {
-    if (!s || s.phase !== "question" || !q) return;
+    if (!s || s.phase !== "question" || !q || s.pausedAt) return;
     const key = `${s.code}:${s.qIndex}`;
     if ((done || (players.length > 0 && answered >= players.length)) && revealed.current !== key) {
       revealed.current = key;
       set({ phase: "reveal" });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, answered, players.length, s?.phase, s?.qIndex]);
+  }, [done, answered, players.length, s?.phase, s?.qIndex, s?.pausedAt]);
 
   // demo bots answer on timers
   const botTimers = useRef<number[]>([]);
   useEffect(() => {
     botTimers.current.forEach(clearTimeout);
     botTimers.current = [];
-    if (!s || s.phase !== "question" || !q) return;
+    if (!s || s.phase !== "question" || !q || s.live) return;
     const qq = q;
     listPlayers(code).filter((p) => p.bot).forEach((b) => {
       const ms = 1500 + Math.random() * (qq.seconds * 1000 * 0.75);
@@ -94,7 +102,7 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
     return c;
   }, [players, q]);
 
-  if (!s || !q) return <div className={`fixed inset-0 z-[200] grid place-items-center ${STAGE}`}>…</div>;
+  if (!s || !q) return <div className={`fixed inset-0 z-[200] grid place-items-center ${STAGE}`}>{liveErr ? <p className="max-w-sm text-center text-sm">تعذر إنشاء اللعبة المباشرة: {liveErr}</p> : "…"}</div>;
   const total = s.game.questions.length;
   const T = TYPES.find((t) => t.id === q.type)!;
   const labels = optionLabels(q);
@@ -128,7 +136,8 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
               <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-7">
                 <div className="flex items-center justify-between">
                   <p className="text-lg font-extrabold">المشاركون <span className="text-white/50 tabular-nums">({players.length})</span></p>
-                  <button onClick={addBots} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/10"><Bot className="size-3.5" /> أضف متدربين تجريبيين</button>
+                  {!isLive && <button onClick={addBots} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/10"><Bot className="size-3.5" /> أضف متدربين تجريبيين</button>}
+                  {isLive && <button onClick={() => set({ locked: !s.locked })} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/80 hover:bg-white/10">{s.locked ? "فتح التسجيل" : "قفل التسجيل"}</button>}
                 </div>
                 <div className="mt-5 flex min-h-40 flex-wrap content-start gap-2.5">
                   <AnimatePresence>
@@ -194,7 +203,15 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
                 {s.phase === "question" ? (
                   <>
                     <p className="text-sm font-bold text-white/60"><span className="text-2xl font-extrabold tabular-nums text-white">{answered}</span> / {players.length} أجابوا</p>
-                    <button onClick={() => set({ phase: "reveal" })} className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-bold hover:bg-white/10">أنهِ الوقت</button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isLive && <>
+                        <button onClick={() => set(s.pausedAt ? { startedAt: s.startedAt + (Date.now() - s.pausedAt), pausedAt: undefined } : { pausedAt: Date.now() })} className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold hover:bg-white/10">{s.pausedAt ? "استئناف" : "إيقاف مؤقت"}</button>
+                        <button onClick={() => set({ startedAt: s.startedAt + 10000 })} className="rounded-xl border border-white/15 px-3 py-2.5 text-sm font-bold hover:bg-white/10">+10 ث</button>
+                        <button onClick={() => set({ startedAt: s.startedAt - 10000 })} className="rounded-xl border border-white/15 px-3 py-2.5 text-sm font-bold hover:bg-white/10">−10 ث</button>
+                        <button onClick={() => set({ locked: !s.locked })} className="rounded-xl border border-white/15 px-3 py-2.5 text-sm font-bold hover:bg-white/10">{s.locked ? "فتح التسجيل" : "قفل التسجيل"}</button>
+                      </>}
+                      <button onClick={() => set({ phase: "reveal" })} className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-bold hover:bg-white/10">أنهِ الوقت</button>
+                    </div>
                   </>
                 ) : (
                   <>

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Check, Copy, Image as ImageIcon, ListOrdered, Play,
 import type { QType, QuizGame, QuizQuestion } from "@/lib/quiz/types";
 import { blankQuestion, uid } from "@/lib/quiz/sample";
 import { loadGames, saveGames } from "@/lib/quiz/store";
+import { isAdmin } from "@/lib/quiz/live";
 import { Eyebrow, DemoBanner, OPTION_STYLES } from "./ui";
 
 export const TYPES: { id: QType; ar: string; hint: string; icon: typeof Type }[] = [
@@ -17,11 +18,13 @@ export const TYPES: { id: QType; ar: string; hint: string; icon: typeof Type }[]
 const field =
   "w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm sm:text-base outline-none focus:border-[var(--accent-ink)] focus:ring-2 focus:ring-[var(--accent)]/30";
 
-export function QuizBuilder({ onHost }: { onHost: (g: QuizGame) => void }) {
+export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) => void }) {
   const [games, setGames] = useState<QuizGame[]>([]);
   const [gid, setGid] = useState<string>("");
   const [qi, setQi] = useState(0);
   const [saved, setSaved] = useState(true);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => { isAdmin().then(setAdmin); }, []);
 
   useEffect(() => {
     const g = loadGames();
@@ -132,8 +135,17 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame) => void }) {
             onClick={() => onHost(game)}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
           >
-            <Play className="size-4" /> ابدأ اللعبة مع المتدربين
+            <Play className="size-4" /> {admin ? "تجربة على هذا الجهاز" : "ابدأ اللعبة مع المتدربين"}
           </button>
+          {admin && (
+            <button
+              disabled={issues.length > 0}
+              onClick={() => onHost(game, true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+            >
+              <Play className="size-4" /> ابدأ لعبة مباشرة (أجهزة المتدربين)
+            </button>
+          )}
         </div>
       </div>
       <DemoBanner />

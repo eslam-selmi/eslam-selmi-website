@@ -2,35 +2,60 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { getPlayer, savePlayer, usePlayers, useSession } from "@/lib/quiz/store";
+import { detectLive, liveJoin, liveMe, liveSubmit } from "@/lib/quiz/live";
+import { sfx } from "./sfx";
 import { currentStreak, fastestOn, makeAnswer, rankingThrough, streakBefore, totalScore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import type { PlayerRecord } from "@/lib/quiz/types";
+import type { PlayerAnswer, PlayerRecord } from "@/lib/quiz/types";
 import { CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
 
 export function Player({ code }: { code: string }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { detectLive(code).finally(() => setReady(true)); }, [code]);
+  if (!ready) return <Frame><p className="m-auto text-white/50">…</p></Frame>;
+  return <PlayerInner code={code} />;
+}
+
+function PlayerInner({ code }: { code: string }) {
   const s = useSession(code);
+  const [err, setErr] = useState("");
+  const [localAns, setLocalAns] = useState<Record<string, PlayerAnswer>>({});
   const players = usePlayers(code);
   const [me, setMe] = useState<PlayerRecord | null>(null);
   const [name, setName] = useState("");
   useEffect(() => {
+    const lm = liveMe(code);
+    if (lm && s?.live === "player") { setMe({ id: lm.id, name: lm.name, joinedAt: 0, answers: {} }); return; }
     const id = localStorage.getItem(`quiz-demo:me:${code}`);
     const p = id ? getPlayer(code, id) : null;
     if (p) setMe(p);
-  }, [code]);
+  }, [code, s?.live]);
   const mine = players.find((p) => p.id === me?.id) ?? me;
 
-  const q = s?.game.questions[s.qIndex];
-  const { frac, secs, done } = useCountdown(s?.startedAt ?? 0, q?.seconds ?? 1, s?.phase === "question");
+  const rawq = s?.game.questions[s.qIndex];
+  const q = rawq && !rawq.id.startsWith("ph-") ? rawq : undefined;
+  const { frac, secs, done } = useCountdown(s?.startedAt ?? 0, q?.seconds ?? 1, s?.phase === "question", s?.pausedAt);
   const [picked, setPicked] = useState<number[]>([]);
   const [text, setText] = useState("");
   useEffect(() => { setPicked([]); setText(""); }, [s?.qIndex, s?.phase === "lobby"]);
-  const order = useMemo(() => (q && q.type === "order" ? shuffleSeeded(q.options.length, q.id) : []), [q?.id]); // eslint-disable-line
+  useEffect(() => {
+    if (s?.phase !== "reveal" || !q) return;
+    const a = localAns[q.id];
+    if (a?.correct) sfx.correct(); else if (a) sfx.wrong();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s?.phase, s?.qIndex]);
+  const order = useMemo(() => (q && q.type === "order" ? (s?.live ? q.options.map((_, i) => i) : shuffleSeeded(q.options.length, q.id)) : []), [q?.id]); // eslint-disable-line
 
   if (!s) return <Frame><p className="m-auto text-white/60">اللعبة غير موجودة أو لم تبدأ بعد. تأكد من الرمز.</p></Frame>;
 
-  const join = () => {
+  const join = async () => {
     const n = name.trim().slice(0, 24);
     if (!n) return;
+    if (s.live) {
+      try { const r = await liveJoin(code, n); setMe({ id: r.id, name: n, joinedAt: Date.now(), answers: {} }); sfx.lock(); }
+      catch (e) { setErr(String((e as Error).message).includes("join_locked") ? "التسجيل مغلق الآن" : "تعذر الانضمام، جرّب مرة أخرى"); }
+      return;
+    }
     const p: PlayerRecord = { id: uid(), name: n, joinedAt: Date.now(), answers: {} };
     localStorage.setItem(`quiz-demo:me:${code}`, p.id);
     savePlayer(code, p);
@@ -47,16 +72,24 @@ export function Player({ code }: { code: string }) {
             <p className="mt-2 text-white/55">سيظهر اسمك في لوحة الترتيب.</p>
           </div>
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && join()} maxLength={24} placeholder="اكتب اسمك" className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
+          {err && <p className="text-sm font-bold text-[oklch(0.8_0.14_25)]">{err}</p>}
           <button onClick={join} disabled={!name.trim()} className="w-full rounded-2xl bg-[oklch(0.78_0.12_195)] py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] disabled:opacity-30">انضم</button>
         </div>
       </Frame>
     );
   }
 
-  const myAns = q ? mine.answers[q.id] : undefined;
+  const myAns = q ? (s.live ? localAns[q.id] ?? (s.phase === "reveal" ? mine.answers[q.id] : undefined) : mine.answers[q.id]) : undefined;
 
   const submit = (value: number[] | string) => {
-    if (!q || myAns || s.phase !== "question") return;
+    if (!q || myAns || s.phase !== "question" || s.pausedAt) return;
+    if (s.live) {
+      sfx.lock();
+      const qid = q.id;
+      setLocalAns((m) => ({ ...m, [qid]: { value, ms: 0, points: 0, correct: null } }));
+      liveSubmit(code, value).then((r) => setLocalAns((m) => ({ ...m, [qid]: { value, ms: r.ms, points: r.points, correct: r.correct } }))).catch(() => {});
+      return;
+    }
     const cur = getPlayer(code, mine.id) ?? mine;
     const ms = Date.now() - s.startedAt;
     const streak = streakBefore(cur, s.game.questions, s.qIndex);
@@ -68,13 +101,14 @@ export function Player({ code }: { code: string }) {
   const Head = (
     <div className="flex items-center justify-between gap-3 text-sm font-bold">
       <span className="min-w-0 truncate text-white/70">{mine.name}</span>
-      <span className="tabular-nums text-white">{totalScore(mine).toLocaleString("en-US")} <span className="font-normal text-white/50">نقطة</span></span>
+      <span className="tabular-nums text-white">{(mine.score ?? totalScore(mine)).toLocaleString("en-US")} <span className="font-normal text-white/50">نقطة</span></span>
     </div>
   );
 
   return (
     <Frame>
       {Head}
+      {s.pausedAt && s.phase === "question" && <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center text-sm font-extrabold">المدرب أوقف اللعبة مؤقتًا</div>}
       <AnimatePresence mode="wait">
         {s.phase === "lobby" && (
           <motion.div key="lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="my-auto text-center">
@@ -138,7 +172,7 @@ export function Player({ code }: { code: string }) {
           const below = now[1];
           const streak = currentStreak(mine, qs, s.qIndex);
           const fast = fastestOn(players, q);
-          const isFast = fast?.p.id === mine.id;
+          const isFast = !s.live && fast?.p.id === mine.id;
           const gained = myAns?.points ?? 0;
           const verdict = q.type === "poll" ? "شكرًا لمشاركتك" : myAns?.correct ? "إجابة صحيحة" : myAns ? "ليست صحيحة" : "لم تجب";
           const good = q.type === "poll" || myAns?.correct;
@@ -153,7 +187,7 @@ export function Player({ code }: { code: string }) {
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                   {streak >= 2 && <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-bold">{streak} إجابات صحيحة متتالية{streak >= 3 ? " · مكافأة" : ""}</span>}
                   {isFast && fast && <span className="rounded-full border border-[oklch(0.78_0.12_195)]/40 bg-[oklch(0.78_0.12_195)]/10 px-3 py-1 text-xs font-bold text-[oklch(0.82_0.1_195)]">الأسرع · {(fast.ms / 1000).toFixed(1)} ث</span>}
-                  {!isFast && fast && q.type !== "poll" && <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/50">الأسرع: {fast.p.name}</span>}
+                  {!s.live && !isFast && fast && q.type !== "poll" && <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/50">الأسرع: {fast.p.name}</span>}
                 </div>
               </div>
 
