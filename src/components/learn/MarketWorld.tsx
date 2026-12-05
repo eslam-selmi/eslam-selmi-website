@@ -1058,43 +1058,107 @@ export default function MarketWorld({
         camShake: 0,
       };
 
-      const coinTex = (() => {
+      // real metal coin: gold face with embossed rim and Arabic letter (bump map), reeded edge, env reflections
+      const mkCv = (w: number, h: number, fn: (g: CanvasRenderingContext2D) => void, srgb = false) => {
         const cv = document.createElement("canvas");
-        cv.width = cv.height = 256;
-        const g = cv.getContext("2d")!;
-        const gr = g.createRadialGradient(100, 90, 10, 128, 128, 128);
-        gr.addColorStop(0, "#7ff3e8");
-        gr.addColorStop(1, "#14a89f");
-        g.fillStyle = gr;
-        g.fillRect(0, 0, 256, 256);
-        g.strokeStyle = "rgba(0,60,58,.55)";
-        g.lineWidth = 10;
-        g.beginPath();
-        g.arc(128, 128, 104, 0, 7);
-        g.stroke();
-        g.strokeStyle = "rgba(220,255,252,.6)";
-        g.lineWidth = 4;
-        g.beginPath();
-        g.arc(128, 128, 114, 0, 7);
-        g.stroke();
-        g.fillStyle = "rgba(0,70,66,.9)";
-        g.font = "700 130px Thmanyah Sans, sans-serif";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText("ع", 128, 138);
-        g.fillStyle = "rgba(235,255,252,.55)";
-        g.fillText("ع", 125, 134);
+        cv.width = w;
+        cv.height = h;
+        fn(cv.getContext("2d")!);
         const t = new THREE.CanvasTexture(cv);
-        t.colorSpace = THREE.SRGBColorSpace;
+        if (srgb) t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = 8;
         return t;
-      })();
+      };
+      const coinCol = mkCv(
+        512,
+        512,
+        (g) => {
+          const gr = g.createRadialGradient(190, 170, 20, 256, 256, 290);
+          gr.addColorStop(0, "#ffe9a0");
+          gr.addColorStop(0.45, "#e9b73c");
+          gr.addColorStop(1, "#a8750f");
+          g.fillStyle = gr;
+          g.fillRect(0, 0, 512, 512);
+          for (let i = 0; i < 700; i++) {
+            g.strokeStyle = `rgba(${i % 2 ? "255,240,180" : "120,80,10"},${0.04 + (i % 5) * 0.012})`;
+            g.lineWidth = 1;
+            g.beginPath();
+            const y = (i * 37) % 512;
+            g.moveTo(0, y);
+            g.lineTo(512, y + ((i * 13) % 9) - 4);
+            g.stroke();
+          }
+        },
+        true,
+      );
+      const coinBump = mkCv(512, 512, (g) => {
+        g.fillStyle = "#555";
+        g.fillRect(0, 0, 512, 512);
+        g.fillStyle = "#222";
+        g.beginPath();
+        g.arc(256, 256, 226, 0, 7);
+        g.fill();
+        g.fillStyle = "#555";
+        g.beginPath();
+        g.arc(256, 256, 206, 0, 7);
+        g.fill();
+        g.strokeStyle = "#fff";
+        g.lineWidth = 22;
+        g.beginPath();
+        g.arc(256, 256, 236, 0, 7);
+        g.stroke();
+        g.lineWidth = 8;
+        g.setLineDash([6, 10]);
+        g.beginPath();
+        g.arc(256, 256, 196, 0, 7);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = "#fff";
+        g.font = "700 300px Thmanyah Sans, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText("ع", 256, 276);
+      });
+      const edgeBump = mkCv(64, 8, (g) => {
+        g.fillStyle = "#222";
+        g.fillRect(0, 0, 64, 8);
+        g.fillStyle = "#fff";
+        g.fillRect(0, 0, 32, 8);
+      });
+      edgeBump.wrapS = edgeBump.wrapT = THREE.RepeatWrapping;
+      edgeBump.repeat.set(1, 1);
+      const face = () =>
+        new THREE.MeshStandardMaterial({
+          map: coinCol,
+          bumpMap: coinBump,
+          bumpScale: 3.2,
+          metalness: 1,
+          roughness: 0.24,
+          envMapIntensity: 6,
+          emissive: 0x5a3f08,
+          emissiveMap: coinCol,
+          emissiveIntensity: 0.55,
+        });
       const coinMats = [
-        new THREE.MeshStandardMaterial({ color: 0x1fb7ad, metalness: 0.85, roughness: 0.28 }),
-        new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.7, roughness: 0.3 }),
-        new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.7, roughness: 0.3 }),
+        new THREE.MeshStandardMaterial({
+          color: 0xd9a52b,
+          bumpMap: edgeBump,
+          bumpScale: 2,
+          metalness: 1,
+          roughness: 0.3,
+          envMapIntensity: 6,
+          emissive: 0x4a3408,
+          emissiveIntensity: 0.5,
+        }),
+        face(),
+        face(),
       ];
-      const coinGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.07, 48);
+      const coinGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.07, 72);
+      {
+        const uv = coinGeo.attributes.uv as THREE.BufferAttribute;
+        // stretch side UVs so the edge repeats into ridges
+        for (let i = 0; i < uv.count; i++) if (i < 73 * 2) uv.setX(i, uv.getX(i) * 60);
+      }
       const spawnCoin = (from: THREE.Vector3, to: THREE.Vector3, delay: number) => {
         const m = new THREE.Mesh(coinGeo, coinMats);
         m.castShadow = true;
@@ -1292,6 +1356,7 @@ export default function MarketWorld({
         G,
         pads,
         vPads,
+        coin: () => new THREE.Mesh(coinGeo, coinMats),
       };
 
       // CC0 glTF models from Poly Haven (loaded in the background; code-built props stay as fallback)
