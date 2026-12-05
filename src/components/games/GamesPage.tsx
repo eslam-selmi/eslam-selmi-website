@@ -33,21 +33,8 @@ export function GamesPage({ game }: { game?: "race" | "cards" | "play" }) {
           </section>
         ) : (
           <section>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">{t("ألعاب تدريبية", "Training games")}</h1>
-            <p className="mt-3 max-w-2xl text-foreground/75">{t("ألعاب جاهزة للمدرب، لكل لعبة دليل: هدف التعلم، والتجهيز، والقواعد، وإدارة الجولة، وأسئلة النقاش. هذه نماذج أولى بمواقف تجريبية.", "Ready games for trainers. Every game has a guide: learning goal, setup, rules, running a round and debrief questions. These are first prototypes with sample situations.")}</p>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((x) => (
-                <Link key={x.id} to="/games" search={{ g: x.id }} className="group flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-card p-6 transition hover:border-accent">
-                  <div className="flex items-center justify-between"><x.icon className="size-7 text-accent-ink" /><span className="rounded-full border border-foreground/20 px-2.5 py-0.5 text-xs font-bold">{x.tag}</span></div>
-                  <h2 className="text-xl font-extrabold">{ar ? x.ar : x.en}</h2>
-                  <p className="text-sm text-foreground/75">{ar ? x.dAr : x.dEn}</p>
-                  <span className="mt-auto inline-flex items-center gap-1 text-sm font-bold text-accent-ink">{t("افتح اللعبة", "Open game")}<Back className="size-4 rotate-180" /></span>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-16">
-              <Suspense fallback={null}><LearnApp embedded /></Suspense>
-            </div>
+            {/* learning-games mount (feature/learning-games): the old cards grid and its heading were hidden at the owner's request */}
+            <Suspense fallback={null}><LearnApp embedded /></Suspense>
           </section>
         )}
       </main>

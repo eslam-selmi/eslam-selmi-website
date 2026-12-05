@@ -51,7 +51,3 @@
 .learn-root.learn-embedded { background: transparent; color: inherit; }
 .learn-embedded header.fixed { display: none; }
 .learn-embedded footer { display: none; }
-.learn-embedded .pt-36 { padding-top: 3rem; }
-.learn-embedded .pt-32 { padding-top: 2.5rem; }
-.learn-embedded .dark-sec.min-h-screen { min-height: auto; }
-.learn-embedded .dark-sec.grain { overflow: hidden; border-radius: 1.5rem; }
