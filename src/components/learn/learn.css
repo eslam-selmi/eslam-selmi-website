@@ -1,0 +1,56 @@
+/* Learning-games section (route /play). Own stylesheet per the redesign agent's rule.
+   Only adds utilities the site theme lacks; all custom properties are scoped to .learn-root. */
+/* Tailwind only reads the site entry stylesheet, so the few status-color
+   utilities the games use are defined here by hand (scoped to .learn-root). */
+.learn-root .text-bad { color: oklch(0.68 0.19 25); }
+.learn-root .text-warn { color: oklch(0.8 0.15 80); }
+.learn-root .text-ok { color: oklch(0.72 0.15 155); }
+.learn-root .bg-bad\/10 { background: color-mix(in oklab, oklch(0.68 0.19 25) 10%, transparent); }
+.learn-root .bg-bad\/15 { background: color-mix(in oklab, oklch(0.68 0.19 25) 15%, transparent); }
+.learn-root .bg-bad\/20 { background: color-mix(in oklab, oklch(0.68 0.19 25) 20%, transparent); }
+.learn-root .bg-bad\/25 { background: color-mix(in oklab, oklch(0.68 0.19 25) 25%, transparent); }
+.learn-root .bg-bad\/30 { background: color-mix(in oklab, oklch(0.68 0.19 25) 30%, transparent); }
+.learn-root .bg-bad\/40 { background: color-mix(in oklab, oklch(0.68 0.19 25) 40%, transparent); }
+.learn-root .bg-warn\/10 { background: color-mix(in oklab, oklch(0.8 0.15 80) 10%, transparent); }
+.learn-root .bg-warn\/15 { background: color-mix(in oklab, oklch(0.8 0.15 80) 15%, transparent); }
+.learn-root .bg-ok\/20 { background: color-mix(in oklab, oklch(0.72 0.15 155) 20%, transparent); }
+.learn-root {
+  --background: oklch(0.985 0.004 230);
+  --foreground: oklch(0.18 0.04 252);
+  --card: oklch(1 0 0);
+  --accent: oklch(0.72 0.12 195);
+  --accent-ink: oklch(0.45 0.09 200);
+  --navy: oklch(0.22 0.06 252);
+  --navy-deep: oklch(0.14 0.05 252);
+  --border: oklch(0.9 0.01 240);
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+.learn-root .display { font-family: "Thmanyah Serif Display", "IBM Plex Sans Arabic", serif; font-weight: 700; letter-spacing: -.01em; line-height: 1.18; }
+.learn-root .glass { background: color-mix(in oklab, white 7%, transparent); border: 1px solid color-mix(in oklab, white 16%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.learn-root .glass-l { background: color-mix(in oklab, var(--card) 80%, transparent); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+.learn-root .dark-sec { background: var(--navy-deep); color: oklch(0.97 0.008 230); }
+.learn-root .btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .8rem 1.5rem; font-weight: 700; transition: transform .15s, background .2s; cursor: pointer; border: 0; }
+.learn-root .btn:active { transform: scale(.97); }
+.learn-root .btn-accent { background: var(--accent); color: var(--navy-deep); }
+.learn-root .btn-accent:hover { background: color-mix(in oklab, var(--accent) 88%, white); }
+.learn-root .btn-ghost { background: transparent; color: inherit; border: 1px solid color-mix(in oklab, currentColor 30%, transparent); }
+.learn-root .btn-ghost:hover { background: color-mix(in oklab, currentColor 8%, transparent); }
+.learn-root .btn:disabled { opacity: .4; cursor: not-allowed; }
+.learn-root .grain { position: relative; }
+.learn-root .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+@keyframes learn-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.learn-root .rise { animation: learn-rise .5s both; }
+@keyframes learn-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+.learn-root .pop { animation: learn-pop .4s both; }
+@keyframes learn-dash { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .learn-root * { animation: none !important; transition: none !important; } }
+.learn-root input, .learn-root textarea { font: inherit; }
+/* Embedded inside the site games page: drop the section's own chrome. */
+.learn-embedded header.fixed { display: none; }
+.learn-embedded footer { display: none; }
+.learn-embedded .pt-36 { padding-top: 3rem; }
+.learn-embedded .pt-32 { padding-top: 2.5rem; }
+.learn-embedded .dark-sec.min-h-screen { min-height: auto; }
+.learn-embedded .dark-sec.grain { overflow: hidden; border-radius: 1.5rem; }
