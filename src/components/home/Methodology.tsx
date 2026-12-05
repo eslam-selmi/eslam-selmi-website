@@ -82,6 +82,7 @@ export function Methodology() {
           <div className="mth-shade" />
         </div>
         <div className="mth-fade" aria-hidden="true" style={{ opacity: mode === "before" ? 1 : 0 }} />
+        <div className="mth-fade mth-fade-b" aria-hidden="true" style={{ opacity: mode === "after" || progress > 0.94 ? 1 : 0 }} />
         <div className="mth-inner mx-auto max-w-7xl px-4 sm:px-6">
           <p className="mth-label">
             <i />
@@ -115,6 +116,7 @@ const CSS = `
 .mth-shade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
 [dir="ltr"] .mth-shade{background:linear-gradient(90deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
 .mth-fade{position:absolute;inset-inline:0;top:0;height:clamp(140px,26vh,260px);z-index:2;pointer-events:none;background:linear-gradient(180deg,var(--background) 0%,color-mix(in oklab,var(--background) 70%,transparent) 30%,color-mix(in oklab,var(--background) 25%,transparent) 65%,transparent 100%);transition:opacity .5s ease}
+.mth-fade-b{top:auto;bottom:0;background:linear-gradient(0deg,var(--background) 0%,color-mix(in oklab,var(--background) 70%,transparent) 30%,color-mix(in oklab,var(--background) 25%,transparent) 65%,transparent 100%)}
 .mth-inner{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;gap:34px}
 .mth-label{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;letter-spacing:.04em;color:var(--accent,#52cdcb)}
 .mth-label i{display:block;width:8px;height:22px;border-radius:4px;background:var(--accent,#52cdcb)}
