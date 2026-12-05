@@ -78,6 +78,13 @@
       "when": 1796390557541,
       "tag": "0010_block_enrollments_before_password_reset",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796447373227,
+      "tag": "0011_block_profile_edits_pending_reset",
+      "breakpoints": true
     }
   ]
 }
