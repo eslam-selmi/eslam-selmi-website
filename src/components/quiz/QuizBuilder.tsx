@@ -141,9 +141,9 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame) => void }) {
         <p className="rounded-xl bg-destructive/10 px-4 py-2 text-sm text-destructive">{issues.slice(0, 3).join(" · ")}{issues.length > 3 ? ` · و${issues.length - 3} أخرى` : ""}</p>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[18rem_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
         {/* question list */}
-        <aside className="rounded-2xl border border-border bg-card p-3">
+        <aside className="min-w-0 rounded-2xl border border-border bg-card p-3">
           <p className="px-2 pb-2 text-xs font-bold text-foreground/60">الأسئلة ({game.questions.length})</p>
           <ol className="flex gap-2 overflow-x-auto pb-1 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
             {game.questions.map((x, i) => {
@@ -170,7 +170,7 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame) => void }) {
         </aside>
 
         {/* editor */}
-        <section className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5">
+        <section className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-bold text-foreground/60">السؤال {qi + 1}</p>
             <div className="flex items-center gap-1">

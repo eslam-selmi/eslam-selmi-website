@@ -1,0 +1,180 @@
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, X } from "lucide-react";
+import { getPlayer, savePlayer, usePlayers, useSession } from "@/lib/quiz/store";
+import { makeAnswer, ranking, streakBefore, totalScore } from "@/lib/quiz/scoring";
+import { uid } from "@/lib/quiz/sample";
+import type { PlayerRecord } from "@/lib/quiz/types";
+import { OptionTile, Podium, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
+
+export function Player({ code }: { code: string }) {
+  const s = useSession(code);
+  const players = usePlayers(code);
+  const [me, setMe] = useState<PlayerRecord | null>(null);
+  const [name, setName] = useState("");
+  useEffect(() => {
+    const id = localStorage.getItem(`quiz-demo:me:${code}`);
+    const p = id ? getPlayer(code, id) : null;
+    if (p) setMe(p);
+  }, [code]);
+  const mine = players.find((p) => p.id === me?.id) ?? me;
+
+  const q = s?.game.questions[s.qIndex];
+  const { frac, secs, done } = useCountdown(s?.startedAt ?? 0, q?.seconds ?? 1, s?.phase === "question");
+  const [picked, setPicked] = useState<number[]>([]);
+  const [text, setText] = useState("");
+  useEffect(() => { setPicked([]); setText(""); }, [s?.qIndex, s?.phase === "lobby"]);
+  const order = useMemo(() => (q && q.type === "order" ? shuffleSeeded(q.options.length, q.id) : []), [q?.id]); // eslint-disable-line
+
+  if (!s) return <Frame><p className="m-auto text-white/60">اللعبة غير موجودة أو لم تبدأ بعد. تأكد من الرمز.</p></Frame>;
+
+  const join = () => {
+    const n = name.trim().slice(0, 24);
+    if (!n) return;
+    const p: PlayerRecord = { id: uid(), name: n, joinedAt: Date.now(), answers: {} };
+    localStorage.setItem(`quiz-demo:me:${code}`, p.id);
+    savePlayer(code, p);
+    setMe(p);
+  };
+
+  if (!mine) {
+    return (
+      <Frame>
+        <div className="my-auto space-y-8">
+          <div>
+            <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">{s.game.title}</p>
+            <h1 className="mt-2 text-4xl font-extrabold leading-tight tracking-tight">ما اسمك؟</h1>
+            <p className="mt-2 text-white/55">سيظهر اسمك في لوحة الترتيب.</p>
+          </div>
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && join()} maxLength={24} placeholder="اكتب اسمك" className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
+          <button onClick={join} disabled={!name.trim()} className="w-full rounded-2xl bg-[oklch(0.78_0.12_195)] py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] disabled:opacity-30">انضم</button>
+        </div>
+      </Frame>
+    );
+  }
+
+  const rank = ranking(players).find((r) => r.p.id === mine.id);
+  const myAns = q ? mine.answers[q.id] : undefined;
+
+  const submit = (value: number[] | string) => {
+    if (!q || myAns || s.phase !== "question") return;
+    const cur = getPlayer(code, mine.id) ?? mine;
+    const ms = Date.now() - s.startedAt;
+    const streak = streakBefore(cur, s.game.questions, s.qIndex);
+    const next = { ...cur, answers: { ...cur.answers, [q.id]: makeAnswer(q, value, ms, streak) } };
+    savePlayer(code, next);
+    setMe(next);
+  };
+
+  const Head = (
+    <div className="flex items-center justify-between gap-3 text-sm font-bold">
+      <span className="min-w-0 truncate text-white/70">{mine.name}</span>
+      <span className="tabular-nums text-white">{totalScore(mine).toLocaleString("en-US")} <span className="font-normal text-white/50">نقطة</span></span>
+    </div>
+  );
+
+  return (
+    <Frame>
+      {Head}
+      <AnimatePresence mode="wait">
+        {s.phase === "lobby" && (
+          <motion.div key="lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="my-auto text-center">
+            <div className="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-[oklch(0.78_0.12_195)] text-[oklch(0.14_0.05_252)]"><Check className="size-8" strokeWidth={3} /></div>
+            <h2 className="text-3xl font-extrabold">أنت داخل يا {mine.name}</h2>
+            <p className="mt-3 text-white/55">انتظر المدرب ليبدأ اللعبة. شاهد الشاشة الكبيرة.</p>
+          </motion.div>
+        )}
+
+        {s.phase === "question" && q && (
+          <motion.div key={`q${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-white/55"><span>{s.qIndex + 1} / {s.game.questions.length}</span><span className="text-xl tabular-nums text-white">{secs}</span></div>
+              <TimerBar frac={frac} />
+            </div>
+            <h2 className="text-2xl font-extrabold leading-snug">{q.text}</h2>
+            {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-40 rounded-xl object-contain" />}
+
+            {myAns || done ? (
+              <div className="my-auto text-center">
+                <p className="text-xl font-extrabold">{myAns ? "تم تسجيل إجابتك" : "انتهى الوقت"}</p>
+                <p className="mt-2 text-white/55">{myAns ? "بانتظار بقية المتدربين…" : ""}</p>
+              </div>
+            ) : q.type === "single" || q.type === "tf" || q.type === "poll" ? (
+              <div className="grid gap-2.5">{optionLabels(q).map((o, i) => <OptionTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
+            ) : q.type === "multi" ? (
+              <>
+                <div className="grid gap-2.5">{q.options.map((o, i) => <OptionTile key={i} i={i} label={o} state={picked.includes(i) ? "selected" : "idle"} onClick={() => setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])} />)}</div>
+                <Confirm disabled={picked.length === 0} onClick={() => submit(picked)} />
+              </>
+            ) : q.type === "order" ? (
+              <>
+                <p className="text-sm text-white/55">اضغط العناصر بالترتيب الصحيح. اضغط مرة أخرى للإلغاء.</p>
+                <div className="grid gap-2">
+                  {order.map((idx) => {
+                    const pos = picked.indexOf(idx);
+                    return (
+                      <button key={idx} onClick={() => setPicked(pos >= 0 ? picked.filter((x) => x !== idx) : [...picked, idx])} className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 text-start text-base font-bold transition-colors ${pos >= 0 ? "border-[oklch(0.78_0.12_195)] bg-[oklch(0.78_0.12_195)]/15" : "border-white/15 bg-white/[0.05]"}`}>
+                        <span className={`grid size-8 shrink-0 place-items-center rounded-lg text-sm font-extrabold tabular-nums ${pos >= 0 ? "bg-[oklch(0.78_0.12_195)] text-[oklch(0.14_0.05_252)]" : "bg-white/10 text-white/40"}`}>{pos >= 0 ? pos + 1 : ""}</span>
+                        {q.options[idx]}
+                      </button>
+                    );
+                  })}
+                </div>
+                <Confirm disabled={picked.length !== q.options.length} onClick={() => submit(picked)} />
+              </>
+            ) : (
+              <>
+                <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && text.trim() && submit(text)} placeholder="اكتب إجابتك" className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
+                <Confirm disabled={!text.trim()} onClick={() => submit(text)} />
+              </>
+            )}
+          </motion.div>
+        )}
+
+        {s.phase === "reveal" && q && (
+          <motion.div key={`r${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="my-auto text-center">
+            {q.type === "poll" ? (
+              <h2 className="text-3xl font-extrabold">شكرًا لمشاركتك</h2>
+            ) : myAns?.correct ? (
+              <>
+                <div className="mx-auto mb-5 grid size-20 place-items-center rounded-full bg-[oklch(0.78_0.12_195)] text-[oklch(0.14_0.05_252)]"><Check className="size-10" strokeWidth={3} /></div>
+                <h2 className="text-3xl font-extrabold">إجابة صحيحة</h2>
+                <p className="mt-2 text-4xl font-extrabold tabular-nums text-[oklch(0.78_0.12_195)]">+{myAns.points}</p>
+              </>
+            ) : (
+              <>
+                <div className="mx-auto mb-5 grid size-20 place-items-center rounded-full bg-white/10"><X className="size-10" strokeWidth={3} /></div>
+                <h2 className="text-3xl font-extrabold">{myAns ? "ليست صحيحة" : "لم تجب"}</h2>
+                {q.type === "text" && <p className="mt-2 text-white/60">الإجابة: {q.accepted[0]}</p>}
+              </>
+            )}
+            {rank && <p className="mt-8 text-white/60">ترتيبك <span className="text-2xl font-extrabold tabular-nums text-white">{rank.rank}</span> من {players.length}</p>}
+          </motion.div>
+        )}
+
+        {s.phase === "final" && (
+          <motion.div key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="my-auto space-y-8 text-center">
+            <div>
+              <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">ترتيبك النهائي</p>
+              <p className="mt-1 text-8xl font-extrabold tabular-nums">{rank?.rank}</p>
+              <p className="mt-1 text-white/60">{totalScore(mine).toLocaleString("en-US")} نقطة</p>
+            </div>
+            <Podium players={players} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Frame>
+  );
+}
+
+function Confirm({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
+  return <button disabled={disabled} onClick={onClick} className="mt-1 w-full rounded-2xl bg-[oklch(0.78_0.12_195)] py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] disabled:opacity-30">تأكيد</button>;
+}
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={`fixed inset-0 z-[200] overflow-y-auto ${STAGE}`} dir="rtl">
+      <div className="mx-auto flex min-h-full max-w-md flex-col gap-3 px-5 py-6">{children}</div>
+    </div>
+  );
+}

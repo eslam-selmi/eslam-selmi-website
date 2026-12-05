@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, Bot, Maximize2, Users, X } from "lucide-react";
+import type { QuizGame, SessionState } from "@/lib/quiz/types";
+import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
+import { isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
+import { uid } from "@/lib/quiz/sample";
+import { LETTERS, Leaderboard, OptionTile, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { TYPES } from "./QuizBuilder";
+
+const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
+
+export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: string; onExit: () => void }) {
+  const [code, setCode] = useState<string>(existing ?? "");
+  useEffect(() => {
+    if (!existing && game && !code) setCode(createSession(game).code);
+  }, [game, existing, code]);
+  const s = useSession(code);
+  const players = usePlayers(code);
+  const [qr, setQr] = useState("");
+  const joinUrl = typeof window !== "undefined" && code ? `${location.origin}/quiz?play=${code}` : "";
+  useEffect(() => {
+    if (joinUrl) QRCode.toDataURL(joinUrl, { margin: 1, width: 360, color: { dark: "#0b1530", light: "#ffffff" } }).then(setQr);
+  }, [joinUrl]);
+
+  const q = s?.game.questions[s.qIndex];
+  const { frac, secs, done } = useCountdown(s?.startedAt ?? 0, q?.seconds ?? 1, s?.phase === "question");
+  const answered = q ? players.filter((p) => p.answers[q.id]).length : 0;
+
+  const set = (patch: Partial<SessionState>) => {
+    const cur = getSession(code);
+    if (cur) saveSession({ ...cur, ...patch });
+  };
+
+  // auto reveal when time is up or everyone answered
+  const revealed = useRef("");
+  useEffect(() => {
+    if (!s || s.phase !== "question" || !q) return;
+    const key = `${s.code}:${s.qIndex}`;
+    if ((done || (players.length > 0 && answered >= players.length)) && revealed.current !== key) {
+      revealed.current = key;
+      set({ phase: "reveal" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done, answered, players.length, s?.phase, s?.qIndex]);
+
+  // demo bots answer on timers
+  const botTimers = useRef<number[]>([]);
+  useEffect(() => {
+    botTimers.current.forEach(clearTimeout);
+    botTimers.current = [];
+    if (!s || s.phase !== "question" || !q) return;
+    const qq = q;
+    listPlayers(code).filter((p) => p.bot).forEach((b) => {
+      const ms = 1500 + Math.random() * (qq.seconds * 1000 * 0.75);
+      botTimers.current.push(window.setTimeout(() => {
+        const cur = getPlayer(code, b.id);
+        if (!cur || cur.answers[qq.id]) return;
+        const good = Math.random() < 0.65;
+        let value: number[] | string = [];
+        if (qq.type === "text") value = good ? qq.accepted[0] : "لا أعرف";
+        else if (qq.type === "order") value = good ? qq.options.map((_, i) => i) : qq.options.map((_, i) => i).reverse();
+        else if (qq.type === "multi") value = good ? qq.correct : [0];
+        else if (qq.type === "tf") value = good ? qq.correct : [1 - (qq.correct[0] ?? 0)];
+        else value = good ? qq.correct.slice(0, 1) : [Math.floor(Math.random() * qq.options.length)];
+        const streak = streakBefore(cur, s.game.questions, s.qIndex);
+        savePlayer(code, { ...cur, answers: { ...cur.answers, [qq.id]: makeAnswer(qq, value, ms, streak) } });
+      }, ms));
+    });
+    return () => botTimers.current.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s?.phase, s?.qIndex, code]);
+
+  const addBots = () => {
+    const have = players.length;
+    BOT_NAMES.slice(0, 6).forEach((n, i) => savePlayer(code, { id: uid(), name: n, joinedAt: Date.now() + i, answers: {}, bot: true }));
+    void have;
+  };
+  const start = () => set({ phase: "question", qIndex: 0, startedAt: Date.now() });
+  const next = () => {
+    if (!s) return;
+    if (s.qIndex + 1 >= s.game.questions.length) set({ phase: "final" });
+    else set({ phase: "question", qIndex: s.qIndex + 1, startedAt: Date.now() });
+  };
+
+  const counts = useMemo(() => {
+    if (!q) return [] as number[];
+    const c = new Array(Math.max(q.options.length, 2)).fill(0);
+    players.forEach((p) => {
+      const a = p.answers[q.id];
+      if (a && Array.isArray(a.value)) a.value.forEach((v) => { if (q.type !== "order") c[v] = (c[v] ?? 0) + 1; });
+    });
+    return c;
+  }, [players, q]);
+
+  if (!s || !q) return <div className={`fixed inset-0 z-[200] grid place-items-center ${STAGE}`}>…</div>;
+  const total = s.game.questions.length;
+  const T = TYPES.find((t) => t.id === q.type)!;
+  const labels = optionLabels(q);
+
+  return (
+    <div className={`fixed inset-0 z-[200] overflow-y-auto ${STAGE}`} dir="rtl">
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 py-5 sm:px-10 sm:py-8">
+        <header className="flex items-center justify-between gap-3">
+          <button onClick={onExit} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-bold text-white/60 hover:text-white"><X className="size-4" /> إنهاء</button>
+          <p className="min-w-0 truncate text-sm font-bold text-white/60">{s.game.title}</p>
+          <div className="flex items-center gap-1.5 text-sm font-bold tabular-nums text-white/70"><Users className="size-4" />{players.length}</div>
+        </header>
+
+        <AnimatePresence mode="wait">
+          {s.phase === "lobby" && (
+            <motion.main key="lobby" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1fr_1.1fr]">
+              <div>
+                <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">انضم من هاتفك</p>
+                <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">{s.game.title}</h1>
+                <p className="mt-6 text-white/60">افتح الرابط أو امسح الرمز، اكتب اسمك، وانتظر بدء اللعبة.</p>
+                <div className="mt-8 flex flex-wrap items-center gap-6">
+                  <div className="rounded-2xl bg-white p-2.5">{qr ? <img src={qr} alt="QR" className="size-36 sm:size-44" /> : <div className="size-36" />}</div>
+                  <div>
+                    <p className="text-xs font-bold text-white/50">رمز اللعبة</p>
+                    <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-[0.12em] sm:text-7xl" dir="ltr">{code}</p>
+                    <p className="mt-2 break-all text-xs text-white/45" dir="ltr">{joinUrl.replace(/^https?:\/\//, "")}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <p className="text-lg font-extrabold">المشاركون <span className="text-white/50 tabular-nums">({players.length})</span></p>
+                  <button onClick={addBots} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/10"><Bot className="size-3.5" /> أضف متدربين تجريبيين</button>
+                </div>
+                <div className="mt-5 flex min-h-40 flex-wrap content-start gap-2.5">
+                  <AnimatePresence>
+                    {players.length === 0 && <p className="text-white/40">في انتظار أول متدرب…</p>}
+                    {players.map((p) => (
+                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-base font-bold">{p.name}</motion.span>
+                    ))}
+                  </AnimatePresence>
+                </div>
+                <button disabled={players.length === 0} onClick={start} className="mt-6 w-full rounded-2xl bg-[oklch(0.78_0.12_195)] py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] transition-opacity disabled:opacity-30">ابدأ اللعبة · {total} أسئلة</button>
+              </div>
+            </motion.main>
+          )}
+
+          {(s.phase === "question" || s.phase === "reveal") && (
+            <motion.main key={`q${s.qIndex}-${s.phase === "question" ? "a" : "b"}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-6 py-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-sm font-bold text-white/60">
+                  <span>السؤال {s.qIndex + 1} من {total} · {T.ar}</span>
+                  {s.phase === "question" ? <span className="text-3xl font-extrabold tabular-nums text-white">{secs}</span> : <span>النتيجة</span>}
+                </div>
+                <TimerBar frac={s.phase === "question" ? frac : 0} />
+              </div>
+              <h2 className="text-3xl font-extrabold leading-snug tracking-tight sm:text-5xl">{q.text}</h2>
+              {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-64 self-start rounded-2xl object-contain" />}
+
+              {q.type === "text" ? (
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                  {s.phase === "question" ? <p className="text-xl text-white/60">المتدربون يكتبون إجاباتهم الآن…</p> : <p className="text-2xl font-extrabold">الإجابة: <span className="text-[oklch(0.78_0.12_195)]">{q.accepted[0]}</span></p>}
+                </div>
+              ) : q.type === "order" ? (
+                <ol className="grid gap-2 sm:grid-cols-2">
+                  {q.options.map((o, i) => (
+                    <li key={i} className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-lg font-bold ${s.phase === "reveal" ? "border-[oklch(0.78_0.12_195)]/50 bg-white/[0.07]" : "border-white/10 bg-white/[0.04] text-white/70"}`}>
+                      <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-sm tabular-nums">{s.phase === "reveal" ? i + 1 : "؟"}</span>{o}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div className={`grid gap-3 ${labels.length > 4 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                  {labels.map((o, i) => {
+                    const isRight = q.type === "poll" ? false : q.correct.includes(i);
+                    const state = s.phase === "reveal" && q.type !== "poll" ? (isRight ? "correct" : "dim") : "idle";
+                    return (
+                      <div key={i} className="space-y-1.5">
+                        <OptionTile i={i} label={o} state={state} big />
+                        {s.phase === "reveal" && (
+                          <div className="flex items-center gap-2 px-1">
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-white/70" style={{ width: `${players.length ? ((counts[i] ?? 0) / players.length) * 100 : 0}%`, transition: "width .7s cubic-bezier(.2,.8,.2,1)" }} /></div>
+                            <span className="w-6 text-sm font-bold tabular-nums text-white/70">{counts[i] ?? 0}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-end justify-between gap-4 bg-[oklch(0.13_0.035_252)]/95 px-5 py-4 sm:-mx-10 sm:px-10">
+                {s.phase === "question" ? (
+                  <>
+                    <p className="text-sm font-bold text-white/60"><span className="text-2xl font-extrabold tabular-nums text-white">{answered}</span> / {players.length} أجابوا</p>
+                    <button onClick={() => set({ phase: "reveal" })} className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-bold hover:bg-white/10">أنهِ الوقت</button>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-full max-w-md"><p className="mb-2 text-sm font-bold text-white/60">الترتيب الآن</p><Leaderboard players={players} /></div>
+                    <button onClick={next} className="inline-flex items-center gap-2 rounded-2xl bg-[oklch(0.78_0.12_195)] px-7 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
+                  </>
+                )}
+              </div>
+            </motion.main>
+          )}
+
+          {s.phase === "final" && (
+            <motion.main key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col items-center gap-8 py-8 text-center">
+              <div>
+                <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">انتهت اللعبة</p>
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">الفائز</h2>
+                <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9 }} className="mt-2 text-4xl font-extrabold text-[oklch(0.78_0.12_195)] sm:text-7xl">{ranking(players)[0]?.p.name}</motion.p>
+              </div>
+              <Podium players={players} />
+              <div className="w-full max-w-md text-start"><Leaderboard players={players} limit={10} /></div>
+              <button onClick={onExit} className="rounded-xl border border-white/15 px-6 py-3 text-sm font-bold hover:bg-white/10">العودة للمنشئ</button>
+            </motion.main>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+void Maximize2; void LETTERS; void isCorrect;
