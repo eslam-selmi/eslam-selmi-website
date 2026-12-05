@@ -116,11 +116,37 @@ function fileIcon(kind: string | undefined) {
   return BookOpen;
 }
 
+
+const SHELF_BOOKS: [number, number, number, number][] = [
+  [18, 34, 150, 0.10], [56, 26, 190, 0.14], [86, 40, 165, 0.08], [130, 30, 205, 0.12], [164, 34, 140, 0.09],
+];
+function BooksShelf() {
+  const tone = "fill-[#143569] dark:fill-white";
+  return (
+    <svg aria-hidden viewBox="0 0 330 290" className="absolute bottom-0 end-8 h-[88%] w-auto hidden md:block pointer-events-none">
+      {SHELF_BOOKS.map(([x, w, h, o], i) => (
+        <g key={i}>
+          <rect x={x} y={262 - h} width={w} height={h} rx={3} className={tone} fillOpacity={o} />
+          <rect x={x + 5} y={262 - h + 22} width={w - 10} height={2} className={tone} fillOpacity={o + 0.1} />
+          <rect x={x + 5} y={262 - h + 30} width={w - 10} height={2} className={tone} fillOpacity={o + 0.1} />
+          {i === 3 && <rect x={x} y={262 - h + 52} width={w} height={3} fill="#50CDCC" fillOpacity={0.6} />}
+        </g>
+      ))}
+      <g transform="rotate(-16 234 262)">
+        <rect x={234} y={77} width={34} height={185} rx={3} className={tone} fillOpacity={0.13} />
+        <rect x={239} y={99} width={24} height={2} className={tone} fillOpacity={0.24} />
+        <rect x={239} y={107} width={24} height={2} className={tone} fillOpacity={0.24} />
+      </g>
+      <rect x={0} y={262} width={330} height={3} rx={1.5} className={tone} fillOpacity={0.16} />
+    </svg>
+  );
+}
+
 export function Library() {
   const { t, dir } = useI18n();
   const [open, setOpen] = useState(false);
-  const [variant, setVariant] = useState("a");
-  useEffect(() => { setVariant(new URLSearchParams(window.location.search).get("card") === "b" ? "b" : "a"); }, []);
+  const [variant, setVariant] = useState("b");
+  useEffect(() => { setVariant(new URLSearchParams(window.location.search).get("card") === "a" ? "a" : "b"); }, []);
   const [cats, setCats] = useState<ResCategory[] | null>(null);
   useEffect(() => {
     if (!open) return;
@@ -147,7 +173,7 @@ export function Library() {
         {variant === "b" ? (
           <>
             <div className="absolute inset-y-10 start-0 w-1 rounded-e-full bg-[#50CDCC]" />
-            <LibraryIcon className="absolute -end-6 top-1/2 -translate-y-1/2 size-64 text-[#143569]/[0.06] dark:text-white/[0.04] hidden md:block" strokeWidth={1} />
+            <BooksShelf />
             <div className="relative p-8 sm:p-12 max-w-2xl flex flex-col gap-5 items-start">
               <span className="size-14 grid place-items-center rounded-2xl bg-[#143569]"><LibraryIcon className="size-6 text-[#50CDCC]" /></span>
               <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.6rem,2.8vw,2.2rem)] text-[#143569] dark:text-white">{t("library_title")}</h3>
