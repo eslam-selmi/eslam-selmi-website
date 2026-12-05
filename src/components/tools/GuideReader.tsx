@@ -9,7 +9,9 @@ type Block =
   | { type: "p"; text: string }
   | { type: "h"; text: string }
   | { type: "ul" | "ol"; items: string[] }
-  | { type: "callout"; title?: string; text: string }
+  | { type: "callout"; kind?: string; title?: string; text: string }
+  | { type: "steps"; steps: { title: string; note?: string }[] }
+  | { type: "cards"; cards: { title: string; text: string }[] }
   | { type: "table"; head?: string[]; rows: string[][] };
 type Section = { id: string; title: string; summary?: string; blocks: Block[] };
 type Guide = { title: string; updated?: string; pdf_url?: string; sections: Section[] };
@@ -19,7 +21,7 @@ const DEFAULT_PDF = "/guide/guide.pdf";
 const KEY = "guide-reader-progress";
 
 function textOf(s: Section) {
-  return [s.title, s.summary || "", ...s.blocks.map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : b.rows.flat().join(" ")))].join(" ").toLowerCase();
+  return [s.title, s.summary || "", ...s.blocks.map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : "rows" in b ? b.rows.flat().join(" ") : "steps" in b ? b.steps.map((x) => x.title + " " + (x.note || "")).join(" ") : b.cards.map((x) => x.title + " " + x.text).join(" ")))].join(" ").toLowerCase();
 }
 
 function Blocks({ blocks, q }: { blocks: Block[]; q: string }) {
@@ -36,7 +38,12 @@ function Blocks({ blocks, q }: { blocks: Block[]; q: string }) {
         if (b.type === "h") return <h4 key={n} className="pt-2 text-base font-bold">{hl(b.text)}</h4>;
         if (b.type === "ul") return <ul key={n} className="space-y-1.5">{b.items.map((it, j) => <li key={j} className="flex gap-2"><span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{hl(it)}</li>)}</ul>;
         if (b.type === "ol") return <ol key={n} className="list-decimal space-y-1.5 ps-6">{b.items.map((it, j) => <li key={j}>{hl(it)}</li>)}</ol>;
-        if (b.type === "callout") return <div key={n} className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm leading-7">{b.title && <b>{b.title}: </b>}{hl(b.text)}</div>;
+        if (b.type === "callout") {
+          const tone = b.kind === "trap" ? "border-amber-400/30 bg-amber-400/10" : b.kind === "answer" ? "border-emerald-400/30 bg-emerald-400/10" : "border-[var(--accent)]/30 bg-[var(--accent)]/10";
+          return <div key={n} className={`rounded-xl border p-3 text-sm leading-7 ${tone}`}>{b.title && <b>{b.title}: </b>}{hl(b.text)}</div>;
+        }
+        if (b.type === "steps") return <div key={n} className="grid gap-2 sm:grid-cols-2">{b.steps.map((st, j) => <div key={j} className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm"><div className="flex items-center gap-2 font-bold"><span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--gold)]/20 text-xs tabular-nums text-[var(--gold)]">{j + 1}</span>{hl(st.title)}</div>{st.note && <p className="mt-1 opacity-75">{hl(st.note)}</p>}</div>)}</div>;
+        if (b.type === "cards") return <div key={n} className="grid gap-2 sm:grid-cols-2">{b.cards.map((c, j) => <div key={j} className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm"><b>{hl(c.title)}</b><p className="mt-1 opacity-75">{hl(c.text)}</p></div>)}</div>;
         if (b.type !== "table") return null;
         return (
           <div key={n} className="overflow-x-auto rounded-xl border border-white/10">
