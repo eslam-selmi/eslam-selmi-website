@@ -95,7 +95,7 @@ function OnboardingPage() {
 
       <div className="relative w-full max-w-lg">
         <div className="flex flex-col items-center mb-6">
-          <Link to="/"><img src={siteProfile.logo} alt="Eslam Selmi" className="h-16 w-16 rounded-2xl object-contain bg-white/10 p-2 border border-white/15" /></Link>
+          <Link to="/"><img src={siteProfile.logo} alt="Eslam Selmi" className="h-16 w-auto max-w-[80px] object-contain" /></Link>
           <p className="mt-3 text-[11px] tracking-[0.3em] text-white/60">ESLAM SELMI ACADEMY</p>
         </div>
 

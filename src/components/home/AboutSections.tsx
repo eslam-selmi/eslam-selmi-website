@@ -377,20 +377,20 @@ export function Services() {
             key={s.key}
             {...fadeUp}
             transition={{ delay: i * 0.08, duration: 0.6 }}
-            className="relative glass-panel rounded-3xl p-6 group overflow-hidden transition hover:-translate-y-1 flex flex-col"
+            className="relative glass-panel rounded-3xl p-5 group overflow-hidden transition hover:-translate-y-1 flex flex-col"
           >
             <div className="absolute -top-12 -end-12 size-32 rounded-full bg-[var(--gold)]/20 blur-2xl opacity-0 group-hover:opacity-100 transition" />
-            <Icon className="size-7 text-accent" />
-            <div className="mt-4 text-xs text-muted-foreground font-mono">0{i + 1}</div>
+            <Icon className="size-6 text-accent" />
+            <div className="mt-2 text-xs text-muted-foreground font-mono">0{i + 1}</div>
             <h3 className="mt-1 font-semibold text-lg leading-tight">{title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{lang === "ar" ? s.descAr : s.descEn}</p>
+            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{lang === "ar" ? s.descAr : s.descEn}</p>
             {price !== null && <p className="mt-4 text-lg font-semibold text-accent" data-service-price>{new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-US").format(price)} <span className="text-sm">{s.currency}</span></p>}
-            <div className="mt-auto pt-5">
+            <div className="mt-auto pt-3">
               <a
                 href={`${links.whatsapp}?text=${encodeURIComponent(lang === "ar" ? `مرحبًا إسلام، أرغب في طلب خدمة: ${title}. هل يمكننا التحدث؟` : `Hi Eslam, I'd like to request the "${title}" service. Can we chat?`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/btn relative inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold overflow-hidden transition-all duration-300 hover:translate-y-[-1px]"
+                className="group/btn relative inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold overflow-hidden transition-all duration-300 hover:translate-y-[-1px]"
                 style={{
                   background:
                     "linear-gradient(135deg, rgba(11,23,54,0.95) 0%, rgba(20,35,80,0.95) 100%)",

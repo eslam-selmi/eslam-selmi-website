@@ -92,7 +92,9 @@ export function AppChrome({ role, userId, userLabel, avatarSrc, sidebar, mobileB
         {sidebar && (
           <aside className="nx-side hidden lg:flex flex-col w-[272px] shrink-0">
             <Link to="/" reloadDocument aria-label={isAr ? "العودة إلى الموقع" : "Back to website"} className="nx-side-brand flex items-center gap-3 shrink-0">
-              <img src={profile.logoDark} alt="Eslam Selmi" className="h-10 w-10 rounded-xl object-contain p-1" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+              {/* Logo mark alone, no tile or circle behind it. Navy mark on light, white mark on dark. */}
+              <img src={profile.logo || profile.logoDark} alt="Eslam Selmi" className="h-10 w-auto max-w-[48px] object-contain dark:hidden" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+              <img src={profile.logoDark} alt="" aria-hidden className="h-10 w-auto max-w-[48px] object-contain hidden dark:block" onError={(e) => { e.currentTarget.style.display = "none"; }} />
               <div className="leading-tight">
                 <p className="text-[9px] text-white/40 font-bold" style={{ letterSpacing: dir === "ltr" ? "0.2em" : 0 }}>ESLAM SELMI</p>
                 <p className="text-[13.5px] font-bold text-[var(--nx-teal)]">{role === "admin" ? L.panelAdmin : L.panelTrainee}</p>
