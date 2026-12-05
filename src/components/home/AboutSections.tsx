@@ -252,19 +252,15 @@ export function Journey() {
           );
         };
         if (items.length === 0) return null;
-        const firstRow = items.slice(0, 3);
-        const secondRow = items.slice(3);
         return (
-          <div className="space-y-5">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {firstRow.map((j, i) => renderCard(j, i))}
-            </div>
-            {secondRow.length > 0 && (
-              <div className="grid sm:grid-cols-2 gap-5 lg:max-w-[66.5%] lg:mx-auto">
-                {secondRow.map((j, i) => renderCard(j, i + firstRow.length))}
-              </div>
-            )}
-          </div>
+          <ol className="jr" aria-label={lang === "ar" ? "مسيرة العمل من الوظيفة الأولى حتى اليوم" : "Career path from the first role to today"}>
+            {items.map((j, i) => (
+              <li key={j.year.en + j.company.en + i} className={`jr-item ${j.current || i === items.length - 1 ? "jr-now" : ""}`}>
+                <span className="jr-dot" aria-hidden />
+                {renderCard(j, i)}
+              </li>
+            ))}
+          </ol>
         );
       })()}
     </Section>
