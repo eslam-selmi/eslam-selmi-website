@@ -8,7 +8,7 @@ import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import { CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { Avatar, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
 
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
@@ -123,14 +123,15 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
           {s.phase === "lobby" && (
             <motion.main key="lobby" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1fr_1.1fr]">
               <div>
-                <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">انضم من هاتفك</p>
-                <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">{s.game.title}</h1>
-                <p className="mt-6 text-white/60">افتح الرابط أو امسح الرمز، اكتب اسمك، وانتظر بدء اللعبة.</p>
+                <div className="flex flex-wrap gap-2"><span className="qz-chip">مسابقة مباشرة</span><span className="qz-chip">{total} أسئلة</span><span className="qz-chip">نقاط وسرعة</span></div>
+                <h1 className="qz-title mt-5 text-5xl font-extrabold leading-[1.1] tracking-tight sm:text-7xl">انضم من <span className="qz-hl">هاتفك</span> الآن</h1>
+                <p className="mt-3 text-xl font-bold text-white/80">{s.game.title}</p>
+                <p className="mt-4 text-white/60">امسح الرمز أو افتح الرابط، اكتب اسمك، وانتظر بدء اللعبة.</p>
                 <div className="mt-8 flex flex-wrap items-center gap-6">
                   <div className="rounded-2xl bg-white p-2.5">{qr ? <img src={qr} alt="QR" className="size-36 sm:size-44" /> : <div className="size-36" />}</div>
                   <div>
                     <p className="text-xs font-bold text-white/50">رمز اللعبة</p>
-                    <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-[0.12em] sm:text-7xl" dir="ltr">{code}</p>
+                    <div className="qz-code mt-2"><b dir="ltr">{code}</b></div>
                     <p className="mt-2 break-all text-xs text-white/45" dir="ltr">{joinUrl.replace(/^https?:\/\//, "")}</p>
                   </div>
                 </div>
@@ -141,15 +142,15 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                   {!isLive && <button onClick={addBots} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/10"><Bot className="size-3.5" /> أضف متدربين تجريبيين</button>}
                   {isLive && <button onClick={() => set({ locked: !s.locked })} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/80 hover:bg-white/10">{s.locked ? "فتح التسجيل" : "قفل التسجيل"}</button>}
                 </div>
-                <div className="mt-5 flex min-h-40 flex-wrap content-start gap-2.5">
+                <div className="mt-5 flex min-h-[18rem] flex-wrap content-start gap-3">
                   <AnimatePresence>
                     {players.length === 0 && <p className="text-white/40">في انتظار أول متدرب…</p>}
                     {players.map((p) => (
-                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-base font-bold">{p.name}{isLive && <button aria-label="إزالة" onClick={() => liveKick(code, p.id)} className="grid size-5 place-items-center rounded-full bg-white/10 text-xs text-white/70 hover:bg-white/25">×</button>}</motion.span>
+                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="qz-bubble inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-gradient-to-b from-white/15 to-white/5 py-1.5 ps-1.5 pe-4 text-lg font-extrabold"><Avatar name={p.name} size={34} />{p.name}{isLive && <button aria-label="إزالة" onClick={() => liveKick(code, p.id)} className="grid size-5 place-items-center rounded-full bg-white/10 text-xs text-white/70 hover:bg-white/25">×</button>}</motion.span>
                     ))}
                   </AnimatePresence>
                 </div>
-                <button disabled={players.length === 0} onClick={start} className="mt-6 w-full rounded-2xl bg-[oklch(0.78_0.12_195)] py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] transition-opacity disabled:opacity-30">ابدأ اللعبة · {total} أسئلة</button>
+                <button disabled={players.length === 0} onClick={start} className="qz-cta mt-6">ابدأ اللعبة</button>
               </div>
             </motion.main>
           )}
