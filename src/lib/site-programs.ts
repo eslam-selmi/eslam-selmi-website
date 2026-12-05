@@ -44,7 +44,7 @@ const PREVIEW_TRACK_INTRO: Record<string, { ar: string; en: string }> = {
 };
 const PREVIEW_MODULE_DESC: Record<string, { ar: string; en: string }[]> = {
   training: [
-    { ar: "تتعلم تحليل الاحتياج التدريبي خطوة بخطوة، وتبني الخطة السنوية والميزانية، وتقيس عائد التدريب بالأرقام. نفس المنهج الذي طبقته في ٢٦ برنامجا لأكثر من ٩٠٠ موظف.", en: "You learn training needs analysis step by step, build the annual plan and budget, and measure training return with numbers. The same method I applied in 26 programs for more than 900 employees." },
+    { ar: "تتعلم تحليل الاحتياج التدريبي خطوة بخطوة، وتبني الخطة السنوية والميزانية، وتقيس عائد التدريب بالأرقام.", en: "You learn training needs analysis step by step, build the annual plan and budget, and measure training return with numbers." },
     { ar: "تحول أي موضوع إلى برنامج تدريبي: أهداف واضحة، أنشطة عملية، وتقييم يقيس التعلم فعلا، على إطاري ADDIE وSAM.", en: "Turn any topic into a training program: clear objectives, practical activities, and assessment that truly measures learning, on the ADDIE and SAM frameworks." },
     { ar: "تقف أمام القاعة بثقة: إدارة الوقت والأسئلة الصعبة، وتقديم يشرك المتدربين بدل أن يلقي عليهم.", en: "Stand in front of the room with confidence: managing time and tough questions, and delivery that engages trainees instead of lecturing at them." },
   ],
