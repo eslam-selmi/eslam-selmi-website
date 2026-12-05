@@ -169,6 +169,71 @@ export function Pillars() {
 
 /* ---------- JOURNEY ---------- */
 
+/** Preview only: ?journey=a (road) or b (spine). Live keeps the original grid until he picks. */
+const JOURNEY_VARIANT: "off" | "a" | "b" = (() => {
+  if (typeof window === "undefined" || !/^id-preview--.*\.lovable\.app$/.test(window.location.hostname)) return "off";
+  const v = new URLSearchParams(window.location.search).get("journey");
+  return v === "b" ? "b" : "a";
+})();
+
+/** One continuous dotted road drawn through every milestone, in order, measured from the real dot positions. */
+function JourneyRoad({ children, label, count }: { children: React.ReactNode; label: string; count: number }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [geo, setGeo] = useState<{ d: string; w: number; h: number; chevrons: string[] }>({ d: "", w: 0, h: 0, chevrons: [] });
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const rtl = document.documentElement.dir === "rtl";
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const pts = Array.from(el.querySelectorAll<HTMLElement>(".jr-dot")).map((n) => {
+        const r = n.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      if (pts.length < 2) return;
+      const singleCol = pts.every((q) => Math.abs(q.x - pts[0].x) < 2);
+      const endX = rtl ? -12 : box.width + 12;
+      const R = 16;
+      const chevrons: string[] = [];
+      const chev = (px: number, py: number, dx: number, dy: number) => {
+        const len = Math.hypot(dx, dy) || 1; const ux = dx / len, uy = dy / len; const nx = -uy, ny = ux;
+        chevrons.push(`M${px - ux * 6 + nx * 6},${py - uy * 6 + ny * 6} L${px},${py} L${px - ux * 6 - nx * 6},${py - uy * 6 - ny * 6}`);
+      };
+      let d = `M${pts[0].x},${pts[0].y}`;
+      for (let i = 1; i < pts.length; i++) {
+        const A = pts[i - 1], B = pts[i];
+        if (singleCol || Math.abs(A.y - B.y) < 4) {
+          d += ` L${B.x},${B.y}`;
+          chev((A.x + B.x) / 2, (A.y + B.y) / 2, B.x - A.x, B.y - A.y);
+        } else {
+          const yMid = B.y - 26;
+          const sx = endX > A.x ? 1 : -1; // direction toward the end side
+          const back = B.x > endX ? 1 : -1;
+          d += ` L${endX - sx * R},${A.y} Q${endX},${A.y} ${endX},${A.y + R}`;
+          d += ` L${endX},${yMid - R} Q${endX},${yMid} ${endX + back * R},${yMid}`;
+          d += ` L${B.x - back * R},${yMid} Q${B.x},${yMid} ${B.x},${yMid + R} L${B.x},${B.y}`;
+          chev((endX + B.x) / 2, yMid, back, 0);
+        }
+      }
+      setGeo({ d, w: box.width, h: box.height, chevrons });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const t = window.setTimeout(measure, 600);
+    return () => { ro.disconnect(); window.clearTimeout(t); };
+  }, [count]);
+  return (
+    <div ref={wrapRef} className="jr-wrap jr-a" aria-label={label}>
+      <svg className="jr-road" width={geo.w} height={geo.h} aria-hidden>
+        <path d={geo.d} className="jr-road-line" />
+        {geo.chevrons.map((c, i) => <path key={i} d={c} className="jr-road-chev" />)}
+      </svg>
+      {children}
+    </div>
+  );
+}
+
 export function Journey() {
   const { t, lang } = useI18n();
   const [items, setItems] = useState<JourneyItem[]>([]);
@@ -252,26 +317,39 @@ export function Journey() {
           );
         };
         if (items.length === 0) return null;
+        const variant = JOURNEY_VARIANT;
         const firstRow = items.slice(0, 3);
         const secondRow = items.slice(3);
         const last = items.length - 1;
         const cell = (j: JourneyItem, i: number) => (
           <li key={j.year.en + j.company.en + i} className={`jr-cell ${i === last ? "jr-now" : ""}`}>
-            <span className="jr-mark" aria-hidden><span className="jr-dot" /><span className="jr-line" /></span>
+            <span className="jr-mark" aria-hidden>
+              <span className="jr-dot">{variant === "b" ? String(i + 1).padStart(2, "0") : i === last ? (lang === "ar" ? "حاليا" : "Now") : j.year[lang]}</span>
+            </span>
             {renderCard(j, i)}
           </li>
         );
+        const label = lang === "ar" ? "مسيرة العمل من الوظيفة الأولى حتى اليوم" : "Career path from the first role to today";
+        if (variant === "off") {
+          return (
+            <div className="space-y-5">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{firstRow.map((j, i) => renderCard(j, i))}</div>
+              {secondRow.length > 0 && <div className="grid sm:grid-cols-2 gap-5 lg:max-w-[66.5%] lg:mx-auto">{secondRow.map((j, i) => renderCard(j, i + firstRow.length))}</div>}
+            </div>
+          );
+        }
+        if (variant === "b") {
+          return (
+            <div className="jr-wrap jr-b" aria-label={label}>
+              <ol className="jr-spine">{items.map((j, i) => cell(j, i))}</ol>
+            </div>
+          );
+        }
         return (
-          <div className="space-y-2 jr-wrap" aria-label={lang === "ar" ? "مسيرة العمل من الوظيفة الأولى حتى اليوم" : "Career path from the first role to today"}>
-            <ol className="jr-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-1">
-              {firstRow.map((j, i) => cell(j, i))}
-            </ol>
-            {secondRow.length > 0 && (
-              <ol className="jr-grid grid sm:grid-cols-2 gap-x-5 gap-y-1 lg:max-w-[66.5%] lg:mx-auto">
-                {secondRow.map((j, i) => cell(j, i + firstRow.length))}
-              </ol>
-            )}
-          </div>
+          <JourneyRoad label={label} count={items.length}>
+            <ol className="jr-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-1">{firstRow.map((j, i) => cell(j, i))}</ol>
+            {secondRow.length > 0 && <ol className="jr-grid jr-grid-2 grid sm:grid-cols-2 gap-x-5 gap-y-1 lg:max-w-[66.5%] lg:mx-auto">{secondRow.map((j, i) => cell(j, i + firstRow.length))}</ol>}
+          </JourneyRoad>
         );
       })()}
     </Section>
