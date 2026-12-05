@@ -92,6 +92,13 @@
       "when": 1796447493167,
       "tag": "0012_submissions_require_active_enrollment",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796450360236,
+      "tag": "0013_trainee_inquiries",
+      "breakpoints": true
     }
   ]
 }

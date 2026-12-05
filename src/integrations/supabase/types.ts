@@ -1338,6 +1338,79 @@ export type Database = {
           },
         ]
       }
+      inquiries: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          replied_at: string | null
+          reply: string | null
+          status: string
+          subject: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          replied_at?: string | null
+          reply?: string | null
+          status?: string
+          subject: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          replied_at?: string | null
+          reply?: string | null
+          status?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      inquiry_files: {
+        Row: {
+          created_at: string
+          id: string
+          inquiry_id: string
+          mime: string
+          name: string
+          path: string
+          size: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          inquiry_id: string
+          mime: string
+          name: string
+          path: string
+          size: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inquiry_id?: string
+          mime?: string
+          name?: string
+          path?: string
+          size?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiry_files_inquiry_id_fkey"
+            columns: ["inquiry_id"]
+            isOneToOne: false
+            referencedRelation: "inquiries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       installments: {
         Row: {
           amount: number
