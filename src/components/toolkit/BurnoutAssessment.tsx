@@ -77,7 +77,7 @@ export default function BurnoutAssessment() {
     if (cur === "intro") return (
       <div className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-3 text-sm">
-          <div className="flex gap-3 rounded-2xl border border-foreground/10 p-4"><Clock className="mt-1 size-5 shrink-0 text-accent-ink" aria-hidden="true" /><p><b>{t("12 إلى 15 دقيقة", "12 to 15 minutes")}</b><br />{t("نحو 75 سؤالًا في 17 خطوة قصيرة.", "About 75 questions in short steps.")}</p></div>
+          <div className="flex gap-3 rounded-2xl border border-foreground/10 p-4"><Clock className="mt-1 size-5 shrink-0 text-accent-ink" aria-hidden="true" /><p><b>{t("12 إلى 15 دقيقة", "12 to 15 minutes")}</b><br />{t("نحو 60 إلى 75 سؤالًا في 13 إلى 17 خطوة قصيرة بحسب وضعك.", "About 60 to 75 questions in 13 to 17 short steps, depending on your situation.")}</p></div>
           <div className="flex gap-3 rounded-2xl border border-foreground/10 p-4"><Lock className="mt-1 size-5 shrink-0 text-accent-ink" aria-hidden="true" /><p><b>{t("خاص تمامًا", "Fully private")}</b><br />{t("إجاباتك تبقى في هذه الصفحة. لا تُحفظ ولا تُرسل.", "Your answers stay on this page. Nothing is saved or sent.")}</p></div>
           <div className="flex gap-3 rounded-2xl border border-foreground/10 p-4"><ListChecks className="mt-1 size-5 shrink-0 text-accent-ink" aria-hidden="true" /><p><b>{t("نتيجة تفسيرية", "An explained result")}</b><br />{t("احتراق، أم غيره؟ مع الأسباب والخطوات.", "Burnout or something else? With reasons and steps.")}</p></div>
         </div>
