@@ -3,12 +3,12 @@ import { TOOL_DEFS } from "./registry";
 import { DEFAULT_TOOLKIT, orderedTools, parseToolkit, publicTools, settingOf } from "./config";
 
 describe("tools registry", () => {
-  it("holds exactly the 42 researched tools with unique ids and both languages", () => {
-    expect(TOOL_DEFS).toHaveLength(42);
-    expect(new Set(TOOL_DEFS.map((t) => t.id)).size).toBe(42);
+  it("holds exactly the 45 researched tools with unique ids and both languages", () => {
+    expect(TOOL_DEFS).toHaveLength(45);
+    expect(new Set(TOOL_DEFS.map((t) => t.id)).size).toBe(45);
     for (const t of TOOL_DEFS) { expect(t.ar.length).toBeGreaterThan(2); expect(t.en.length).toBeGreaterThan(2); expect(t.descAr).toBeTruthy(); expect(t.descEn).toBeTruthy(); }
   });
-  it("marks only 40 as still needing research (42 was researched and built)", () => {
+  it("marks only 40 as still needing research (45 was researched and built)", () => {
     expect(TOOL_DEFS.filter((t) => t.needsResearch).map((t) => t.n)).toEqual([40]);
   });
 });
@@ -26,7 +26,7 @@ describe("tools config", () => {
   it("puts saved order first then the rest", () => {
     const ids = orderedTools({ settings: {}, order: ["t3", "t1"] }).map((t) => t.id);
     expect(ids.slice(0, 3)).toEqual(["t3", "t1", "t2"]);
-    expect(ids).toHaveLength(42);
+    expect(ids).toHaveLength(45);
   });
   it("never shows planned tools to visitors", () => {
     expect(publicTools(DEFAULT_TOOLKIT).every((t) => t.status === "ready")).toBe(true);
@@ -34,9 +34,9 @@ describe("tools config", () => {
 });
 import { effectiveState, hubTools, priceLabel } from "./config";
 describe("tools states and prices", () => {
-  it("hub lists all 42 by default and planned tools are coming soon", () => {
+  it("hub lists all 45 by default and planned tools are coming soon", () => {
     const l = hubTools(DEFAULT_TOOLKIT);
-    expect(l).toHaveLength(42);
+    expect(l).toHaveLength(45);
     for (const t of l) if (t.status !== "ready") expect(effectiveState(DEFAULT_TOOLKIT, t)).toBe("coming_soon");
   });
   it("a planned tool cannot be forced open", () => {
@@ -57,7 +57,7 @@ describe("tools states and prices", () => {
   });
   it("hidden tools leave the hub and bad price is dropped", () => {
     const c = parseToolkit({ settings: { t3: { visible: false }, t7: { price: -4, state: "weird" } } });
-    expect(hubTools(c)).toHaveLength(41);
+    expect(hubTools(c)).toHaveLength(44);
     expect(c.settings["t7"]).toEqual({ visible: true, access: "free" });
   });
 });

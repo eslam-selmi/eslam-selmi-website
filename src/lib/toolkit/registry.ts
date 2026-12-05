@@ -1,6 +1,6 @@
 // Source of truth for the public tools library. Items come from the owner-selected research list (42 ideas).
 // `status` says what is really built: "planned" cards must never be presented as working tools.
-export type ToolCat = "diag" | "kpi" | "impact" | "design" | "grow" | "hr" | "biz";
+export type ToolCat = "diag" | "kpi" | "impact" | "design" | "grow" | "hr" | "biz" | "self";
 export type ToolStatus = "planned" | "ready";
 export type ToolDef = { n: number; id: string; cat: ToolCat; ar: string; en: string; descAr: string; descEn: string; whoAr: string; status: ToolStatus; needsStorage: boolean; needsResearch: boolean };
 
@@ -12,6 +12,7 @@ export const TOOL_CATS: { id: ToolCat; ar: string; en: string }[] = [
   { id: "grow", ar: "التطوير والتوجيه", en: "Development and coaching" },
   { id: "hr", ar: "قياس الفرق", en: "Team measurement" },
   { id: "biz", ar: "خدمات الأعمال", en: "Business services" },
+  { id: "self", ar: "الوعي الذاتي والصحة", en: "Self-awareness and wellbeing" },
 ];
 
 export const TOOL_DEFS: ToolDef[] = [
@@ -57,4 +58,7 @@ export const TOOL_DEFS: ToolDef[] = [
   { n: 40, id: "t40", cat: "biz", ar: "سجل ساعات التطوير المهني للمدرب", en: "Trainer professional development log", descAr: "يسجل المدرب ساعات تقديمه وساعات تطوره المهني على جهازه، ويرى المجاميع لكل نوع ويصدر كشفًا Excel أو PDF يقدمه بنفسه لجهة الاعتماد.", descEn: "Log delivery hours and professional development hours on your device, see totals per kind and issue an Excel or PDF statement you present yourself to a certifying body.", whoAr: "مدرب", status: "ready", needsStorage: true, needsResearch: true },
   { n: 41, id: "t41", cat: "biz", ar: "دليل مصطلحات التدريب عربي/إنجليزي", en: "Arabic/English training glossary", descAr: "قائمة مختارة من 22 مصطلحًا شائعًا في التدريب، يُبحث فيها بالعربية أو الإنجليزية، لكل مصطلح تعريف قصير. ليست قاموسًا شاملًا والترجمة العربية غير مراجعة من مترجم معتمد.", descEn: "A selected list of 22 common training terms, searchable in Arabic or English, each with a short definition. It is not a complete dictionary and the Arabic is not reviewed by a certified translator.", whoAr: "طالب، مدرب، مترجم", status: "ready", needsStorage: false, needsResearch: false },
   { n: 42, id: "t42", cat: "biz", ar: "دليل برامج دعم التدريب في السعودية", en: "Saudi training support programs guide", descAr: "ملخص لسبعة منتجات تدريبية من صندوق تنمية الموارد البشرية (هدف) مع فحص مبدئي لسقف متدربي «تمهير»، ويوجه المنشأة إلى الجهة الرسمية. مبني على صفحات المنتجات الرسمية (قرأناها في نوفمبر 2026)، وليس قرار أهلية.", descEn: "A summary of seven training products from the Human Resources Development Fund (Hadaf) with a preliminary Tamheer trainee ceiling check, pointing the establishment to the official body. Based on the official product pages (read in November 2026). Not an eligibility decision.", whoAr: "منشأة صغيرة أو متوسطة", status: "ready", needsStorage: false, needsResearch: false },
+  { n: 43, id: "t43", cat: "self", ar: "اختبار الاحتراق الوظيفي والصحة الجسدية", en: "Burnout and physical health assessment", descAr: "يبني على مقياس كوبنهاغن للاحتراق (CBI) المتاح للاستخدام، ويضيف النوم والحركة والشمس والعادات والمزاج وضغوط العمل. يبيّن هل لديك احتراق أم لا أو أن السبب شيء آخر، مع توصيات. أداة توعوية وليست تشخيصًا.", descEn: "Built on the openly usable Copenhagen Burnout Inventory (CBI), plus sleep, movement, sun, habits, mood and work drivers. Shows whether you have burnout, not, or something else, with recommendations. Awareness tool, not a diagnosis.", whoAr: "أي موظف أو قائد", status: "ready", needsStorage: false, needsResearch: false },
+  { n: 44, id: "t44", cat: "self", ar: "اختبار الشخصية: العوامل الخمسة الكبرى", en: "Personality test: Big Five", descAr: "50 عبارة من IPIP (مجال عام) مترجمة للعربية، تقيس الانفتاح والضمير والانبساط والتوافق والعصابية مع شرح وحدود الاختبار.", descEn: "50 public domain IPIP items, translated to Arabic, measuring openness, conscientiousness, extraversion, agreeableness and neuroticism, with limits explained.", whoAr: "أي شخص", status: "ready", needsStorage: false, needsResearch: false },
+  { n: 45, id: "t45", cat: "self", ar: "أسلوب العمل: نموذج DISC", en: "Work style: DISC model", descAr: "اختبار اختيار إجباري أصلي مبني على نموذج DISC المفتوح. يبيّن أسلوبك في العمل ونقاط قوتك وكيف تتعامل مع الآخرين. غير مرخص من Wiley ولم يُختبر إحصائيًا.", descEn: "An original forced-choice test based on the open DISC model. Shows your work style, strengths and how to work with others. Not Wiley's DiSC and not statistically validated.", whoAr: "أي موظف أو قائد", status: "ready", needsStorage: false, needsResearch: false },
 ];

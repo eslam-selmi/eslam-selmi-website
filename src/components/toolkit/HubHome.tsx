@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Search, Lock, BarChart3, Target, GraduationCap, Clock, CircleSlash, Stethoscope, Gauge, Coins, PencilRuler, TrendingUp, Users, Briefcase, LayoutGrid, FileText, ListChecks, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, Lock, BarChart3, Target, GraduationCap, Clock, CircleSlash, Stethoscope, Gauge, Coins, PencilRuler, TrendingUp, Users, Briefcase, LayoutGrid, HeartPulse, FileText, ListChecks, BookOpen } from "lucide-react";
 import { TOOL_CATS, type ToolCat, type ToolDef } from "@/lib/toolkit/registry";
 import { effectiveState, hubTools, priceLabel, settingOf, type ToolkitConfig, type ToolState } from "@/lib/toolkit/config";
 
-const CAT_ICON: Record<ToolCat, typeof Stethoscope> = { diag: Stethoscope, kpi: Gauge, impact: Coins, design: PencilRuler, grow: TrendingUp, hr: Users, biz: Briefcase };
+const CAT_ICON: Record<ToolCat, typeof Stethoscope> = { diag: Stethoscope, kpi: Gauge, impact: Coins, design: PencilRuler, grow: TrendingUp, hr: Users, biz: Briefcase, self: HeartPulse };
 /** The task each category answers, shown as the outcome navigation. */
 const OUTCOME: Record<ToolCat, { ar: string; en: string }> = {
   diag: { ar: "أحدد المشكلة", en: "Find the problem" },
@@ -14,11 +14,12 @@ const OUTCOME: Record<ToolCat, { ar: string; en: string }> = {
   grow: { ar: "أطوّر شخصًا", en: "Develop someone" },
   hr: { ar: "أقيس فريقًا", en: "Measure a team" },
   biz: { ar: "أدير نشاطًا", en: "Run a business" },
+  self: { ar: "أفهم نفسي", en: "Know myself" },
 };
 
 const TONE: Record<ToolCat, string> = {
   diag: "bg-teal-100 text-teal-900", kpi: "bg-amber-100 text-amber-900", impact: "bg-emerald-100 text-emerald-900", design: "bg-indigo-100 text-indigo-900",
-  grow: "bg-rose-100 text-rose-900", hr: "bg-sky-100 text-sky-900", biz: "bg-slate-200 text-slate-900",
+  grow: "bg-rose-100 text-rose-900", hr: "bg-sky-100 text-sky-900", biz: "bg-slate-200 text-slate-900", self: "bg-cyan-100 text-cyan-900",
 };
 const START = ["t1", "t14", "t3"];
 
