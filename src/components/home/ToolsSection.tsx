@@ -10,7 +10,7 @@ const ICONS = { tna: BarChart3, perf: Target, exam: GraduationCap } as const;
 export function ToolsSection() {
   const { lang } = useI18n();
   const { isVisible } = useSiteContent();
-  const ids = TOOL_IDS.filter((id) => isVisible(TOOLS[id].siteKeys.home));
+  const ids = TOOL_IDS.filter((id) => id !== "exam" && isVisible(TOOLS[id].siteKeys.home));
   if (ids.length === 0) return null;
   const ar = lang === "ar";
   return (

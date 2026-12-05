@@ -208,7 +208,7 @@ export function BookCTA() {
           <span aria-hidden="true" dir="ltr" className="booking-reference-watermark pointer-events-none absolute bottom-[-48px] left-4 -z-10 select-none font-display text-[150px] font-extrabold leading-none">1:1</span>
           <div className="min-w-0">
             <p className="booking-reference-muted text-xs font-semibold tracking-wide sm:text-sm">{lang === "ar" ? "مجانًا · بدون التزام" : "Free · No commitment"}</p>
-            <h2 className="mt-2 font-display text-xl font-extrabold leading-tight sm:text-2xl lg:text-[28px]">{lang === "ar" ? "احجز جلسة استشارية مجانية الآن." : "Book your free consultation now."}</h2>
+            <h2 className="mt-2 font-display text-xl font-extrabold leading-tight sm:text-2xl lg:text-[28px]">{lang === "ar" ? "احجز جلسة استشارية الآن." : "Book your consultation now."}</h2>
             <p className="booking-reference-muted mt-2.5 text-sm font-semibold leading-relaxed lg:text-[15px]">{lang === "ar" ? "نناقش احتياجات فريقك وأهداف العمل، ونحدّد أولويات التدريب والخطوات التالية." : "Discuss your team's needs and business objectives, and define training priorities and next steps."}</p>
           </div>
           <Button onClick={openCalendly} size="lg" className="booking-reference-button group h-12 w-[150px] justify-center gap-2.5 rounded-full text-[15px] font-bold lg:justify-self-end">
