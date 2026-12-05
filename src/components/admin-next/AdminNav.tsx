@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   Users, BookOpen, Award, FileText, X, ToggleRight, Calendar, Layers, StickyNote,
   Pencil, Clock, Settings2, Sparkles, Ticket, Percent, Archive, Camera, LifeBuoy, Link2,
-  Star, CreditCard, Trophy, Video, ShieldCheck, LayoutDashboard, ChevronDown, Menu,
+  Star, CreditCard, Trophy, Video, ShieldCheck, LayoutDashboard, ChevronDown, Menu, Globe2,
 } from "lucide-react";
 
 export type AdminTabId =
@@ -11,7 +11,7 @@ export type AdminTabId =
   | "testimonials" | "success_cases" | "bookings" | "packages" | "interviews"
   | "snapshots" | "trainings" | "partners" | "contracts" | "programs" | "services"
   | "pillars" | "videos" | "graduate_tools" | "effects" | "visibility"
-  | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit" | "methodology" | "inquiries";
+  | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit" | "methodology" | "inquiries" | "countries";
 
 export type AdminNavItem = { id: AdminTabId; label: string; icon: any; badge?: number | string };
 export type AdminNavGroup = { id: string; label: string; items: AdminNavItem[] };
@@ -78,6 +78,7 @@ export function buildAdminNav(
         { id: "tools", label: t("الأدوات: الظهور والصلاحيات", "Tools: visibility & access"), icon: ToggleRight, badge: badges.toolRequests || undefined },
         { id: "pages", label: t("التابات: الظهور والقفل", "Tabs: visibility & lock"), icon: ToggleRight },
         { id: "popups", label: t("الإعلانات المنبثقة", "Popup announcements"), icon: Sparkles },
+        { id: "countries", label: t("الدول المقترحة", "Country suggestions"), icon: Globe2 },
         { id: "maintenance", label: t("وضع الصيانة", "Maintenance"), icon: Settings2 },
         { id: "tickets", label: t("تذاكر الدعم", "Support tickets"), icon: LifeBuoy },
       ],

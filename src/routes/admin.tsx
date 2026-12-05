@@ -7,6 +7,7 @@ import { AppChrome } from "@/components/shell/AppChrome";
 import { Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { AdminSupportPanel } from "@/components/SupportTickets";
+import { CustomCountriesPanel } from "@/components/admin/panels/CustomCountriesPanel";
 import { InquiriesPanel } from "@/components/admin/panels/InquiriesPanel";
 import { assertAdmin } from "@/lib/admin-guard.functions";
 import { SiteManagementPanel } from "@/components/admin/SiteManagementPanel";
@@ -368,6 +369,8 @@ function AdminPage() {
           <PageAccessPanel />
         ) : tab === "visibility" || tab === "popups" || tab === "maintenance" || tab === "site" ? (
           <SiteManagementPanel section={tab === "site" ? "profile" : tab === "visibility" ? "content" : tab} />
+        ) : tab === "countries" ? (
+          <CustomCountriesPanel />
         ) : tab === "leads" ? (
           <CourseLeadsPanel />
         ) : tab === "feedback" ? (
