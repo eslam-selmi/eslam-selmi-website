@@ -310,17 +310,17 @@ export function Services() {
               className="text-xl sm:text-2xl text-white"
               style={lang === "ar" ? { fontFamily: '"Thmanyah Serif Display", serif', fontWeight: 700 } : { fontFamily: "var(--font-heading-en)", fontWeight: 700 }}
             >
-              {lang === "ar" ? "ابدأ بجلسة استشارة مجانية" : "Start with a free consultation"}
+              {lang === "ar" ? "ابدأ بجلسة تشخيص مع إسلام" : "Start with a diagnostic session"}
             </h3>
             <p className="mt-2 text-[13px] sm:text-sm leading-relaxed max-w-2xl" style={{ color: "oklch(0.86 0.02 250)" }}>
               {lang === "ar"
-                ? "قبل أن تختار أي خدمة، نجلس ثلاثين دقيقة نفهم فيها احتياجك، ثم أرشح لك الخدمة المناسبة، أو أقول لك بصراحة إن كنت لا تحتاج شيئا."
-                : "Before you pick any service, we sit for thirty minutes to understand your need. Then I recommend the right service, or honestly tell you that you need none."}
+                ? "جلسة مركزة من ثلاثين دقيقة نحدد فيها هدفك وفجوة الأداء الفعلية، ونخرج منها بتوصية واضحة بالخدمة المناسبة أو بالخطوة التالية."
+                : "A focused thirty minute session where we define your goal and the real performance gap, and leave with a clear recommendation on the right service or next step."}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "ثلاثون دقيقة" : "Thirty minutes"}</span>
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "بلا أي التزام" : "No commitment"}</span>
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "تخرج بتوصية واضحة" : "You leave with a clear recommendation"}</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "ثلاثون دقيقة مركزة" : "Thirty focused minutes"}</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "تشخيص لاحتياجك الفعلي" : "A diagnosis of your real need"}</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "توصية واضحة بالخطوة التالية" : "A clear recommended next step"}</span>
             </div>
           </div>
           <button
@@ -334,7 +334,7 @@ export function Services() {
             }}
           >
             <Calendar className="size-4" />
-            {lang === "ar" ? "احجز الجلسة المجانية" : "Book the free session"}
+            {lang === "ar" ? "احجز جلسة التشخيص" : "Book the session"}
           </button>
         </div>
       </motion.div>
