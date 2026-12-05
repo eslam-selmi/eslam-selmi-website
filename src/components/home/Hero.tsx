@@ -25,21 +25,6 @@ export function Hero() {
   const nameEn = "Eslam Selmi";
   const nameAr = "إسلام سلمي";
 
-  // Preview-only hero copy: shows on the Lovable preview host (id-preview--…), never on the
-  // published site, whose text keeps coming from the shared database overrides.
-  const isPreviewHost = /^id-preview--.*\.lovable\.app$/.test(window.location.hostname);
-  const kicker = isPreviewHost
-    ? (lang === "ar" ? "التعلم والتطوير وإدارة المواهب" : "Learning, Development & Talent Management")
-    : (lang === "ar" ? "استشارات التعلم والتطوير وإدارة المواهب" : "Learning & Development and Talent Consulting");
-  const title = isPreviewHost
-    ? (lang === "ar" ? "تدريب يُقاس أثره بالأرقام" : "Training measured by results")
-    : (lang === "ar" ? "تطوير الكفاءات وإدارة الأداء" : "Capability Development & Performance Management");
-  const intro = isPreviewHost
-    ? (lang === "ar"
-        ? "إسلام سلمي. ٩ سنوات أصمم برامج تدريب لشركات في التجزئة والسلع الاستهلاكية واللوجستيات والتعليم. كل برنامج يبدأ من فجوة أداء حقيقية وينتهي بأرقام توضح ما تغير."
-        : "Eslam Selmi. 9 years designing training programs for companies in retail, FMCG, logistics and education. Every program starts from a real performance gap and ends with numbers that show what changed.")
-    : t("hero_intro");
-
   return (
     <section
       id="home"
@@ -72,7 +57,7 @@ export function Hero() {
             style={{ color: "var(--accent-ink)" }}
           >
             <span className="h-px w-8" style={{ background: "var(--accent)" }} />
-            {kicker}
+            {lang === "ar" ? "استشارات التعلم والتطوير وإدارة المواهب" : "Learning & Development and Talent Consulting"}
           </motion.div>
 
           <motion.h1
@@ -81,7 +66,9 @@ export function Hero() {
             transition={{ delay: 0.1, duration: 0.7 }}
             className="font-display font-extrabold text-balance leading-[1.05] text-[clamp(2rem,4.6vw,4.25rem)] text-foreground"
           >
-{title}
+            {lang === "ar"
+              ? "تطوير الكفاءات وإدارة الأداء"
+              : "Capability Development & Performance Management"}
           </motion.h1>
 
           <motion.p
@@ -90,7 +77,7 @@ export function Hero() {
             transition={{ delay: 0.3 }}
             className="max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground"
           >
-            {intro}
+            {t("hero_intro")}
           </motion.p>
 
           {/* ETEC certified trainer credential — opens license popup */}
