@@ -48,6 +48,7 @@ type Pad = {
   qi: number;
   q?: Q;
   sign?: THREE.Mesh;
+  term?: THREE.Group;
   used: boolean;
   slab?: THREE.Mesh;
   padMesh?: THREE.Mesh;
@@ -636,6 +637,7 @@ export default function MarketWorld({
             qi,
             q,
             sign: sg,
+            term,
             used: false,
             padMesh: pm,
           });
@@ -834,10 +836,12 @@ export default function MarketWorld({
             b.quaternion.premultiply(d);
           };
           // arms down from the T pose
-          rotW(get("Bip01_L_UpperArm")!, new THREE.Vector3(0, 0, 1), -1.3);
-          rotW(get("Bip01_R_UpperArm")!, new THREE.Vector3(0, 0, 1), 1.3);
-          rotW(get("Bip01_L_Forearm")!, new THREE.Vector3(1, 0, 0), -0.15);
-          rotW(get("Bip01_R_Forearm")!, new THREE.Vector3(1, 0, 0), -0.15);
+          rotW(get("Bip01_L_UpperArm")!, new THREE.Vector3(0, 0, 1), -1.42);
+          rotW(get("Bip01_R_UpperArm")!, new THREE.Vector3(0, 0, 1), 1.42);
+          rotW(get("Bip01_L_UpperArm")!, new THREE.Vector3(0, 1, 0), 0.9);
+          rotW(get("Bip01_R_UpperArm")!, new THREE.Vector3(0, 1, 0), -0.9);
+          rotW(get("Bip01_L_Forearm")!, new THREE.Vector3(1, 0, 0), -0.3);
+          rotW(get("Bip01_R_Forearm")!, new THREE.Vector3(1, 0, 0), -0.3);
           o.updateMatrixWorld(true);
           [
             "Pelvis", "Spine", "Spine1", "Head", "Neck",
@@ -908,10 +912,12 @@ export default function MarketWorld({
               const n = skClone(o) as THREE.Object3D;
               n.updateMatrixWorld(true);
               const g = (nm: string) => n.getObjectByName(nm);
-              rotW(g("Bip01_L_UpperArm"), Z, -1.3);
-              rotW(g("Bip01_R_UpperArm"), Z, 1.3);
-              rotW(g("Bip01_L_Forearm"), new THREE.Vector3(1, 0, 0), -0.25);
-              rotW(g("Bip01_R_Forearm"), new THREE.Vector3(1, 0, 0), -0.25);
+              rotW(g("Bip01_L_UpperArm"), Z, -1.42);
+              rotW(g("Bip01_R_UpperArm"), Z, 1.42);
+              rotW(g("Bip01_L_UpperArm"), new THREE.Vector3(0, 1, 0), 0.9);
+              rotW(g("Bip01_R_UpperArm"), new THREE.Vector3(0, 1, 0), -0.9);
+              rotW(g("Bip01_L_Forearm"), new THREE.Vector3(1, 0, 0), -0.3);
+              rotW(g("Bip01_R_Forearm"), new THREE.Vector3(1, 0, 0), -0.3);
               const holder = new THREE.Group();
               const ry = Math.atan2(cMid.x - sp.x, cMid.z - sp.z);
               const side = k % 4 < 2 ? 1 : -1;
@@ -935,6 +941,29 @@ export default function MarketWorld({
       };
       const AX = new THREE.Vector3(1, 0, 0),
         AY = new THREE.Vector3(0, 1, 0);
+
+
+      // guide: bobbing arrow above the next target + flat dotted trail on the floor
+      const guideG = new THREE.Group();
+      const arrow = new THREE.Mesh(
+        new THREE.ConeGeometry(0.34, 0.7, 4),
+        new THREE.MeshBasicMaterial({ color: 0xf1c24f }),
+      );
+      arrow.rotation.x = Math.PI;
+      guideG.add(arrow);
+      const trail: THREE.Mesh[] = [];
+      for (let i = 0; i < 14; i++) {
+        const d = new THREE.Mesh(
+          new THREE.CircleGeometry(0.11, 16),
+          new THREE.MeshBasicMaterial({ color: 0xf1c24f, transparent: true, opacity: 0.9 }),
+        );
+        d.rotation.x = -Math.PI / 2;
+        scene.add(d);
+        trail.push(d);
+      }
+      scene.add(guideG);
+      const guideTgt = new THREE.Vector3();
+      const edgeEl = host.current?.parentElement?.querySelector(".mw-edge") as HTMLElement | null;
 
       // game state
       const G = {
@@ -1424,6 +1453,67 @@ export default function MarketWorld({
             swing("Head", AY, moving ? 0 : Math.sin(t * 0.8) * 0.25);
           }
         }
+        // guide target
+        {
+          let tp: THREE.Vector3 | null = null;
+          if (G.phase === "play" && G.docs.length < 3) {
+            let bd = 1e9;
+            for (const p of pads)
+              if (!p.used) {
+                const d = Math.hypot(p.pos.x - pl.position.x, p.pos.z - pl.position.z);
+                if (d < bd) {
+                  bd = d;
+                  tp = p.pos;
+                }
+              }
+          } else if (G.phase !== "reveal") tp = vPads[2].pos;
+          const show = !!tp && G.phase !== "reveal";
+          guideG.visible = show;
+          trail.forEach((d) => (d.visible = show));
+          if (tp) {
+            guideTgt.copy(tp);
+            arrow.position.set(tp.x, 2.3 + Math.sin(t * 4) * 0.18, tp.z);
+            arrow.rotation.y = t * 2;
+            const dx = tp.x - pl.position.x,
+              dz = tp.z - pl.position.z,
+              dist = Math.hypot(dx, dz);
+            trail.forEach((d, i) => {
+              const u = (i + 1 + ((t * 2) % 1)) / (trail.length + 1);
+              const near = dist < 3.2;
+              d.visible = show && !near;
+              d.position.set(pl.position.x + dx * u * 0.92, 0.05, pl.position.z + dz * u * 0.92);
+              (d.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.6 * (1 - u);
+            });
+            if (edgeEl) {
+              const v = new THREE.Vector3(tp.x, 1.5, tp.z).project(cam);
+              const off = v.z > 1 || Math.abs(v.x) > 0.92 || Math.abs(v.y) > 0.88;
+              edgeEl.style.display = off && show ? "block" : "none";
+              if (off) {
+                let ex = v.x,
+                  ey = v.y;
+                if (v.z > 1) {
+                  ex = -ex;
+                  ey = -ey;
+                }
+                const m = Math.max(Math.abs(ex), Math.abs(ey)) || 1;
+                ex = (ex / m) * 0.9;
+                ey = (ey / m) * 0.82;
+                edgeEl.style.left = `${(ex * 0.5 + 0.5) * 100}%`;
+                edgeEl.style.top = `${(1 - (ey * 0.5 + 0.5)) * 100}%`;
+                edgeEl.style.transform = `translate(-50%,-50%) rotate(${Math.atan2(-ey, ex) + Math.PI / 2}rad)`;
+              }
+            }
+          }
+        }
+        // only the nearest terminals show their screens
+        pads.forEach((p) => {
+          if (p.term) {
+            const near =
+              Math.hypot(p.pos.x - pl.position.x, p.pos.z - pl.position.z) < 6.5 ||
+              (G.phase === "play" && !p.used && p.pos === guideTgt);
+            p.term.visible = near && !p.used;
+          }
+        });
         // hold interactions
         let act: Pad | null = null;
         if (G.phase === "play") {
@@ -1705,13 +1795,17 @@ export default function MarketWorld({
         </div>
       )}
       {msg && <div className="mw-msg">{msg}</div>}
-      {phase === "play" && docs.length === 0 && (
-        <div className="mw-hint">اتجه إلى أي كشك واقف على لوحة السؤال لتشتري إجابته</div>
+      {phase !== "reveal" && phase !== "load" && (
+        <div className="mw-goal">
+          <b>{phase === "play" && docs.length < 3 ? "الخطوة ١ من ٢" : "الخطوة ٢ من ٢"}</b>
+          <span>
+            {phase === "play" && docs.length < 3
+              ? `اجمع ٣ أدلة على الأقل: ${docs.length} من ٣. اتبع السهم الأصفر واقف على الدائرة.`
+              : "اكتفيت بالأدلة؟ اتبع السهم إلى الأسفل واقف على لوحة السبب الجذري الذي تراه."}
+          </span>
+        </div>
       )}
-      {phase === "play" && docs.length > 0 && (
-        <div className="mw-hint">حين تكتفي بالأدلة، اقف على لوحة السبب الجذري أسفل الشاشة</div>
-      )}
-
+      <div className="mw-edge" aria-hidden="true" />
       <button
         className="mw-mute"
         aria-label="الصوت"

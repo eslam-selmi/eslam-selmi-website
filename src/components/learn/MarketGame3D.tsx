@@ -8,7 +8,7 @@ const World = lazy(() => import("./MarketWorld"));
 
 /** Wrapper: intro, the 3D world per case, then the end screen and debrief. */
 export default function MarketGame3D() {
-  const [phase, setPhase] = useState<"intro" | "char" | "lesson" | "play" | "end">("intro");
+  const [phase, setPhase] = useState<"intro" | "char" | "lesson" | "how" | "play" | "end">("intro");
   const [who, setWho] = useState<"suit" | "gulf">(() => {
     try {
       return localStorage.getItem("mw-char") === "gulf" ? "gulf" : "suit";
@@ -142,6 +142,37 @@ export default function MarketGame3D() {
             ))}
           </div>
           <p className="mg-goal">الحالة القادمة: {CASES[ci].title}</p>
+          <button
+            className="mg-cta mg-rise"
+            style={{ marginTop: 20 }}
+            onClick={() => {
+              setPhase("how");
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            كيف ألعب؟
+          </button>
+        </section>
+      )}
+      {phase === "how" && (
+        <section className="mg-intro ml">
+          <span className="mg-kick mg-rise">قبل أن تدخل</span>
+          <h2 className="mg-title th mg-rise ml-t">كيف تلعب في ثلاث خطوات</h2>
+          <div className="ml-grid">
+            <div className="ml-row">
+              <b>١ تحرك</b>
+              <span>أسهم الكيبورد أو WASD، أو اضغط على الأرض بالماوس. على الجوال استخدم العصا.</span>
+            </div>
+            <div className="ml-row">
+              <b>٢ اجمع الأدلة</b>
+              <span>السهم الأصفر يدلك على أقرب سؤال. قف على دائرته لحظة لتشتري إجابته بعملة أو اثنتين.</span>
+            </div>
+            <div className="ml-row">
+              <b>٣ احكم</b>
+              <span>بعد ثلاثة أدلة أو أكثر، اتبع السهم إلى لوحة السبب الجذري وقف عليها. كلما وفرت عملات زادت نقاطك.</span>
+            </div>
+          </div>
+          <p className="mg-goal">هدفك: اكتشف السبب الحقيقي للشكوى بأقل عدد من العملات، وقبل أن ينتهي الوقت.</p>
           <button
             className="mg-cta mg-rise"
             style={{ marginTop: 20 }}
