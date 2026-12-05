@@ -63,3 +63,36 @@ export function ranking(players: PlayerRecord[]) {
     .sort((a, b) => b.score - a.score || a.ms - b.ms)
     .map((r, i) => ({ ...r, rank: i + 1 }));
 }
+
+/** ranking using only the answers of the first `count` questions (count=0 means nobody has points) */
+export function rankingThrough(players: PlayerRecord[], questions: QuizQuestion[], count: number) {
+  const ids = new Set(questions.slice(0, Math.max(0, count)).map((q) => q.id));
+  return [...players]
+    .map((p) => {
+      const list = Object.entries(p.answers).filter(([id]) => ids.has(id)).map(([, a]) => a);
+      return { p, score: list.reduce((s, a) => s + a.points, 0), ms: list.reduce((s, a) => s + (a.correct ? a.ms : 0), 0) };
+    })
+    .sort((a, b) => b.score - a.score || a.ms - b.ms || a.p.joinedAt - b.p.joinedAt)
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+}
+
+export function currentStreak(p: PlayerRecord, questions: QuizQuestion[], through: number) {
+  let s = 0;
+  for (let i = through; i >= 0; i--) {
+    const q = questions[i];
+    if (q.type === "poll") continue;
+    if (p.answers[q.id]?.correct) s++;
+    else break;
+  }
+  return s;
+}
+
+/** the fastest correct player on a question, if anyone was correct */
+export function fastestOn(players: PlayerRecord[], q: QuizQuestion) {
+  let best: { p: PlayerRecord; ms: number } | null = null;
+  for (const p of players) {
+    const a = p.answers[q.id];
+    if (a?.correct && (!best || a.ms < best.ms)) best = { p, ms: a.ms };
+  }
+  return best;
+}

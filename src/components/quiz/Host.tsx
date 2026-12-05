@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Bot, Maximize2, Users, X } from "lucide-react";
 import type { QuizGame, SessionState } from "@/lib/quiz/types";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
-import { isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
+import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import { LETTERS, Leaderboard, OptionTile, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
@@ -194,7 +194,7 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
                   </>
                 ) : (
                   <>
-                    <div className="w-full max-w-md"><p className="mb-2 text-sm font-bold text-white/60">الترتيب الآن</p><Leaderboard players={players} /></div>
+                    <div className="w-full max-w-md"><p className="mb-2 flex items-center justify-between text-sm font-bold text-white/60"><span>الترتيب الآن</span>{(() => { const f = q.type === "poll" ? null : fastestOn(players, q); return f ? <span className="text-xs font-bold text-[oklch(0.82_0.1_195)]">الأسرع: {f.p.name} · {(f.ms / 1000).toFixed(1)} ث</span> : null; })()}</p><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} /></div>
                     <button onClick={next} className="inline-flex items-center gap-2 rounded-2xl bg-[oklch(0.78_0.12_195)] px-7 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
                   </>
                 )}
@@ -209,8 +209,8 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
                 <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">الفائز</h2>
                 <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9 }} className="mt-2 text-4xl font-extrabold text-[oklch(0.78_0.12_195)] sm:text-7xl">{ranking(players)[0]?.p.name}</motion.p>
               </div>
-              <Podium players={players} />
-              <div className="w-full max-w-md text-start"><Leaderboard players={players} limit={10} /></div>
+              <Podium players={players} questions={s.game.questions} />
+              <div className="w-full max-w-md text-start"><Leaderboard players={players} questions={s.game.questions} through={total - 1} limit={10} /></div>
               <button onClick={onExit} className="rounded-xl border border-white/15 px-6 py-3 text-sm font-bold hover:bg-white/10">العودة للمنشئ</button>
             </motion.main>
           )}

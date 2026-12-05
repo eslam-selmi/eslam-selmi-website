@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { getPlayer, savePlayer, usePlayers, useSession } from "@/lib/quiz/store";
-import { makeAnswer, ranking, streakBefore, totalScore } from "@/lib/quiz/scoring";
+import { currentStreak, fastestOn, makeAnswer, rankingThrough, streakBefore, totalScore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import type { PlayerRecord } from "@/lib/quiz/types";
-import { OptionTile, Podium, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
+import { CountUp, Leaderboard, OptionTile, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
 
 export function Player({ code }: { code: string }) {
   const s = useSession(code);
@@ -53,7 +53,6 @@ export function Player({ code }: { code: string }) {
     );
   }
 
-  const rank = ranking(players).find((r) => r.p.id === mine.id);
   const myAns = q ? mine.answers[q.id] : undefined;
 
   const submit = (value: number[] | string) => {
@@ -131,37 +130,70 @@ export function Player({ code }: { code: string }) {
           </motion.div>
         )}
 
-        {s.phase === "reveal" && q && (
-          <motion.div key={`r${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="my-auto text-center">
-            {q.type === "poll" ? (
-              <h2 className="text-3xl font-extrabold">شكرًا لمشاركتك</h2>
-            ) : myAns?.correct ? (
-              <>
-                <div className="mx-auto mb-5 grid size-20 place-items-center rounded-full bg-[oklch(0.78_0.12_195)] text-[oklch(0.14_0.05_252)]"><Check className="size-10" strokeWidth={3} /></div>
-                <h2 className="text-3xl font-extrabold">إجابة صحيحة</h2>
-                <p className="mt-2 text-4xl font-extrabold tabular-nums text-[oklch(0.78_0.12_195)]">+{myAns.points}</p>
-              </>
-            ) : (
-              <>
-                <div className="mx-auto mb-5 grid size-20 place-items-center rounded-full bg-white/10"><X className="size-10" strokeWidth={3} /></div>
-                <h2 className="text-3xl font-extrabold">{myAns ? "ليست صحيحة" : "لم تجب"}</h2>
-                {q.type === "text" && <p className="mt-2 text-white/60">الإجابة: {q.accepted[0]}</p>}
-              </>
-            )}
-            {rank && <p className="mt-8 text-white/60">ترتيبك <span className="text-2xl font-extrabold tabular-nums text-white">{rank.rank}</span> من {players.length}</p>}
-          </motion.div>
-        )}
+        {s.phase === "reveal" && q && (() => {
+          const qs = s.game.questions;
+          const now = rankingThrough(players, qs, s.qIndex + 1);
+          const prev = rankingThrough(players, qs, s.qIndex);
+          const myNow = now.find((r) => r.p.id === mine.id)!;
+          const delta = (prev.find((r) => r.p.id === mine.id)?.rank ?? myNow.rank) - myNow.rank;
+          const above = myNow.rank > 1 ? now[myNow.rank - 2] : null;
+          const below = now[1];
+          const streak = currentStreak(mine, qs, s.qIndex);
+          const fast = fastestOn(players, q);
+          const isFast = fast?.p.id === mine.id;
+          const gained = myAns?.points ?? 0;
+          const verdict = q.type === "poll" ? "شكرًا لمشاركتك" : myAns?.correct ? "إجابة صحيحة" : myAns ? "ليست صحيحة" : "لم تجب";
+          const good = q.type === "poll" || myAns?.correct;
+          return (
+            <motion.div key={`r${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-6">
+              <div className="text-center">
+                <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-extrabold ${good ? "bg-[oklch(0.78_0.12_195)]/15 text-[oklch(0.82_0.1_195)]" : "bg-white/10 text-white/70"}`}>{verdict}</span>
+                {q.type !== "poll" && (
+                  <p dir="ltr" className="mt-3 text-6xl font-extrabold tabular-nums tracking-tight">+<CountUp value={gained} /></p>
+                )}
+                {q.type === "text" && !myAns?.correct && <p className="mt-2 text-sm text-white/55">الإجابة: {q.accepted[0]}</p>}
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {streak >= 2 && <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-bold">{streak} إجابات صحيحة متتالية{streak >= 3 ? " · مكافأة" : ""}</span>}
+                  {isFast && fast && <span className="rounded-full border border-[oklch(0.78_0.12_195)]/40 bg-[oklch(0.78_0.12_195)]/10 px-3 py-1 text-xs font-bold text-[oklch(0.82_0.1_195)]">الأسرع · {(fast.ms / 1000).toFixed(1)} ث</span>}
+                  {!isFast && fast && q.type !== "poll" && <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/50">الأسرع: {fast.p.name}</span>}
+                </div>
+              </div>
 
-        {s.phase === "final" && (
-          <motion.div key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="my-auto space-y-8 text-center">
-            <div>
-              <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">ترتيبك النهائي</p>
-              <p className="mt-1 text-8xl font-extrabold tabular-nums">{rank?.rank}</p>
-              <p className="mt-1 text-white/60">{totalScore(mine).toLocaleString("en-US")} نقطة</p>
-            </div>
-            <Podium players={players} />
-          </motion.div>
-        )}
+              <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5">
+                <div>
+                  <p className="text-xs font-bold text-white/50">ترتيبك</p>
+                  <p className="flex items-center gap-2 text-4xl font-extrabold tabular-nums">{myNow.rank}<RankDelta delta={delta} /></p>
+                </div>
+                <p className="max-w-[11rem] text-end text-sm leading-relaxed text-white/70">
+                  {above ? <>يفصلك <b className="tabular-nums text-white">{(above.score - myNow.score).toLocaleString("en-US")}</b> نقطة عن <b className="text-white">{above.p.name}</b></> : below && below.p.id !== mine.id ? <>أنت في الصدارة بفارق <b className="tabular-nums text-white">{(myNow.score - below.score).toLocaleString("en-US")}</b> نقطة</> : "أنت في الصدارة"}
+                </p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs font-bold text-white/50">أفضل 5</p>
+                <Leaderboard players={players} questions={qs} through={s.qIndex} highlight={mine.id} />
+              </div>
+            </motion.div>
+          );
+        })()}
+
+        {s.phase === "final" && (() => {
+          const qs = s.game.questions;
+          const now = rankingThrough(players, qs, qs.length);
+          const my = now.find((r) => r.p.id === mine.id)!;
+          const msg = my.rank === 1 ? "أنت الفائز" : my.rank <= 3 ? "على المنصة" : "أحسنت المشاركة";
+          return (
+            <motion.div key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col gap-7 pt-6 text-center">
+              <div>
+                <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">{msg}</p>
+                <p className="mt-1 text-8xl font-extrabold tabular-nums leading-none">{my.rank}</p>
+                <p className="mt-2 text-white/60"><CountUp value={my.score} ms={1400} /> نقطة · من {players.length} متدربين</p>
+              </div>
+              <Podium players={players} questions={qs} />
+              <div className="text-start"><Leaderboard players={players} questions={qs} through={qs.length - 1} highlight={mine.id} /></div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
     </Frame>
   );
