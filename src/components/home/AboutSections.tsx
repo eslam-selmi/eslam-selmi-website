@@ -119,16 +119,16 @@ import { DEFAULT_PILLARS, pillarIcons, useSitePillars } from "@/lib/site-pillars
 // the published site keeps its database/config text untouched.
 const PREVIEW_PILLAR_DESC: Record<string, { ar: string; en: string }> = {
   talent: {
-    ar: "أبني للشركة نظاما يكتشف المواهب مبكرا ويطورها: برنامج تطوير واضح لكل موظف واعد، وبديل جاهز لكل منصب حساس. في امتنان صممت ٢٦ برنامجا تدريبيا لأكثر من ٩٠٠ موظف، وفي G4S أهلت ١٠ مدربين داخليين.",
-    en: "I build the company a system that spots talent early and grows it: a clear development program for every promising employee, and a ready successor for every critical role. At IMTENAN I designed 26 training programs for more than 900 employees, and at G4S I qualified 10 in-house trainers.",
+    ar: "تعرف مبكرا من يستحق التطوير في شركتك، وتجد بديلا جاهزا لكل منصب حساس قبل أن تحتاجه.",
+    en: "Spot early who in your company deserves development, and have a ready successor for every critical role before you need one.",
   },
   perf: {
-    ar: "أضع نظام تقييم يربط هدف كل موظف بهدف شركته، مع متابعة دورية طوال السنة بدلا من تقييم واحد في نهايتها.",
-    en: "I set up an appraisal system that ties every employee's goal to the company's goal, with regular follow-up all year instead of one review at the end of it.",
+    ar: "يعرف كل موظف المطلوب منه بدقة، وترى أثر عمله في نتائج الشركة، بمتابعة مستمرة طوال السنة.",
+    en: "Every employee knows exactly what is expected of them, and you see their work reflected in the company's results, with follow-up all year.",
   },
   kpi: {
-    ar: "أصمم مؤشرات ولوحات قياس توضح مستوى الأداء قبل التدريب وبعده، فيعرف صاحب القرار أثر كل برنامج وعائده الفعلي.",
-    en: "I design metrics and dashboards that show performance before and after training, so decision makers see each program's impact and real return.",
+    ar: "قياس واضح قبل التدريب وبعده، يبين لك أثر كل برنامج وعائده الفعلي.",
+    en: "Clear measurement before and after training, showing you each program's impact and real return.",
   },
 };
 const isPreviewHost = /^id-preview--.*\.lovable\.app$/.test(window.location.hostname);
