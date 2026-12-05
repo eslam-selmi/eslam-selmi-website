@@ -59,6 +59,7 @@ const BRAND_WALL_CSS = `
 .brand-logo{position:relative}
 .brand-cap{position:absolute;inset-inline:0;bottom:0;text-align:center;font-size:11px;line-height:1.2;letter-spacing:.02em;color:var(--turquoise,#2dd4cf);opacity:0;transform:translateY(4px);transition:opacity .6s ease,transform .6s ease;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .brand-logo.lit .brand-cap,.brand-logo:hover .brand-cap{opacity:.95;transform:none}
+html:not(.dark) .brand-cap{color:#0f766e}
 .brand-logo.lit .brand-fig,.brand-logo:hover .brand-fig{transform:translateY(-6px) scale(1.06)}
 @media(max-width:1000px){.brand-wall{--cols:4}}
 @media(max-width:700px){.brand-wall{--cols:2;--k:.85}}
