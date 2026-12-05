@@ -22,9 +22,7 @@
 .c5 .hero .lead{max-width:520px;margin:26px 0 0}
 .c5 .btn{display:inline-block;background:var(--acc);color:var(--btn-ink);font-weight:700;font-size:15.5px;padding:15px 34px;border-radius:999px;margin-top:32px;position:relative;z-index:2}
 .c5 .heroplate{position:relative;height:52vh;min-height:340px;margin-top:12px;z-index:1;display:block}
-.c5 .heroplate::after{content:"";position:absolute;inset-inline:0;bottom:0;height:150px;background:linear-gradient(to top,var(--scrim),transparent);z-index:1}
 .c5 .cap{position:absolute;bottom:14px;inset-inline-start:18px;z-index:2;font-size:12px;color:rgba(237,241,248,.85)}
-.c5 .cap::before{content:"";display:inline-block;width:22px;height:1px;background:currentColor;margin-inline-end:8px;vertical-align:middle;opacity:.7}
 .c5[data-c5theme="light"] .cap{color:rgba(10,22,51,.78)}
 
 .c5 section.block{border-top:1px solid var(--line);margin-top:84px;padding-top:64px}
@@ -36,13 +34,10 @@
 .c5 .g1 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;align-items:start}
 .c5 .g1 .txt{padding-inline-end:8px;position:relative;z-index:3;margin-inline-end:-200px}
 .c5 .g1 .plate{position:relative;height:64vh;min-height:420px;margin-inline-start:calc(-1 * clamp(20px,4vw,56px));margin-top:64px;display:block}
-.c5 .g1 .plate::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:300px;background:linear-gradient(to left,var(--scrim),transparent);z-index:1}
 .c5 .g1 .plate .cap{inset-inline-start:auto;inset-inline-end:16px}
-.c5 .g1 .plate::after{content:"";position:absolute;inset-inline:0;bottom:0;height:130px;background:linear-gradient(to top,var(--scrim),transparent);z-index:1}
 
 .c5 .g2 .plate{position:relative;height:56vh;min-height:380px;width:100vw;margin-inline-start:calc(50% - 50vw);display:block}
 .c5 .g2 .plate img{object-position:center top}
-.c5 .g2 .plate::before{content:"";position:absolute;inset-inline:0;bottom:0;height:200px;background:linear-gradient(to top,var(--scrim),transparent);z-index:1}
 .c5 .g2 .cap{top:auto;bottom:104px}
 .c5 .g2 .glabel{margin-top:-80px;position:relative;z-index:2}
 .c5 .g2 .gtitle{margin-top:14px}
@@ -52,7 +47,6 @@
 .c5 .g3 .gline{margin-inline:auto;text-align:center}
 .c5 .g3 .glink{margin-inline:auto;display:block;text-align:center;width:max-content}
 .c5 .g3 .plate{position:relative;height:56vh;min-height:360px;width:72%;margin-top:56px;margin-inline-start:0;display:block}
-.c5 .g3 .plate::after{content:"";position:absolute;inset-inline:0;bottom:0;height:130px;background:linear-gradient(to top,var(--scrim),transparent);z-index:1}
 
 .c5 .duo .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,90px)}
 .c5 .duo h3{font-size:clamp(30px,3.4vw,44px);line-height:1.25;margin:0}
@@ -74,8 +68,7 @@
   .c5 .g1 .grid{grid-template-columns:1fr}
   .c5 .g1 .txt{margin-inline-end:0}
   .c5 .g1 .plate{margin-inline-start:calc(-1 * clamp(20px,4vw,56px));margin-inline-end:calc(-1 * clamp(20px,4vw,56px));height:auto;aspect-ratio:740/710;min-height:0;margin-top:36px}
-  .c5 .g1 .plate::before{display:none}
-  .c5 .g2 .plate{height:auto;aspect-ratio:740/515;min-height:0}
+    .c5 .g2 .plate{height:auto;aspect-ratio:740/515;min-height:0}
   .c5 .g2 .cap{top:auto;bottom:14px}
   .c5 .g2 .glabel{margin-top:-56px}
   .c5 .g2 .gtitle{font-size:clamp(38px,11vw,52px)}
@@ -84,3 +77,15 @@
   .c5 .duo .cols{grid-template-columns:1fr}
   .c5 .final{padding:90px 0 100px}
 }
+
+/* plates fade into the page with a mask, so no tinted rectangle edge can show */
+.c5 .plate img{
+  --fb:150px;--ft:70px;--fr:0px;
+  -webkit-mask-image:linear-gradient(to top,transparent 0,#000 var(--fb)),linear-gradient(to bottom,transparent 0,#000 var(--ft)),linear-gradient(to left,transparent 0,#000 var(--fr));
+  mask-image:linear-gradient(to top,transparent 0,#000 var(--fb)),linear-gradient(to bottom,transparent 0,#000 var(--ft)),linear-gradient(to left,transparent 0,#000 var(--fr));
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+.c5 .g1 .plate img{--fr:300px;--fb:130px}
+.c5 .g2 .plate img{--fb:200px;--ft:90px}
+.c5 .g3 .plate img{--fb:130px}
+@media (max-width:820px){.c5 .g1 .plate img{--fr:0px}}
