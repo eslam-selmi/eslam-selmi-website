@@ -28,8 +28,17 @@ const FILES: Partial<Record<ToolId, { handout?: string; excel?: string }>> = {
   tna: { handout: "tna/handbook.pdf", excel: "tna/original-workbook.xlsx" },
   perf: { handout: "perf/handbook.pdf" },
 };
+// A trainee who still has a temporary password must not load any tool file until the new password is set.
+// Read from the profile (not from page state) so it is checked on every fetch. If the read fails, the page keeps working.
+async function resetPending(): Promise<boolean> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return false;
+  const { data } = await supabase.from("profiles").select("force_password_reset").eq("id", u.user.id).maybeSingle();
+  return data?.force_password_reset === true;
+}
 // No shareable link: the file is fetched with the signed-in session and opened from memory, so access ends the moment it is revoked.
 async function signedUrl(path: string): Promise<string | null> {
+  if (await resetPending()) return null;
   const { data, error } = await supabase.storage.from(BUCKET).download(path);
   if (error || !data) return null;
   const u = URL.createObjectURL(data);
@@ -248,7 +257,8 @@ function ToolWorkspace({ tool, userId, ar, preview }: { tool: ToolId; userId: st
     let dead = false;
     // Prefer the patched copy when it has been uploaded; fall back to the original so nothing regresses.
     // Preview: /tools?wb=v3 reads the new versioned file; every other visit keeps the old order.
-    supabase.storage.from(BUCKET).download(preview ? "app/workbook-v3.html" : "app/workbook-v2.html")
+    resetPending()
+      .then((blocked) => (blocked ? Promise.reject(new Error("reset-pending")) : supabase.storage.from(BUCKET).download(preview ? "app/workbook-v3.html" : "app/workbook-v2.html")))
       .then((r) => (r.error || !r.data ? supabase.storage.from(BUCKET).download("app/workbook.html") : r))
       .then(({ data, error }) => {
         if (dead) return;
