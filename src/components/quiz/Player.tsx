@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { getPlayer, savePlayer, usePlayers, useSession } from "@/lib/quiz/store";
@@ -19,6 +19,7 @@ export function Player({ code }: { code: string }) {
 function PlayerInner({ code }: { code: string }) {
   const s = useSession(code);
   const [err, setErr] = useState("");
+  const seenSelf = useRef(false);
   const [localAns, setLocalAns] = useState<Record<string, PlayerAnswer>>({});
   const players = usePlayers(code);
   const [me, setMe] = useState<PlayerRecord | null>(null);
@@ -46,6 +47,10 @@ function PlayerInner({ code }: { code: string }) {
   }, [s?.phase, s?.qIndex]);
   const order = useMemo(() => (q && q.type === "order" ? (s?.live ? q.options.map((_, i) => i) : shuffleSeeded(q.options.length, q.id)) : []), [q?.id]); // eslint-disable-line
 
+  const present = !!(me && players.some((p) => p.id === me.id));
+  if (present) seenSelf.current = true;
+  const kicked = !!(s?.live && me && seenSelf.current && !present);
+  if (kicked) return <Frame><div className="my-auto text-center"><h2 className="text-3xl font-extrabold">تمت إزالتك من اللعبة</h2><p className="mt-3 text-white/55">يمكنك الانضمام مرة أخرى بالرمز إذا سمح المدرب.</p><button onClick={() => { localStorage.removeItem(`quiz-live:me:${code}`); seenSelf.current = false; setMe(null); }} className="mt-6 rounded-2xl bg-[oklch(0.78_0.12_195)] px-6 py-3 font-extrabold text-[oklch(0.14_0.05_252)]">انضم من جديد</button></div></Frame>;
   if (!s) return <Frame><p className="m-auto text-white/60">اللعبة غير موجودة أو لم تبدأ بعد. تأكد من الرمز.</p></Frame>;
 
   const join = async () => {

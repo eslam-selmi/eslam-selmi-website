@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Bot, Maximize2, Users, X } from "lucide-react";
 import type { QuizGame, SessionState } from "@/lib/quiz/types";
-import { createLiveSession, liveSaveSession } from "@/lib/quiz/live";
+import { createLiveSession, liveKick, liveSaveSession } from "@/lib/quiz/live";
 import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
@@ -145,7 +145,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                   <AnimatePresence>
                     {players.length === 0 && <p className="text-white/40">في انتظار أول متدرب…</p>}
                     {players.map((p) => (
-                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-base font-bold">{p.name}</motion.span>
+                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-base font-bold">{p.name}{isLive && <button aria-label="إزالة" onClick={() => liveKick(code, p.id)} className="grid size-5 place-items-center rounded-full bg-white/10 text-xs text-white/70 hover:bg-white/25">×</button>}</motion.span>
                     ))}
                   </AnimatePresence>
                 </div>

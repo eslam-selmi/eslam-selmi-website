@@ -226,3 +226,9 @@ export async function liveSubmit(code: string, value: number[] | string) {
   if (r.error) throw new Error(r.error.message);
   return r.data as { correct: boolean | null; points: number; ms: number };
 }
+
+export async function liveKick(code: string, playerId: string) {
+  const r = await db.rpc("quiz_kick", { p_player: playerId });
+  if (r.error) console.error("quiz kick", r.error);
+  refresh(code);
+}
