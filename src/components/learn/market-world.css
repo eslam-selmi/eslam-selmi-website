@@ -36,3 +36,9 @@
 @media (max-width:700px){.mw-top{top:92px;gap:6px}.mw-chip{padding:6px 10px}.mw-chip b{font-size:18px}.mw-brief{display:none}.mw-hint{white-space:normal;text-align:center;width:calc(100% - 32px);bottom:80px;border-radius:16px}.mw-toast{bottom:150px}.mw-reveal{width:100%;top:auto;max-height:62%;bottom:0;border-top:1px solid var(--line)}}
 .mw-mute{position:absolute;bottom:22px;inset-inline-start:150px;background:rgba(7,14,32,.8);border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:#c9d2e6;font:inherit;font-size:13px;cursor:pointer}
 @media (max-width:700px){.mw-mute{inset-inline-start:auto;inset-inline-end:16px;bottom:160px}}
+.mw.light{background:#dde6f4;color:#0b1a38;--line:rgba(11,26,56,.18)}
+.mw.light .mw-chip,.mw.light .mw-brief,.mw.light .mw-bagbtn,.mw.light .mw-mute,.mw.light .mw-hint,.mw.light .mw-bag,.mw.light .mw-toast,.mw.light .mw-joy{background:rgba(255,255,255,.88);color:#0b1a38;border-color:rgba(11,26,56,.2)}
+.mw.light .mw-chip span,.mw.light .mw-dim,.mw.light .mw-toast span,.mw.light .mw-mute{color:#4a5876}
+.mw.light .mw-pips i{background:rgba(11,26,56,.15)}.mw.light .mw-pips i.on{background:#0e8f87}
+.mw.light .mw-reveal.in{background:rgba(245,248,253,.94);color:#0b1a38}.mw.light .mw-story,.mw.light .mw-calc{color:#26324d}
+.mw.light .mw-cta{background:#0e8f87;color:#fff}.mw.light{--acc:#0e8f87}

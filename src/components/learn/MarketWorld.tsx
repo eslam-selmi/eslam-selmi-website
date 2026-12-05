@@ -54,6 +54,13 @@ type Pad = {
 
 const M2 = (color: number, rough = 0.6, met = 0.05) =>
   new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: met });
+function themeLight() {
+  try {
+    return localStorage.getItem("c5-landing-theme") === "light";
+  } catch {
+    return false;
+  }
+}
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const words = text.split(" ");
   const lines: string[] = [];
@@ -217,12 +224,13 @@ export default function MarketWorld({
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.95;
+      renderer.toneMappingExposure = themeLight() ? 1.25 : 0.95;
       el.appendChild(renderer.domElement);
       renderer.domElement.className = "mw-cv";
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b1a38);
-      scene.fog = new THREE.Fog(0x0b1a38, 26, 60);
+      const LT = themeLight();
+      scene.background = new THREE.Color(LT ? 0xdde6f4 : 0x0b1a38);
+      scene.fog = new THREE.Fog(LT ? 0xdde6f4 : 0x0b1a38, 26, 60);
       const cam = new THREE.PerspectiveCamera(small ? 55 : 46, 1, 0.1, 80);
       let composer: EffectComposer | null = null;
       let post: { bk: BokehPass; grade: ShaderPass } | null = null;
@@ -267,7 +275,13 @@ export default function MarketWorld({
         pm2.dispose();
       });
       // lights
-      scene.add(new THREE.HemisphereLight(0x8aa4d8, 0x16244a, 0.75));
+      scene.add(
+        new THREE.HemisphereLight(
+          themeLight() ? 0xf0f4fb : 0x8aa4d8,
+          themeLight() ? 0x9aa8c4 : 0x16244a,
+          themeLight() ? 1.2 : 0.75,
+        ),
+      );
       const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
       sun.position.set(-6, 14, 8);
       sun.castShadow = true;
@@ -296,7 +310,7 @@ export default function MarketWorld({
         map: fT(flD, true),
         roughnessMap: small ? null : fT(flR, false),
         normalMap: small ? null : fT(flN, false),
-        color: 0x6f8fcf,
+        color: themeLight() ? 0xdfe8f8 : 0x6f8fcf,
         roughness: 0.9,
         metalness: 0.0,
       });
@@ -1386,7 +1400,7 @@ export default function MarketWorld({
   const potential =
     phase === "reveal" ? (result?.correct ? 10 + (TOKENS - (result?.spent ?? 0)) : 0) : 10 + tokens;
   return (
-    <div className="mw">
+    <div className={"mw" + (themeLight() ? " light" : "")}>
       <div className="mw-host" ref={host} />
       {phase === "load" && <div className="mw-load">جارٍ تجهيز القاعة</div>}
       <div className="mw-top">
