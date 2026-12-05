@@ -59,6 +59,8 @@ import {
   Check,
   Video,
   PlayCircle,
+  Lock,
+  Folder,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -106,7 +108,7 @@ import snap16Asset from "@/assets/snapshots/snap-16.jpg.asset.json";
 import { LIBRARY_EMBED_URL, LIBRARY_OPEN_URL, fadeUp } from "@/components/home/data";
 import { Section } from "@/components/home/shared";
 
-type ResFile = { name: string; file: string; size?: string; kind?: string };
+type ResFile = { name: string; file: string; size?: string; kind?: string; access?: "free" | "granted" | "locked" };
 type ResCategory = { id: string; label: string; files: ResFile[] };
 
 function fileIcon(kind: string | undefined) {
@@ -142,12 +144,34 @@ function BooksShelf({ className }: { className: string }) {
   );
 }
 
+const DEMO_CATS: ResCategory[] = [
+  { id: "books", label: "كتب إلكترونية", files: [
+    { name: "دليل المدرب لاجتياز اختبار الرخصة المهنية", file: "x", size: "PDF", kind: "pdf", access: "free" },
+    { name: "دليل الألعاب في التدريب", file: "x", size: "PDF", kind: "pdf", access: "free" },
+    { name: "دليل تصميم برنامج تدريبي", file: "x", size: "PDF", kind: "pdf", access: "locked" },
+  ] },
+  { id: "templates", label: "قوالب", files: [
+    { name: "قالب خطة جلسة تدريبية", file: "x", size: "DOCX", kind: "docx", access: "granted" },
+    { name: "قالب تقييم أثر التدريب", file: "x", size: "XLSX", kind: "xlsx", access: "locked" },
+  ] },
+  { id: "frameworks", label: "أطر عمل", files: [
+    { name: "إطار تحليل الاحتياج التدريبي", file: "x", size: "PDF", kind: "pdf", access: "granted" },
+    { name: "إطار قياس الأداء بعد التدريب", file: "x", size: "PDF", kind: "pdf", access: "locked" },
+  ] },
+];
+
 export function Library() {
   const { t, dir } = useI18n();
   const [open, setOpen] = useState(false);
   const [variant, setVariant] = useState("b");
   useEffect(() => { setVariant(new URLSearchParams(window.location.search).get("card") === "a" ? "a" : "b"); }, []);
   const [cats, setCats] = useState<ResCategory[] | null>(null);
+  const [demo, setDemo] = useState<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const d = q.get("demo");
+    if (d) { setDemo(d); setOpen(true); setCats(DEMO_CATS); }
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -157,7 +181,7 @@ export function Library() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   useEffect(() => {
-    if (!open || cats) return;
+    if (!open || cats || demo) return;
     fetch("/resources/manifest.json")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setCats(d?.categories ?? []))
@@ -249,7 +273,7 @@ export function Library() {
                 cats.map((c) => (
                   <div key={c.id}>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="size-1.5 rounded-full bg-[var(--lavender-deep)]" />
+                      <Folder className="size-4 text-[#143569] dark:text-[#50CDCC]" />
                       <h4 className="font-bold text-sm">{c.label}</h4>
                       <span className="text-xs text-muted-foreground tabular-nums">{c.files.length}</span>
                     </div>
@@ -257,21 +281,34 @@ export function Library() {
                       {c.files.map((f, j) => {
                         const FIcon = fileIcon(f.kind);
                         const url = "/resources/files/" + f.file;
+                        const acc = demo === "visitor" ? (f.access === "free" ? "free" : "locked") : demo === "none" ? "locked" : (f.access ?? "free");
+                        const locked = acc === "locked";
                         return (
-                          <div key={j} className="flex items-center gap-3 rounded-xl border border-foreground/10 p-3 hover:border-foreground/25 transition">
-                            <span className="size-10 grid place-items-center rounded-xl bg-foreground/5 shrink-0">
-                              <FIcon className="size-4.5 opacity-70" />
+                          <div key={j} className={"flex items-center gap-3 rounded-xl border p-3 transition " + (locked ? "border-foreground/10 bg-foreground/[0.03]" : "border-foreground/10 hover:border-[#50CDCC]/50")}>
+                            <span className={"size-10 grid place-items-center rounded-xl shrink-0 " + (locked ? "bg-foreground/5" : "bg-[#143569]/10 dark:bg-[#50CDCC]/10")}>
+                              {locked ? <Lock className="size-4 opacity-60" /> : <FIcon className="size-4.5 text-[#143569] dark:text-[#50CDCC]" />}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-semibold truncate">{f.name}</div>
-                              {f.size && <div className="text-xs text-muted-foreground tabular-nums">{f.size}</div>}
+                              <div className={"text-sm font-semibold truncate " + (locked ? "opacity-60" : "")}>{f.name}</div>
+                              <div className="text-xs text-muted-foreground flex items-center gap-2">
+                                {f.size && <span className="tabular-nums">{f.size}</span>}
+                                <span className={"rounded-full px-2 py-0.5 text-[10px] font-bold " + (acc === "free" ? "bg-[#50CDCC]/15 text-[#0e7c7b] dark:text-[#50CDCC]" : acc === "granted" ? "bg-[#143569]/10 text-[#143569] dark:bg-white/10 dark:text-white" : "bg-foreground/10 text-muted-foreground")}>
+                                  {acc === "free" ? "مجاني" : acc === "granted" ? "مفتوح لحسابك" : "للمتدربين المسجلين"}
+                                </span>
+                              </div>
                             </div>
-                            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
-                              <ExternalLink className="size-3.5" /> {t("library_open")}
-                            </a>
-                            <a href={url} download className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition shrink-0">
-                              <Download className="size-3.5" /> {t("library_download")}
-                            </a>
+                            {locked ? (
+                              <a href="/auth" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
+                                <Lock className="size-3.5" /> سجّل الدخول
+                              </a>
+                            ) : (<>
+                              <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
+                                <ExternalLink className="size-3.5" /> {t("library_open")}
+                              </a>
+                              <a href={url} download className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition shrink-0">
+                                <Download className="size-3.5" /> {t("library_download")}
+                              </a>
+                            </>)}
                           </div>
                         );
                       })}
