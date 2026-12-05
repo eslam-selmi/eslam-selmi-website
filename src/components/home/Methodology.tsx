@@ -11,7 +11,7 @@ export function Methodology() {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const { data: cfg = DEFAULT_METHOD } = useSiteMethod();
-  const STEPS = cfg.steps.map((x) => ({ n: x.n, t: { ar: x.titleAr, en: x.titleEn }, p: { ar: x.descAr, en: x.descEn }, img: x.img }));
+  const STEPS = cfg.steps.map((x) => ({ n: x.n, t: { ar: x.titleAr, en: x.titleEn }, p: { ar: x.descAr, en: x.descEn }, img: x.img, vis: x.vis ?? cfg.vis }));
   const wrap = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<"before" | "pinned" | "after">("before");
   const [idx, setIdx] = useState(0);
@@ -74,7 +74,7 @@ export function Methodology() {
             <div
               key={s.n}
               className={`mth-photo${i === idx ? " on" : ""}${i < idx ? " past" : ""}`}
-              style={near ? { backgroundImage: `url(${s.img})` } : undefined}
+              style={near ? { backgroundImage: `url(${s.img})`, ['--mv' as string]: s.vis / 100 } : { ['--mv' as string]: s.vis / 100 }}
             />
           ))}
           <div className="mth-grade" />
@@ -108,7 +108,7 @@ export function Methodology() {
 const CSS = `
 .mth{color:#fff}
 .mth-photos{position:absolute;inset:0}
-.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.92);clip-path:inset(0 0 0 100%);transform:scale(1.04);transition:clip-path 1.1s cubic-bezier(.77,0,.18,1),transform 1.6s cubic-bezier(.22,.7,.2,1)}
+.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(calc(1 - var(--mv,.14)*1.2)) saturate(.92);opacity:var(--mv,.14);clip-path:inset(0 0 0 100%);transform:scale(1.04);transition:clip-path 1.1s cubic-bezier(.77,0,.18,1),transform 1.6s cubic-bezier(.22,.7,.2,1)}
 [dir="ltr"] .mth-photo{clip-path:inset(0 100% 0 0)}
 .mth-photo.on,.mth-photo.past{clip-path:inset(0 0 0 0)!important}
 .mth-photo.on{transform:scale(1.06)}

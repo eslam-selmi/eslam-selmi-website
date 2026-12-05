@@ -4,11 +4,12 @@ import { Save, Loader2, Workflow, Upload, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { invalidateSiteContent } from "@/lib/site-content";
-import { DEFAULT_METHOD, SITE_METHODOLOGY_KEY, siteMethodOptions, useSiteMethod, type MethodStep } from "@/lib/site-methodology";
+import { DEFAULT_METHOD, DEFAULT_VIS, SITE_METHODOLOGY_KEY, siteMethodOptions, useSiteMethod, type MethodStep } from "@/lib/site-methodology";
 
 export function MethodologyPanel() {
   const { lang } = useI18n();
@@ -61,6 +62,12 @@ export function MethodologyPanel() {
         <label className="text-sm space-y-1 block">{t("عنوان القسم بالعربية", "Section label, Arabic")}<Input dir="rtl" value={config.eyebrowAr} onChange={e => setConfig(c => ({ ...c, eyebrowAr: e.target.value }))} /></label>
         <label className="text-sm space-y-1 block">{t("عنوان القسم بالإنجليزية", "Section label, English")}<Input dir="ltr" value={config.eyebrowEn} onChange={e => setConfig(c => ({ ...c, eyebrowEn: e.target.value }))} /></label>
       </div>
+      <div className="rounded-xl border border-border p-4 space-y-3">
+        <div className="flex items-center justify-between gap-3"><div className="font-semibold text-sm">{t("ظهور الصور في القسم", "Photo visibility in this section")}</div><span className="text-sm tabular-nums" dir="ltr">{config.vis}%</span></div>
+        <Slider dir="ltr" min={0} max={100} step={1} value={[config.vis]} onValueChange={v => setConfig(c => ({ ...c, vis: v[0] }))} aria-label={t("ظهور الصور", "Photo visibility")} />
+        <p className="text-xs text-muted-foreground">{t("صفر يخفي الصور تمامًا، والقيمة المنخفضة تُظهر خطوطًا خفيفة فقط. النص يبقى واضحًا دائمًا. القيمة الأصلية ", "Zero hides the photos completely, low values show only faint outlines. Text always stays readable. Default ")}{DEFAULT_VIS}%</p>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setConfig(c => ({ ...c, vis: DEFAULT_VIS }))}><RotateCcw className="size-4" />{t("القيمة الأصلية", "Reset")}</Button>
+      </div>
       <div className="divide-y divide-border">
         {config.steps.map((s, i) => <div key={s.n} className="py-4 space-y-3">
           <div className="font-semibold text-sm">{s.n} · {(lang === "ar" ? s.titleAr : s.titleEn)}</div>
@@ -70,8 +77,13 @@ export function MethodologyPanel() {
             <label className="text-sm space-y-1 block">{t("النص بالعربية", "Text, Arabic")}<Textarea dir="rtl" value={s.descAr} onChange={e => update(i, { descAr: e.target.value })} /></label>
             <label className="text-sm space-y-1 block">{t("النص بالإنجليزية", "Text, English")}<Textarea dir="ltr" value={s.descEn} onChange={e => update(i, { descEn: e.target.value })} /></label>
           </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3 text-xs"><span>{s.vis === undefined ? t("ظهور هذه الصورة: نفس قيمة القسم", "This photo: same as section") : t("ظهور هذه الصورة", "This photo visibility")}</span><span className="tabular-nums" dir="ltr">{s.vis ?? config.vis}%</span></div>
+            <Slider dir="ltr" min={0} max={100} step={1} value={[s.vis ?? config.vis]} onValueChange={v => update(i, { vis: v[0] })} aria-label={t("ظهور الصورة", "Photo visibility")} />
+            {s.vis !== undefined && <Button type="button" size="sm" variant="ghost" onClick={() => update(i, { vis: undefined })}><RotateCcw className="size-4" />{t("اتباع قيمة القسم", "Follow section value")}</Button>}
+          </div>
           <div className="flex items-center gap-3">
-            <img src={s.img} alt="" className="h-16 w-28 rounded-lg object-cover border border-border" />
+            <div className="h-16 w-28 rounded-lg overflow-hidden border border-border" style={{ background: "#071027" }}><img src={s.img} alt="" className="h-full w-full object-cover" style={{ opacity: (s.vis ?? config.vis) / 100 }} /></div>
             <label className="inline-flex items-center gap-2 px-3 h-9 rounded-lg text-xs font-semibold cursor-pointer bg-muted hover:bg-muted/70">
               {busy === i ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}{t("تغيير الصورة", "Change photo")}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => pick(i, e)} />

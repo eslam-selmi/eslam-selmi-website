@@ -2,10 +2,12 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export const SITE_METHODOLOGY_KEY = "site.methodology";
-export type MethodStep = { n: string; titleAr: string; titleEn: string; descAr: string; descEn: string; img: string };
-export type MethodConfig = { eyebrowAr: string; eyebrowEn: string; steps: MethodStep[] };
+export type MethodStep = { n: string; titleAr: string; titleEn: string; descAr: string; descEn: string; img: string; /** 0 to 100. Missing means use the section value. */ vis?: number };
+export type MethodConfig = { eyebrowAr: string; eyebrowEn: string; /** Photo visibility for the whole section, 0 to 100. */ vis: number; steps: MethodStep[] };
+export const DEFAULT_VIS = 14;
+const clampVis = (v: unknown): number | undefined => typeof v === "number" && isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : undefined;
 export const DEFAULT_METHOD: MethodConfig = {
-  eyebrowAr: "المنهجية", eyebrowEn: "Methodology",
+  eyebrowAr: "المنهجية", eyebrowEn: "Methodology", vis: DEFAULT_VIS,
   steps: [
     { n: "01", titleAr: "الاحتياج", titleEn: "Need", descAr: "نبدأ بتحليل الاحتياجات التدريبية: ما الفجوة بين الأداء الحالي والأداء المطلوب؟", descEn: "We start with a training needs analysis: what is the gap between current and required performance?", img: "/methodology/m1.webp" },
     { n: "02", titleAr: "التصميم", titleEn: "Design", descAr: "نصمم الأهداف والمحتوى والأنشطة والتقييمات على واقع عمل فريقك.", descEn: "We design objectives, content, activities and assessments around your team's real work.", img: "/methodology/m2.webp" },
@@ -22,9 +24,10 @@ export function parseMethod(value: unknown): MethodConfig {
   return {
     eyebrowAr: text(raw.eyebrowAr, DEFAULT_METHOD.eyebrowAr),
     eyebrowEn: text(raw.eyebrowEn, DEFAULT_METHOD.eyebrowEn),
+    vis: clampVis(raw.vis) ?? DEFAULT_VIS,
     steps: DEFAULT_METHOD.steps.map((d, i) => {
       const s = rows[i] && typeof rows[i] === "object" ? rows[i] : {};
-      return { n: d.n, titleAr: text(s.titleAr, d.titleAr), titleEn: text(s.titleEn, d.titleEn), descAr: text(s.descAr, d.descAr), descEn: text(s.descEn, d.descEn), img: text(s.img, d.img) };
+      return { n: d.n, titleAr: text(s.titleAr, d.titleAr), titleEn: text(s.titleEn, d.titleEn), descAr: text(s.descAr, d.descAr), descEn: text(s.descEn, d.descEn), img: text(s.img, d.img), vis: clampVis(s.vis) };
     }),
   };
 }
