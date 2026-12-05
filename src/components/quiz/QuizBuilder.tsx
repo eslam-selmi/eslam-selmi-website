@@ -4,7 +4,7 @@ import type { QType, QuizGame, QuizQuestion } from "@/lib/quiz/types";
 import { blankQuestion, uid } from "@/lib/quiz/sample";
 import { loadGames, saveGames } from "@/lib/quiz/store";
 import { isAdmin } from "@/lib/quiz/live";
-import { Eyebrow, DemoBanner, OPTION_STYLES } from "./ui";
+import { Eyebrow, OPTION_STYLES } from "./ui";
 
 export const TYPES: { id: QType; ar: string; hint: string; icon: typeof Type }[] = [
   { id: "single", ar: "اختيار واحد", hint: "إجابة صحيحة واحدة", icon: CircleDot },
@@ -132,23 +132,13 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) 
           <button onClick={newGame} className="rounded-xl border border-input px-3.5 py-2 text-sm font-bold hover:bg-secondary">لعبة جديدة</button>
           <button
             disabled={issues.length > 0}
-            onClick={() => onHost(game)}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+            onClick={() => onHost(game, true)}
+            className="qz-cta inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-40"
           >
-            <Play className="size-4" /> {admin ? "تجربة على هذا الجهاز" : "ابدأ اللعبة مع المتدربين"}
+            <Play className="size-4" /> ابدأ اللعبة مع المتدربين
           </button>
-          {admin && (
-            <button
-              disabled={issues.length > 0}
-              onClick={() => onHost(game, true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-            >
-              <Play className="size-4" /> ابدأ لعبة مباشرة (أجهزة المتدربين)
-            </button>
-          )}
         </div>
       </div>
-      <DemoBanner />
       {issues.length > 0 && (
         <p className="rounded-xl bg-destructive/10 px-4 py-2 text-sm text-destructive">{issues.slice(0, 3).join(" · ")}{issues.length > 3 ? ` · و${issues.length - 3} أخرى` : ""}</p>
       )}
@@ -287,7 +277,7 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) 
               </select>
             </label>
           </div>
-          <p className="text-[11px] text-foreground/50">{saved ? "يُحفظ تلقائيًا في هذا المتصفح (تجريبي)" : ""} · الإجابة الأسرع تأخذ نقاطًا أكثر، وتتابع الإجابات الصحيحة يعطي مكافأة.</p>
+          <p className="text-[11px] text-foreground/50">{saved ? "تُحفظ مسودتك تلقائيًا في هذا المتصفح" : ""} · الإجابة الأسرع تأخذ نقاطًا أكثر، وتتابع الإجابات الصحيحة يعطي مكافأة.</p>
         </section>
       </div>
     </div>

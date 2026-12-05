@@ -30,11 +30,24 @@ export function Shapes() {
   </>);
 }
 export function CountdownRing({ frac, secs }: { frac: number; secs: number }) {
-  const r = 44, c = 2 * Math.PI * r;
+  const r = 42, c = 2 * Math.PI * r, low = frac < 0.25;
+  const id = low ? "qzgl" : "qzgt";
   return (
-    <div className="relative grid size-24 place-items-center sm:size-28" dir="ltr">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90"><circle cx="50" cy="50" r={r} fill="none" stroke="oklch(1 0 0 / .14)" strokeWidth="8" /><circle cx="50" cy="50" r={r} fill="none" stroke={frac < 0.25 ? "oklch(0.68 0.2 25)" : "oklch(0.8 0.12 195)"} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: "stroke-dashoffset .1s linear" }} /></svg>
-      <span key={secs} className="qz-tick text-4xl font-extrabold tabular-nums sm:text-5xl">{secs}</span>
+    <div className="relative grid size-28 place-items-center sm:size-36" dir="ltr">
+      <svg viewBox="0 0 100 100" className="absolute inset-0">
+        <defs>
+          <linearGradient id="qzgt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="oklch(0.92 0.1 195)" /><stop offset="1" stopColor="oklch(0.68 0.13 205)" /></linearGradient>
+          <linearGradient id="qzgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="oklch(0.78 0.18 55)" /><stop offset="1" stopColor="oklch(0.62 0.22 25)" /></linearGradient>
+          <radialGradient id="qzhub" cx=".5" cy=".3" r=".8"><stop offset="0" stopColor="oklch(0.34 0.07 250)" /><stop offset="1" stopColor="oklch(0.18 0.05 255)" /></radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="47" fill="url(#qzhub)" stroke="oklch(1 0 0 / .12)" strokeWidth="1" />
+        <circle cx="50" cy="50" r="38.5" fill="none" stroke="oklch(1 0 0 / .35)" strokeWidth="1.2" strokeDasharray="1 4.1" />
+        <g transform="rotate(-90 50 50)">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="oklch(1 0 0 / .1)" strokeWidth="6" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke={`url(#${id})`} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: "stroke-dashoffset .1s linear" }} />
+        </g>
+      </svg>
+      <span key={secs} className="qz-tick relative text-4xl font-extrabold tabular-nums sm:text-6xl">{secs}</span>
     </div>
   );
 }
