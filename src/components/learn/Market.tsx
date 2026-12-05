@@ -404,7 +404,7 @@ export default function Market() {
   const ask = (src: Src, q: Q, qi: number) => {
     const id = `${src}${qi}`;
     if (asked.includes(id) || q.cost > left) {
-      if (q.cost > left) setFlash("رموزك لا تكفي لهذا السؤال. قرر بما معك.");
+      if (q.cost > left) setFlash("عملاتك لا تكفي لهذا السؤال. قرر بما معك.");
       return;
     }
     setAsked([...asked, id]);
@@ -541,7 +541,7 @@ export default function Market() {
             <div className="flex items-center justify-between text-sm font-bold">
               <span className="flex items-center gap-1.5">
                 <Coins className="size-4 text-accent" />
-                رموزك
+                عملاتك
               </span>
               <span className="tabular-nums">
                 {left} / {TOKENS}
@@ -697,8 +697,8 @@ export default function Market() {
                 </div>
                 <div className="mt-2 text-sm text-white/75">
                   {last.correct
-                    ? `10 للسبب، +${left} رموز متبقية`
-                    : "لا نقاط للسبب ولا للرموز المتبقية"}
+                    ? `10 للسبب، +${left} عملات متبقية`
+                    : "لا نقاط للسبب ولا للعملات المتبقية"}
                   ، −{2 * last.noise} لـ {last.noise} سؤال لم يغير القرار.
                 </div>
                 {!last.correct && (
@@ -742,7 +742,7 @@ export default function Market() {
                         {r.score}
                       </div>
                       <div className="text-white/60">
-                        {r.asked.length} أسئلة · {r.spent} رموز
+                        {r.asked.length} أسئلة · {r.spent} عملات
                       </div>
                     </div>
                   ))}

@@ -12,6 +12,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { CASES, ORDER, SRC, TOKENS } from "./Market";
 import type { CaseRes, Q, Src } from "./Market";
 import "./market-world.css";
+import { sfx, isMuted, setMuted } from "./sfx";
 import envUrl from "@/assets/learn/mw/env.hdr?url";
 import flD from "@/assets/learn/mw/floor_Diffuse.jpg";
 import flN from "@/assets/learn/mw/floor_nor_gl.jpg";
@@ -175,6 +176,7 @@ export default function MarketWorld({
   const [combo, setCombo] = useState(0);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [toast, setToast] = useState<Doc | null>(null);
+  const [mutedUi, setMutedUi] = useState(isMuted());
   const [msg, setMsg] = useState("");
   const [phase, setPhase] = useState<"load" | "play" | "rec" | "reveal">("load");
   const [bag, setBag] = useState(false);
@@ -833,8 +835,9 @@ export default function MarketWorld({
         const q = p.q!;
         const id = `${p.src}${p.qi}`;
         if (q.cost > G.tok) {
-          setMsg("رموزك لا تكفي لهذا السؤال. قرر بما معك.");
+          setMsg("عملاتك لا تكفي لهذا السؤال. قرر بما معك.");
           G.camShake = 0.25;
+          sfx("deny");
           return;
         }
         p.used = true;
@@ -866,12 +869,14 @@ export default function MarketWorld({
         scene.add(paper);
         G.flying.push({ m: paper, t: 0, from: paper.position.clone() });
         setToast(d);
+        sfx("buy");
         setMsg("");
         if (G.docs.length >= 1) showSlabs("cause");
       };
       const choose = (v: Pad) => {
         if (G.phase === "play") {
           G.pick = v.src;
+          sfx("pick");
           G.phase = "rec";
           setPhase("rec");
           showSlabs("rec");
@@ -895,6 +900,7 @@ export default function MarketWorld({
             firstSrc: G.docs[0]?.src ?? "perf",
           };
           G.res = res;
+          sfx(correct ? "right" : "wrong");
           G.phase = "reveal";
           G.revealT = 0;
           setPhase("reveal");
@@ -1434,6 +1440,16 @@ export default function MarketWorld({
         <div className="mw-hint">حين تكتفي بالأدلة، اقف على لوحة السبب الجذري أسفل الشاشة</div>
       )}
 
+      <button
+        className="mw-mute"
+        aria-label="الصوت"
+        onClick={() => {
+          setMuted(!isMuted());
+          setMutedUi(isMuted());
+        }}
+      >
+        {mutedUi ? "الصوت: مغلق" : "الصوت: مفتوح"}
+      </button>
       <button className="mw-bagbtn" onClick={() => setBag(!bag)}>
         الحقيبة <b>{docs.length}</b>
       </button>
@@ -1495,8 +1511,8 @@ export default function MarketWorld({
           {step >= 3 && (
             <p className="mw-calc">
               {result.correct
-                ? `10 للسبب، و${TOKENS - result.spent} للرموز المتبقية`
-                : "لا نقاط للسبب ولا للرموز المتبقية"}
+                ? `10 للسبب، و${TOKENS - result.spent} للعملات المتبقية`
+                : "لا نقاط للسبب ولا للعملات المتبقية"}
               {result.noise > 0
                 ? `، وخصم ${2 * result.noise} لأسئلة لم تغير القرار.`
                 : ". ولم تسأل سؤالا زائدا."}

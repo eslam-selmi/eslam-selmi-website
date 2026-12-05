@@ -238,7 +238,7 @@ export default function MarketGame() {
     const id = `${src}${qi}`;
     if (cards.some((k) => k.id === id)) return;
     if (q.cost > left) {
-      setFlash("رموزك لا تكفي لهذا السؤال. قرر بما معك.");
+      setFlash("عملاتك لا تكفي لهذا السؤال. قرر بما معك.");
       return;
     }
     setFlash("");
@@ -353,8 +353,8 @@ export default function MarketGame() {
             المعلومات
           </h1>
           <p className="mg-lede mg-rise" style={{ animationDelay: "500ms" }}>
-            مدير يطلب منك دورة تدريبية. قبل أن تعطيه ما طلب، عليك أن تعرف السبب الحقيقي. أمامك عشرة
-            رموز لكل حالة، وكل سؤال له ثمن.
+            مدير يطلب منك دورة تدريبية. قبل أن تعطيه ما طلب، عليك أن تعرف السبب الحقيقي. أمامك عشر
+            عملات لكل حالة، وكل سؤال له ثمن.
           </p>
           <div className="mg-rules mg-rise" style={{ animationDelay: "750ms" }}>
             <div>
@@ -394,7 +394,7 @@ export default function MarketGame() {
             </div>
             <div className="mg-tok">
               <Ring left={left} />
-              <span>رموزك</span>
+              <span>عملاتك</span>
             </div>
           </header>
 
@@ -582,8 +582,8 @@ export default function MarketGame() {
               <div className={`mg-notes ${step >= 3 ? "in" : ""}`}>
                 <p>
                   {last.correct
-                    ? `10 للسبب، و${left} للرموز المتبقية`
-                    : "لا نقاط للسبب ولا للرموز المتبقية"}
+                    ? `10 للسبب، و${left} للعملات المتبقية`
+                    : "لا نقاط للسبب ولا للعملات المتبقية"}
                   {last.noise > 0
                     ? `، وخصم ${2 * last.noise} لأسئلة لم تغير القرار (${last.noise}).`
                     : ". ولم تسأل سؤالا زائدا."}
@@ -697,7 +697,7 @@ export default function MarketGame() {
                 <span>{CASES[i].title}</span>
                 <b className="th">{r.score}</b>
                 <i>
-                  {r.asked.length} أسئلة · {r.spent} رموز
+                  {r.asked.length} أسئلة · {r.spent} عملات
                 </i>
               </div>
             ))}
