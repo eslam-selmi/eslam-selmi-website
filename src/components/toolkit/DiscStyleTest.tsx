@@ -15,17 +15,17 @@ function Circle({ res }: { res: ReturnType<typeof scoreDisc> }) {
   const quad = (a0: number, a1: number, s: Sty) => {
     const p = (a: number) => [cx + R * Math.cos((a * Math.PI) / 180), cy - R * Math.sin((a * Math.PI) / 180)];
     const [x0, y0] = p(a0), [x1, y1] = p(a1);
-    return <path key={"q"+s} d={`M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 0 0 ${x1} ${y1} Z`} fill={STY_META[s].color} fillOpacity="0.22" stroke="white" strokeWidth="2" />;
+    return <path key={"q"+s} d={`M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 0 0 ${x1} ${y1} Z`} fill={STY_META[s].color} fillOpacity="0.28" stroke="oklch(0.2 0.05 252)" strokeWidth="2" />;
   };
   const lab = (a: number, s: Sty) => <text key={"l"+s} x={cx + (R - 24) * Math.cos((a * Math.PI) / 180)} y={cy - (R - 24) * Math.sin((a * Math.PI) / 180)} textAnchor="middle" dominantBaseline="middle" fontSize="26" fontWeight="800" fill={STY_META[s].color}>{LETTER[s]}</text>;
   return (
     <svg viewBox="0 0 260 260" className="mx-auto w-full max-w-[340px]" role="img" aria-label={`DISC ${res.sector}`}>
       {quad(90, 180, "D")}{quad(0, 90, "I")}{quad(-90, 0, "S")}{quad(-180, -90, "C")}
-      <circle cx={cx} cy={cy} r={R} fill="none" stroke="currentColor" strokeOpacity="0.2" />
-      <circle cx={cx} cy={cy} r={R / 2} fill="none" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 4" />
+      <circle cx={cx} cy={cy} r={R} fill="none" stroke="white" strokeOpacity="0.35" />
+      <circle cx={cx} cy={cy} r={R / 2} fill="none" stroke="white" strokeOpacity="0.3" strokeDasharray="3 4" />
       {lab(135, "D")}{lab(45, "I")}{lab(-45, "S")}{lab(-135, "C")}
-      <line x1={cx} y1={cy} x2={dx} y2={dy} stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" />
-      <circle cx={dx} cy={dy} r="9" fill="white" stroke="oklch(0.24 0.07 252)" strokeWidth="4" />
+      <line x1={cx} y1={cy} x2={dx} y2={dy} stroke="white" strokeOpacity="0.7" strokeWidth="1.5" />
+      <circle cx={dx} cy={dy} r="9" fill="oklch(0.82 0.12 195)" stroke="oklch(0.2 0.05 252)" strokeWidth="4" />
     </svg>
   );
 }
@@ -53,7 +53,7 @@ export default function DiscStyleTest() {
           <h2 className="mt-2 text-2xl font-extrabold leading-10 sm:text-4xl">{res.balanced ? t("نمط متوازن بين الأساليب الأربعة", "A balanced style across all four") : sec ? t(`${P.ar} مع ميل إلى ${sec.ar}`, `${P.en} with a lean to ${sec.en}`) : (ar ? P.ar : P.en)}</h2>
           <p className="mt-2 text-lg text-white/85">{res.balanced ? t("لا يغلب عليك أسلوب واحد، فتتكيف بحسب الموقف.", "No one style dominates, so you adapt to the situation.") : P.tag}</p>
           <div className="mt-6 grid items-center gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl bg-white p-3 text-[oklch(0.24_0.07_252)]"><Circle res={res} /></div>
+            <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm"><Circle res={res} /></div>
             <ul className="space-y-3">
               {STY.map((s) => (
                 <li key={s}>
