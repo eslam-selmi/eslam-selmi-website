@@ -17,6 +17,9 @@ type Past = { id: string; submitted_at: string; score: number; count: number };
 
 const L = "أبجد";
 // Real exam format as confirmed by Eslam.
+// The database currently accepts 5 to 200 questions and up to 240 minutes. Raise these once the function is updated.
+const SERVER_MAX_Q = 200;
+const SERVER_MAX_S = 14400;
 const EXAM_ESTIMATE = { q: 75, min: 80 };
 
 export function ExamTool({ ar }: { ar: boolean }) {
@@ -55,12 +58,12 @@ function Practice({ ar }: { ar: boolean }) {
 
   async function start() {
     setBusy(true); setErr(null);
-    const { data, error } = await db.rpc("start_exam", { p_count: count, p_duration_s: Math.round(minutes * 60) });
+    const { data, error } = await db.rpc("start_exam", { p_count: Math.min(count, SERVER_MAX_Q), p_duration_s: Math.min(Math.round(minutes * 60), SERVER_MAX_S) });
     setBusy(false);
     if (error) return setErr(error.message.includes("no approved") ? t("لا توجد أسئلة معتمدة متاحة بعد.", "No approved questions are available yet.") : t("تعذّر بدء التدريب.", "Could not start practice."));
     setResult(null); setTimedOut(false);
     const got = (data as Started).questions.length;
-    setNotice(got < count ? t(`المتاح من الأسئلة المعتمدة ${got} فقط، فبدأنا بها بدل ${count}.`, `Only ${got} approved questions are available, so we started with those instead of ${count}.`) : null);
+    setNotice(count > SERVER_MAX_Q || minutes * 60 > SERVER_MAX_S ? t("الحد الأقصى حاليًا 200 سؤال و240 دقيقة، فبدأنا بهذا الحد.", "The current maximum is 200 questions and 240 minutes, so we started at that limit.") : got < count ? t(`المتاح من الأسئلة المعتمدة ${got} فقط، فبدأنا بها بدل ${count}.`, `Only ${got} approved questions are available, so we started with those instead of ${count}.`) : null);
     setRun(data as Started);
   }
   if (result) return <ResultView ar={ar} r={result} timedOut={timedOut} onAgain={() => { setResult(null); setRun(null); }} />;
