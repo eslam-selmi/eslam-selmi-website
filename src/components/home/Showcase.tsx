@@ -50,24 +50,19 @@ const BRAND_WALL_CSS = `
 .brand-wall{--k:1;--cols:6;--gx:clamp(8px,1.6vw,24px);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,28px) var(--gx);padding:clamp(6px,1.6vw,20px) 0}
 .brand-logo{width:calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols) - .5px);height:clamp(88px,9vw,108px);display:grid;place-items:center}
 .brand-fig{position:relative;width:calc(var(--w) * 1px * var(--k));height:calc(var(--h) * 1px * var(--k));transition:transform 1.1s cubic-bezier(.22,.7,.2,1)}
-.brand-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.62;filter:saturate(.8);transition:opacity .9s ease,filter .9s ease}
+.brand-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .9s cubic-bezier(.22,.7,.2,1)}
 .brand-fig img.w{display:none}
-/* Dark theme: dark-ink logos switch to their white version (his choice), others keep their true colors. */
+/* Dark theme: logos with dark ink use a dark-background version that keeps their own colours (e.g. Amazon's orange smile, G4S red). Real colours everywhere, no dimming, no plates, no glow. */
 .dark .brand-fig.ink img.c{display:none}
 .dark .brand-fig.ink img.w{display:block}
 .dark .brand-fig.inv-w img.c{filter:brightness(0) invert(1)}
-/* pulse: the hero's light-on / light-off glass shape applied to the logo itself, no halo */
-.brand-fig::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.95) 43%,rgba(210,245,245,.6) 56%,transparent 78%);background-size:250% 100%;background-repeat:no-repeat;background-position:125% 0}
-.brand-logo.lit .brand-fig{transform:translateY(-4px) scale(1.08)}
-.brand-logo.lit .brand-fig img{opacity:1;filter:none}
-.brand-logo.lit .brand-fig::after{animation:bl-sweep 1500ms cubic-bezier(.4,0,.2,1) both,bl-flash 1800ms ease-out both}
-html[dir="rtl"] .brand-logo.lit .brand-fig::after{animation-name:bl-sweep-rtl,bl-flash}
-@keyframes bl-flash{0%{opacity:0}18%{opacity:1}55%{opacity:.65}100%{opacity:0}}
-@keyframes bl-sweep{0%{background-position:125% 0}100%{background-position:-25% 0}}
-@keyframes bl-sweep-rtl{0%{background-position:-25% 0}100%{background-position:125% 0}}
+.brand-logo{position:relative}
+.brand-cap{position:absolute;inset-inline:0;bottom:0;text-align:center;font-size:11px;line-height:1.2;letter-spacing:.02em;color:var(--turquoise,#2dd4cf);opacity:0;transform:translateY(4px);transition:opacity .6s ease,transform .6s ease;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.brand-logo.lit .brand-cap,.brand-logo:hover .brand-cap{opacity:.95;transform:none}
+.brand-logo.lit .brand-fig,.brand-logo:hover .brand-fig{transform:translateY(-6px) scale(1.06)}
 @media(max-width:1000px){.brand-wall{--cols:4}}
 @media(max-width:700px){.brand-wall{--cols:2;--k:.85}}
-@media(prefers-reduced-motion:reduce){.brand-fig,.brand-fig img{transition:none}.brand-logo.lit .brand-fig::after{animation:none}.brand-logo.lit .brand-fig{transform:none}}
+@media(prefers-reduced-motion:reduce){.brand-fig,.brand-fig img,.brand-cap{transition:none}.brand-logo.lit .brand-fig{transform:none}}
 `;
 
 export function Brands() {
@@ -122,10 +117,11 @@ export function Brands() {
           const src = art?.c ?? b.src;
           return (
             <div key={`${b.name}-${i}`} role="listitem" className={`brand-logo${i === lit ? " lit" : ""}`} title={alt}>
-              <div className={`brand-fig${art?.w ? " ink" : ""}${inv ? " inv-w" : ""}`} style={{ ["--w" as string]: box.w, ["--h" as string]: box.h, ["--m" as string]: `url("${src}")` }}>
+              <div className={`brand-fig${art?.w ? " ink" : ""}${inv ? " inv-w" : ""}`} style={{ ["--w" as string]: box.w, ["--h" as string]: box.h }}>
                 <img className="c" src={src} alt={alt} loading="lazy" decoding="async" />
                 {art?.w && <img className="w" src={art.w} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
               </div>
+              <span className="brand-cap" aria-hidden="true">{lang === "ar" ? (b.specAr || b.nameAr) : (b.specEn || b.name)}</span>
             </div>
           );
         })}
