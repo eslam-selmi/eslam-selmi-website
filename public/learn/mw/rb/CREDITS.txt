@@ -1,0 +1,2 @@
+Character models: Microsoft Rocketbox Avatar Library (Business_Male_02, 03, 05), MIT License, Copyright (c) Microsoft Corporation. https://github.com/microsoft/Microsoft-Rocketbox
+Textures resized to 1024px for web.

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -758,6 +759,81 @@ export default function MarketWorld({
       pl.position.set(0, 0, 11.5);
       scene.add(pl);
 
+      // realistic rigged human (Microsoft Rocketbox, MIT license)
+      type BoneRest = { b: THREE.Object3D; q: THREE.Quaternion; pq: THREE.Quaternion };
+      const hb: Record<string, BoneRest> = {};
+      let humanReady = false;
+      {
+        const RB = "Business_Male_03",
+          PX = "m020";
+        const tl = new THREE.TextureLoader();
+        const T = (f: string, srgb = false) => {
+          const t = tl.load(`/learn/mw/rb/${RB}/${f}`);
+          if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 8;
+          return t;
+        };
+        new FBXLoader().load(`/learn/mw/rb/${RB}/${RB}.fbx`, (o) => {
+          o.traverse((c) => {
+            const m = c as THREE.SkinnedMesh;
+            if (!m.isMesh) return;
+            m.castShadow = true;
+            m.frustumCulled = false;
+            const mk = (old: THREE.Material) => {
+              const n = (old.name || "").toLowerCase();
+              const part = n.includes("head") ? "head" : "body";
+              if (n.includes("opac"))
+                return new THREE.MeshStandardMaterial({
+                  map: T(`${PX}_body_color.jpg`, true),
+                  alphaMap: T(`${PX}_opacity_color.png`),
+                  transparent: true,
+                  alphaTest: 0.4,
+                  roughness: 0.9,
+                });
+              return new THREE.MeshStandardMaterial({
+                map: T(`${PX}_${part}_color.jpg`, true),
+                normalMap: T(`${PX}_${part}_normal.jpg`),
+                roughness: part === "head" ? 0.55 : 0.68,
+              });
+            };
+            m.material = Array.isArray(m.material) ? m.material.map(mk) : mk(m.material);
+          });
+          o.scale.setScalar(0.01);
+          o.updateMatrixWorld(true);
+          const get = (n: string) => o.getObjectByName(n);
+          const rotW = (b: THREE.Object3D, axis: THREE.Vector3, ang: number) => {
+            const pq = b.parent!.getWorldQuaternion(new THREE.Quaternion());
+            const d = pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)).multiply(pq);
+            b.quaternion.premultiply(d);
+          };
+          // arms down from the T pose
+          rotW(get("Bip01_L_UpperArm")!, new THREE.Vector3(0, 0, 1), -1.3);
+          rotW(get("Bip01_R_UpperArm")!, new THREE.Vector3(0, 0, 1), 1.3);
+          rotW(get("Bip01_L_Forearm")!, new THREE.Vector3(1, 0, 0), -0.15);
+          rotW(get("Bip01_R_Forearm")!, new THREE.Vector3(1, 0, 0), -0.15);
+          o.updateMatrixWorld(true);
+          [
+            "Pelvis", "Spine", "Spine1", "Head", "Neck",
+            "L_Thigh", "R_Thigh", "L_Calf", "R_Calf", "L_UpperArm", "R_UpperArm", "L_Forearm", "R_Forearm",
+          ].forEach((k) => {
+            const b = get(k.startsWith("Pelvis") || k.startsWith("Spine") || k === "Head" || k === "Neck" ? `Bip01_${k}` : `Bip01_${k}`);
+            if (b && b.parent)
+              hb[k] = { b, q: b.quaternion.clone(), pq: b.parent.getWorldQuaternion(new THREE.Quaternion()) };
+          });
+          body.visible = false;
+          pl.add(o);
+          humanReady = true;
+        });
+      }
+      const swing = (k: string, axis: THREE.Vector3, ang: number) => {
+        const h = hb[k];
+        if (!h) return;
+        const d = h.pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)).multiply(h.pq);
+        h.b.quaternion.copy(h.q).premultiply(d);
+      };
+      const AX = new THREE.Vector3(1, 0, 0),
+        AY = new THREE.Vector3(0, 1, 0);
+
       // game state
       const G = {
         phase: "play" as "play" | "rec" | "reveal",
@@ -1183,6 +1259,17 @@ export default function MarketWorld({
           rig.aL.el.rotation.x = moving ? -0.35 : -0.1;
           rig.aR.el.rotation.x = -0.15;
           rig.headG.rotation.y = moving ? 0 : Math.sin(t * 0.8) * 0.2;
+          if (humanReady) {
+            const sw2 = sw * 0.55 * k;
+            swing("L_Thigh", AX, -sw2);
+            swing("R_Thigh", AX, sw2);
+            swing("L_Calf", AX, moving ? Math.max(0, Math.sin(ph + 0.6)) * 0.8 : 0);
+            swing("R_Calf", AX, moving ? Math.max(0, -Math.sin(ph + 0.6)) * 0.8 : 0);
+            swing("L_UpperArm", AX, sw2 * 0.8);
+            swing("R_UpperArm", AX, -sw2 * 0.8);
+            swing("Spine1", AY, sw * 0.08 * k);
+            swing("Head", AY, moving ? 0 : Math.sin(t * 0.8) * 0.25);
+          }
         }
         // hold interactions
         let act: Pad | null = null;
