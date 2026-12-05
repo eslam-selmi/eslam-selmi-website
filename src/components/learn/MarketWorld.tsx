@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -827,6 +828,76 @@ export default function MarketWorld({
           humanReady = true;
         });
       }
+
+      // staff behind the kiosks (Rocketbox Business_Male_02 / 05, MIT)
+      {
+        const tl2 = new THREE.TextureLoader();
+        const STAFF: [string, string, boolean][] = [
+          ["Business_Male_02", "m008", true],
+          ["Business_Male_05", "m016", false],
+        ];
+        STAFF.forEach(([RB, PX, hasOp], si) => {
+          const T2 = (f: string, srgb = false) => {
+            const t = tl2.load(`/learn/mw/rb/${RB}/${f}`);
+            if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+            t.anisotropy = 8;
+            return t;
+          };
+          new FBXLoader().load(`/learn/mw/rb/${RB}/${RB}.fbx`, (o) => {
+            o.traverse((c) => {
+              const m = c as THREE.SkinnedMesh;
+              if (!m.isMesh) return;
+              m.castShadow = true;
+              m.frustumCulled = false;
+              const mk = (old: THREE.Material) => {
+                const n = (old.name || "").toLowerCase();
+                const part = n.includes("head") ? "head" : "body";
+                if (n.includes("opac"))
+                  return hasOp
+                    ? new THREE.MeshStandardMaterial({
+                        map: T2(`${PX}_body_color.jpg`, true),
+                        alphaMap: T2(`${PX}_opacity_color.png`),
+                        transparent: true,
+                        alphaTest: 0.4,
+                        roughness: 0.9,
+                      })
+                    : new THREE.MeshStandardMaterial({ visible: false });
+                return new THREE.MeshStandardMaterial({
+                  map: T2(`${PX}_${part}_color.jpg`, true),
+                  normalMap: T2(`${PX}_${part}_normal.jpg`),
+                  roughness: part === "head" ? 0.55 : 0.68,
+                });
+              };
+              m.material = Array.isArray(m.material) ? m.material.map(mk) : mk(m.material);
+            });
+            o.scale.setScalar(0.01);
+            o.updateMatrixWorld(true);
+            const rotW = (b: THREE.Object3D | undefined, axis: THREE.Vector3, ang: number) => {
+              if (!b || !b.parent) return;
+              const pq = b.parent.getWorldQuaternion(new THREE.Quaternion());
+              const d = pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)).multiply(pq);
+              b.quaternion.premultiply(d);
+            };
+            const Z = new THREE.Vector3(0, 0, 1);
+            stallPos.forEach((sp, k) => {
+              if (k % 2 !== si) return;
+              const n = skClone(o) as THREE.Object3D;
+              n.updateMatrixWorld(true);
+              const g = (nm: string) => n.getObjectByName(nm);
+              rotW(g("Bip01_L_UpperArm"), Z, -1.3);
+              rotW(g("Bip01_R_UpperArm"), Z, 1.3);
+              rotW(g("Bip01_L_Forearm"), new THREE.Vector3(1, 0, 0), -0.25);
+              rotW(g("Bip01_R_Forearm"), new THREE.Vector3(1, 0, 0), -0.25);
+              const holder = new THREE.Group();
+              const ry = Math.atan2(cMid.x - sp.x, cMid.z - sp.z);
+              holder.position.set(sp.x - Math.sin(ry) * 1.15, 0, sp.z - Math.cos(ry) * 1.15);
+              holder.rotation.y = ry;
+              holder.add(n);
+              scene.add(holder);
+            });
+          });
+        });
+      }
       const swing = (k: string, axis: THREE.Vector3, ang: number) => {
         const h = hb[k];
         if (!h) return;
@@ -850,12 +921,60 @@ export default function MarketWorld({
         target: null as THREE.Vector3 | null,
         keys: new Set<string>(),
         flying: [] as { m: THREE.Mesh; t: number; from: THREE.Vector3 }[],
+        coins: [] as { m: THREE.Mesh; t: number; from: THREE.Vector3; to: THREE.Vector3 }[],
         revealT: 0,
         orbit: [] as THREE.Mesh[],
         file: null as THREE.Group | null,
         lid: null as THREE.Mesh | null,
         res: null as CaseRes | null,
         camShake: 0,
+      };
+
+      const coinTex = (() => {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 256;
+        const g = cv.getContext("2d")!;
+        const gr = g.createRadialGradient(100, 90, 10, 128, 128, 128);
+        gr.addColorStop(0, "#7ff3e8");
+        gr.addColorStop(1, "#14a89f");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = "rgba(0,60,58,.55)";
+        g.lineWidth = 10;
+        g.beginPath();
+        g.arc(128, 128, 104, 0, 7);
+        g.stroke();
+        g.strokeStyle = "rgba(220,255,252,.6)";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(128, 128, 114, 0, 7);
+        g.stroke();
+        g.fillStyle = "rgba(0,70,66,.9)";
+        g.font = "700 130px Thmanyah Sans, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText("ع", 128, 138);
+        g.fillStyle = "rgba(235,255,252,.55)";
+        g.fillText("ع", 125, 134);
+        const t = new THREE.CanvasTexture(cv);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        return t;
+      })();
+      const coinMats = [
+        new THREE.MeshStandardMaterial({ color: 0x1fb7ad, metalness: 0.85, roughness: 0.28 }),
+        new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.7, roughness: 0.3 }),
+        new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.7, roughness: 0.3 }),
+      ];
+      const coinGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.045, 48);
+      const spawnCoin = (from: THREE.Vector3, to: THREE.Vector3, delay: number) => {
+        const m = new THREE.Mesh(coinGeo, coinMats);
+        m.castShadow = true;
+        m.rotation.x = Math.PI / 2;
+        m.position.copy(from);
+        m.visible = false;
+        scene.add(m);
+        G.coins.push({ m, t: -delay, from: from.clone(), to: to.clone() });
       };
       const progress = new THREE.Mesh(
         new THREE.RingGeometry(0.4, 0.52, 48, 1, 0, 0.01),
@@ -960,6 +1079,8 @@ export default function MarketWorld({
         paper.position.copy(p.pos).setY(1.6);
         scene.add(paper);
         G.flying.push({ m: paper, t: 0, from: paper.position.clone() });
+        for (let k = 0; k < q.cost; k++)
+          spawnCoin(pl.position.clone().setY(1.5), p.pos.clone().setY(1.6), k * 0.18);
         setToast(d);
         sfx("buy");
         setMsg("");
@@ -1331,6 +1452,24 @@ export default function MarketWorld({
             p.ring.scale.setScalar(s);
           }
         });
+        // coins: pop up, flip, fly to the kiosk, clink
+        for (let i = G.coins.length - 1; i >= 0; i--) {
+          const f = G.coins[i];
+          f.t += dt / 0.9;
+          if (f.t < 0) continue;
+          f.m.visible = true;
+          const u = Math.min(1, f.t);
+          const e = u * u * (3 - 2 * u);
+          f.m.position.lerpVectors(f.from, f.to, e);
+          f.m.position.y += Math.sin(u * Math.PI) * 1.4;
+          f.m.rotation.set(Math.PI / 2 + u * Math.PI * 6, 0, u * 1.2);
+          f.m.scale.setScalar(1 - Math.max(0, u - 0.85) * 5);
+          if (u >= 1) {
+            scene.remove(f.m);
+            G.coins.splice(i, 1);
+            sfx("buy");
+          }
+        }
         // flying documents
         for (let i = G.flying.length - 1; i >= 0; i--) {
           const f = G.flying[i];
@@ -1386,7 +1525,7 @@ export default function MarketWorld({
         // camera
         const tgt = G.phase === "reveal" ? new THREE.Vector3(0, 0, 3.5) : pl.position;
         const off =
-          G.phase === "reveal" ? new THREE.Vector3(0, 8.5, 12) : new THREE.Vector3(0, 6.6, 7.4);
+          G.phase === "reveal" ? new THREE.Vector3(0, 8.5, 12) : new THREE.Vector3(0, 4.1, 5.0);
         camPos.lerp(tgt.clone().add(off), Math.min(1, dt * 3.2));
         cam.position.copy(camPos);
         if (G.camShake > 0) {
@@ -1394,7 +1533,7 @@ export default function MarketWorld({
           cam.position.x += Math.sin(t * 60) * 0.08;
         }
         look.lerp(
-          new THREE.Vector3(tgt.x, 0.6, tgt.z - (G.phase === "reveal" ? 0 : 2)),
+          new THREE.Vector3(tgt.x, G.phase === "reveal" ? 0.6 : 1.15, tgt.z - (G.phase === "reveal" ? 0 : 1.6)),
           Math.min(1, dt * 5),
         );
         cam.lookAt(look);
