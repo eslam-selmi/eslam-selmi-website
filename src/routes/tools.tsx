@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/portal-auth";
 import { PortalShell } from "@/components/PortalShell";
 import { useI18n } from "@/lib/i18n";
-import { ExamTool } from "@/components/tools/ExamTool";
 import { TOOLS, fetchMyTools, isToolId, loadWorkspace, saveWorkspace, type ToolId } from "@/lib/tools";
 
 export const Route = createFileRoute("/tools")({
@@ -88,10 +87,12 @@ function ToolsPage() {
   return (
     <PortalShell userId={u.id} role={role === "admin" ? "admin" : "trainee"} userLabel={u.email ?? undefined}>
       <div className="space-y-5">
-        {active ? (
+        {active === "exam" ? (
+          <ExamMoved ar={ar} />
+        ) : active ? (
           allowed.includes(active)
             ? <LockGate key={active} pageKey={`page.${active}_tool`} ar={ar}>
-                {active === "exam" ? <ExamPage ar={ar} /> : <ToolWorkspace tool={active} userId={u.id} ar={ar} preview={wb === "v3" && (role === "admin" || V3_PREVIEW_USER_IDS.includes(u.id))} />}
+                <ToolWorkspace tool={active} userId={u.id} ar={ar} preview={wb === "v3" && (role === "admin" || V3_PREVIEW_USER_IDS.includes(u.id))} />
               </LockGate>
             : <Denied ar={ar} tool={active} />
         ) : (
@@ -99,19 +100,6 @@ function ToolsPage() {
         )}
       </div>
     </PortalShell>
-  );
-}
-
-function ExamPage({ ar }: { ar: boolean }) {
-  const m = TOOLS.exam;
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <Link to="/tools" className="h-10 w-10 grid place-items-center rounded-xl border border-white/15" aria-label={ar ? "رجوع" : "Back"}><ArrowLeft className="w-4 h-4 rtl-flip" /></Link>
-        <h1 className="text-xl font-extrabold">{ar ? m.ar : m.en}</h1>
-      </div>
-      <ExamTool ar={ar} />
-    </div>
   );
 }
 
@@ -188,6 +176,13 @@ function Denied({ ar, tool }: { ar: boolean; tool?: ToolId }) {
   );
 }
 
+
+function ExamMoved({ ar }: { ar: boolean }) {
+  const nav = useNavigate();
+  useEffect(() => { nav({ to: "/simulator", replace: true }); }, [nav]);
+  return <div className="min-h-[40vh] grid place-items-center text-sm opacity-70">{ar ? "انتقل المحاكي إلى صفحته الخاصة..." : "The simulator moved to its own page..."}</div>;
+}
+
 function Chooser({ allowed, ar, failed }: { allowed: ToolId[]; ar: boolean; failed: boolean }) {
   return (
     <>
@@ -204,7 +199,7 @@ function Chooser({ allowed, ar, failed }: { allowed: ToolId[]; ar: boolean; fail
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        {allowed.map((id) => {
+        {allowed.filter((id) => id !== "exam").map((id) => {
           const Icon = ICONS[id];
           const m = TOOLS[id];
           return (

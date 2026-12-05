@@ -159,6 +159,7 @@ export const NAV: { id: string; key: string; to?: string; search?: { t: string }
   { id: "success-cases", key: "nav_success_cases", to: "/success-cases", flag: "nav.success_cases" },
   { id: "library", key: "nav_library", to: "/library", flag: "nav.library" },
   { id: "tools-hub", key: "nav_tools", to: "/toolkit" },
+  { id: "simulator", key: "nav_simulator", to: "/simulator" },
   { id: "games", key: "nav_games", to: "/games" },
   { id: "book", key: "nav_book", action: "book", highlight: true },
 ];
@@ -170,6 +171,7 @@ export const NAV_FULL: { id: string; key: string; to?: string; search?: { t: str
   { id: "success-cases", key: "nav_success_cases", to: "/success-cases", flag: "nav.success_cases" },
   { id: "library", key: "nav_library", to: "/library", flag: "nav.library" },
   { id: "tools-hub", key: "nav_tools", to: "/toolkit" },
+  { id: "simulator", key: "nav_simulator", to: "/simulator" },
   { id: "games", key: "nav_games", to: "/games" },
   { id: "book", key: "nav_book", action: "book", highlight: true },
   { id: "empowerment", key: "nav_empowerment", to: "/graduates", flag: "nav.empowerment" },

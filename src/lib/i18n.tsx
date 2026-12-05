@@ -170,6 +170,7 @@ const en: Dict = {
   nav_library: "Resources",
   nav_tools: "Tools",
   nav_games: "Games",
+  nav_simulator: "Trainer license simulator",
   nav_success_cases: "Success Cases",
   nav_trainings: "Trainings",
 
@@ -372,6 +373,7 @@ const ar: Dict = {
   nav_library: "المصادر",
   nav_tools: "الأدوات",
   nav_games: "الألعاب",
+  nav_simulator: "محاكي رخصة المدرب",
   nav_success_cases: "حالات النجاح",
   nav_trainings: "التدريبات",
 

@@ -20,6 +20,7 @@ import { Route as LibraryRouteImport } from './routes/library'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SimulatorRouteImport } from './routes/simulator'
 import { Route as SopRouteImport } from './routes/sop'
 import { Route as SuccessCasesRouteImport } from './routes/success-cases'
 import { Route as TemplatesRouteImport } from './routes/templates'
@@ -85,6 +86,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SimulatorRoute = SimulatorRouteImport.update({
+  id: '/simulator',
+  path: '/simulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SopRoute = SopRouteImport.update({
   id: '/sop',
   path: '/sop',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/simulator': typeof SimulatorRoute
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
   '/templates': typeof TemplatesRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/simulator': typeof SimulatorRoute
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
   '/templates': typeof TemplatesRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/simulator': typeof SimulatorRoute
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
   '/templates': typeof TemplatesRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/portal'
     | '/sitemap.xml'
+    | '/simulator'
     | '/sop'
     | '/success-cases'
     | '/templates'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/portal'
     | '/sitemap.xml'
+    | '/simulator'
     | '/sop'
     | '/success-cases'
     | '/templates'
@@ -256,6 +267,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/portal'
     | '/sitemap.xml'
+    | '/simulator'
     | '/sop'
     | '/success-cases'
     | '/templates'
@@ -279,6 +291,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PortalRoute: typeof PortalRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SimulatorRoute: typeof SimulatorRoute
   SopRoute: typeof SopRoute
   SuccessCasesRoute: typeof SuccessCasesRoute
   TemplatesRoute: typeof TemplatesRoute
@@ -369,6 +382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/simulator': {
+      id: '/simulator'
+      path: '/simulator'
+      fullPath: '/simulator'
+      preLoaderRoute: typeof SimulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sop': {
       id: '/sop'
       path: '/sop'
@@ -447,6 +467,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PortalRoute: PortalRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SimulatorRoute: SimulatorRoute,
   SopRoute: SopRoute,
   SuccessCasesRoute: SuccessCasesRoute,
   TemplatesRoute: TemplatesRoute,
