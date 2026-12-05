@@ -156,6 +156,7 @@ const en: Dict = {
   // library
   library_eyebrow: "Resources",
   library_title: "Resource Library",
+  library_card_title: "Your professional library",
   library_desc:
     "E-books, templates, and practical frameworks for learning, talent management, and performance.",
   library_btn: "Browse resources",
@@ -362,6 +363,7 @@ const ar: Dict = {
 
   library_eyebrow: "مصادر",
   library_title: "المصادر",
+  library_card_title: "مكتبتك المهنية",
   library_desc:
     "كتب إلكترونية وقوالب وأطر عملية للتعلم وإدارة المواهب والأداء.",
   library_btn: "ادخل المصادر",

@@ -38,7 +38,7 @@ function LibraryPage() {
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-accent/25" dir={dir}>
       <Nav />
-      <div className="pt-24">
+      <div className="pt-20">
         <Library />
       </div>
       <Footer />

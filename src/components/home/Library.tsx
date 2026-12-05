@@ -165,7 +165,7 @@ export function Library() {
   }, [open, cats]);
   const total = (cats ?? []).reduce((n, c) => n + c.files.length, 0);
   return (
-    <Section id="library" eyebrow={t("library_eyebrow")} title={t("library_title")}>
+    <Section id="library" compact eyebrow="" title={t("library_title")}>
       <motion.div {...fadeUp} className={variant === "b"
         ? "relative mx-auto max-w-5xl rounded-[1.75rem] overflow-hidden border border-[#143569]/15 bg-white dark:bg-[#0c1b34] dark:border-white/10 shadow-[0_1px_0_rgba(255,255,255,.6)_inset] dark:shadow-none"
         : "relative mx-auto max-w-5xl rounded-[1.75rem] overflow-hidden"}
@@ -176,7 +176,7 @@ export function Library() {
             <BooksShelf className="absolute bottom-0 end-8 h-[88%] w-auto hidden md:block" />
             <div className="relative p-8 sm:p-12 max-w-2xl flex flex-col gap-5 items-start">
               <span className="size-14 grid place-items-center rounded-2xl bg-[#143569]"><LibraryIcon className="size-6 text-[#50CDCC]" /></span>
-              <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.6rem,2.8vw,2.2rem)] text-[#143569] dark:text-white">{t("library_title")}</h3>
+              <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.6rem,2.8vw,2.2rem)] text-[#143569] dark:text-white">{t("library_card_title")}</h3>
               <p className="leading-relaxed text-[#143569]/70 dark:text-white/70 max-w-xl">{t("library_desc")}</p>
               <button onClick={() => setOpen(true)} className="group inline-flex items-center gap-2.5 rounded-full bg-[#143569] text-white dark:bg-[#50CDCC] dark:text-[#0a1830] px-7 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer">
                 {t("library_btn")}
