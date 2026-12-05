@@ -170,6 +170,31 @@ function slabTex(label: string, hint: string, state: "idle" | "locked" | "right"
   });
 }
 
+
+/** natural relaxed arms from the Rocketbox T pose: aim each bone along a world direction */
+function relaxArms(root: THREE.Object3D) {
+  const aim = (bone: THREE.Object3D | undefined, child: THREE.Object3D | undefined, dir: THREE.Vector3) => {
+    if (!bone || !child || !bone.parent) return;
+    root.updateMatrixWorld(true);
+    const a = bone.getWorldPosition(new THREE.Vector3());
+    const cur = child.getWorldPosition(new THREE.Vector3()).sub(a).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(cur, dir.clone().normalize());
+    const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));
+  };
+  const g = (n: string) => root.getObjectByName(n);
+  for (const [sd, k] of [["L", 1], ["R", -1]] as const) {
+    aim(g(`Bip01_${sd}_UpperArm`), g(`Bip01_${sd}_Forearm`), new THREE.Vector3(k * 0.1, -1, 0.04));
+    aim(g(`Bip01_${sd}_Forearm`), g(`Bip01_${sd}_Hand`), new THREE.Vector3(k * 0.06, -1, 0.3));
+    aim(g(`Bip01_${sd}_Hand`), g(`Bip01_${sd}_Finger2`), new THREE.Vector3(k * 0.03, -1, 0.22));
+    for (const f of ["1", "2", "3", "4"])
+      for (const j of ["", "1", "2"]) {
+        const b = g(`Bip01_${sd}_Finger${f}${j}`);
+        if (b) b.rotateZ(j === "" ? 0.18 : 0.35);
+      }
+  }
+  root.updateMatrixWorld(true);
+}
 export default function MarketWorld({
   ci,
   who = "suit",
@@ -183,6 +208,8 @@ export default function MarketWorld({
 }) {
   const c = CASES[ci];
   const host = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [fs, setFs] = useState(false);
   const [tokens, setTokens] = useState(TOKENS);
   const [time, setTime] = useState(TIME0);
   const [combo, setCombo] = useState(0);
@@ -894,13 +921,7 @@ export default function MarketWorld({
             const d = pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang)).multiply(pq);
             b.quaternion.premultiply(d);
           };
-          // arms down from the T pose
-          rotW(get("Bip01_L_UpperArm")!, new THREE.Vector3(0, 0, 1), -1.42);
-          rotW(get("Bip01_R_UpperArm")!, new THREE.Vector3(0, 0, 1), 1.42);
-          rotW(get("Bip01_L_UpperArm")!, new THREE.Vector3(0, 1, 0), 0.9);
-          rotW(get("Bip01_R_UpperArm")!, new THREE.Vector3(0, 1, 0), -0.9);
-          rotW(get("Bip01_L_Forearm")!, new THREE.Vector3(1, 0, 0), -0.3);
-          rotW(get("Bip01_R_Forearm")!, new THREE.Vector3(1, 0, 0), -0.3);
+          relaxArms(o);
           o.updateMatrixWorld(true);
           [
             "Pelvis", "Spine", "Spine1", "Head", "Neck",
@@ -971,12 +992,7 @@ export default function MarketWorld({
               const n = skClone(o) as THREE.Object3D;
               n.updateMatrixWorld(true);
               const g = (nm: string) => n.getObjectByName(nm);
-              rotW(g("Bip01_L_UpperArm"), Z, -1.42);
-              rotW(g("Bip01_R_UpperArm"), Z, 1.42);
-              rotW(g("Bip01_L_UpperArm"), new THREE.Vector3(0, 1, 0), 0.9);
-              rotW(g("Bip01_R_UpperArm"), new THREE.Vector3(0, 1, 0), -0.9);
-              rotW(g("Bip01_L_Forearm"), new THREE.Vector3(1, 0, 0), -0.3);
-              rotW(g("Bip01_R_Forearm"), new THREE.Vector3(1, 0, 0), -0.3);
+              relaxArms(n);
               const holder = new THREE.Group();
               holder.position.set(sp[0], 0, sp[1]);
               holder.rotation.y = sp[2];
@@ -1794,10 +1810,42 @@ export default function MarketWorld({
     setStick({ x: 0, y: 0, on: false });
   };
 
+  useEffect(() => {
+    const on = () => {
+      if (!document.fullscreenElement) setFs((v) => (root.current?.classList.contains("pseudo") ? v : false));
+    };
+    document.addEventListener("fullscreenchange", on);
+    return () => {
+      document.removeEventListener("fullscreenchange", on);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+    };
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("mw-fs-on", fs);
+    return () => document.documentElement.classList.remove("mw-fs-on");
+  }, [fs]);
+  const toggleFs = async () => {
+    const el = root.current;
+    if (!el) return;
+    if (fs) {
+      el.classList.remove("pseudo");
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+      setFs(false);
+      return;
+    }
+    try {
+      if (!el.requestFullscreen) throw new Error("no api");
+      await el.requestFullscreen();
+    } catch {
+      el.classList.add("pseudo");
+    }
+    setFs(true);
+  };
+
   const potential =
     phase === "reveal" ? (result?.correct ? 10 + (TOKENS - (result?.spent ?? 0)) : 0) : 10 + tokens;
   return (
-    <div className={"mw" + (themeLight() ? " light" : "")}>
+    <div ref={root} className={"mw" + (themeLight() ? " light" : "") + (fs ? " fs" : "")}>
       <div className="mw-host" ref={host} />
       {phase === "load" && <div className="mw-load">جارٍ تجهيز القاعة</div>}
       <div className="mw-top">
@@ -1856,6 +1904,9 @@ export default function MarketWorld({
       )}
       <div className="mw-edge" aria-hidden="true" />
       <div className="mw-ask" />
+      <button className="mw-full" onClick={toggleFs}>
+        {fs ? "خروج من ملء الشاشة" : "ملء الشاشة"}
+      </button>
       <button
         className="mw-mute"
         aria-label="الصوت"
