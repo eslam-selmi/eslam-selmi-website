@@ -182,12 +182,12 @@ export function Podium({ players, questions }: { players: PlayerRecord[]; questi
           <div key={x.p.id} className="flex w-1/3 flex-col items-center">
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (ranks[i] === 1 ? 1.5 : ranks[i] === 2 ? 1.1 : 0.7) }} className="flex flex-col items-center">
               {ranks[i] === 1 && <Crown className="mb-1 size-6 text-[oklch(0.85_0.1_195)] sm:size-8" />}
-              <div className={ranks[i] === 1 ? "rounded-full p-1 ring-4 ring-[oklch(0.85_0.12_195)]" : "rounded-full p-0.5 ring-2 ring-white/30"}><Avatar name={x.p.name} size={ranks[i] === 1 ? 64 : 48} /></div>
+              <div className={ranks[i] === 1 ? "qz-halo" : ""}><Avatar name={x.p.name} size={ranks[i] === 1 ? 64 : 48} /></div>
               <p dir="auto" className={`mt-2 w-full max-w-[9rem] truncate text-center font-extrabold ${ranks[i] === 1 ? "text-lg sm:text-2xl" : "text-sm sm:text-lg"}`}>{x.p.name}</p>
               <p className="mb-2 text-sm font-bold tabular-nums text-white/60"><CountUp value={x.score} ms={1400} /></p>
             </motion.div>
             <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} className="w-full">
-              <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ originY: 1 }} transition={{ delay: ranks[i] === 1 ? 0.9 : ranks[i] === 2 ? 0.5 : 0.1, type: "spring", stiffness: 140, damping: 20 }} className={`${heights[i]} grid w-full place-items-start justify-items-center rounded-t-2xl pt-3 ${ranks[i] === 1 ? "bg-[oklch(0.78_0.12_195)] text-[oklch(0.14_0.05_252)]" : "bg-white/10 text-white"}`}>
+              <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ originY: 1 }} transition={{ delay: ranks[i] === 1 ? 0.9 : ranks[i] === 2 ? 0.5 : 0.1, type: "spring", stiffness: 140, damping: 20 }} className={`${heights[i]} grid w-full place-items-start justify-items-center pt-3 qz-pcol ${ranks[i] === 1 ? "qz-pcol-1" : ""}`}>
                 <span className="text-3xl font-extrabold sm:text-5xl">{ranks[i]}</span>
               </motion.div>
             </motion.div>

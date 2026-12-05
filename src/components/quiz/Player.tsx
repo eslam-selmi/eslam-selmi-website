@@ -72,13 +72,14 @@ function PlayerInner({ code }: { code: string }) {
       <Frame>
         <div className="my-auto space-y-8">
           <div>
-            <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">{s.game.title}</p>
+            <div className="qz-logo mb-5"><span /></div>
+            {s.game.title ? <p className="qz-chip inline-block">{s.game.title}</p> : null}
             <h1 className="mt-2 text-4xl font-extrabold leading-tight tracking-tight">ما اسمك؟</h1>
             <p className="mt-2 text-white/55">سيظهر اسمك في لوحة الترتيب.</p>
           </div>
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && join()} maxLength={24} placeholder="اكتب اسمك" className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && join()} maxLength={24} placeholder="اكتب اسمك" className="qz-input w-full px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
           {err && <p className="text-sm font-bold text-[oklch(0.8_0.14_25)]">{err}</p>}
-          <button onClick={join} disabled={!name.trim()} className="w-full rounded-2xl bg-[oklch(0.78_0.12_195)] py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] disabled:opacity-30">انضم</button>
+          <button onClick={join} disabled={!name.trim()} className="qz-cta w-full rounded-full py-4 text-lg font-extrabold disabled:opacity-40">انضم</button>
         </div>
       </Frame>
     );
@@ -117,7 +118,7 @@ function PlayerInner({ code }: { code: string }) {
       <AnimatePresence mode="wait">
         {s.phase === "lobby" && (
           <motion.div key="lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="my-auto text-center">
-            <div className="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-[oklch(0.78_0.12_195)] text-[oklch(0.14_0.05_252)]"><Check className="size-8" strokeWidth={3} /></div>
+            <div className="qz-pulsehex mx-auto mb-8"><i /><i /><span><Check className="size-9" strokeWidth={3} /></span></div>
             <h2 className="text-3xl font-extrabold">أنت داخل يا {mine.name}</h2>
             <p className="mt-3 text-white/55">انتظر المدرب ليبدأ اللعبة. شاهد الشاشة الكبيرة.</p>
           </motion.div>
@@ -164,7 +165,7 @@ function PlayerInner({ code }: { code: string }) {
               </>
             ) : (
               <>
-                <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && text.trim() && submit(text)} placeholder="اكتب إجابتك" className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
+                <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && text.trim() && submit(text)} placeholder="اكتب إجابتك" className="qz-input w-full px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
                 <Confirm disabled={!text.trim()} onClick={() => submit(text)} />
               </>
             )}

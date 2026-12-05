@@ -139,17 +139,19 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
               </div>
               <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-7">
                 <div className="flex items-center justify-between">
-                  <p className="text-lg font-extrabold">المشاركون <span className="text-white/50 tabular-nums">({players.length})</span></p>
+                  <div className="flex items-center gap-4"><div className="qz-count"><b className="tabular-nums">{players.length}</b></div><div><p className="text-lg font-extrabold">المشاركون</p><p className="flex items-center gap-2 text-xs font-bold text-white/55"><i className="qz-live" />ينضمون الآن مباشرة</p></div></div>
                   {!isLive && <button onClick={addBots} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/10"><Bot className="size-3.5" /> أضف متدربين تجريبيين</button>}
                   {isLive && <button onClick={() => set({ locked: !s.locked })} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/80 hover:bg-white/10">{s.locked ? "فتح التسجيل" : "قفل التسجيل"}</button>}
                 </div>
                 <div className="mt-5 flex min-h-[18rem] flex-wrap content-start gap-3">
                   <AnimatePresence>
-                    {players.length === 0 && <p className="text-white/40">في انتظار أول متدرب…</p>}
+                    
                     {players.map((p) => (
                       <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="qz-bubble inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-gradient-to-b from-white/15 to-white/5 py-1.5 ps-1.5 pe-4 text-lg font-extrabold"><Avatar name={p.name} size={34} />{p.name}{isLive && <button aria-label="إزالة" onClick={() => liveKick(code, p.id)} className="grid size-5 place-items-center rounded-full bg-white/10 text-xs text-white/70 hover:bg-white/25">×</button>}</motion.span>
                     ))}
                   </AnimatePresence>
+                  {Array.from({ length: Math.max(0, 12 - players.length) }).map((_, k) => (<span key={"ph" + k} className="qz-slot" style={{ animationDelay: `${k * 0.25}s` }}><i /></span>))}
+                  <AnimatePresence></AnimatePresence>
                 </div>
                 <button disabled={players.length === 0} onClick={start} className="qz-cta mt-6">ابدأ اللعبة</button>
               </div>

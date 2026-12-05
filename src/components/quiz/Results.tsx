@@ -42,7 +42,12 @@ export function Results({ players, questions, title }: { players: PlayerRecord[]
     <section className="w-full max-w-4xl text-start" aria-label="النتائج">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-xl font-extrabold">لوحة النتائج</h3>
-        <button onClick={exportCsv} className="qz-cta rounded-xl px-5 py-2.5 text-sm font-extrabold">تصدير النتائج (Excel)</button>
+        <button onClick={exportCsv} style={{ width: "auto" }} className="qz-cta w-auto shrink-0 rounded-full px-6 py-2.5 text-sm font-extrabold">تصدير النتائج (Excel)</button>
+      </div>
+      <div className="mb-4 grid grid-cols-3 gap-3">
+        {[["المشاركون", String(players.length)], ["متوسط الصحيح", (rows.length && graded.length ? Math.round((rows.reduce((a, x) => a + x.right, 0) / (rows.length * graded.length)) * 100) : 0) + "%"], ["الأسرع", rows.filter((x) => x.avg).sort((a, b) => a.avg - b.avg)[0]?.p.name ?? "-"]].map(([k, v]) => (
+          <div key={k} className="qz-stat"><p className="text-xs font-bold text-white/55">{k}</p><b className="mt-1 block truncate text-2xl font-extrabold">{v}</b></div>
+        ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <div className="qz-card overflow-hidden">
@@ -68,7 +73,7 @@ export function Results({ players, questions, title }: { players: PlayerRecord[]
             {perQ.map((x) => (
               <li key={x.q.id}>
                 <div className="mb-1 flex items-center justify-between gap-3 text-xs"><span className="truncate text-white/80">س{x.i + 1}: {x.q.text}</span><b className="tabular-nums">{x.pct === null ? "استطلاع" : x.pct + "%"}</b></div>
-                <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: (x.pct ?? 100) + "%", background: x.pct === null ? "oklch(0.6 0.04 255)" : x.pct < 40 ? "oklch(0.68 0.2 25)" : "oklch(0.8 0.13 192)" }} /></div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: (x.pct ?? 100) + "%", background: x.pct === null ? "oklch(0.6 0.04 255)" : x.pct < 40 ? "oklch(0.72 0.12 40)" : "oklch(0.8 0.13 192)" }} /></div>
               </li>
             ))}
           </ul>
