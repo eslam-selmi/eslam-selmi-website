@@ -62,6 +62,7 @@ DROP POLICY IF EXISTS "assignment-files trainee delete own" ON storage.objects;
 
 CREATE POLICY "assignment-files trainee read own" ON storage.objects FOR SELECT TO authenticated
   USING (bucket_id = 'assignment-files' AND (storage.foldername(name))[2] = auth.uid()::text
+    AND NOT COALESCE((SELECT p.account_blocked FROM public.profiles p WHERE p.id = auth.uid()), false)
     AND EXISTS (SELECT 1 FROM public.enrollments e WHERE e.user_id = auth.uid()
       AND e.course_id::text = (storage.foldername(name))[1]
       AND e.status = 'approved'::enrollment_status AND e.blocked = false));

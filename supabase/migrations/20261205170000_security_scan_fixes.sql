@@ -1,27 +1,17 @@
--- Security scan fixes (Dec 5, 2026). REVIEW WITH ESLAM BEFORE APPLYING to the live DB.
--- Covers four of the eight Lovable security findings:
---  (1, critical) Homepage lock is UI-only: site_content rows stay readable by anyone.
+-- Security scan fixes (Dec 5, 2026). APPLIED to the live DB on Dec 5 via the Lovable SQL editor after Eslam's per-item approval.
+-- Covers three of the eight Lovable security findings:
 --  (2) Tool workbooks downloadable while a temporary password has not been reset yet.
 --  (6) Blocked trainees can still read their own assignment files.
 --  (7+8) Anyone can add unreviewed signup countries, and all custom countries are world-readable.
--- NOTE: applying this file changes live access rules. It does not touch data.
+-- Finding (1, critical, homepage lock) was fixed live with a NARROWER policy than first drafted:
+-- only home.* rows are gated behind the lock (home.text_overrides stays public for the lock screen),
+-- all other site_content stays public. That version now lives in
+-- drizzle/migrations/0003_restrict_requested_public_content_and_upload_reads.sql together with
+-- the homepage_locked() function, and older policy definitions in
+-- 20260527073431 (assignment-files) and 20261126082000 (tool-assets) were updated to match live.
+-- NOTE: this file records live access-rule changes already made. It does not touch data.
 
--- (1) Homepage lock: while the lock is on, only the lock row itself stays public.
--- Consequence to confirm with Eslam: while the lock is ON, only admins can read
--- ANY site_content row, so every visitor-facing section that reads site_content
--- goes empty for visitors and trainees, not only the homepage.
-drop policy if exists "public view site_content" on public.site_content;
-create policy "public view site_content" on public.site_content
-  for select to anon, authenticated
-  using (
-    section_key = 'site.home_lock'
-    or not coalesce((
-      select (sc.content->>'enabled')::boolean
-      from public.site_content sc
-      where sc.section_key = 'site.home_lock'
-    ), false)
-    or public.has_role(auth.uid(), 'admin'::app_role)
-  );
+-- (1) Homepage lock: narrow version applied live; see drizzle/migrations/0003.
 
 -- (2) Tool workbooks: also require that no forced password reset is pending.
 drop policy if exists "granted users read tool assets" on storage.objects;
