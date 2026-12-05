@@ -35,7 +35,7 @@ function partnerArt(src: string): { c: string; w?: string } | null {
 }
 
 /** Natural aspect ratio (w/h) of each cleaned PNG, used for optical sizing so every logo carries a similar visual weight. */
-const LOGO_RATIO: Record<string, number> = { "aller-aqua": 1.92, almajarah: 0.9, "amazon-eg": 3.32, aramex: 1, badreldin: 1, daralnokba: 1.79, evno: 2.88, g4s: 1.18, imtenan: 1, "knowledge-city-education": 2.13, "mall-of-egypt": 1 };
+const LOGO_RATIO: Record<string, number> = { "aller-aqua": 1.92, almajarah: 0.9, "amazon-eg": 3.32, aramex: 1, badreldin: 1, daralnokba: 1.79, evno: 2.88, g4s: 1.18, imtenan: 1, "knowledge-city-education": 2.55, "mall-of-egypt": 1 };
 const TILES = new Set(["aramex", "badreldin", "imtenan"]);
 function logoBox(key: string | null): { w: number; h: number } {
   const r = (key && LOGO_RATIO[key]) || 2;
@@ -113,7 +113,7 @@ export function Brands() {
           const alt = lang === "ar" ? b.nameAr : b.name;
           const base = (b.src.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "").toLowerCase();
           const key = PARTNER_ALIAS[base] ?? base;
-          const inv = key === "knowledge-city-education";
+          const inv = false;
           const box = logoBox(art ? key : null);
           const src = art?.c ?? b.src;
           return (
