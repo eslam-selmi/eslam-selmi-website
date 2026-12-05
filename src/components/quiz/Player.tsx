@@ -5,7 +5,7 @@ import { getPlayer, savePlayer, usePlayers, useSession } from "@/lib/quiz/store"
 import { currentStreak, fastestOn, makeAnswer, rankingThrough, streakBefore, totalScore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import type { PlayerRecord } from "@/lib/quiz/types";
-import { CountUp, Leaderboard, OptionTile, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
+import { CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
 
 export function Player({ code }: { code: string }) {
   const s = useSession(code);
@@ -86,17 +86,15 @@ export function Player({ code }: { code: string }) {
 
         {s.phase === "question" && q && (
           <motion.div key={`q${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-white/55"><span>{s.qIndex + 1} / {s.game.questions.length}</span><span className="text-xl tabular-nums text-white">{secs}</span></div>
-              <TimerBar frac={frac} />
-            </div>
-            <h2 className="text-2xl font-extrabold leading-snug">{q.text}</h2>
+            <div className="flex items-center justify-between"><span className="text-xs font-bold text-white/60">{s.qIndex + 1} / {s.game.questions.length}</span><CountdownRing frac={frac} secs={secs} /></div>
+            <h2 className="qz-title text-3xl font-extrabold leading-tight">{q.text}</h2>
             {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-40 rounded-xl object-contain" />}
 
             {myAns || done ? (
-              <div className="my-auto text-center">
+              <div className="text-center">
                 <p className="text-xl font-extrabold">{myAns ? "تم تسجيل إجابتك" : "انتهى الوقت"}</p>
-                <p className="mt-2 text-white/55">{myAns ? "بانتظار بقية المتدربين…" : ""}</p>
+                <p className="mt-2 mb-4 text-white/55">{myAns ? "الترتيب الحي يتحدث مع كل إجابة" : ""}</p>
+                <div className="text-start"><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={5} highlight={mine.id} climb={false} /></div>
               </div>
             ) : q.type === "single" || q.type === "tf" || q.type === "poll" ? (
               <div className="grid gap-2.5">{optionLabels(q).map((o, i) => <OptionTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
@@ -205,7 +203,7 @@ function Confirm({ disabled, onClick }: { disabled: boolean; onClick: () => void
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`fixed inset-0 z-[200] overflow-y-auto ${STAGE}`} dir="rtl">
+    <div className={`z-[200] ${STAGE}`} dir="rtl"><Shapes />
       <div className="mx-auto flex min-h-full max-w-md flex-col gap-3 px-5 py-6">{children}</div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Nav, Footer } from "@/components/home";
 import type { QuizGame } from "@/lib/quiz/types";
 import { QuizBuilder } from "./QuizBuilder";
 import { Host } from "./Host";
+import "./quiz.css";
 import { Player } from "./Player";
 
 export default function QuizApp({ play }: { play?: string }) {

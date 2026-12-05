@@ -6,7 +6,7 @@ import type { QuizGame, SessionState } from "@/lib/quiz/types";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import { LETTERS, Leaderboard, OptionTile, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
 
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
@@ -100,7 +100,7 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
   const labels = optionLabels(q);
 
   return (
-    <div className={`fixed inset-0 z-[200] overflow-y-auto ${STAGE}`} dir="rtl">
+    <div className={`z-[200] ${STAGE}`} dir="rtl"><Shapes />
       <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 py-5 sm:px-10 sm:py-8">
         <header className="flex items-center justify-between gap-3">
           <button onClick={onExit} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-bold text-white/60 hover:text-white"><X className="size-4" /> إنهاء</button>
@@ -147,13 +147,14 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm font-bold text-white/60">
                   <span>السؤال {s.qIndex + 1} من {total} · {T.ar}</span>
-                  {s.phase === "question" ? <span className="text-3xl font-extrabold tabular-nums text-white">{secs}</span> : <span>النتيجة</span>}
+                  {s.phase === "question" ? <CountdownRing frac={frac} secs={secs} /> : <span>النتيجة</span>}
                 </div>
                 <TimerBar frac={s.phase === "question" ? frac : 0} />
               </div>
-              <h2 className="text-3xl font-extrabold leading-snug tracking-tight sm:text-5xl">{q.text}</h2>
+              <h2 className="qz-title text-4xl font-extrabold leading-tight sm:text-6xl">{q.text}</h2>
               {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-64 self-start rounded-2xl object-contain" />}
 
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="space-y-6">
               {q.type === "text" ? (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
                   {s.phase === "question" ? <p className="text-xl text-white/60">المتدربون يكتبون إجاباتهم الآن…</p> : <p className="text-2xl font-extrabold">الإجابة: <span className="text-[oklch(0.78_0.12_195)]">{q.accepted[0]}</span></p>}
@@ -186,7 +187,9 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
                 </div>
               )}
 
-              <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-end justify-between gap-4 bg-[oklch(0.13_0.035_252)]/95 px-5 py-4 sm:-mx-10 sm:px-10">
+              </div>
+              <aside className={`qz-card h-fit p-4 ${s.phase === "question" ? "hidden lg:block" : "hidden"}`}><p className="mb-3 flex items-center justify-between text-sm font-bold text-white/70"><span>الترتيب المباشر</span><span className="size-2 animate-pulse rounded-full bg-[oklch(0.8_0.12_195)]" /></p><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={7} climb={false} /></aside></div>
+              <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-end justify-between gap-4 bg-[oklch(0.14_0.05_255)]/90 backdrop-blur px-5 py-4 sm:-mx-10 sm:px-10">
                 {s.phase === "question" ? (
                   <>
                     <p className="text-sm font-bold text-white/60"><span className="text-2xl font-extrabold tabular-nums text-white">{answered}</span> / {players.length} أجابوا</p>

@@ -6,7 +6,37 @@ import { rankingThrough } from "@/lib/quiz/scoring";
 import { OPTION_STYLES } from "./ui";
 
 export const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
-export const STAGE = "bg-[oklch(0.13_0.035_252)] text-white";
+export const STAGE = "qz-stage";
+export const level = (score: number) => Math.floor(score / 1500) + 1;
+const ACC = [
+  ["oklch(0.62 0.21 25)", "oklch(0.45 0.18 25)"],
+  ["oklch(0.52 0.14 235)", "oklch(0.36 0.12 245)"],
+  ["oklch(0.78 0.15 85)", "oklch(0.58 0.13 75)"],
+  ["oklch(0.66 0.16 155)", "oklch(0.47 0.13 160)"],
+  ["oklch(0.6 0.17 295)", "oklch(0.42 0.15 295)"],
+  ["oklch(0.68 0.12 195)", "oklch(0.48 0.1 200)"],
+];
+const SHAPES = [
+  <polygon points="12,3 22,20 2,20" />, <polygon points="12,2 22,12 12,22 2,12" />, <circle cx="12" cy="12" r="9" />,
+  <rect x="3" y="3" width="18" height="18" rx="2" />, <polygon points="12,2 21,9 18,21 6,21 3,9" />, <polygon points="12,2 15,9 22,9 16.5,14 18.5,22 12,17.5 5.5,22 7.5,14 2,9 9,9" />,
+];
+export function Shapes() {
+  return (<>
+    <svg className="qz-shape" style={{ top: "12%", insetInlineStart: "6%", width: 90, animationDelay: "-3s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[0]}</svg>
+    <svg className="qz-shape" style={{ top: "62%", insetInlineEnd: "8%", width: 120, animationDelay: "-7s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[1]}</svg>
+    <svg className="qz-shape" style={{ top: "78%", insetInlineStart: "12%", width: 70, animationDelay: "-1s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[2]}</svg>
+    <svg className="qz-shape" style={{ top: "20%", insetInlineEnd: "14%", width: 60, animationDelay: "-10s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[3]}</svg>
+  </>);
+}
+export function CountdownRing({ frac, secs }: { frac: number; secs: number }) {
+  const r = 44, c = 2 * Math.PI * r;
+  return (
+    <div className="relative grid size-24 place-items-center sm:size-28" dir="ltr">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90"><circle cx="50" cy="50" r={r} fill="none" stroke="oklch(1 0 0 / .14)" strokeWidth="8" /><circle cx="50" cy="50" r={r} fill="none" stroke={frac < 0.25 ? "oklch(0.68 0.2 25)" : "oklch(0.8 0.12 195)"} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ transition: "stroke-dashoffset .1s linear" }} /></svg>
+      <span key={secs} className="qz-tick text-4xl font-extrabold tabular-nums sm:text-5xl">{secs}</span>
+    </div>
+  );
+}
 
 export function optionLabels(q: QuizQuestion) {
   return q.type === "tf" ? ["صح", "خطأ"] : q.options;
@@ -106,6 +136,7 @@ export function Leaderboard({ players, questions, through, limit = 5, highlight,
           <span className="w-5 text-center text-sm font-extrabold tabular-nums text-white/60">{moved ? now.find((x) => x.p.id === r.p.id)!.rank : r.rank}</span>
           <Avatar name={r.p.name} size={34} />
           <span className="min-w-0 flex-1 truncate text-base font-bold">{r.p.name}{me ? <span className="ms-2 text-xs font-bold text-[oklch(0.8_0.12_195)]">أنت</span> : null}</span>
+          <span className="whitespace-nowrap rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/70">مستوى {level(r.score)}</span>
           {gain > 0 && <span dir="ltr" className="text-xs font-bold tabular-nums text-[oklch(0.8_0.12_195)]">+{gain}</span>}
           <RankDelta delta={moved ? delta : 0} />
           <span className="w-16 text-end text-base font-extrabold tabular-nums">{r.score.toLocaleString("en-US")}</span>
@@ -152,18 +183,12 @@ export function Podium({ players, questions }: { players: PlayerRecord[]; questi
 }
 
 export function OptionTile({ i, label, state, onClick, big }: { i: number; label: string; state?: "idle" | "selected" | "correct" | "wrong" | "dim"; onClick?: () => void; big?: boolean }) {
-  const st = OPTION_STYLES[i % OPTION_STYLES.length];
-  const s = state ?? "idle";
+  const [bg, dark] = ACC[i % ACC.length];
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!onClick}
-      className={`relative flex w-full items-center gap-3 rounded-2xl text-start font-bold transition-all duration-300 ${big ? "min-h-24 px-5 py-4 text-lg sm:text-2xl" : "min-h-20 px-4 py-3 text-base"} ${st.bg} ${st.text} ${s === "dim" ? "opacity-25" : s === "wrong" ? "opacity-40" : ""} ${s === "selected" ? "ring-4 ring-white" : ""} ${s === "correct" ? "ring-4 ring-white" : ""} ${onClick ? "active:scale-[0.98]" : ""}`}
-    >
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-black/15 text-base font-extrabold">{LETTERS[i]}</span>
+    <button type="button" onClick={onClick} disabled={!onClick} data-state={state ?? "idle"} style={{ ["--qz-bg" as string]: bg, ["--qz-dark" as string]: dark }} className={`qz-tile ${big ? "min-h-24 text-xl sm:text-3xl" : "min-h-[4.5rem] text-lg"}`}>
+      <span className="qz-shapebox"><svg viewBox="0 0 24 24" className="size-6" fill="#fff">{SHAPES[i % SHAPES.length]}</svg></span>
       <span className="min-w-0 flex-1 leading-snug">{label}</span>
-      {s === "correct" && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-[oklch(0.3_0.1_160)] text-sm font-extrabold">✓</span>}
+      {state === "correct" && <span className="qz-pop grid size-8 shrink-0 place-items-center rounded-full bg-white text-base font-extrabold text-[oklch(0.4_0.12_160)]">✓</span>}
     </button>
   );
 }
