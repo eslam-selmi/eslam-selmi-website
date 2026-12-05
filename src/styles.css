@@ -1918,9 +1918,9 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
 .jr-line { position: relative; flex: 1; height: 2px; margin-inline-end: -1.25rem; background: linear-gradient(to inline-end, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 35%, transparent)); }
 html[dir="rtl"] .jr-line { background: linear-gradient(to left, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 35%, transparent)); }
 html[dir="ltr"] .jr-line { background: linear-gradient(to right, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 35%, transparent)); }
-.jr-line::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .5rem; height: .5rem; border-block-start: 2px solid var(--accent); border-inline-start: 2px solid var(--accent); transform: translateY(-50%) rotate(-45deg); }
-html[dir="rtl"] .jr-line::after { transform: translateY(-50%) rotate(-45deg); }
-html[dir="ltr"] .jr-line::after { transform: translateY(-50%) rotate(135deg); }
+.jr-line::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .55rem; height: .55rem; margin-top: -.275rem; }
+html[dir="rtl"] .jr-line::after { border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
+html[dir="ltr"] .jr-line::after { border-right: 2px solid var(--accent); border-top: 2px solid var(--accent); transform: rotate(45deg); }
 .jr-now .jr-dot { width: 1.3rem; height: 1.3rem; background: var(--accent); margin-inline-start: calc(1.5rem - .15rem); animation: jr-pulse 2.4s ease-out infinite; }
 .jr-now .jr-line { background: transparent; }
 .jr-now .jr-line::after { display: none; }
@@ -1932,7 +1932,6 @@ html[dir="ltr"] .jr-line::after { transform: translateY(-50%) rotate(135deg); }
   .jr-dot { margin: 0; }
   .jr-line { flex: 1; width: 2px; height: auto; margin: 0; margin-block-end: -1.5rem; }
   html[dir="rtl"] .jr-line, html[dir="ltr"] .jr-line { background: color-mix(in oklab, var(--accent) 55%, transparent); }
-  .jr-line::after { inset-inline-end: auto; top: auto; bottom: .1rem; left: 50%; transform: translateX(-50%) rotate(-135deg); }
-  html[dir="rtl"] .jr-line::after, html[dir="ltr"] .jr-line::after { transform: translateX(-50%) rotate(-135deg); }
+  .jr-line::after, html[dir="rtl"] .jr-line::after, html[dir="ltr"] .jr-line::after { inset-inline-end: auto; top: auto; bottom: .1rem; left: 50%; margin: 0 0 0 -.275rem; border: 0; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
   .jr-now .jr-dot { margin: 0; }
 }
