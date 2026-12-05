@@ -7,7 +7,7 @@ import { sfx } from "./sfx";
 import { currentStreak, fastestOn, makeAnswer, rankingThrough, streakBefore, totalScore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import type { PlayerAnswer, PlayerRecord } from "@/lib/quiz/types";
-import { CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
+import { Avatar, CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, PhoneTile, PhoneTimer, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
 
 export function Player({ code }: { code: string }) {
   const [ready, setReady] = useState(false);
@@ -105,8 +105,8 @@ function PlayerInner({ code }: { code: string }) {
 
   const Head = (
     <div className="flex items-center justify-between gap-3 text-sm font-bold">
-      <span className="min-w-0 truncate text-white/70">{mine.name}</span>
-      <span className="tabular-nums text-white">{(mine.score ?? totalScore(mine)).toLocaleString("en-US")} <span className="font-normal text-white/50">نقطة</span></span>
+      <span className="inline-flex min-w-0 items-center gap-2 text-white/80"><Avatar name={mine.name} size={28} /><span className="truncate">{mine.name}</span></span>
+      <span className="qz-score tabular-nums">{(mine.score ?? totalScore(mine)).toLocaleString("en-US")} <span className="text-[0.7rem] font-bold opacity-70">نقطة</span></span>
     </div>
   );
 
@@ -125,18 +125,22 @@ function PlayerInner({ code }: { code: string }) {
 
         {s.phase === "question" && q && (
           <motion.div key={`q${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-4">
-            <div className="flex items-center justify-between"><span className="text-xs font-bold text-white/60">{s.qIndex + 1} / {s.game.questions.length}</span><CountdownRing frac={frac} secs={secs} /></div>
-            <h2 className="qz-title text-3xl font-extrabold leading-tight">{q.text}</h2>
+            <PhoneTimer frac={frac} secs={secs} />
+            <div className="qz-qcard">
+              <span dir="ltr" className="qz-chip !px-3 !py-1 tabular-nums">{s.qIndex + 1} / {s.game.questions.length}</span>
+              <h2 className="qz-title mt-3 text-[1.65rem] font-extrabold leading-tight">{q.text}</h2>
+            </div>
             {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-40 rounded-xl object-contain" />}
 
             {myAns || done ? (
               <div className="text-center">
-                <p className="text-xl font-extrabold">{myAns ? "تم تسجيل إجابتك" : "انتهى الوقت"}</p>
-                <p className="mt-2 mb-4 text-white/55">{myAns ? "الترتيب الحي يتحدث مع كل إجابة" : ""}</p>
+                <div className="qz-lock qz-pop mx-auto mb-3"><Check className="size-8" strokeWidth={3.2} /></div>
+                <p className="text-2xl font-extrabold">{myAns ? "تم تسجيل إجابتك" : "انتهى الوقت"}</p>
+                <p className="mt-1 mb-4 text-sm text-white/55">{myAns ? "ننتظر بقية اللاعبين، والترتيب يتحدث مباشرة" : ""}</p>
                 <div className="text-start"><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={5} highlight={mine.id} climb={false} /></div>
               </div>
             ) : q.type === "single" || q.type === "tf" || q.type === "poll" ? (
-              <div className="grid gap-2.5">{optionLabels(q).map((o, i) => <OptionTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
+              <div className="qz-pgrid grid flex-1 grid-cols-2 gap-3">{optionLabels(q).map((o, i) => <PhoneTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
             ) : q.type === "multi" ? (
               <>
                 <div className="grid gap-2.5">{q.options.map((o, i) => <OptionTile key={i} i={i} label={o} state={picked.includes(i) ? "selected" : "idle"} onClick={() => setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])} />)}</div>

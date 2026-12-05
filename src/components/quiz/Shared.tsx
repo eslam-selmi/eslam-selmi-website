@@ -211,6 +211,28 @@ export function OptionTile({ i, label, state, onClick, big }: { i: number; label
   );
 }
 
+/** Phone answer tile: big shape on top, label under it, pressable 3D block. */
+export function PhoneTile({ i, label, onClick }: { i: number; label: string; onClick: () => void }) {
+  const [bg, dark] = ACC[i % ACC.length];
+  return (
+    <button type="button" onClick={onClick} style={{ ["--qz-bg" as string]: bg, ["--qz-dark" as string]: dark, animationDelay: `${i * 70}ms` }} className="qz-ptile qz-pop">
+      <span className="qz-pshape"><svg viewBox="0 0 24 24" className="size-9" fill="#fff">{SHAPES[i % SHAPES.length]}</svg></span>
+      <span className="qz-plabel">{label}</span>
+    </button>
+  );
+}
+
+/** Phone countdown: a draining bar with the seconds in a badge. Turns coral in the last quarter. */
+export function PhoneTimer({ frac, secs }: { frac: number; secs: number }) {
+  const low = frac < 0.25;
+  return (
+    <div className="flex items-center gap-3" dir="ltr">
+      <div className="qz-bar"><div className="qz-bar-fill" data-low={low} style={{ width: `${Math.max(0, Math.min(1, frac)) * 100}%` }} /></div>
+      <span key={secs} className="qz-tick qz-badge" data-low={low}>{secs}</span>
+    </div>
+  );
+}
+
 export const shuffleSeeded = (n: number, seed: string) => {
   const idx = Array.from({ length: n }, (_, i) => i);
   let h = 0;

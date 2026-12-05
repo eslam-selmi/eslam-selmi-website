@@ -145,17 +145,11 @@ async function fetchAll(code: string) {
     let answers: Record<string, PlayerAnswer> = {};
     if (host) answers = answersBy[p.id] ?? {};
     else {
-      const b = (j: number) => {
-        if (j > cur) return p.score;
-        const v = c!.base[j]?.[p.id];
-        if (v !== undefined) return v;
-        for (let k = j + 1; k <= cur; k++) { const w = c!.base[k]?.[p.id]; if (w !== undefined) return w; }
-        return j === 0 ? 0 : p.score;
-      };
+      const bp = p.by_pos ?? {};
       for (let j = 0; j < questions.length; j++) {
-        if (j > cur || (s.phase === "lobby")) break;
-        const pts = Math.max(0, (j === cur ? p.score : b(j + 1)) - b(j));
-        answers[questions[j].id] = { value: [], ms: 0, points: pts, correct: pts > 0 };
+        if (j > cur || s.phase === "lobby") break;
+        const pts = bp[String(j)];
+        if (pts !== undefined) answers[questions[j].id] = { value: [], ms: 0, points: pts, correct: pts > 0 };
       }
     }
     return { id: p.id, name: p.name, joinedAt: Date.parse(p.joined_at), answers, score: p.score } as PlayerRecord;

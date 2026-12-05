@@ -10,6 +10,7 @@ import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/q
 import { uid } from "@/lib/quiz/sample";
 import { Avatar, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
+import { Results } from "./Results";
 
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
 
@@ -235,6 +236,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
               </div>
               <Podium players={players} questions={s.game.questions} />
               <div className="w-full max-w-md text-start"><Leaderboard players={players} questions={s.game.questions} through={total - 1} limit={10} /></div>
+              <Results players={players} questions={s.game.questions} title={s.game.title} />
               <button onClick={onExit} className="rounded-xl border border-white/15 px-6 py-3 text-sm font-bold hover:bg-white/10">العودة للمنشئ</button>
             </motion.main>
           )}
