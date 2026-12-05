@@ -138,7 +138,7 @@ function Ring({ left }: { left: number }) {
     seg = C / TOKENS,
     gap = 5;
   return (
-    <svg viewBox="0 0 64 64" className="mg-ring" aria-label={`الرموز المتبقية ${left}`}>
+    <svg viewBox="0 0 64 64" className="mg-ring" aria-label={`العملات المتبقية ${left}`}>
       {Array.from({ length: TOKENS }).map((_, i) => (
         <circle
           key={i}
@@ -358,7 +358,7 @@ export default function MarketGame() {
           </p>
           <div className="mg-rules mg-rise" style={{ animationDelay: "750ms" }}>
             <div>
-              <b>١</b>اشترِ المعلومة بسؤال. السؤال يكلف رمزا أو رمزين.
+              <b>١</b>اشترِ المعلومة بسؤال. السؤال يكلف عملة أو عملتين.
             </div>
             <div>
               <b>٢</b>ضع كل دليل تحت السبب الذي يدعمه، أو علّمه «لا يغير القرار».

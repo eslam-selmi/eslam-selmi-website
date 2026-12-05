@@ -3,7 +3,7 @@ import "./learn.css";
 import { NavCtx } from "./ui";
 import Landing from "./Landing5";
 import Guide from "./Guide";
-import Market from "./MarketGame";
+import Market from "./MarketGame3D";
 import Points from "./Points";
 import Project from "./Project";
 import Choice from "./Choice";
