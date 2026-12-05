@@ -7,13 +7,16 @@ import { OPTION_STYLES } from "./ui";
 import { isMuted, setMuted, sfx } from "./sfx";
 
 export const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
+import StudioBg from "./StudioBg";
 export const STAGE = "qz-stage";
 if (typeof window !== "undefined") {
   try {
     const q = new URLSearchParams(window.location.search).get("theme");
-    if (q === "arena") localStorage.setItem("qz-theme", "arena");
+    if (q === "arena" || q === "studio") localStorage.setItem("qz-theme", q);
     else if (q === "hex") localStorage.removeItem("qz-theme");
-    document.documentElement.classList.toggle("qz-arena", localStorage.getItem("qz-theme") === "arena");
+    const th = localStorage.getItem("qz-theme");
+    document.documentElement.classList.toggle("qz-arena", th === "arena" || th === "studio");
+    document.documentElement.classList.toggle("qz-studio", th === "studio");
   } catch { /* ignore */ }
 }
 export const level = (score: number) => Math.floor(score / 1500) + 1;
@@ -30,7 +33,7 @@ const SHAPES = [
   <rect x="3" y="3" width="18" height="18" rx="2" />, <polygon points="12,2 21,9 18,21 6,21 3,9" />, <polygon points="12,2 15,9 22,9 16.5,14 18.5,22 12,17.5 5.5,22 7.5,14 2,9 9,9" />,
 ];
 export function Shapes() {
-  return (<>
+  return (<><StudioBg />
     <svg className="qz-shape" style={{ top: "12%", insetInlineStart: "6%", width: 90, animationDelay: "-3s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[0]}</svg>
     <svg className="qz-shape" style={{ top: "62%", insetInlineEnd: "8%", width: 120, animationDelay: "-7s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[1]}</svg>
     <svg className="qz-shape" style={{ top: "78%", insetInlineStart: "12%", width: 70, animationDelay: "-1s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[2]}</svg>

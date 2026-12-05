@@ -162,3 +162,12 @@ button.qz-gt:not(:disabled):active { transform: scale(.985); box-shadow: none; f
 
 .qz-arena .qz-pcol-1::before { content:""; position:absolute; left:50%; bottom:100%; width:240%; height:420px; transform:translateX(-50%); clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); background: linear-gradient(0deg, oklch(0.95 0.1 190 / .55), transparent); pointer-events:none; }
 .qz-arena .qz-pcol { overflow: visible; }
+
+/* ===== THEME: STUDIO (html.qz-studio) WebGL stage on top of arena slabs ===== */
+.qz-studio .qz-stage { background: #020813; }
+.qz-studio .qz-stage::before, .qz-studio .qz-stage::after { display: none; }
+.qz-studio .qz-studio-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.qz-studio .qz-shape { display: none; }
+.qz-studio .qz-qcard { background: none; }
+.qz-studio .qz-gt { background: linear-gradient(180deg, oklch(0.5 0.09 215 / .82), oklch(0.22 0.07 245 / .92) 55%, oklch(0.16 0.06 255 / .95)); backdrop-filter: blur(6px); box-shadow: 0 7px 0 oklch(0.1 0.04 255), 0 0 34px -4px oklch(0.8 0.13 195 / .38), 0 18px 30px -8px oklch(0 0 0 / .7), inset 0 2px 0 oklch(0.95 0.1 190 / .6), inset 0 0 0 1.5px oklch(0.85 0.12 195 / .65); }
+.qz-studio .qz-gt[data-state="selected"], .qz-studio .qz-gt[data-state="correct"] { background: linear-gradient(180deg, oklch(0.95 0.1 190), oklch(0.75 0.14 198)); box-shadow: 0 7px 0 oklch(0.42 0.1 215), 0 0 60px oklch(0.85 0.14 195 / .7), inset 0 2px 0 #fff; }
