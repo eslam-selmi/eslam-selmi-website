@@ -106,16 +106,7 @@ import { LIBRARY_EMBED_URL, LIBRARY_OPEN_URL, fadeUp } from "@/components/home/d
 import { Section } from "@/components/home/shared";
 
 export function Library() {
-  const { t, dir } = useI18n();
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const { t } = useI18n();
   return (
     <Section id="library" eyebrow={t("library_eyebrow")} title={t("library_title")}>
       <motion.div
@@ -144,43 +135,35 @@ export function Library() {
               </span>
             </div>
             <div className="rule" />
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => setOpen(true)}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-sm font-bold hover:opacity-90 transition shadow-lg cursor-pointer"
-              >
-                <LibraryIcon className="size-4" />
-                {t("library_btn")}
-                <ArrowRight className="size-4 group-hover:translate-x-1 rtl-flip transition" />
-              </button>
+            <div>
               <a
                 href={LIBRARY_OPEN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-5 py-3 text-sm font-semibold hover:bg-foreground/5 transition"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-sm font-bold hover:opacity-90 transition shadow-lg"
               >
-                <ExternalLink className="size-4" /> {t("library_open_drive")}
+                <LibraryIcon className="size-4" />
+                {t("library_btn")}
+                <ArrowRight className="size-4 group-hover:translate-x-1 rtl-flip transition" />
               </a>
             </div>
           </div>
-          {/* Accent panel */}
+          {/* Accent panel: flat brand navy with turquoise detailing */}
           <div
             className="relative hidden md:block p-10 overflow-hidden order-1 md:order-2"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--lavender-deep) 0%, var(--navy-deep) 55%, var(--navy) 100%)",
-            }}
+            style={{ background: "var(--navy-deep)" }}
           >
-            <div className="absolute inset-0 grain opacity-25 pointer-events-none" />
+            <div className="absolute inset-y-0 start-0 w-1 bg-[var(--lavender)]" />
             <div className="relative h-full flex flex-col justify-between text-white">
               <div className="flex items-start justify-between">
-                <div className="size-14 grid place-items-center rounded-2xl bg-white/15 backdrop-blur border border-white/25">
+                <div className="size-14 grid place-items-center rounded-2xl bg-[var(--lavender)]/10 border border-[var(--lavender)]/40 text-[var(--lavender)]">
                   <LibraryIcon className="size-7" />
                 </div>
-                <Download className="size-5 opacity-70" />
+                <Download className="size-5 text-[var(--lavender)]/70" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/80">
+                <div className="h-px w-16 bg-[var(--lavender)]/40 mb-5" />
+                <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--lavender)]">
                   {t("library_meta")}
                 </div>
                 <div className="mt-3 font-display text-3xl font-extrabold leading-tight">
@@ -191,53 +174,6 @@ export function Library() {
           </div>
         </div>
       </motion.div>
-
-      {open && typeof document !== "undefined" && createPortal(
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-          dir={dir}
-        >
-          <div
-            className="relative w-full max-w-4xl h-[90vh] rounded-2xl overflow-hidden bg-card shadow-2xl border border-foreground/10 flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-5 py-3 border-b border-foreground/10 bg-card shrink-0 gap-3">
-              <div className="min-w-0">
-                <div className="font-display font-bold text-sm sm:text-base truncate">
-                  {t("library_modal_title")}
-                </div>
-                <div className="text-xs text-muted-foreground truncate">
-                  {t("library_modal_desc")}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={LIBRARY_OPEN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition"
-                >
-                  <ExternalLink className="size-3.5" /> {t("library_open_drive")}
-                </a>
-                <button
-                  onClick={() => setOpen(false)}
-                  aria-label="Close"
-                  className="size-9 grid place-items-center rounded-full hover:bg-foreground/10 transition"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-            </div>
-            <iframe
-              src={LIBRARY_EMBED_URL}
-              title="Knowledge Library"
-              className="w-full flex-1 border-0 bg-white"
-              loading="lazy"
-            />
-          </div>
-        </div>
-      , document.body)}
     </Section>
   );
 }

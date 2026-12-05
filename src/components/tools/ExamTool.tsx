@@ -69,44 +69,66 @@ function Practice({ ar }: { ar: boolean }) {
   if (result) return <ResultView ar={ar} r={result} timedOut={timedOut} onAgain={() => { setResult(null); setRun(null); }} />;
   if (run) return <>{notice && <div className="mb-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm">{notice}</div>}<Run ar={ar} run={run} onDone={(r, to) => { setTimedOut(to); setResult(r); setRun(null); }} /></>;
   return (
-    <div className="dash-card overflow-hidden">
-      <div className="grid gap-0 md:grid-cols-[1fr_280px]">
-        <div className="p-5 md:p-6 space-y-5">
-          <div>
-            <div className="mb-3 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-4 py-2.5 text-sm font-bold">{t(`الامتحان الفعلي ${EXAM_ESTIMATE.q} سؤالًا في ${EXAM_ESTIMATE.min} دقيقة`, `The real exam is ${EXAM_ESTIMATE.q} questions in ${EXAM_ESTIMATE.min} minutes`)}</div>
-            <h2 className="font-bold text-lg">{t("جهّز جلسة التدريب", "Set up your session")}</h2>
-            <p className="text-xs opacity-70 mt-1">{t("اختر عدد الأسئلة والوقت. الأقسام الأربعة تظهر بالترتيب ولكل قسم مؤقته.", "Pick the number of questions and the time. The four sections run in order, each with its own timer.")}</p>
+    <div className="dash-card p-5 md:p-8">
+      <div className="pb-6 border-b border-foreground/10">
+        <div className="text-[11px] font-bold text-[var(--gold)]">{t("جلسة تدريب جديدة", "New practice session")}</div>
+        <h2 className="mt-2 font-bold text-xl md:text-2xl">{t("جهّز جلسة التدريب", "Set up your session")}</h2>
+        <p className="text-xs opacity-70 mt-2 max-w-lg leading-relaxed">{t("الأقسام الأربعة تظهر بالترتيب ولكل قسم مؤقته، ولا يُعاد لقسم أُنهي.", "The four sections run in order, each with its own timer, and a finished section stays locked.")}</p>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2 pt-6" role="tablist">
+        <button type="button" role="tab" aria-selected={mode === "sim"} onClick={() => setMode("sim")}
+          className={`text-start rounded-2xl border p-5 transition ${mode === "sim" ? "border-[var(--gold)] bg-[var(--gold)]/[0.05]" : "border-foreground/10 hover:border-foreground/25"}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">{t("محاكاة الامتحان", "Exam simulation")}</span>
+            <span className={`size-2.5 rounded-full ${mode === "sim" ? "bg-[var(--gold)]" : "bg-foreground/15"}`} />
           </div>
-          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/5 p-1" role="tablist">
-            {([["sim", t("محاكاة الامتحان", "Exam simulation")], ["free", t("تدريب حر", "Free practice")]] as const).map(([k, l]) => (
-              <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={`h-11 rounded-xl text-sm font-bold ${mode === k ? "bg-[var(--gold)] text-black" : ""}`}>{l}</button>
-            ))}
-          </div>
-          {mode === "sim" ? (
-            <div className="space-y-3">
-              <p className="text-base font-bold">{t(`محاكاة الامتحان: ${EXAM_ESTIMATE.q} سؤالًا في ${EXAM_ESTIMATE.min} دقيقة`, `Exam simulation: ${EXAM_ESTIMATE.q} questions in ${EXAM_ESTIMATE.min} minutes`)}</p>
-              <p className="text-xs opacity-70">{t("أربعة أقسام بالترتيب، لكل قسم مؤقته، ولا يُعاد لقسم أُنهي. لو الأسئلة المعتمدة المتاحة أقل يُقلَّل العدد تلقائيًا.", "Four sections in order, each with its own timer, and a finished section stays locked. If fewer approved questions exist the count is reduced.")}</p>
+          <div className="mt-5 flex items-center gap-5">
+            <div className="flex items-end gap-1.5">
+              <span className="text-4xl font-extrabold tabular-nums leading-none text-[var(--gold)]">{EXAM_ESTIMATE.q}</span>
+              <span className="text-xs opacity-70 pb-0.5">{t("سؤالًا", "questions")}</span>
             </div>
-          ) : (
-            <>
-              <Chips label={t("عدد الأسئلة", "Questions")} unit="" values={[10, 20, 50, 100]} value={freeCount} onChange={setCount} min={5} max={1000} custom={t("مخصص", "Custom")} />
-              <Chips label={t("الوقت بالدقائق", "Minutes")} unit="" values={[15, 30, 60, 120]} value={freeMinutes} onChange={setMinutes} min={5} max={600} custom={t("مخصص", "Custom")} />
-              <p className="text-xs opacity-70">{t("اختر أي عدد حتى 1000 سؤال وأي وقت. لو الأسئلة المعتمدة المتاحة أقل من اختيارك سنبدأ بما هو متاح ونخبرك بالعدد.", "Pick any count up to 1000 and any time. If fewer approved questions exist than you chose, we start with what is available and tell you the count.")}</p>
-            </>
-          )}
-        </div>
-        <div className="p-5 md:p-6 flex flex-col justify-between gap-5 bg-gradient-to-br from-[#0b1736] to-[#0d2a4a] text-white">
-          <div>
-            <div className="text-xs" style={{ color: "rgba(255,255,255,.65)" }}>{t("جلستك", "Your session")}</div>
-            <div className="mt-2 flex items-end gap-2"><span className="text-5xl font-extrabold tabular-nums text-[var(--gold)]">{count}</span><span className="pb-1.5 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("سؤالًا", "questions")}</span></div>
-            <div className="mt-1 flex items-end gap-2"><span className="text-3xl font-bold tabular-nums" style={{ color: "#fff" }}>{minutes}</span><span className="pb-1 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("دقيقة", "minutes")}</span></div>
+            <div className="w-px self-stretch bg-foreground/10" />
+            <div className="flex items-end gap-1.5">
+              <span className="text-4xl font-extrabold tabular-nums leading-none">{EXAM_ESTIMATE.min}</span>
+              <span className="text-xs opacity-70 pb-0.5">{t("دقيقة", "minutes")}</span>
+            </div>
           </div>
-          <div className="space-y-2">
-            {err && <p className="text-sm text-red-300">{err}</p>}
-            <button type="button" disabled={busy} onClick={start} className="h-12 w-full rounded-xl bg-[var(--gold)] text-black font-bold inline-flex items-center justify-center gap-2">{busy && <Loader2 className="w-4 h-4 animate-spin" />}{t("ابدأ التدريب", "Start practice")}</button>
-            <p className="text-[11px] text-center" style={{ color: "rgba(255,255,255,.55)" }}>{t("لو الأسئلة المتاحة أقل يُقلَّل العدد تلقائيًا.", "If fewer questions are available the count is reduced.")}</p>
+          <p className="mt-4 text-xs opacity-70 leading-relaxed">{t("بنفس قالب الامتحان الفعلي. لو الأسئلة المعتمدة المتاحة أقل يُقلَّل العدد تلقائيًا.", "In the real exam format. If fewer approved questions exist the count is reduced.")}</p>
+        </button>
+
+        <button type="button" role="tab" aria-selected={mode === "free"} onClick={() => setMode("free")}
+          className={`text-start rounded-2xl border p-5 transition ${mode === "free" ? "border-[var(--gold)] bg-[var(--gold)]/[0.05]" : "border-foreground/10 hover:border-foreground/25"}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">{t("تدريب حر", "Free practice")}</span>
+            <span className={`size-2.5 rounded-full ${mode === "free" ? "bg-[var(--gold)]" : "bg-foreground/15"}`} />
           </div>
+          <div className="mt-5 flex items-center gap-5">
+            <div className="flex items-end gap-1.5">
+              <span className="text-4xl font-extrabold tabular-nums leading-none text-[var(--gold)]">{freeCount}</span>
+              <span className="text-xs opacity-70 pb-0.5">{t("سؤالًا", "questions")}</span>
+            </div>
+            <div className="w-px self-stretch bg-foreground/10" />
+            <div className="flex items-end gap-1.5">
+              <span className="text-4xl font-extrabold tabular-nums leading-none">{freeMinutes}</span>
+              <span className="text-xs opacity-70 pb-0.5">{t("دقيقة", "minutes")}</span>
+            </div>
+          </div>
+          <p className="mt-4 text-xs opacity-70 leading-relaxed">{t("عدد ووقت على راحتك، حتى 1000 سؤال و600 دقيقة.", "Your own count and time, up to 1000 questions and 600 minutes.")}</p>
+        </button>
+      </div>
+
+      {mode === "free" && (
+        <div className="mt-6 space-y-5 rounded-2xl border border-foreground/10 p-5">
+          <Chips label={t("عدد الأسئلة", "Questions")} unit="" values={[10, 20, 50, 100]} value={freeCount} onChange={setCount} min={5} max={1000} custom={t("مخصص", "Custom")} />
+          <Chips label={t("الوقت بالدقائق", "Minutes")} unit="" values={[15, 30, 60, 120]} value={freeMinutes} onChange={setMinutes} min={5} max={600} custom={t("مخصص", "Custom")} />
+          <p className="text-xs opacity-70">{t("لو الأسئلة المعتمدة المتاحة أقل من اختيارك سنبدأ بما هو متاح ونخبرك بالعدد.", "If fewer approved questions exist than you chose, we start with what is available and tell you the count.")}</p>
         </div>
+      )}
+
+      <div className="mt-6 pt-6 border-t border-foreground/10 flex flex-wrap items-center gap-4">
+        <button type="button" disabled={busy} onClick={start} className="h-12 px-10 rounded-xl bg-[var(--gold)] text-black font-bold inline-flex items-center justify-center gap-2 max-sm:w-full">{busy && <Loader2 className="w-4 h-4 animate-spin" />}{t("ابدأ التدريب", "Start practice")}</button>
+        {err && <p className="text-sm text-red-400">{err}</p>}
       </div>
     </div>
   );
@@ -120,11 +142,11 @@ function Chips({ label, values, value, onChange, min, max, custom }: { label: st
       <div className="flex flex-wrap gap-2">
         {values.map((v) => (
           <button key={v} type="button" onClick={() => { setFree(false); onChange(v); }} aria-pressed={!free && value === v}
-            className={`h-11 min-w-[3.5rem] px-4 rounded-xl border text-sm font-bold tabular-nums transition ${!free && value === v ? "bg-[var(--gold)] text-black border-[var(--gold)]" : "border-white/15 hover:border-[var(--gold)]/60"}`}>{v}</button>
+            className={`h-11 min-w-[3.5rem] px-4 rounded-xl border text-sm font-bold tabular-nums transition ${!free && value === v ? "bg-[var(--gold)] text-black border-[var(--gold)]" : "border-foreground/15 hover:border-[var(--gold)]/60"}`}>{v}</button>
         ))}
         <button type="button" onClick={() => setFree(true)} aria-pressed={free}
-          className={`h-11 px-4 rounded-xl border text-sm font-semibold ${free ? "bg-[var(--gold)] text-black border-[var(--gold)]" : "border-white/15 hover:border-[var(--gold)]/60"}`}>{custom}</button>
-        {free && <input type="number" min={min} max={max} value={value} onChange={(e) => onChange(Math.max(min, Math.min(max, +e.target.value || min)))} className="h-11 w-24 rounded-xl bg-white/5 border border-white/15 px-3 text-center tabular-nums" aria-label={label} />}
+          className={`h-11 px-4 rounded-xl border text-sm font-semibold ${free ? "bg-[var(--gold)] text-black border-[var(--gold)]" : "border-foreground/15 hover:border-[var(--gold)]/60"}`}>{custom}</button>
+        {free && <input type="number" min={min} max={max} value={value} onChange={(e) => onChange(Math.max(min, Math.min(max, +e.target.value || min)))} className="h-11 w-24 rounded-xl bg-foreground/5 border border-foreground/15 px-3 text-center tabular-nums" aria-label={label} />}
       </div>
     </div>
   );
