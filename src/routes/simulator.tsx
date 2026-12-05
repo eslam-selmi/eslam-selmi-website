@@ -8,6 +8,7 @@ import { PortalShell } from "@/components/PortalShell";
 import { useI18n } from "@/lib/i18n";
 import { ExamTool } from "@/components/tools/ExamTool";
 import { TOOLS, fetchMyTools } from "@/lib/tools";
+import { Nav } from "@/components/home";
 
 // The simulator is open to every signed-in trainee, activated or not. The database decides (can_use_exam);
 // until that function exists we fall back to the normal tool grant. No other tool is opened by this.
@@ -29,7 +30,9 @@ function VisitorView({ ar }: { ar: boolean }) {
     { i: History, a: "محاولاتي", e: "My attempts" },
   ];
   return (
-    <div className="min-h-screen px-4 py-8" dir={ar ? "rtl" : "ltr"}>
+    <div className="min-h-screen bg-background text-foreground" dir={ar ? "rtl" : "ltr"}>
+      <Nav />
+      <div className="px-4 pt-28 pb-8">
       <div className="mx-auto max-w-4xl space-y-5">
         <Link to="/" className="text-sm underline opacity-70">{ar ? "الموقع الرئيسي" : "Main site"}</Link>
         <div className="flex items-center gap-3">
@@ -46,8 +49,9 @@ function VisitorView({ ar }: { ar: boolean }) {
           <Lock className="w-8 h-8 mx-auto opacity-60" />
           <p className="font-bold text-lg">{ar ? "المحاكي متاح بعد التسجيل" : "The simulator opens after you sign up"}</p>
           <p className="text-sm opacity-70 max-w-md mx-auto">{ar ? "افتح حسابًا كمتدرب وسجّل بياناتك، وتبدأ استخدام المحاكي فورًا دون انتظار تفعيل." : "Create a trainee account with your details and start using the simulator right away, with no activation wait."}</p>
-          <Link to="/auth" className="h-12 px-6 rounded-xl bg-[var(--gold)] text-black font-bold inline-flex items-center gap-2"><UserPlus className="h-4 w-4" />{ar ? "سجّل كمتدرب" : "Sign up as a trainee"}</Link>
+          <Link to="/auth" className="h-12 px-6 rounded-xl bg-[var(--gold)] text-black font-bold inline-flex items-center gap-2"><UserPlus className="h-4 w-4" />{ar ? "سجّل للدخول إلى الاختبار مباشرة" : "Sign up to enter the exam now"}</Link>
         </div>
+      </div>
       </div>
     </div>
   );

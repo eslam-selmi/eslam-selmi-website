@@ -138,16 +138,16 @@ export function Library() {
   const total = (cats ?? []).reduce((n, c) => n + c.files.length, 0);
   return (
     <Section id="library" eyebrow={t("library_eyebrow")} title={t("library_title")}>
-      <motion.div {...fadeUp} className="relative mx-auto max-w-5xl rounded-[2rem] overflow-hidden border border-foreground/10" style={{ background: "var(--navy-deep)" }}>
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-[var(--lavender)]" />
+      <motion.div {...fadeUp} className="relative mx-auto max-w-5xl rounded-[2rem] overflow-hidden border border-foreground/10" style={{ background: "#143569" }}>
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-[#50CDCC]" />
         <div className="grid md:grid-cols-[1.35fr_1fr]">
           {/* Content */}
           <div className="p-7 sm:p-10 flex flex-col gap-5 text-white order-1">
             <div className="flex items-center gap-4">
               <div className="relative size-14 shrink-0 grid place-items-center">
-                <div className="absolute inset-0 rounded-full border border-[var(--lavender)]/30" />
-                <div className="absolute inset-1.5 rounded-full border border-[var(--lavender)]/20" />
-                <LibraryIcon className="size-6 text-[var(--lavender)]" />
+                <div className="absolute inset-0 rounded-full border border-[#50CDCC]/30" />
+                <div className="absolute inset-1.5 rounded-full border border-[#50CDCC]/20" />
+                <LibraryIcon className="size-6 text-[#50CDCC]" />
               </div>
               <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.5rem,2.6vw,2rem)]">
                 {t("library_title")}
@@ -155,21 +155,21 @@ export function Library() {
             </div>
             <p className="leading-relaxed max-w-xl text-white/70">{t("library_desc")}</p>
             <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lavender)]/25 bg-[var(--lavender)]/10 px-3 py-1.5">
-                <FileText className="size-3.5 text-[var(--lavender)]" /> E-books
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#50CDCC]/25 bg-[#50CDCC]/10 px-3 py-1.5">
+                <FileText className="size-3.5 text-[#50CDCC]" /> E-books
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lavender)]/25 bg-[var(--lavender)]/10 px-3 py-1.5">
-                <Layers className="size-3.5 text-[var(--lavender)]" /> Templates
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#50CDCC]/25 bg-[#50CDCC]/10 px-3 py-1.5">
+                <Layers className="size-3.5 text-[#50CDCC]" /> Templates
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lavender)]/25 bg-[var(--lavender)]/10 px-3 py-1.5">
-                <Target className="size-3.5 text-[var(--lavender)]" /> Frameworks
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#50CDCC]/25 bg-[#50CDCC]/10 px-3 py-1.5">
+                <Target className="size-3.5 text-[#50CDCC]" /> Frameworks
               </span>
             </div>
             <div className="h-px bg-white/10" />
             <div>
               <button
                 onClick={() => setOpen(true)}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--lavender)] text-[var(--navy-deep)] px-6 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#50CDCC] text-[#143569] px-6 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer"
               >
                 <LibraryIcon className="size-4" />
                 {t("library_btn")}
@@ -179,13 +179,13 @@ export function Library() {
           </div>
           {/* Index panel */}
           <div className="relative hidden md:flex flex-col justify-center gap-0 p-10 order-2 border-s border-white/10">
-            <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--lavender)] mb-5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#50CDCC] mb-5">
               {t("library_meta")}
             </div>
             {([FileText, Layers, Target] as const).map((Icon, i) => (
               <div key={i} className="flex items-center gap-3 py-3.5 border-b border-white/10 last:border-b-0 text-white/85">
-                <span className="size-9 grid place-items-center rounded-xl bg-[var(--lavender)]/10 border border-[var(--lavender)]/25">
-                  <Icon className="size-4 text-[var(--lavender)]" />
+                <span className="size-9 grid place-items-center rounded-xl bg-[#50CDCC]/10 border border-[#50CDCC]/25">
+                  <Icon className="size-4 text-[#50CDCC]" />
                 </span>
                 <span className="text-sm font-semibold">{["E-books", "Templates", "Frameworks"][i]}</span>
               </div>
