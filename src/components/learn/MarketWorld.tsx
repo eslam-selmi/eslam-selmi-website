@@ -170,10 +170,12 @@ function slabTex(label: string, hint: string, state: "idle" | "locked" | "right"
 
 export default function MarketWorld({
   ci,
+  who = "suit",
   onDone,
   lastCase,
 }: {
   ci: number;
+  who?: "suit" | "gulf";
   onDone: (r: CaseRes) => void;
   lastCase: boolean;
 }) {
@@ -764,8 +766,8 @@ export default function MarketWorld({
       const hb: Record<string, BoneRest> = {};
       let humanReady = false;
       {
-        const RB = "Business_Male_03",
-          PX = "m020";
+        const RB = who === "gulf" ? "Male_Adult_19" : "Business_Male_03",
+          PX = who === "gulf" ? "m250" : "m020";
         const tl = new THREE.TextureLoader();
         const T = (f: string, srgb = false) => {
           const t = tl.load(`/learn/mw/rb/${RB}/${f}`);
@@ -781,7 +783,7 @@ export default function MarketWorld({
             m.frustumCulled = false;
             const mk = (old: THREE.Material) => {
               const n = (old.name || "").toLowerCase();
-              const part = n.includes("head") ? "head" : "body";
+              const part = n.includes("head") ? "head" : n.includes("keffiyeh") ? "keffiyeh" : "body";
               if (n.includes("opac"))
                 return new THREE.MeshStandardMaterial({
                   map: T(`${PX}_body_color.jpg`, true),

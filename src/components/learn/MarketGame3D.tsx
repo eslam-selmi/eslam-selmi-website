@@ -8,7 +8,22 @@ const World = lazy(() => import("./MarketWorld"));
 
 /** Wrapper: intro, the 3D world per case, then the end screen and debrief. */
 export default function MarketGame3D() {
-  const [phase, setPhase] = useState<"intro" | "lesson" | "play" | "end">("intro");
+  const [phase, setPhase] = useState<"intro" | "char" | "lesson" | "play" | "end">("intro");
+  const [who, setWho] = useState<"suit" | "gulf">(() => {
+    try {
+      return localStorage.getItem("mw-char") === "gulf" ? "gulf" : "suit";
+    } catch {
+      return "suit";
+    }
+  });
+  const pick = (w: "suit" | "gulf") => {
+    setWho(w);
+    try {
+      localStorage.setItem("mw-char", w);
+    } catch {
+      /* ignore */
+    }
+  };
   const [ci, setCi] = useState(0);
   const [res, setRes] = useState<CaseRes[]>([]);
   const total = res.reduce((s, r) => s + r.score, 0);
@@ -19,6 +34,7 @@ export default function MarketGame3D() {
         <World
           key={ci}
           ci={ci}
+          who={who}
           lastCase={ci === CASES.length - 1}
           onDone={(r) => {
             const all = [...res, r];
@@ -62,6 +78,41 @@ export default function MarketGame3D() {
           <button
             className="mg-cta mg-rise"
             style={{ animationDelay: "550ms", marginTop: 28 }}
+            onClick={() => {
+              setPhase("char");
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            اختر شخصيتك
+          </button>
+        </section>
+      )}
+      {phase === "char" && (
+        <section className="mg-intro mc">
+          <span className="mg-kick mg-rise">قبل أن تبدأ</span>
+          <h2 className="mg-title th mg-rise ml-t">اختر شخصيتك</h2>
+          <p className="mg-lede mg-rise">هي التي ستتحرك في القاعة وتشتري المعلومات. الاختيار شكل فقط ولا يغير اللعب، ويبقى محفوظا للمرة القادمة.</p>
+          <div className="mc-grid">
+            {(
+              [
+                ["suit", "المحلل بالبدلة", "/learn/mw/rb/Business_Male_03/thumb.jpg"],
+                ["gulf", "المحلل بالثوب والغترة", "/learn/mw/rb/Male_Adult_19/thumb.jpg"],
+              ] as const
+            ).map(([k, n, img]) => (
+              <button
+                key={k}
+                className={"mc-card" + (who === k ? " on" : "")}
+                onClick={() => pick(k)}
+                aria-pressed={who === k}
+              >
+                <img src={img} alt={n} loading="eager" />
+                <b>{n}</b>
+              </button>
+            ))}
+          </div>
+          <button
+            className="mg-cta mg-rise"
+            style={{ marginTop: 24 }}
             onClick={() => {
               setPhase("lesson");
               window.scrollTo({ top: 0 });
