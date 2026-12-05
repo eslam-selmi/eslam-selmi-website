@@ -282,6 +282,15 @@ export default function MarketGame() {
     const ts = [700, 1700, 2900, 4100].map((ms, i) => window.setTimeout(() => setStep(i + 1), ms));
     return () => ts.forEach(clearTimeout);
   }, [phase, ci]);
+  useEffect(() => {
+    if (phase === "reveal" && step === 1)
+      document.querySelector(".mg-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [phase, step]);
+  useEffect(() => {
+    if (phase !== "play" || cards.length === 0 || window.innerWidth > 1020) return;
+    const cs = document.querySelectorAll(".mg-card");
+    cs[cs.length - 1]?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [cards.length, phase]);
   const total = res.reduce((s, r) => s + r.score, 0);
   const shown = useCount(last?.score ?? 0, phase === "reveal" && step >= 1);
   const totalShown = useCount(total, phase === "end", 1500);
@@ -487,7 +496,7 @@ export default function MarketGame() {
                               key={s}
                               disabled={phase === "reveal"}
                               className={l === s ? "on" : ""}
-                              onClick={() => setLinks({ ...links, [k.id]: s })}
+                              onClick={() => setLinks((m) => ({ ...m, [k.id]: s }))}
                             >
                               {SHORT[s]}
                             </button>
@@ -495,7 +504,7 @@ export default function MarketGame() {
                           <button
                             disabled={phase === "reveal"}
                             className={`none ${l === "none" ? "on" : ""}`}
-                            onClick={() => setLinks({ ...links, [k.id]: "none" })}
+                            onClick={() => setLinks((m) => ({ ...m, [k.id]: "none" }))}
                           >
                             لا يغير القرار
                           </button>
