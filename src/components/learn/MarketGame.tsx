@@ -176,6 +176,15 @@ export default function MarketGame() {
       /* ignore */
     }
   }, [theme]);
+  // keep the site nav in step with the game's own theme while the game is open
+  useEffect(() => {
+    const h = document.documentElement;
+    const was = h.classList.contains("dark");
+    h.classList.toggle("dark", theme === "dark");
+    return () => {
+      h.classList.toggle("dark", was);
+    };
+  }, [theme]);
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = rootRef.current;
