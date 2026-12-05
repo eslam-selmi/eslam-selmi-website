@@ -49,7 +49,7 @@ export function MyAccessSection() {
       <div>
         <h3 className="font-display font-extrabold text-base mb-3 flex items-center gap-2"><Wrench className="w-4 h-4 text-[var(--nx-teal)]" />{t("الأدوات التفاعلية", "Interactive tools")}</h3>
         <div className="grid sm:grid-cols-3 gap-3">
-          {TOOL_IDS.map((id) => {
+          {TOOL_IDS.filter((id) => id !== "exam").map((id) => {
             const has = tools.includes(id);
             const st = req[id];
             return (
