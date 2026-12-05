@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { A } from "./ui";
 import "./landing5.css";
 import hero from "@/assets/learn/c5-hero.webp";
+import gClass from "@/assets/learn/g-classroom.webp";
 import heroM from "@/assets/learn/c5-hero-m.webp";
 
 /** Concept 5: editorial landing. Real game screenshots as duotone plates that
@@ -91,7 +92,7 @@ export default function Landing5() {
         <div className="gcards">
           <A to="g/classroom" className="gc">
             <div className="im">
-              <img src={hero} alt="" loading="lazy" decoding="async" style={{ objectPosition: "50% 40%" }} />
+              <img src={gClass} alt="" loading="lazy" decoding="async" />
             </div>
             <span className="glabel">١ · قرارات سريعة</span>
             <h3 className="th">أزمة القاعة</h3>
