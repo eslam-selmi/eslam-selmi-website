@@ -890,8 +890,13 @@ export default function MarketWorld({
               rotW(g("Bip01_R_Forearm"), new THREE.Vector3(1, 0, 0), -0.25);
               const holder = new THREE.Group();
               const ry = Math.atan2(cMid.x - sp.x, cMid.z - sp.z);
-              holder.position.set(sp.x - Math.sin(ry) * 1.15, 0, sp.z - Math.cos(ry) * 1.15);
-              holder.rotation.y = ry;
+              const side = k % 4 < 2 ? 1 : -1;
+              holder.position.set(
+                sp.x + Math.cos(ry) * 2.45 * side + Math.sin(ry) * 0.6,
+                0,
+                sp.z - Math.sin(ry) * 2.45 * side + Math.cos(ry) * 0.6,
+              );
+              holder.rotation.y = ry - 0.55 * side;
               holder.add(n);
               scene.add(holder);
             });
@@ -966,7 +971,7 @@ export default function MarketWorld({
         new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.7, roughness: 0.3 }),
         new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.7, roughness: 0.3 }),
       ];
-      const coinGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.045, 48);
+      const coinGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.07, 48);
       const spawnCoin = (from: THREE.Vector3, to: THREE.Vector3, delay: number) => {
         const m = new THREE.Mesh(coinGeo, coinMats);
         m.castShadow = true;
@@ -1157,6 +1162,7 @@ export default function MarketWorld({
         },
       };
       (window as unknown as { __mw: unknown }).__mw = {
+        scene,
         tp: (x: number, z: number) => {
           pl.position.set(x, 0, z);
         },
