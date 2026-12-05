@@ -33,7 +33,6 @@ import { BannedPanel, EnrollmentsTable } from "@/components/admin/panels/Enrollm
 import { FinancePanel, PaymentMethodsPanel } from "@/components/admin/panels/Finance";
 import { ProgramsPanel } from "@/components/admin/ProgramsPanel";
 import { GraduateToolsPanel } from "@/components/admin/GraduateToolsPanel";
-import { SiteMediaPanel } from "@/components/admin/SiteMediaPanel";
 import { ServicesPanel } from "@/components/admin/panels/ServicesPanel";
 import { VideosPanel } from "@/components/admin/panels/VideosPanel";
 import { MethodologyPanel } from "@/components/admin/panels/MethodologyPanel";
@@ -53,7 +52,7 @@ type AdminSearch = {
 };
 
 // Tabs that manage site content, not trainees: the trainee/course search and the enrollments CSV button do not belong there.
-const SITE_CONTENT_TABS = new Set(["services","pillars","methodology","toolkit","videos","programs","graduate_tools","trainings","media","additions","snapshots","testimonials","success_cases","partners","contracts","interviews","site","visibility","pages","popups","maintenance"]);
+const SITE_CONTENT_TABS = new Set(["services","pillars","methodology","toolkit","videos","programs","graduate_tools","trainings","additions","snapshots","testimonials","success_cases","partners","contracts","interviews","site","visibility","pages","popups","maintenance"]);
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -363,8 +362,6 @@ function AdminPage() {
           <ToolkitPanel />
         ) : tab === "graduate_tools" ? (
           <GraduateToolsPanel />
-        ) : tab === "media" ? (
-          <SiteMediaPanel />
         ) : tab === "tools" ? (
           <ToolsAccessPanel />
         ) : tab === "pages" ? (

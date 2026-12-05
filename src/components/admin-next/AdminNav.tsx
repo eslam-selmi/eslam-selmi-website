@@ -10,7 +10,7 @@ export type AdminTabId =
   | "activations" | "finance" | "methods" | "feedback" | "tickets" | "site" | "leads"
   | "testimonials" | "success_cases" | "bookings" | "packages" | "interviews"
   | "snapshots" | "trainings" | "partners" | "contracts" | "programs" | "services"
-  | "pillars" | "videos" | "graduate_tools" | "media" | "effects" | "visibility"
+  | "pillars" | "videos" | "graduate_tools" | "effects" | "visibility"
   | "popups" | "maintenance" | "tools" | "pages" | "subscribers" | "toolkit" | "methodology" | "inquiries";
 
 export type AdminNavItem = { id: AdminTabId; label: string; icon: any; badge?: number | string };
@@ -60,7 +60,6 @@ export function buildAdminNav(
         { id: "programs", label: t("البرامج والمسارات", "Programs & tracks"), icon: BookOpen },
         { id: "graduate_tools", label: t("أدوات الخريجين", "Graduate tools"), icon: Award },
         { id: "trainings", label: t("التدريبات", "Trainings"), icon: Layers },
-        { id: "media", label: t("صور البرامج والكورسات", "Program & course images"), icon: Camera },
         { id: "additions", label: t("أحدث الإضافات", "Latest additions"), icon: Sparkles },
         { id: "snapshots", label: t("لحظات المسيرة", "Career moments"), icon: Camera },
         { id: "testimonials", label: t("شهادات العملاء", "Testimonials"), icon: Star },
