@@ -19,6 +19,7 @@ import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ResourcesAdminPreviewRouteImport } from './routes/resources-admin-preview'
 import { Route as SimulatorRouteImport } from './routes/simulator'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -80,6 +81,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResourcesAdminPreviewRoute = ResourcesAdminPreviewRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
+  '/quiz': typeof QuizRoute
   '/resources-admin-preview': typeof ResourcesAdminPreviewRoute
   '/simulator': typeof SimulatorRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
+  '/quiz': typeof QuizRoute
   '/resources-admin-preview': typeof ResourcesAdminPreviewRoute
   '/simulator': typeof SimulatorRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/onboarding': typeof OnboardingRoute
   '/portal': typeof PortalRoute
+  '/quiz': typeof QuizRoute
   '/resources-admin-preview': typeof ResourcesAdminPreviewRoute
   '/simulator': typeof SimulatorRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/onboarding'
     | '/portal'
+    | '/quiz'
     | '/resources-admin-preview'
     | '/simulator'
     | '/sitemap.xml'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/onboarding'
     | '/portal'
+    | '/quiz'
     | '/resources-admin-preview'
     | '/simulator'
     | '/sitemap.xml'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/onboarding'
     | '/portal'
+    | '/quiz'
     | '/resources-admin-preview'
     | '/simulator'
     | '/sitemap.xml'
@@ -302,6 +314,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   OnboardingRoute: typeof OnboardingRoute
   PortalRoute: typeof PortalRoute
+  QuizRoute: typeof QuizRoute
   ResourcesAdminPreviewRoute: typeof ResourcesAdminPreviewRoute
   SimulatorRoute: typeof SimulatorRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resources-admin-preview': {
@@ -486,6 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   OnboardingRoute: OnboardingRoute,
   PortalRoute: PortalRoute,
+  QuizRoute: QuizRoute,
   ResourcesAdminPreviewRoute: ResourcesAdminPreviewRoute,
   SimulatorRoute: SimulatorRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
