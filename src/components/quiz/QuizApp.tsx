@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Nav, Footer } from "@/components/home";
 import type { QuizGame } from "@/lib/quiz/types";
-import { isAdmin } from "@/lib/quiz/live";
+import { quizOpen } from "@/lib/quiz/live";
 import { QuizBuilder } from "./QuizBuilder";
 import { Host } from "./Host";
 import "./quiz.css";
 import { Player } from "./Player";
 
-function JoinScreen() {
+function JoinScreen({ closed }: { closed?: boolean }) {
   const [code, setCode] = useState("");
   const ok = /^\d{6}$/.test(code);
   return (
@@ -19,6 +19,7 @@ function JoinScreen() {
         >
           <span className="qz-chip">مسابقة مباشرة</span>
           <h1 className="mt-5 text-5xl font-extrabold leading-[1.15] sm:text-6xl">انضم إلى<br /><span className="qz-hl">اللعبة</span></h1>
+          {closed && <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70">إنشاء الألعاب متوقف حاليا. لا يزال بإمكانك الانضمام إلى لعبة بالرمز.</p>}
           <p className="mt-4 text-sm text-white/60">اكتب الرمز الظاهر على شاشة المدرب ثم اختر اسمك.</p>
           <div className="qz-code mt-8 w-full !px-4 !py-3">
             <input
@@ -36,11 +37,11 @@ function JoinScreen() {
 
 export default function QuizApp({ play }: { play?: string }) {
   const [hosting, setHosting] = useState<QuizGame | null>(null);
-  const [admin, setAdmin] = useState<boolean | null>(null);
-  useEffect(() => { if (!play) isAdmin().then(setAdmin); }, [play]);
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => { if (!play) quizOpen().then(setOpen); }, [play]);
   if (play) return <Player code={play} />;
-  if (admin === null) return <div className="min-h-screen bg-background" />;
-  if (!admin) return <JoinScreen />;
+  if (open === null) return <div className="min-h-screen bg-background" />;
+  if (!open) return <JoinScreen closed />;
   if (hosting) return <Host game={hosting} live onExit={() => setHosting(null)} />;
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden" dir="rtl">

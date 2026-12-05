@@ -60,47 +60,54 @@ export async function isAdmin(): Promise<boolean> {
   } catch { return false; }
 }
 
+const hostKey = (code: string) => `quiz-live:host:${code}`;
+const hostToken = (code: string) => { try { return localStorage.getItem(hostKey(code)) || ""; } catch { return ""; } };
+export const hasHostToken = (code: string) => !!hostToken(code);
+
+export async function quizOpen(): Promise<boolean> {
+  try { const r = await db.rpc("quiz_open"); return r.error ? true : r.data !== false; } catch { return true; }
+}
+
 export async function createLiveSession(game: QuizGame): Promise<string> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) throw new Error("not_signed_in");
-  const g = await db.from("quiz_games").insert({ owner_id: u.user.id, title: game.title }).select("id").single();
-  if (g.error) throw g.error;
-  const rows = game.questions.map((q, i) => toRow(q, i, g.data.id, game.questions.length, game.title));
-  const qi = await db.from("quiz_questions").insert(rows);
-  if (qi.error) throw qi.error;
-  for (let t = 0; t < 6; t++) {
-    const code = newCode();
-    const s = await db.from("quiz_sessions").insert({ game_id: g.data.id, host_id: u.user.id, code }).select("id").single();
-    if (!s.error) { liveMode.add(code); hostMode.add(code); return code; }
-  }
-  throw new Error("code_failed");
+  const rows = game.questions.map((q, i) => toRow(q, i, "", game.questions.length, game.title));
+  const payload = { title: game.title, questions: rows.map((r) => ({ type: r.type, body: r.body, answer: r.answer })) };
+  const r = await db.rpc("quiz_host_create", { p_game: payload });
+  if (r.error) throw new Error(r.error.message);
+  const code = r.data.code as string;
+  try { localStorage.setItem(hostKey(code), r.data.host_token); } catch { /* private mode */ }
+  liveMode.add(code); hostMode.add(code);
+  return code;
 }
 
 export async function detectLive(code: string): Promise<boolean> {
   try {
-    const r = await db.from("quiz_sessions").select("id").eq("code", code).maybeSingle();
+    const r = await db.rpc("quiz_get_session", { p_code: code });
     if (r.data) { liveMode.add(code); return true; }
   } catch { /* demo */ }
   return false;
 }
 
 async function fetchAll(code: string) {
-  const sr = await db.from("quiz_sessions").select("*").eq("code", code).maybeSingle();
-  const s = sr.data;
-  if (!s) { cache.set(code, { session: null, players: [] }); return; }
-  let c = ctxs.get(code);
   const host = hostMode.has(code);
+  let s: any = null; let prRows: any[] = []; let arRows: any[] = []; let qRows: any[] | null = null;
+  let c = ctxs.get(code);
+  if (host) {
+    const r = await db.rpc("quiz_host_state", { p_code: code, p_token: hostToken(code), p_with_q: !c?.hostQs });
+    if (r.error || !r.data) { cache.set(code, { session: null, players: [] }); return; }
+    s = r.data.session; prRows = r.data.players ?? []; arRows = r.data.answers ?? []; qRows = r.data.questions;
+  } else {
+    const [sr, lr] = await Promise.all([db.rpc("quiz_get_session", { p_code: code }), db.rpc("quiz_leaderboard", { p_code: code })]);
+    s = sr.data; prRows = lr.data ?? [];
+  }
+  if (!s) { cache.set(code, { session: null, players: [] }); return; }
   if (!c) {
     c = { sessionId: s.id, gameId: s.game_id, base: {}, qCache: {}, total: 0, title: "" };
     ctxs.set(code, c);
   }
-  const [pr, ar] = await Promise.all([
-    db.from("quiz_players").select("id,session_id,name,score,streak,joined_at").eq("session_id", s.id),
-    host ? db.from("quiz_answers").select("player_id,question_id,value,correct,points,ms").eq("session_id", s.id) : Promise.resolve({ data: [] }),
-  ]);
-  if (host && !c.hostQs) {
-    const qr = await db.from("quiz_questions").select("id,type,body,answer,position").eq("game_id", s.game_id).order("position");
-    if (qr.data?.length) {
+  const pr = { data: prRows }; const ar = { data: arRows };
+  if (host && !c.hostQs && qRows?.length) {
+    const qr = { data: qRows };
+    {
       c.hostQs = qr.data.map((r: any) => {
         const q = bodyToQ(r.id, r.type, r.body, r.answer);
         if (r.type === "order") q.options = (r.answer.order as number[]).map((k) => r.body.options[k]);
@@ -175,17 +182,11 @@ export function subscribeLive(code: string, fn: () => void) {
   if (set.size === 1) {
     syncClock().then(() => refresh(code));
     timers.set(code, window.setInterval(() => refresh(code), 1500));
-    const ch = db.channel(`quiz-${code}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "quiz_sessions" }, () => refresh(code))
-      .on("postgres_changes", { event: "*", schema: "public", table: "quiz_players" }, () => refresh(code))
-      .subscribe();
-    channels.set(code, ch);
   } else fn();
   return () => {
     set!.delete(fn);
     if (set!.size === 0) {
       clearInterval(timers.get(code)); timers.delete(code);
-      const ch = channels.get(code); if (ch) { db.removeChannel(ch); channels.delete(code); }
     }
   };
 }
@@ -205,7 +206,7 @@ export async function liveSaveSession(code: string, patch: Partial<SessionState>
   const snap = cache.get(code)!;
   cache.set(code, { ...snap, session: { ...cur, ...patch, startedAt: patch.phase === "question" ? Date.now() : patch.startedAt ?? cur.startedAt } });
   notify(code);
-  const r = await db.from("quiz_sessions").update(upd).eq("id", c.sessionId);
+  const r = await db.rpc("quiz_host_set", { p_code: code, p_token: hostToken(code), p_patch: upd });
   if (r.error) console.error("quiz update", r.error);
   refresh(code);
 }
@@ -228,7 +229,7 @@ export async function liveSubmit(code: string, value: number[] | string) {
 }
 
 export async function liveKick(code: string, playerId: string) {
-  const r = await db.rpc("quiz_kick", { p_player: playerId });
+  const r = await db.rpc("quiz_host_kick", { p_code: code, p_token: hostToken(code), p_player: playerId });
   if (r.error) console.error("quiz kick", r.error);
   refresh(code);
 }
