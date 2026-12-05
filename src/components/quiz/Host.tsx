@@ -15,9 +15,11 @@ const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خا
 
 export function Host({ game, existing, live, onExit }: { game?: QuizGame; existing?: string; live?: boolean; onExit: () => void }) {
   const [liveErr, setLiveErr] = useState("");
+  const creating = useRef(false);
   const [code, setCode] = useState<string>(existing ?? "");
   useEffect(() => {
-    if (!existing && game && !code) {
+    if (!existing && game && !code && !creating.current) {
+      creating.current = true;
       if (live) createLiveSession(game).then(setCode).catch((e) => setLiveErr(String(e?.message ?? e)));
       else setCode(createSession(game).code);
     }
