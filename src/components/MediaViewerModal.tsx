@@ -120,7 +120,7 @@ export function MediaViewerModal({
         if (item.isStoragePath) {
           const { data, error } = await supabase.storage
             .from("course-files")
-            .createSignedUrl(url, 3600);
+            .createSignedUrl(url, item.kind === "video" ? 600 : 60); // short life: a copied link stops working quickly; video gets 10 min so seeking and buffering keep working
           if (error) throw error;
           if (!cancelled) setResolvedUrl(data.signedUrl);
         } else {
