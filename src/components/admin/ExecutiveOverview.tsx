@@ -65,7 +65,7 @@ export function ExecutiveOverview({ pendingEnrollments, pendingActivations, appr
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {tasks.map(({ key, icon: Icon, label, detail, count }) => <Button key={key} type="button" variant="ghost" onClick={() => onNavigate(key)} className="dash-card dash-card-hover h-auto min-h-32 w-full min-w-0 flex-col items-stretch justify-between p-4 text-start text-foreground">
           <span className="flex w-full items-start justify-between gap-2"><Icon className="size-5 text-accent" /><ArrowUpLeft className="size-4 text-muted-foreground rtl:rotate-[-90deg]" /></span>
-          <span className="flex w-full items-end justify-between gap-2"><span className="min-w-0 whitespace-normal"><span className="block text-sm font-semibold">{label}</span><span className="mt-1 block text-xs text-muted-foreground">{detail}</span></span><span className="shrink-0 text-3xl font-bold tabular-nums">{count === null ? "—" : count}</span></span>
+          <span className="flex w-full items-end justify-between gap-2"><span className="min-w-0 whitespace-normal"><span className="block text-sm font-semibold">{label}</span><span className="mt-1 block text-xs text-muted-foreground">{detail}</span></span><span className="shrink-0 text-3xl font-bold tabular-nums">{count === null ? "·" : count}</span></span>
         </Button>)}
       </div>
     </div>

@@ -48,8 +48,8 @@ export function PillarsPanel() {
     {isError ? <Button variant="outline" onClick={() => refetch()}>{t("إعادة المحاولة", "Retry")}</Button> : <fieldset disabled={saving || isPending} className="space-y-4 min-w-0">
       <div className="grid sm:grid-cols-2 gap-3">
         {(["eyebrow", "title"] as const).map(field => <div key={field} className="contents">
-          <label className="text-sm space-y-1 block">{field === "eyebrow" ? t("العبارة أعلى العنوان بالعربية", "Eyebrow — Arabic") : t("عنوان القسم بالعربية", "Section title — Arabic")}<Input dir="rtl" value={config[`${field}Ar`]} onChange={e => setConfig(c => ({ ...c, [`${field}Ar`]: e.target.value }))} /></label>
-          <label className="text-sm space-y-1 block">{field === "eyebrow" ? t("العبارة أعلى العنوان بالإنجليزية", "Eyebrow — English") : t("عنوان القسم بالإنجليزية", "Section title — English")}<Input dir="ltr" value={config[`${field}En`]} onChange={e => setConfig(c => ({ ...c, [`${field}En`]: e.target.value }))} /></label>
+          <label className="text-sm space-y-1 block">{field === "eyebrow" ? t("العبارة أعلى العنوان بالعربية", "Eyebrow, Arabic") : t("عنوان القسم بالعربية", "Section title, Arabic")}<Input dir="rtl" value={config[`${field}Ar`]} onChange={e => setConfig(c => ({ ...c, [`${field}Ar`]: e.target.value }))} /></label>
+          <label className="text-sm space-y-1 block">{field === "eyebrow" ? t("العبارة أعلى العنوان بالإنجليزية", "Eyebrow, English") : t("عنوان القسم بالإنجليزية", "Section title, English")}<Input dir="ltr" value={config[`${field}En`]} onChange={e => setConfig(c => ({ ...c, [`${field}En`]: e.target.value }))} /></label>
         </div>)}
       </div>
       <div className="divide-y divide-border">
@@ -60,10 +60,10 @@ export function PillarsPanel() {
             <Button size="icon" variant="ghost" title={t("حذف الركيزة", "Delete pillar")} aria-label={t("حذف الركيزة", "Delete pillar")} onClick={() => { if (confirm(t("حذف هذه الركيزة؟", "Delete this pillar?"))) setConfig(c => ({ ...c, pillars: c.pillars.filter(x => x.key !== p.key) })); }}><Trash2 className="size-4 text-destructive" /></Button>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
-            <label className="text-sm space-y-1 block">{t("اسم الركيزة بالعربية", "Pillar name — Arabic")}<Input dir="rtl" value={p.titleAr} onChange={e => update(p.key, { titleAr: e.target.value })} /></label>
-            <label className="text-sm space-y-1 block">{t("اسم الركيزة بالإنجليزية", "Pillar name — English")}<Input dir="ltr" value={p.titleEn} onChange={e => update(p.key, { titleEn: e.target.value })} /></label>
-            <label className="text-sm space-y-1 block">{t("وصف الركيزة بالعربية", "Pillar description — Arabic")}<Textarea dir="rtl" value={p.descAr} onChange={e => update(p.key, { descAr: e.target.value })} /></label>
-            <label className="text-sm space-y-1 block">{t("وصف الركيزة بالإنجليزية", "Pillar description — English")}<Textarea dir="ltr" value={p.descEn} onChange={e => update(p.key, { descEn: e.target.value })} /></label>
+            <label className="text-sm space-y-1 block">{t("اسم الركيزة بالعربية", "Pillar name, Arabic")}<Input dir="rtl" value={p.titleAr} onChange={e => update(p.key, { titleAr: e.target.value })} /></label>
+            <label className="text-sm space-y-1 block">{t("اسم الركيزة بالإنجليزية", "Pillar name, English")}<Input dir="ltr" value={p.titleEn} onChange={e => update(p.key, { titleEn: e.target.value })} /></label>
+            <label className="text-sm space-y-1 block">{t("وصف الركيزة بالعربية", "Pillar description, Arabic")}<Textarea dir="rtl" value={p.descAr} onChange={e => update(p.key, { descAr: e.target.value })} /></label>
+            <label className="text-sm space-y-1 block">{t("وصف الركيزة بالإنجليزية", "Pillar description, English")}<Textarea dir="ltr" value={p.descEn} onChange={e => update(p.key, { descEn: e.target.value })} /></label>
           </div>
           <Select value={p.icon} onValueChange={icon => update(p.key, { icon: icon as PillarIcon })}><SelectTrigger aria-label={t("أيقونة الركيزة", "Pillar icon")}><SelectValue /></SelectTrigger><SelectContent>{(Object.keys(pillarIcons) as PillarIcon[]).map(key => { const Icon = pillarIcons[key]; return <SelectItem key={key} value={key}><span className="flex items-center gap-2"><Icon className="size-4" />{iconLabels[key]}</span></SelectItem>; })}</SelectContent></Select>
           <label className="flex items-center justify-between gap-3 text-sm">{t("إظهار الركيزة على الموقع", "Show pillar on website")}<Switch checked={p.visible} onCheckedChange={visible => update(p.key, { visible })} /></label>

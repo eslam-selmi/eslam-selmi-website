@@ -76,7 +76,7 @@ export function TraineePackagesSection({ userId }: { userId: string }) {
         payment_proof_url: proofPath,
       });
       if (error) throw error;
-      toast.success(t("تم إرسال الطلب — سيتم مراجعته", "Request sent — pending review"));
+      toast.success(t("تم إرسال الطلب، سيتم مراجعته", "Request sent, pending review"));
       setBuying(null); setFile(null);
       refresh();
     } catch (err: any) {
@@ -143,7 +143,7 @@ export function TraineePackagesSection({ userId }: { userId: string }) {
                     {p.status === "pending" && t("قيد المراجعة", "Under review")}
                     {p.status === "rejected" && t("مرفوض", "Rejected")}
                     {p.status === "exhausted" && t("منتهي", "Exhausted")}
-                    {p.admin_notes && ` — ${p.admin_notes}`}
+                    {p.admin_notes && `, ${p.admin_notes}`}
                   </div>
                 </div>
               </div>

@@ -15,11 +15,11 @@ describe("booking questions", () => {
     expect(firstMissingAnswer(qs, { a: "x" })).toBeNull();
   });
   it("encodes answers and splits them back, keeping the trailing email line", () => {
-    const stored = "تفاصيلي هنا" + encodeAnswers(qs, { a: "شركة س", b: "11-50" }, "ar") + "\n— a@b.co";
+    const stored = "تفاصيلي هنا" + encodeAnswers(qs, { a: "شركة س", b: "11-50" }, "ar") + "\n· a@b.co";
     const s = splitDetails(stored);
     expect(s.text).toBe("تفاصيلي هنا");
     expect(s.qa).toEqual([{ q: "اسم الشركة", a: "شركة س" }, { q: "الحجم", a: "11-50" }]);
-    expect(s.tail).toBe("— a@b.co");
+    expect(s.tail).toBe("· a@b.co");
   });
   it("is a no-op without answers or marker", () => {
     expect(encodeAnswers(qs, {}, "en")).toBe("");

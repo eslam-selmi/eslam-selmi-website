@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 
-// Silent notifications — sound was removed by user preference.
+// Silent notifications, sound was removed by user preference.
 const DEFAULT_DURATION = 4500;
 
 export function notifySuccess(msg: string, opts?: { description?: string }) {

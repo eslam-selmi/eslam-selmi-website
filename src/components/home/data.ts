@@ -151,7 +151,7 @@ export const waServiceLink = (serviceEn: string, lang: "en" | "ar") => {
       : `Hi Eslam, I'd like to request the "${serviceEn}" service. Can we chat?`;
   return `${WHATSAPP_BASE}?text=${encodeURIComponent(msg)}`;
 };
-// Primary nav — kept short and focused. The full set lives in the mobile menu.
+// Primary nav, kept short and focused. The full set lives in the mobile menu.
 export const NAV: { id: string; key: string; to?: string; search?: { t: string }; flag?: string; highlight?: boolean; action?: "book" }[] = [
   { id: "services", key: "nav_services", flag: "nav.services" },
   { id: "current-courses", key: "nav_courses", flag: "nav.courses" },
@@ -339,8 +339,8 @@ export const PROGRAMS = [
       {
         name: { en: "L&D From Scratch", ar: "L&D من الصفر" },
         desc: {
-          en: "TNA, annual plans, training kits, ROI analysis and budget management — the operating foundation of any L&D function.",
-          ar: "تحليل الاحتياج، الخطط السنوية، أدوات التدريب، تحليل العائد وإدارة الميزانية — الأساس التشغيلي لأي إدارة تعلم وتطوير.",
+          en: "TNA, annual plans, training kits, ROI analysis and budget management, the operating foundation of any L&D function.",
+          ar: "تحليل الاحتياج، الخطط السنوية، أدوات التدريب، تحليل العائد وإدارة الميزانية، الأساس التشغيلي لأي إدارة تعلم وتطوير.",
         },
       },
       {
@@ -485,7 +485,7 @@ export const PODCAST_EPISODES = [
     cover: podcastEp01,
     titleKey: "podcast_ep1_title",
     descKey: "podcast_ep1_desc",
-    duration: "—",
+    duration: "·",
   },
   {
     id: "XAOMhy9vyOI",
@@ -493,7 +493,7 @@ export const PODCAST_EPISODES = [
     cover: podcastEp02,
     titleKey: "podcast_ep2_title",
     descKey: "podcast_ep2_desc",
-    duration: "—",
+    duration: "·",
   },
   {
     id: "yOYL9R84yyE",
@@ -501,7 +501,7 @@ export const PODCAST_EPISODES = [
     cover: podcastEp03,
     titleKey: "podcast_ep3_title",
     descKey: "podcast_ep3_desc",
-    duration: "—",
+    duration: "·",
   },
   {
     id: "IGlDz6mCcU0",
@@ -509,7 +509,7 @@ export const PODCAST_EPISODES = [
     cover: podcastEp04,
     titleKey: "podcast_ep4_title",
     descKey: "podcast_ep4_desc",
-    duration: "—",
+    duration: "·",
   },
 ];
 export type InterviewRow = {

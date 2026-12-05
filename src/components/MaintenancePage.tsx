@@ -157,13 +157,13 @@ export function MaintenancePage({ message, until }: Props) {
               </div>
               {tick?.done ? (
                 <p className="mt-5 text-sm text-emerald-300">
-                  {t("نوشك على العودة... جرّب تحديث الصفحة.", "We're almost back — try refreshing.")}
+                  {t("نوشك على العودة... جرّب تحديث الصفحة.", "We're almost back, try refreshing.")}
                 </p>
               ) : null}
             </>
           ) : null}
 
-          {/* Access shortcut — same lock icon as the main site */}
+          {/* Access shortcut, same lock icon as the main site */}
           <div className="mt-8 flex flex-col items-center gap-2.5">
             <Link
               to="/auth"

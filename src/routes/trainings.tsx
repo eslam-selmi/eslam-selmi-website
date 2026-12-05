@@ -22,7 +22,7 @@ export const Route = createFileRoute("/trainings")({
       {
         name: "description",
         content:
-          "مجموعة مختارة من حالات تدريبية واقعية صمّمها وقادها إسلام سلمي — التحدي، المنهجية، والأثر.",
+          "مجموعة مختارة من حالات تدريبية واقعية صمّمها وقادها إسلام سلمي، التحدي، المنهجية، والأثر.",
       },
       { property: "og:title", content: "التدريبات والممارسات · إسلام سلمي" },
       {
@@ -138,8 +138,8 @@ function TrainingsPage() {
             </h1>
             <p className="mt-5 text-foreground/70 text-base sm:text-lg leading-relaxed max-w-2xl">
               {tt(
-                "نماذج حقيقية من برامج تدريبية صمّمتها وقُدتها — التحدي الذي واجهناه، المنهجية التي بنيناها، والأثر الذي تحقّق.",
-                "Real programs I designed and led — the challenge we faced, the methodology we built, and the impact we delivered.",
+                "نماذج حقيقية من برامج تدريبية صمّمتها وقُدتها، التحدي الذي واجهناه، المنهجية التي بنيناها، والأثر الذي تحقّق.",
+                "Real programs I designed and led, the challenge we faced, the methodology we built, and the impact we delivered.",
               )}
             </p>
             <div className="mt-6 flex items-center gap-4 text-xs text-foreground/55">

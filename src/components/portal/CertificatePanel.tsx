@@ -126,7 +126,7 @@ export function CertificatePanel({
       {issued ? (
         <div className="space-y-2.5">
           <p className="text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 mb-2">
-            <CheckCircle2 className="w-3.5 h-3.5" /> {isAr ? "شهادتك جاهزة — اختر اللغة للتحميل" : "Your certificate is ready — pick a language to download"}
+            <CheckCircle2 className="w-3.5 h-3.5" /> {isAr ? "شهادتك جاهزة، اختر اللغة للتحميل" : "Your certificate is ready, pick a language to download"}
           </p>
           {enrollment.certificate_url_ar && (
             <button onClick={() => onDownloadCert(enrollment.certificate_url_ar!)}
@@ -197,7 +197,7 @@ export function CertificatePanel({
             </div>
           ) : requested ? (
             <div className="rounded-xl bg-amber-300/10 border border-amber-300/30 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
-              <Hourglass className="w-3.5 h-3.5" /> {isAr ? "طلبك مُرسل للأدمن، هتوصلك الشهادة قريب" : "Request sent — admin will issue your certificate soon"}
+              <Hourglass className="w-3.5 h-3.5" /> {isAr ? "طلبك مُرسل للأدمن، هتوصلك الشهادة قريب" : "Request sent, admin will issue your certificate soon"}
             </div>
           ) : (
             <>

@@ -346,7 +346,7 @@ export function Services() {
                   boxShadow:
                     "0 10px 30px -14px color-mix(in oklab, var(--gold) 60%, transparent), inset 0 1px 0 color-mix(in oklab, var(--gold) 20%, transparent)",
                 }}
-                aria-label={`${t("svc_request_btn")} — ${title}`}
+                aria-label={`${t("svc_request_btn")}, ${title}`}
               >
                 <span
                   className="absolute inset-0 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"

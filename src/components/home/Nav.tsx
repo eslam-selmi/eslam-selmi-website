@@ -188,7 +188,7 @@ export function Nav({
             >
               <Linkedin className="size-4" />
             </a>
-            {/* Portal access — elegant gold-ringed dropdown */}
+            {/* Portal access, elegant gold-ringed dropdown */}
             <div className="relative" ref={portalRef}>
               <button
                 onClick={() => setPortalOpen((v) => !v)}

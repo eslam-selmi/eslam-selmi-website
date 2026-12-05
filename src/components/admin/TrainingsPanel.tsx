@@ -117,8 +117,8 @@ export function TrainingsPanel() {
           </h2>
           <p className="text-xs text-white/55 mt-1">
             {t(
-              "أضف الحالات الدراسية لبرامجك التدريبية — التحدي، الحل، النتيجة، مع صور المعرض.",
-              "Add case studies for your training programs — challenge, solution, result, with gallery images.",
+              "أضف الحالات الدراسية لبرامجك التدريبية، التحدي، الحل، النتيجة، مع صور المعرض.",
+              "Add case studies for your training programs, challenge, solution, result, with gallery images.",
             )}
           </p>
         </div>

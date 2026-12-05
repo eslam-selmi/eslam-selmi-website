@@ -98,8 +98,8 @@ export function SiteProfilePanel() {
       <Button type="button" variant="outline" onClick={() => setSocials([...draft.socials, { platform: "facebook", url: "" }])}><Plus className="size-4" />{t("إضافة منصة", "Add platform")}</Button>
     </div>
     <div className="grid gap-5 sm:grid-cols-2 border-t border-border pt-6">
-      <label className="space-y-2 text-sm"><span className="block">{t("النص أسفل الموقع — عربي", "Footer text — Arabic")}</span><textarea dir="rtl" rows={3} value={draft.footer_ar} placeholder="© 2026 · جميع الحقوق محفوظة." onChange={e => set("footer_ar", e.target.value)} className="w-full rounded-md border border-input bg-card p-3" /></label>
-      <label className="space-y-2 text-sm"><span className="block">{t("النص أسفل الموقع — إنجليزي", "Footer text — English")}</span><textarea dir="ltr" rows={3} value={draft.footer_en} placeholder="© 2026 · All rights reserved." onChange={e => set("footer_en", e.target.value)} className="w-full rounded-md border border-input bg-card p-3" /></label>
+      <label className="space-y-2 text-sm"><span className="block">{t("النص أسفل الموقع، عربي", "Footer text, Arabic")}</span><textarea dir="rtl" rows={3} value={draft.footer_ar} placeholder="© 2026 · جميع الحقوق محفوظة." onChange={e => set("footer_ar", e.target.value)} className="w-full rounded-md border border-input bg-card p-3" /></label>
+      <label className="space-y-2 text-sm"><span className="block">{t("النص أسفل الموقع، إنجليزي", "Footer text, English")}</span><textarea dir="ltr" rows={3} value={draft.footer_en} placeholder="© 2026 · All rights reserved." onChange={e => set("footer_en", e.target.value)} className="w-full rounded-md border border-input bg-card p-3" /></label>
     </div>
     <Button type="submit" disabled={!dirty || saving || uploading}><Save className="size-4" />{saving ? t("جارٍ الحفظ…", "Saving…") : t("حفظ بيانات الموقع", "Save site details")}</Button>
   </form></div>;

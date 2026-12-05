@@ -99,7 +99,7 @@ const en: Dict = {
   // clients
   clients_eyebrow: "Global Reach",
   clients_title: "Trainees from 11 Countries",
-  clients_sub: "Every session delivered online — live and recorded.",
+  clients_sub: "Every session delivered online, live and recorded.",
 
   // brands
   brands_eyebrow: "Trusted by",
@@ -308,7 +308,7 @@ const ar: Dict = {
 
   clients_eyebrow: "الانتشار",
   clients_title: "متدربون من 11 دولة",
-  clients_sub: "كل التدريب أُقيم عن بُعد — مباشر ومسجل.",
+  clients_sub: "كل التدريب أُقيم عن بُعد، مباشر ومسجل.",
 
   brands_eyebrow: "موثوق من",
   brands_title: "الشركات وشركاء التدريب",

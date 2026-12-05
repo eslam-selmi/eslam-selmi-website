@@ -498,7 +498,7 @@ function PortalPage() {
                   {c.description && <p className="text-[13px] text-white/55 leading-relaxed line-clamp-3 flex-1">{c.description}</p>}
                   <div className="flex flex-wrap items-center gap-2.5 mt-3 text-[11px] text-white/50">
                     {(c.starts_at || c.ends_at) && (
-                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {c.starts_at || "—"} ← {c.ends_at || "—"}</span>
+                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {c.starts_at || "·"} ← {c.ends_at || "·"}</span>
                     )}
                     {Number(c.total_hours) > 0 && (
                       <span className="flex items-center gap-1 text-[var(--nx-gold)]"><Clock className="w-3 h-3" /> {c.total_hours} {isAr ? "ساعة" : "hrs"}</span>

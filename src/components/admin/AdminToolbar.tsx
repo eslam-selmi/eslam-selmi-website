@@ -106,7 +106,7 @@ export function AdminToolbar({
                 className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/5 text-start">
                 <User className="w-4 h-4 text-[var(--gold)] shrink-0" />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm text-white truncate">{r.profiles?.full_name || "—"}</span>
+                  <span className="block text-sm text-white truncate">{r.profiles?.full_name || "·"}</span>
                   <span className="block text-xs text-white/50 truncate">{r.profiles?.email} {r.profiles?.phone ? `· ${r.profiles.phone}` : ""}</span>
                 </span>
                 <span className="text-[10px] text-white/50">{r.count} {t("اشتراك", "enr.")}</span>

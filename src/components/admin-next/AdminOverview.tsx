@@ -65,8 +65,8 @@ export function AdminOverview({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCardNext icon={GraduationCap} tone="teal" label={t("متدربون مقبولون", "Approved trainees")} value={approved} />
         <StatCardNext icon={BookOpen} tone="teal" label={t("الكورسات", "Courses")} value={courses} />
-        <StatCardNext icon={CalendarDays} tone="gold" label={t("حجوزات قادمة", "Upcoming bookings")} value={bookings ?? "—"} />
-        <StatCardNext icon={Wallet} tone="gold" label={t("تذاكر مفتوحة", "Open tickets")} value={tickets ?? "—"} />
+        <StatCardNext icon={CalendarDays} tone="gold" label={t("حجوزات قادمة", "Upcoming bookings")} value={bookings ?? "·"} />
+        <StatCardNext icon={Wallet} tone="gold" label={t("تذاكر مفتوحة", "Open tickets")} value={tickets ?? "·"} />
       </div>
 
       {/* Quick actions */}
@@ -115,7 +115,7 @@ export function AdminOverview({
                   <span className="block text-[11px] text-white/50 mt-0.5">{q.detail}</span>
                 </span>
                 <span className={`nx-display text-2xl font-bold ${empty ? "text-white/25" : q.tone === "gold" ? "text-[var(--nx-gold)]" : "text-[var(--nx-teal)]"}`}>
-                  {q.count ?? "—"}
+                  {q.count ?? "·"}
                 </span>
                 <ArrowLeft className="w-4 h-4 text-white/30 group-hover:text-[var(--nx-teal)] rtl:rotate-0 rotate-180 transition" />
               </button>

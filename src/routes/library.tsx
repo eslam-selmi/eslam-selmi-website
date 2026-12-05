@@ -12,13 +12,13 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/library")({
   head: () => ({
     meta: [
-      { title: "Knowledge Library — Eslam Selmi" },
+      { title: "Knowledge Library, Eslam Selmi" },
       {
         name: "description",
         content:
           "Curated knowledge library: books, frameworks, and resources on L&D, Talent Management, and Performance.",
       },
-      { property: "og:title", content: "Knowledge Library — Eslam Selmi" },
+      { property: "og:title", content: "Knowledge Library, Eslam Selmi" },
       {
         property: "og:description",
         content:

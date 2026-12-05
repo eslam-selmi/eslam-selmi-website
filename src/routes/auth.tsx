@@ -105,7 +105,7 @@ function AuthPage() {
           );
           if (dupStatic) {
             setCountryCode(dupStatic.code);
-            throw new Error(`هذه الدولة موجودة بالفعل: ${dupStatic.name_ar} — اختارها من القائمة`);
+            throw new Error(`هذه الدولة موجودة بالفعل: ${dupStatic.name_ar}، اختارها من القائمة`);
           }
           let customId = dupCustom?.id;
           if (!customId) {
@@ -263,7 +263,7 @@ function AuthPage() {
                           </option>
                         ))}
                         {customCountries.length > 0 && (
-                          <optgroup label="— مضافة —" className="bg-[#0a1224]">
+                          <optgroup label="مضافة" className="bg-[#0a1224]">
                             {customCountries.map((c) => (
                               <option key={c.id} value={`CUST:${c.id}`} className="bg-[#0a1224]">
                                 {c.flag ? c.flag + " " : ""}{c.name_ar}{c.dial ? ` (${c.dial})` : ""}

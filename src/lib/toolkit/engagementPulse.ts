@@ -122,11 +122,11 @@ export function pulseResultsText(f: PulseForm, ar: boolean): string {
     lines.push(t("لم يُدخل تجميع إجابات بعد؛ تجمع الإجابات خارج الأداة ثم تُدخل الأعداد هنا.", "No tally entered yet; answers are gathered outside the tool, then the counts are entered here."));
     return lines.join("\n");
   }
-  lines.push(`${t("عدد المجيبين", "Respondents")}: ${fmt(s.total)} — ${t("المتوسط العام", "Overall mean")}: ${fmt(s.overall)} / 5 (${band(s.overall, ar)})`);
+  lines.push(`${t("عدد المجيبين", "Respondents")}: ${fmt(s.total)}، ${t("المتوسط العام", "Overall mean")}: ${fmt(s.overall)} / 5 (${band(s.overall, ar)})`);
   f.questions.forEach((q, i) => {
     const p = s.per[i];
     if (p.mean === null) return;
-    lines.push(`• ${PULSE_DIMS[i][ar ? "ar" : "en"]}: ${fmt(p.mean)} / 5 (${band(p.mean, ar)}) — ${q}`);
+    lines.push(`• ${PULSE_DIMS[i][ar ? "ar" : "en"]}: ${fmt(p.mean)} / 5 (${band(p.mean, ar)}), ${q}`);
   });
   const lows = s.per.map((p, i) => ({ p, i })).filter(({ p }) => p.mean !== null).sort((a, b) => a.p.mean! - b.p.mean!);
   if (lows.length && lows[0].p.mean! < 4) {

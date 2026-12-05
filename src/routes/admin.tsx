@@ -189,7 +189,7 @@ function AdminPage() {
     };
   }, [role]);
 
-  // Overview counts (bookings + open tickets) — same query key and realtime tables as the legacy ExecutiveOverview
+  // Overview counts (bookings + open tickets), same query key and realtime tables as the legacy ExecutiveOverview
   const queryClient = useQueryClient();
   const overviewCounts = useQuery({
     queryKey: ["admin", "overview-counts"],

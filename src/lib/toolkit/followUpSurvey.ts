@@ -101,8 +101,8 @@ const SCALE5_EN = "(1 = little or no application … 5 = very strong application
 export function surveyLines(f: FollowUpForm, ar: boolean): string[] {
   const t = (a: string, e: string) => (ar ? a : e);
   const lines: string[] = [];
-  const days = [f.d30 && "30", f.d60 && "60", f.d90 && "90"].filter(Boolean).join("، ");
-  lines.push(`${t("استبيان متابعة", "Follow-up survey")}: ${f.program} — ${t("بعد", "after")} ${days} ${t("يومًا", "days")}`);
+  const days = [f.d30 && "30", f.d60 && "60", f.d90 && "90"].filter(Boolean).join(", ");
+  lines.push(`${t("استبيان متابعة", "Follow-up survey")}: ${f.program}، ${t("بعد", "after")} ${days} ${t("يومًا", "days")}`);
   const beh = f.behaviors.filter((b) => b.trim());
   if (beh.length) {
     lines.push(t("قيّم مستوى تطبيقك الحالي لكل سلوك", "Rate your current level of application for each behavior") + " " + t(SCALE5_AR, SCALE5_EN) + ":");
@@ -111,7 +111,7 @@ export function surveyLines(f: FollowUpForm, ar: boolean): string[] {
   const byDim = new Map<Dim, BankQ[]>();
   f.picked.forEach((id) => { const q = QBANK.find((x) => x.id === id); if (q) byDim.set(q.dim, [...(byDim.get(q.dim) ?? []), q]); });
   byDim.forEach((qs, dim) => {
-    lines.push(`— ${DIMS[dim][ar ? "ar" : "en"]} —`);
+    lines.push(`· ${DIMS[dim][ar ? "ar" : "en"]}:`);
     qs.forEach((q) => {
       const scale = q.kind === "scale10" ? " " + t(SCALE10_AR, SCALE10_EN) : "";
       lines.push(`• ${(ar ? q.ar : q.en)}${scale}`);

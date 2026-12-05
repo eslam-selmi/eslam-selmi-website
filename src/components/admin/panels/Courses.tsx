@@ -270,7 +270,7 @@ export function CoursesPanel({
                       </span>
                       {c.starts_at && (
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" /> {c.starts_at} → {c.ends_at || "—"}
+                          <Calendar className="w-3 h-3" /> {c.starts_at} → {c.ends_at || "·"}
                         </span>
                       )}
                     </div>

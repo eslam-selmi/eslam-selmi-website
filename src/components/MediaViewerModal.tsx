@@ -325,7 +325,7 @@ export function MediaViewerModal({
   );
 }
 
-/** Tiny launcher button — only renders the title, never exposes raw URL */
+/** Tiny launcher button, only renders the title, never exposes raw URL */
 export function MediaLaunchButton({
   item,
   onOpen,

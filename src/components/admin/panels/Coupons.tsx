@@ -161,7 +161,7 @@ export function CouponsPanel({ courses }: { courses: Course[] }) {
                       {c.used_count} / {c.max_uses ?? "∞"}
                     </td>
                     <td className="p-3 text-xs text-white/60">
-                      {c.expires_at ? new Date(c.expires_at).toLocaleDateString("ar-EG") : "—"}
+                      {c.expires_at ? new Date(c.expires_at).toLocaleDateString("ar-EG") : "·"}
                     </td>
                     <td className="p-3">
                       {!c.active ? (

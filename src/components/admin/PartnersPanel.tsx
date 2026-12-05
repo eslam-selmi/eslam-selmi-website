@@ -272,7 +272,7 @@ export function PartnersPanel() {
                   {t("رفع شعار الشركة", "Upload logo")}
                 </button>
                 <p className="text-[10px] text-white/40 mt-1.5">
-                  {t("PNG/JPG — حتى ٥ ميجا", "PNG/JPG — up to 5 MB")}
+                  {t("PNG/JPG، حتى ٥ ميجا", "PNG/JPG, up to 5 MB")}
                 </p>
               </div>
             </div>

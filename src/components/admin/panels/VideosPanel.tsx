@@ -40,7 +40,7 @@ export function VideosPanel() {
       const { data: signed, error: e2 } = await supabase.storage.from("public-uploads").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       if (e2 || !signed?.signedUrl) throw e2 || new Error("URL unavailable");
       update(key, { [field]: signed.signedUrl });
-      toast.success(t("تم الرفع — اضغط حفظ", "Uploaded — press Save"));
+      toast.success(t("تم الرفع، اضغط حفظ", "Uploaded, press Save"));
     } catch (e) { toast.error(e instanceof Error ? e.message : t("تعذر الرفع", "Upload failed")); }
     finally { setUploading(null); }
   }
@@ -66,10 +66,10 @@ export function VideosPanel() {
     <p className="text-sm text-muted-foreground">{t("ارفع فيديو أو الصق رابط يوتيوب / فيميو / جوجل درايف. القسم يظهر في الصفحة الرئيسية لما يكون فيه فيديو ظاهر واحد على الأقل.", "Upload a video or paste a YouTube / Vimeo / Google Drive link. The section shows on the homepage once at least one video is visible.")}</p>
     {isError ? <Button variant="outline" onClick={() => refetch()}>{t("إعادة المحاولة", "Retry")}</Button> : <fieldset disabled={saving || isPending} className="space-y-4 min-w-0">
       <div className="grid sm:grid-cols-2 gap-3">
-        <label className="text-sm space-y-1 block">{t("العبارة أعلى العنوان بالعربية", "Eyebrow — Arabic")}<Input dir="rtl" value={config.eyebrowAr} onChange={e => setConfig(c => ({ ...c, eyebrowAr: e.target.value }))} /></label>
-        <label className="text-sm space-y-1 block">{t("العبارة أعلى العنوان بالإنجليزية", "Eyebrow — English")}<Input dir="ltr" value={config.eyebrowEn} onChange={e => setConfig(c => ({ ...c, eyebrowEn: e.target.value }))} /></label>
-        <label className="text-sm space-y-1 block">{t("عنوان القسم بالعربية", "Title — Arabic")}<Input dir="rtl" value={config.titleAr} onChange={e => setConfig(c => ({ ...c, titleAr: e.target.value }))} /></label>
-        <label className="text-sm space-y-1 block">{t("عنوان القسم بالإنجليزية", "Title — English")}<Input dir="ltr" value={config.titleEn} onChange={e => setConfig(c => ({ ...c, titleEn: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("العبارة أعلى العنوان بالعربية", "Eyebrow, Arabic")}<Input dir="rtl" value={config.eyebrowAr} onChange={e => setConfig(c => ({ ...c, eyebrowAr: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("العبارة أعلى العنوان بالإنجليزية", "Eyebrow, English")}<Input dir="ltr" value={config.eyebrowEn} onChange={e => setConfig(c => ({ ...c, eyebrowEn: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("عنوان القسم بالعربية", "Title, Arabic")}<Input dir="rtl" value={config.titleAr} onChange={e => setConfig(c => ({ ...c, titleAr: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("عنوان القسم بالإنجليزية", "Title, English")}<Input dir="ltr" value={config.titleEn} onChange={e => setConfig(c => ({ ...c, titleEn: e.target.value }))} /></label>
       </div>
       {config.videos.map((v, i) => <div key={v.key} className="rounded-xl border p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -91,10 +91,10 @@ export function VideosPanel() {
           {v.poster && <Button size="sm" variant="ghost" onClick={() => update(v.key, { poster: "" })}>{t("إزالة الغلاف", "Remove cover")}</Button>}
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
-          <Input dir="rtl" placeholder={t("العنوان بالعربية", "Title — Arabic")} value={v.titleAr} onChange={e => update(v.key, { titleAr: e.target.value })} />
-          <Input dir="ltr" placeholder={t("العنوان بالإنجليزية", "Title — English")} value={v.titleEn} onChange={e => update(v.key, { titleEn: e.target.value })} />
-          <Textarea dir="rtl" rows={2} placeholder={t("وصف قصير بالعربية", "Short description — Arabic")} value={v.descAr} onChange={e => update(v.key, { descAr: e.target.value })} />
-          <Textarea dir="ltr" rows={2} placeholder={t("وصف قصير بالإنجليزية", "Short description — English")} value={v.descEn} onChange={e => update(v.key, { descEn: e.target.value })} />
+          <Input dir="rtl" placeholder={t("العنوان بالعربية", "Title, Arabic")} value={v.titleAr} onChange={e => update(v.key, { titleAr: e.target.value })} />
+          <Input dir="ltr" placeholder={t("العنوان بالإنجليزية", "Title, English")} value={v.titleEn} onChange={e => update(v.key, { titleEn: e.target.value })} />
+          <Textarea dir="rtl" rows={2} placeholder={t("وصف قصير بالعربية", "Short description, Arabic")} value={v.descAr} onChange={e => update(v.key, { descAr: e.target.value })} />
+          <Textarea dir="ltr" rows={2} placeholder={t("وصف قصير بالإنجليزية", "Short description, English")} value={v.descEn} onChange={e => update(v.key, { descEn: e.target.value })} />
         </div>
       </div>)}
       <div className="flex flex-wrap gap-2">

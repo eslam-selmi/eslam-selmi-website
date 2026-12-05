@@ -36,7 +36,7 @@ export function AdditionContacts({ items }: { items: Addition[] }) {
         <thead><tr className="border-b border-border">{[t("الاسم", "Name"), t("التليفون", "Phone"), t("الإيميل", "Email"), t("الملف", "Resource"), t("التاريخ", "Date")].map(label => <th key={label} className="p-3 text-start font-medium whitespace-nowrap">{label}</th>)}</tr></thead>
         <tbody>{contacts.data.map(contact => { const item = items.find(i => i.id === contact.addition_id); return <tr key={contact.id} className="border-b border-border">
           <td className="p-3 min-w-36">{contact.full_name}</td><td className="p-3 whitespace-nowrap"><span dir="ltr">{contact.phone}</span></td><td className="p-3"><span dir="ltr">{contact.email}</span></td>
-          <td className="p-3 min-w-40">{item ? (lang === "ar" ? item.title_ar : item.title_en) : "—"}</td><td className="p-3 whitespace-nowrap">{new Date(contact.created_at).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB")}</td>
+          <td className="p-3 min-w-40">{item ? (lang === "ar" ? item.title_ar : item.title_en) : "·"}</td><td className="p-3 whitespace-nowrap">{new Date(contact.created_at).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB")}</td>
         </tr>; })}</tbody>
       </table></div>}
   </section>;

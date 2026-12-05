@@ -18,7 +18,7 @@ export function downloadSessionIcs(s: {
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(start)}`,
     `DTEND:${fmt(end)}`,
-    `SUMMARY:${esc(s.courseTitle ? `${s.title} — ${s.courseTitle}` : s.title)}`,
+    `SUMMARY:${esc(s.courseTitle ? `${s.title}, ${s.courseTitle}` : s.title)}`,
     desc ? `DESCRIPTION:${esc(desc)}` : "",
     s.url ? `URL:${s.url}` : "",
     s.url ? `LOCATION:${esc(s.url)}` : "",

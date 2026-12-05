@@ -167,7 +167,7 @@ export function TraineeDrawer({
               {subs.map((s) => (
                 <div key={s.id} className="dash-card p-3 flex items-center gap-3 text-sm">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-white truncate">{s.assignments?.title ?? "—"}</span>
+                    <span className="block text-white truncate">{s.assignments?.title ?? "·"}</span>
                     <span className="block text-[11px] text-white/50">{s.submitted_at.slice(0, 10)}</span>
                   </span>
                   <span className="text-xs font-bold text-[var(--gold)]">
@@ -187,7 +187,7 @@ function Row({ icon: Icon, v }: { icon: typeof Mail; v?: string | null }) {
   return (
     <div className="flex items-center gap-2 text-white/80">
       <Icon className="w-4 h-4 text-white/40" />
-      <span className="truncate">{v || "—"}</span>
+      <span className="truncate">{v || "·"}</span>
     </div>
   );
 }

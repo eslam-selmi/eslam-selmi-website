@@ -23,7 +23,7 @@ export function buildPortalNav(lang: string, badges: { paymentCount?: number; ce
   ];
 }
 
-// Progress ring lives in the overview hero only — the sidebar carries compact stats.
+// Progress ring lives in the overview hero only, the sidebar carries compact stats.
 export function PortalSidebar({
   items, tab, onSelect, onAccount,
   summary, profile, supportNode, lang,

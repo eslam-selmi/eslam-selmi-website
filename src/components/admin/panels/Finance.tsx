@@ -236,7 +236,7 @@ export function PaymentMethodsPanel() {
                 <p className="font-bold">
                   {r.name_ar}{" "}
                   <span className="text-white/40 font-normal text-xs" dir="ltr">
-                    — {r.name_en}
+                   , {r.name_en}
                   </span>
                 </p>
                 <p className="text-[11px] text-white/40">#{r.order_index}</p>
@@ -438,13 +438,13 @@ export function FinancePanel({
                     {new Date(p.paid_at).toLocaleDateString("ar-EG")}
                   </td>
                   <td className="p-3 text-xs">
-                    {en?.profiles?.full_name || en?.profiles?.email || "—"}
+                    {en?.profiles?.full_name || en?.profiles?.email || "·"}
                   </td>
-                  <td className="p-3 text-xs text-white/70">{co?.title || "—"}</td>
+                  <td className="p-3 text-xs text-white/70">{co?.title || "·"}</td>
                   <td className="p-3 font-semibold">
                     {Number(p.amount).toLocaleString()} {p.currency}
                   </td>
-                  <td className="p-3 text-xs">{p.payment_method_name || "—"}</td>
+                  <td className="p-3 text-xs">{p.payment_method_name || "·"}</td>
                   <td className="p-3">
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded ${p.status === "approved" ? "bg-emerald-500/20 text-emerald-300" : p.status === "pending" ? "bg-amber-300/20 text-amber-200" : "bg-rose-500/20 text-rose-300"}`}

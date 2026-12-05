@@ -146,7 +146,7 @@ export function CurrentCourses() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selected, interest]);
 
-  // Hide the Empowerment Tools course from the general public courses list — it lives on /graduates
+  // Hide the Empowerment Tools course from the general public courses list, it lives on /graduates
   const visibleCourses = courses.filter((c) => !isEmpowermentCourse(c.title));
   const current = visibleCourses.filter((c) => !c.is_upcoming);
   const upcoming = visibleCourses.filter((c) => c.is_upcoming);

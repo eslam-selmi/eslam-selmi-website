@@ -35,14 +35,14 @@ export const Route = createFileRoute("/")({
   headers: () => ({ "Cache-Control": "private, no-store" }),
   head: () => ({
     meta: [
-      { title: "Eslam Selmi — Head of L&D & Talent" },
+      { title: "Eslam Selmi, Head of L&D & Talent" },
       {
         name: "description",
         content:
-          "Eslam Selmi — Learning & Development, talent management, corporate training, performance systems, and KPIs. 9+ years of experience. Book a free consultation.",
+          "Eslam Selmi, Learning & Development, talent management, corporate training, performance systems, and KPIs. 9+ years of experience. Book a free consultation.",
       },
       { property: "og:url", content: "https://eslam-selmi.lovable.app/" },
-      { property: "og:title", content: "Eslam Selmi — Head of L&D & Talent" },
+      { property: "og:title", content: "Eslam Selmi, Head of L&D & Talent" },
       { property: "og:description", content: "Learning & Development consulting, corporate training, talent management, performance systems, and KPIs with Eslam Selmi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -87,7 +87,7 @@ export const Route = createFileRoute("/")({
               "@type": "WebSite",
               "@id": "https://eslam-selmi.lovable.app/#website",
               url: "https://eslam-selmi.lovable.app/",
-              name: "Eslam Selmi — Head of L&D",
+              name: "Eslam Selmi, Head of L&D",
               inLanguage: ["en", "ar"],
               publisher: { "@id": "https://eslam-selmi.lovable.app/#person" },
             },

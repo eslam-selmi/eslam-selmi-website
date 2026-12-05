@@ -82,7 +82,7 @@ export const resetTrainerPassword = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// Trainer (self) sets a new password — clears the force_password_reset flag
+// Trainer (self) sets a new password, clears the force_password_reset flag
 const SelfPasswordInput = z.object({
   password: z.string().min(8).max(128),
 });

@@ -106,7 +106,7 @@ export default function EngagementPulse() {
                 </div>
               );
             })}
-            <p className="pt-1 text-sm font-bold">{t("المتوسط العام", "Overall mean")}: <span dir="ltr">{stats.overall.toFixed(2)} / 5</span> — {band(stats.overall, ar)}</p>
+            <p className="pt-1 text-sm font-bold">{t("المتوسط العام", "Overall mean")}: <span dir="ltr">{stats.overall.toFixed(2)} / 5</span>, {band(stats.overall, ar)}</p>
           </section>}
           <section className="rounded-2xl border border-foreground/15 p-4">
             <h2 className="font-extrabold">{t("معاينة النتائج", "Results preview")}</h2>

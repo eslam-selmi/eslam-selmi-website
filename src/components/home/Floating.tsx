@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 export function WhatsAppFloat() {
   return null;
 }
-/* ---------- ASK SELMI FLOATING (removed — kept as no-op for backward compat) ---------- */
+/* ---------- ASK SELMI FLOATING (removed, kept as no-op for backward compat) ---------- */
 export function AskSelmiFloat() {
   return null;
 }

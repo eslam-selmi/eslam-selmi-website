@@ -172,7 +172,7 @@ export function EmpowermentTools() {
     if (match) {
       setOpen(true);
     } else {
-      // Course not yet available — capture interest like an upcoming course
+      // Course not yet available, capture interest like an upcoming course
       setInterestOpen(true);
     }
   }
@@ -268,5 +268,5 @@ export function EmpowermentTools() {
 }
 
 // ============================================================================
-// Interviews — public showcase grid, opens resources inside the site
+// Interviews, public showcase grid, opens resources inside the site
 // ============================================================================

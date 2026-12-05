@@ -294,5 +294,5 @@ export function AvatarUploadField({
 }
 
 // ============================================================
-// Activations Panel — Pending account activation queue + settings
+// Activations Panel, Pending account activation queue + settings
 // ============================================================

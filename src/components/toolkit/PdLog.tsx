@@ -29,7 +29,7 @@ export default function PdLog() {
     if (blocked) return toast.error(t("أكمل السجلات المطلوبة أولًا", "Complete the entries first"));
     const L = (a: string, e: string) => (ar ? a : e);
     const lines = logRows(entries, ar).map((r) => r.join(" | "));
-    const sum = `${L("ساعات التقديم", "Delivery")}: ${tot.delivery} — ${L("ساعات التطوير", "Development")}: ${tot.development} — ${L("المجموع", "Total")}: ${tot.total}`;
+    const sum = `${L("ساعات التقديم", "Delivery")}: ${tot.delivery}، ${L("ساعات التطوير", "Development")}: ${tot.development}، ${L("المجموع", "Total")}: ${tot.total}`;
     try { await navigator.clipboard.writeText(`${title}\n${[head.join(" | "), ...lines].join("\n")}\n${sum}`); toast.success(t("تم النسخ", "Copied")); } catch { toast.error(t("تعذر النسخ، حدد النص يدويًا", "Copy failed, select the text manually")); }
   }
   async function xlsx() {
@@ -38,7 +38,7 @@ export default function PdLog() {
     try {
       const { buildWorkbook } = await import("@/lib/toolkit/export/office");
       const L = (a: string, e: string) => (ar ? a : e);
-      const totRow: (string | number)[] = ["", L("المجاميع", "Totals"), `${KIND_LABEL.delivery[ar ? "ar" : "en"]}: ${tot.delivery} — ${KIND_LABEL.development[ar ? "ar" : "en"]}: ${tot.development}`, "", tot.total, ""];
+      const totRow: (string | number)[] = ["", L("المجاميع", "Totals"), `${KIND_LABEL.delivery[ar ? "ar" : "en"]}: ${tot.delivery}, ${KIND_LABEL.development[ar ? "ar" : "en"]}: ${tot.development}`, "", tot.total, ""];
       const buf = await buildWorkbook(brand, [{ name: title.slice(0, 28), rtl: ar, title: title + (isSample ? t(" (مثال تجريبي)", " (sample data)") : ""), header: head, rows: [...logRows(entries, ar), totRow], widths: [14, 20, 36, 20, 10, 24] }]);
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = "pd-log.xlsx"; a.click();
     } finally { setBusy(false); }
@@ -83,7 +83,7 @@ export default function PdLog() {
           <div className="rounded-xl border border-accent bg-accent/10 p-3 text-center"><div className="text-xs font-bold text-foreground/70">{t("المجموع", "Total")}</div><div className="mt-1 text-2xl font-extrabold" dir="ltr">{tot.total}</div></div>
         </div>
       )}
-      {!blocked && <PrintSheet title={title} head={head} rows={logRows(entries, ar).map((r) => r.map(String))} sample={isSample} brand={brand} note={`${t("المجاميع", "Totals")}: ${ar ? KIND_LABEL.delivery.ar : KIND_LABEL.delivery.en} ${tot.delivery} — ${ar ? KIND_LABEL.development.ar : KIND_LABEL.development.en} ${tot.development} — ${t("المجموع", "Total")} ${tot.total}. ${t("سجل أعدّه المدرب بنفسه؛ جهات الاعتماد قد تطلب أدلة مرفقة لكل نشاط.", "A log the trainer prepared; certifying bodies may ask for evidence per activity.")}`} />}
+      {!blocked && <PrintSheet title={title} head={head} rows={logRows(entries, ar).map((r) => r.map(String))} sample={isSample} brand={brand} note={`${t("المجاميع", "Totals")}: ${ar ? KIND_LABEL.delivery.ar : KIND_LABEL.delivery.en} ${tot.delivery}, ${ar ? KIND_LABEL.development.ar : KIND_LABEL.development.en} ${tot.development}، ${t("المجموع", "Total")} ${tot.total}. ${t("سجل أعدّه المدرب بنفسه؛ جهات الاعتماد قد تطلب أدلة مرفقة لكل نشاط.", "A log the trainer prepared; certifying bodies may ask for evidence per activity.")}`} />}
     </div>
   );
 }

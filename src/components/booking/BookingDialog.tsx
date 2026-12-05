@@ -135,7 +135,7 @@ export function BookingDialog({ initiallyOpen = false }: { initiallyOpen?: boole
       if (error || !res?.ok) {
         toast.error(res?.error === "too_late"
           ? tx("لا يمكن التعديل قبل الموعد بأقل من ٣ ساعات", "Changes are not allowed within 3 hours of the session")
-          : tx("تعذّرت إعادة الجدولة — جرّب موعداً آخر", "Could not reschedule — try another time"));
+          : tx("تعذّرت إعادة الجدولة، جرّب موعداً آخر", "Could not reschedule, try another time"));
         refresh(); return;
       }
       toast.success(tx("تم نقل موعدك ✅", "Your session was moved ✅"));
@@ -158,14 +158,14 @@ export function BookingDialog({ initiallyOpen = false }: { initiallyOpen?: boole
     setBusy(true);
     const { data, error } = await supabase.from("consultation_slots").update({
       booked_by: user.id, booker_name: name.slice(0, 120), booker_phone: phone.slice(0, 30),
-      topic: form.topic.slice(0, 200), details: `${form.details.trim().slice(0, 1500)}${qa}\n— ${email}`,
+      topic: form.topic.slice(0, 200), details: `${form.details.trim().slice(0, 1500)}${qa}\n· ${email}`,
     }).eq("id", selected.id).is("booked_by", null).select("id,starts_at,duration_minutes,status,meeting_url,topic,details").maybeSingle();
     setBusy(false);
     if (error || !data) {
       const msg = `${error?.message ?? ""} ${error?.details ?? ""} ${error?.hint ?? ""}`;
       toast.error(msg.includes("COOLDOWN")
         ? tx("لا يمكن حجز أكثر من استشارة مجانية خلال ٢٤ ساعة 🙏", "Only one free consultation per 24 hours 🙏")
-        : tx("تعذّر الحجز — قد يكون الموعد حُجز للتو", "Could not book — the slot may have just been taken"), { duration: 6000 });
+        : tx("تعذّر الحجز، قد يكون الموعد حُجز للتو", "Could not book, the slot may have just been taken"), { duration: 6000 });
       setStep(1); refresh(); return;
     }
     setDone(data); setForm((f) => ({ ...f, details: "", topic: "" })); setAnswers({}); refresh();
@@ -336,7 +336,7 @@ export function BookingDialog({ initiallyOpen = false }: { initiallyOpen?: boole
                 loading ? <div className="py-12 grid place-items-center"><Loader2 className="size-5 animate-spin" /></div>
                 : slots.length === 0 ? (
                   <div className="rounded-2xl p-8 text-center text-sm text-muted-foreground" style={field}>
-                    <Clock className="size-8 mx-auto mb-3 opacity-50" />{tx("لا توجد مواعيد متاحة حالياً. سيتم فتح مواعيد جديدة قريباً.", "No open times right now — check back soon.")}
+                    <Clock className="size-8 mx-auto mb-3 opacity-50" />{tx("لا توجد مواعيد متاحة حالياً. سيتم فتح مواعيد جديدة قريباً.", "No open times right now, check back soon.")}
                   </div>
                 ) : (
                   <div className="grid md:grid-cols-[1fr_1fr] gap-5">

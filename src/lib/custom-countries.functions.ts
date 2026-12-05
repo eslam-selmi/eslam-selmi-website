@@ -10,7 +10,7 @@ const ProposeInput = z.object({
   name_en: z.string().trim().min(2).max(60).regex(NAME_RE).optional(),
 });
 
-// Public (no auth required) — used by signup flow to suggest a new country.
+// Public (no auth required), used by signup flow to suggest a new country.
 // Strictly validated, dedup by normalized name. Uses service role to bypass
 // admin-only INSERT RLS while keeping anti-pollution checks server-side.
 export const proposeCustomCountry = createServerFn({ method: "POST" })

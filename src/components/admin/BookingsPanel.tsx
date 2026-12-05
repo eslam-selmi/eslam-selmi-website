@@ -155,7 +155,7 @@ export function BookingsPanel() {
             <div className="flex items-center gap-2 text-white">
               <button onClick={() => shift(-1)} className="size-8 grid place-items-center rounded-lg bg-white/5">{isAr ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}</button>
               <span className="text-sm font-bold min-w-36 text-center">
-                {view === "week" ? `${days[0].toLocaleDateString(loc, { day: "numeric", month: "short" })} – ${days[6].toLocaleDateString(loc, { day: "numeric", month: "short" })}` : anchor.toLocaleDateString(loc, { month: "long", year: "numeric" })}
+                {view === "week" ? `${days[0].toLocaleDateString(loc, { day: "numeric", month: "short" })}, ${days[6].toLocaleDateString(loc, { day: "numeric", month: "short" })}` : anchor.toLocaleDateString(loc, { month: "long", year: "numeric" })}
               </span>
               <button onClick={() => shift(1)} className="size-8 grid place-items-center rounded-lg bg-white/5">{isAr ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}</button>
               <button onClick={() => setAnchor(new Date())} className="px-2 h-8 rounded-lg bg-white/5 text-xs">{t("اليوم", "Today")}</button>
@@ -344,7 +344,7 @@ function SettingsModal({ onClose, onGenerated }: { onClose: () => void; onGenera
   async function save() {
     if (!s) return false;
     if (s.start_time >= s.end_time) { toast.error(t("وقت البداية يجب أن يسبق النهاية", "Start must be before end")); return false; }
-    if (s.slot_minutes < 10 || s.slot_minutes > 240) { toast.error(t("مدة الجلسة بين ١٠ و٢٤٠ دقيقة", "Session length 10–240 min")); return false; }
+    if (s.slot_minutes < 10 || s.slot_minutes > 240) { toast.error(t("مدة الجلسة بين ١٠ و٢٤٠ دقيقة", "Session length 10 to 240 min")); return false; }
     if (s.default_meeting_url && !/^https:\/\/.+/.test(s.default_meeting_url)) { toast.error(t("الرابط يجب أن يبدأ بـ https://", "Link must start with https://")); return false; }
     const { error } = await supabase.from("booking_settings").update({
       work_days: s.work_days, start_time: s.start_time, end_time: s.end_time, slot_minutes: s.slot_minutes,
@@ -462,7 +462,7 @@ function QuestionsModal({ onClose }: { onClose: () => void }) {
             <input value={q.label_ar} maxLength={200} onChange={(e) => patch(i, { label_ar: e.target.value })} placeholder={t("نص السؤال بالعربي", "Question (Arabic)")} className={inputCls} />
             <input dir="ltr" value={q.label_en} maxLength={200} onChange={(e) => patch(i, { label_en: e.target.value })} placeholder={t("نص السؤال بالإنجليزي", "Question (English)")} className={inputCls} />
           </div>
-          <input value={q.options.join("، ")} onChange={(e) => patch(i, { options: e.target.value.split(/[،,]/).map((x) => x.trim()).filter(Boolean).slice(0, 10) })} placeholder={t("اختيارات (اختياري) مفصولة بفاصلة، لو فاضية يبقى الرد نص حر", "Choices (optional), comma separated. Empty means free text")} className={inputCls} />
+          <input value={q.options.join(", ")} onChange={(e) => patch(i, { options: e.target.value.split(/[،,]/).map((x) => x.trim()).filter(Boolean).slice(0, 10) })} placeholder={t("اختيارات (اختياري) مفصولة بفاصلة، لو فاضية يبقى الرد نص حر", "Choices (optional), comma separated. Empty means free text")} className={inputCls} />
           <div className="flex items-center justify-between gap-2">
             <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={q.required} onChange={(e) => patch(i, { required: e.target.checked })} className="size-4 accent-[var(--gold)]" />{t("إجباري", "Required")}</label>
             <div className="flex gap-1.5">

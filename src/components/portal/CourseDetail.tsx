@@ -101,7 +101,7 @@ export function CourseDetail({ enrollment, onBack, onDownloadCert, onRefresh }: 
             {c.description && <p className="text-white/65 mt-2 leading-relaxed">{c.description}</p>}
             <div className="flex flex-wrap items-center gap-4 mt-4 text-xs text-white/60">
               {(c.starts_at || c.ends_at) && (
-                <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-[var(--gold)]" /> {c.starts_at || "—"} → {c.ends_at || "—"}</span>
+                <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-[var(--gold)]" /> {c.starts_at || "·"} → {c.ends_at || "·"}</span>
               )}
               <span className="text-[var(--gold)] font-semibold">{coursePrice > 0 ? `${coursePrice.toLocaleString()} ${c.currency}` : (isAr ? "مجاني" : "Free")}</span>
               <span>{c.installments_count === 1 ? (isAr ? "دفعة كاملة" : "Single payment") : (isAr ? `${c.installments_count} أقساط` : `${c.installments_count} installments`)}</span>
@@ -306,7 +306,7 @@ export function CourseDetail({ enrollment, onBack, onDownloadCert, onRefresh }: 
                 {installments.map((i) => (
                   <li key={i.id} className="flex justify-between items-center text-xs bg-white/5 rounded px-2.5 py-2">
                     <span className="font-semibold">{Number(i.amount).toLocaleString()} {i.currency}</span>
-                    <span className="text-white/40">{i.due_date ?? "—"}</span>
+                    <span className="text-white/40">{i.due_date ?? "·"}</span>
                     <span className={i.paid ? "text-emerald-300" : "text-amber-300"}>{i.paid ? (isAr ? "مدفوع" : "Paid") : (isAr ? "مستحق" : "Due")}</span>
                   </li>
                 ))}

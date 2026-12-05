@@ -186,7 +186,7 @@ export function CourseAssignmentsAdmin({ courseId }: { courseId: string }) {
           onChange={(e) => setModuleId(e.target.value)}
           className="w-full h-10 px-3 rounded-lg bg-white/5 border border-white/15 text-sm"
         >
-          <option value="">{t("— اختر الباب —", "— Select module —")}</option>
+          <option value="">{t("اختر الباب", "Select module")}</option>
           {modules.map((m) => (
             <option key={m.id} value={m.id}>
               {m.title}

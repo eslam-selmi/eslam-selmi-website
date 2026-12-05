@@ -97,10 +97,10 @@ const line = (label: string, value: string) => (value.trim() ? `${label}: ${valu
 export function requestText(f: RequestForm, ar: boolean): string {
   const t = (a: string, e: string) => (ar ? a : e);
   const lines: (string | null)[] = [
-    `${t("طلب احتياج من شركة", "Corporate needs request")} — ${TYPE_LABEL[f.type][ar ? "ar" : "en"]}`,
-    `— ${t("مقدم الطلب", "Requester")} —`,
+    `${t("طلب احتياج من شركة", "Corporate needs request")}، ${TYPE_LABEL[f.type][ar ? "ar" : "en"]}`,
+    `· ${t("مقدم الطلب", "Requester")}:`,
     line(t("الاسم", "Name"), f.name), line(t("المسمى", "Title"), f.title), line(t("القسم", "Department"), f.dept), line(t("البريد", "Email"), f.email),
-    `— ${t("تفاصيل الطلب", "Request details")} —`,
+    `· ${t("تفاصيل الطلب", "Request details")}:`,
     line(t("الموقف الدافع للطلب", "Situation behind the request"), f.situation),
     line(t("الموضوعات والمهارات", "Topics and skills"), f.topics),
     line(t("الصيغة المفضلة", "Preferred format"), f.format ? formatLabel(f.format, ar) : ""),
@@ -108,7 +108,7 @@ export function requestText(f: RequestForm, ar: boolean): string {
     line(t("هل يوجد حل قائم؟", "Does a solution already exist?"), f.exists),
     line(t("محاولات سابقة", "Earlier actions"), f.actions),
     line(t("مواد قائمة يمكن البناء عليها", "Existing materials to build on"), f.materials),
-    `— ${t("الأثر العملي", "Business impact")} —`,
+    `· ${t("الأثر العملي", "Business impact")}:`,
     line(t("عدد المستفيدين المتوقع", "Expected learners"), f.learners),
     line(t("المهارات المكتسبة", "Skills gained"), f.skills),
     line(t("النتيجة العملية المطلوبة", "Desired business outcome"), f.outcome),
@@ -122,7 +122,7 @@ export function requestText(f: RequestForm, ar: boolean): string {
 /** Export rows: section, field, answer. */
 export function requestRows(f: RequestForm, ar: boolean): string[][] {
   const t = (a: string, e: string) => (ar ? a : e);
-  const row = (sec: string, label: string, value: string): string[] => [sec, label, value.trim() || "—"];
+  const row = (sec: string, label: string, value: string): string[] => [sec, label, value.trim() || "·"];
   const s1 = t("مقدم الطلب", "Requester"), s2 = t("تفاصيل الطلب", "Request details"), s3 = t("الأثر العملي", "Business impact");
   return [
     row(s1, t("الاسم", "Name"), f.name), row(s1, t("المسمى", "Title"), f.title), row(s1, t("القسم", "Department"), f.dept), row(s1, t("البريد", "Email"), f.email),

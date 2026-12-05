@@ -266,7 +266,7 @@ export function EnrollmentsTable({
                         >
                           <td className="px-4 py-3">
                             <div className="font-medium flex items-center gap-2 flex-wrap">
-                              <span>{en.profiles?.full_name || "—"}</span>
+                              <span>{en.profiles?.full_name || "·"}</span>
                               {en.profiles?.account_blocked && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
                                   {t("موقوف", "Banned")}
@@ -291,7 +291,7 @@ export function EnrollmentsTable({
                                 </span>
                               </span>
                             ) : (
-                              <span className="text-white/40">—</span>
+                              <span className="text-white/40">·</span>
                             )}
                           </td>
                           <td className="px-4 py-3">
@@ -301,7 +301,7 @@ export function EnrollmentsTable({
                             {en.certificate_issued ? (
                               <span className="text-emerald-300">{t("✓ صادرة", "✓ Issued")}</span>
                             ) : (
-                              "—"
+                              "·"
                             )}
                           </td>
                           <td className="px-4 py-3">
@@ -394,7 +394,7 @@ export function BannedPanel({
               return (
                 <tr key={en.user_id} className="hover:bg-white/[0.02]">
                   <td className="px-4 py-3">
-                    <div className="font-medium">{en.profiles?.full_name || "—"}</div>
+                    <div className="font-medium">{en.profiles?.full_name || "·"}</div>
                     <div className="mt-1 space-y-1">
                       {en.profiles?.email && (
                         <ContactLine value={en.profiles.email} kind="email" />
@@ -413,7 +413,7 @@ export function BannedPanel({
                         </span>
                       </span>
                     ) : (
-                      <span className="text-white/40">—</span>
+                      <span className="text-white/40">·</span>
                     )}
                   </td>
                   <td className="px-4 py-3">

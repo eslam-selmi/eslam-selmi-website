@@ -87,7 +87,7 @@ export function FeedbackQuestionsManager() {
         </div>
         {draft.kind === "choice" && (
           <textarea className={`${input} h-auto py-2`} rows={3} value={draft.options} onChange={(e) => setDraft({ ...draft, options: e.target.value })}
-            placeholder={t("اختيار في كل سطر — عربي | English", "One choice per line — Arabic | English")} />
+            placeholder={t("اختيار في كل سطر، عربي | English", "One choice per line, Arabic | English")} />
         )}
         <Button size="sm" onClick={add}><Plus className="size-4" /> {t("إضافة", "Add")}</Button>
       </div>

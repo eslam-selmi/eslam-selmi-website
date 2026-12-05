@@ -87,5 +87,5 @@ export function storyRows(f: StoryForm, ar: boolean): string[][] {
 }
 
 export function storyText(f: StoryForm, ar: boolean): string {
-  return storyRows(f, ar).map((r) => r.filter(Boolean).join(" — ")).join("\n");
+  return storyRows(f, ar).map((r) => r.filter(Boolean).join(", ")).join("\n");
 }

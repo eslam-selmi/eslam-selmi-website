@@ -107,7 +107,7 @@ export function PortalAlerts({ alerts, lang, onGo }: { alerts: PortalAlertsState
           <div className="flex-1 min-w-0">
             <p className="font-bold text-sm">{isAr ? `تم اعتماد دفعتك (${alerts.paymentCount})` : `Your payment was approved (${alerts.paymentCount})`}</p>
             <p className="text-xs text-white/60 truncate">
-              {alerts.payments.map((p) => `${p.amount.toLocaleString()} ${p.currency}${p.courseTitle ? ` — ${p.courseTitle}` : ""}`).join(" · ")}
+              {alerts.payments.map((p) => `${p.amount.toLocaleString()} ${p.currency}${p.courseTitle ? `, ${p.courseTitle}` : ""}`).join(" · ")}
             </p>
           </div>
           <button onClick={() => { alerts.markSeen("payments"); onGo("my-courses"); }} className="text-xs px-3 h-9 rounded-lg border border-emerald-400/40 text-emerald-200 font-semibold shrink-0">
@@ -131,7 +131,7 @@ export function ContinueLearningCard({ target, hasCourses, lang, onOpen, onBrows
         <Sparkles className="w-6 h-6 text-[var(--gold)]" />
         <p className="flex-1 text-sm text-white/70">
           {hasCourses
-            ? (isAr ? "أحسنت! لا توجد وحدات متبقية حالياً — استكشف كورساً جديداً." : "Great work! Nothing left right now — explore a new course.")
+            ? (isAr ? "أحسنت! لا توجد وحدات متبقية حالياً، استكشف كورساً جديداً." : "Great work! Nothing left right now, explore a new course.")
             : (isAr ? "ابدأ رحلتك التعليمية باختيار أول كورس." : "Start your learning journey by picking your first course.")}
         </p>
         <button onClick={onBrowse} className="text-xs px-4 h-9 rounded-lg border border-[var(--gold)]/40 text-[var(--gold)] font-semibold inline-flex items-center gap-1.5">

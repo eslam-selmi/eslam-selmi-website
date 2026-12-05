@@ -139,7 +139,7 @@ export function SubscribersPanel() {
   const resetFilters = () => { setFCourse("all"); setFStatus("all"); setFAcct("all"); setFPay("all"); setFFrom(""); setFTo(""); setQ(""); };
 
   const statusLabel = (s: string) => (s === "approved" ? t("مقبول", "Approved") : s === "rejected" ? t("مرفوض", "Rejected") : t("قيد المراجعة", "Pending"));
-  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString(isAr ? "ar-EG" : "en-GB", { dateStyle: "medium" }) : "—");
+  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString(isAr ? "ar-EG" : "en-GB", { dateStyle: "medium" }) : "·");
 
   if (openId) {
     const p = profiles.find((x) => x.id === openId);
@@ -230,11 +230,11 @@ export function SubscribersPanel() {
                       </span>
                     </span>
                     <span className="min-w-0 text-xs leading-5">
-                      <span className="block truncate opacity-90" dir="ltr" style={{ textAlign: "start" }}>{p.email || "—"}</span>
-                      <span className="block truncate opacity-60" dir="ltr" style={{ textAlign: "start" }}>{[p.phone, p.country].filter(Boolean).join(" · ") || "—"}</span>
+                      <span className="block truncate opacity-90" dir="ltr" style={{ textAlign: "start" }}>{p.email || "·"}</span>
+                      <span className="block truncate opacity-60" dir="ltr" style={{ textAlign: "start" }}>{[p.phone, p.country].filter(Boolean).join(" · ") || "·"}</span>
                     </span>
                     <span className="min-w-0 text-xs">
-                      {es.length === 0 ? <span className="opacity-50">—</span> : es.map((e) => <span key={e.id} className="block h-6 leading-6 truncate">{e.courses?.title}</span>)}
+                      {es.length === 0 ? <span className="opacity-50">·</span> : es.map((e) => <span key={e.id} className="block h-6 leading-6 truncate">{e.courses?.title}</span>)}
                       {more > 0 && <span className="block text-[11px] opacity-60">+{more}</span>}
                     </span>
                     <span className="text-xs">
@@ -340,7 +340,7 @@ function SubscriberDetail({ p, enrs, units, onBack, onAccount, onCourse, t, fmt,
         <div className="nx-card p-5 space-y-3">
           <h2 className="font-bold">{t("الواجبات", "Assignments")}</h2>
           {subs === null ? <Loader2 className="w-4 h-4 animate-spin" /> : subs.length === 0 ? <p className="text-sm opacity-60">{t("لا توجد تسليمات", "No submissions")}</p> : subs.map((x) => (
-            <div key={x.id} className="flex items-center gap-3 text-sm"><span className="flex-1 min-w-0 truncate">{x.assignments?.title ?? "—"}<span className="block text-[11px] opacity-60">{fmt(x.submitted_at)}</span></span><span className="text-xs font-bold">{x.score != null ? `${x.score}/${x.assignments?.max_score ?? ""}` : t("بانتظار التقييم", "Ungraded")}</span></div>
+            <div key={x.id} className="flex items-center gap-3 text-sm"><span className="flex-1 min-w-0 truncate">{x.assignments?.title ?? "·"}<span className="block text-[11px] opacity-60">{fmt(x.submitted_at)}</span></span><span className="text-xs font-bold">{x.score != null ? `${x.score}/${x.assignments?.max_score ?? ""}` : t("بانتظار التقييم", "Ungraded")}</span></div>
           ))}
         </div>
       </div>
@@ -349,5 +349,5 @@ function SubscriberDetail({ p, enrs, units, onBack, onAccount, onCourse, t, fmt,
 }
 
 function Line({ icon: Icon, v }: { icon: typeof Mail; v?: string | null }) {
-  return <div className="flex items-center gap-2"><Icon className="w-4 h-4 opacity-50" /><span className="truncate" dir="ltr">{v || "—"}</span></div>;
+  return <div className="flex items-center gap-2"><Icon className="w-4 h-4 opacity-50" /><span className="truncate" dir="ltr">{v || "·"}</span></div>;
 }

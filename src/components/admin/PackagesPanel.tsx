@@ -192,7 +192,7 @@ export function PackagesPanel() {
         <div className="py-12 grid place-items-center text-white/60"><Loader2 className="size-6 animate-spin" /></div>
       ) : tab === "packages" ? (
         packages.length === 0 ? (
-          <div className="py-10 text-center text-white/60 text-sm">{t("لا توجد باقات — أضف الأولى", "No packages yet — add one")}</div>
+          <div className="py-10 text-center text-white/60 text-sm">{t("لا توجد باقات، أضف الأولى", "No packages yet, add one")}</div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {packages.map((p) => (
@@ -408,7 +408,7 @@ function PackageForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {(["ar", "en"] as const).map((l) => (
               <div key={l} dir={l === "ar" ? "rtl" : "ltr"} className="rounded-xl bg-white/5 p-3">
-                <div className="font-bold text-white text-sm">{(l === "ar" ? form.name_ar : form.name_en) || "—"}</div>
+                <div className="font-bold text-white text-sm">{(l === "ar" ? form.name_ar : form.name_en) || "·"}</div>
                 <div className="mt-1.5 flex items-center gap-2 text-xs">
                   <span className="px-2 h-6 grid place-items-center rounded bg-[var(--gold)]/15 text-[var(--gold)] font-bold">
                     {sessions || 0} {l === "ar" ? "جلسة" : sessions === 1 ? "session" : "sessions"}

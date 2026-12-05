@@ -307,7 +307,7 @@ export function LatestAdditionsPanel() {
 }
 
 // ============================================================
-// Testimonials Panel — manage "What Clients Say" entries
+// Testimonials Panel, manage "What Clients Say" entries
 // ============================================================
 
 export function TestimonialsPanel() {
@@ -581,7 +581,7 @@ export function SnapshotsPanel() {
             {items.map((it) => (
               <li key={it.id} className={`p-2 rounded-xl border ${editingId === it.id ? "bg-[var(--gold)]/10 border-[var(--gold)]/30" : "bg-white/[0.03] border-white/5"}`}>
                 <img src={it.image_url} alt="" className="w-full aspect-[4/5] object-cover rounded-lg border border-white/10" />
-                <p className="text-[11px] text-white/70 mt-2 line-clamp-1">{it.caption_ar || it.caption_en || "—"}</p>
+                <p className="text-[11px] text-white/70 mt-2 line-clamp-1">{it.caption_ar || it.caption_en || "·"}</p>
                 <p className="text-[10px] text-white/40 mt-1">#{it.display_order} · {it.is_visible ? t("ظاهرة", "Visible") : t("مخفية", "Hidden")}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <button onClick={() => edit(it)} className="text-[11px] px-2 h-7 rounded-md bg-[var(--gold)]/15 border border-[var(--gold)]/30 text-[var(--gold)]">{t("تعديل", "Edit")}</button>

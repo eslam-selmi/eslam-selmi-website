@@ -326,7 +326,7 @@ export function ActivationsPanel() {
                       {p.email}
                     </p>
                     <p className="text-[11px] text-white/45 mt-0.5" dir="ltr">
-                      {country?.flag} {p.phone || "—"} ·{" "}
+                      {country?.flag} {p.phone || "·"} ·{" "}
                       {new Date(p.created_at).toLocaleString("ar-EG")}
                     </p>
                   </div>

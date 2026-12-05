@@ -304,7 +304,7 @@ export function EnrollmentDrawer({
     refresh();
   }
 
-  // Grace period / manual bypass — temporarily unlocks access regardless of payment status
+  // Grace period / manual bypass, temporarily unlocks access regardless of payment status
   const [graceUntil, setGraceUntil] = useState<string | null>(
     (enrollment as any).grace_until ?? null,
   );
@@ -320,8 +320,8 @@ export function EnrollmentDrawer({
     toast.success(
       next
         ? t(
-            "تم تفعيل فترة سماح 30 يوم — يمكن للمتدرب الوصول للمحتوى",
-            "Grace period enabled (30 days) — trainee can access content",
+            "تم تفعيل فترة سماح 30 يوم، يمكن للمتدرب الوصول للمحتوى",
+            "Grace period enabled (30 days), trainee can access content",
           )
         : t("تم إلغاء فترة السماح", "Grace period revoked"),
     );
@@ -400,14 +400,14 @@ export function EnrollmentDrawer({
             </div>
             <div className="flex justify-between">
               <span className="text-white/50">{t("الهاتف", "Phone")}</span>
-              <span dir="ltr">{enrollment.profiles?.phone || "—"}</span>
+              <span dir="ltr">{enrollment.profiles?.phone || "·"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-white/50">{t("الدولة", "Country")}</span>
               <span>
                 {(() => {
                   const c = findCountry(enrollment.profiles?.country);
-                  return c ? `${c.flag} ${lang === "ar" ? c.name_ar : c.name_en}` : "—";
+                  return c ? `${c.flag} ${lang === "ar" ? c.name_ar : c.name_en}` : "·";
                 })()}
               </span>
             </div>
@@ -464,7 +464,7 @@ export function EnrollmentDrawer({
                   ? t("دفعة كاملة", "Full payment")
                   : enrollment.courses?.installments_count
                     ? `${enrollment.courses.installments_count} ${t(`أقساط`, `installments`)}`
-                    : "—"}
+                    : "·"}
               </span>
             </div>
             {accountBlocked && (
@@ -544,13 +544,13 @@ export function EnrollmentDrawer({
                 <div className="flex justify-between">
                   <span className="text-white/50">{t("الاسم (عربي):", "Name (Arabic):")}</span>
                   <span className="font-semibold">
-                    {enrollment.name_ar || t("— لم يُدخل بعد", "— not set")}
+                    {enrollment.name_ar || t("· لم يُدخل بعد", "· not set")}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/50">{t("الاسم (إنجليزي):", "Name (English):")}</span>
                   <span className="font-semibold" dir="ltr">
-                    {enrollment.name_en || "— not set"}
+                    {enrollment.name_en || "· not set"}
                   </span>
                 </div>
               </div>
@@ -658,7 +658,7 @@ export function EnrollmentDrawer({
                   value={payMethodId}
                   onChange={setPayMethodId}
                   options={[
-                    { v: "", l: t("— اختر طريقة دفع —", "— Select method —") },
+                    { v: "", l: t("اختر طريقة دفع", "Select method") },
                     ...methods.map((m) => ({ v: m.id, l: lang === "ar" ? m.name_ar : m.name_en })),
                   ]}
                 />
@@ -738,7 +738,7 @@ export function EnrollmentDrawer({
                     )}
                     {p.status === "rejected" && (
                       <div className="mt-1 text-[11px] text-rose-300">
-                        {t("مرفوضة — لا تُحتسب", "Rejected — not counted")}
+                        {t("مرفوضة، لا تُحتسب", "Rejected, not counted")}
                       </div>
                     )}
                   </li>
@@ -831,7 +831,7 @@ export function EnrollmentDrawer({
                     <span className="font-semibold">
                       {Number(i.amount).toLocaleString()} {i.currency}
                     </span>
-                    <span className="text-xs text-white/50">{i.due_date || "—"}</span>
+                    <span className="text-xs text-white/50">{i.due_date || "·"}</span>
                     <button
                       onClick={() => togglePaid(i.id, i.paid)}
                       className={`text-xs px-2 py-1 rounded-md ${i.paid ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}`}

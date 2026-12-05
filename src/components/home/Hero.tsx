@@ -80,7 +80,7 @@ export function Hero() {
             {t("hero_intro")}
           </motion.p>
 
-          {/* ETEC certified trainer credential — opens license popup */}
+          {/* ETEC certified trainer credential, opens license popup */}
           <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
@@ -121,7 +121,7 @@ export function Hero() {
             <DialogContent className="max-w-3xl w-[calc(100%-1.5rem)] max-h-[85dvh] bottom-auto top-[50%] translate-y-[-50%] rounded-2xl p-2 sm:p-3 bg-card data-[state=open]:slide-in-from-bottom-0 data-[state=closed]:slide-out-to-bottom-0">
               <img
                 src={etecLicenseAsset.url}
-                alt={lang === "ar" ? "رخصة مدرب مهنية — هيئة تقويم التعليم والتدريب" : "Professional Trainer License — ETEC"}
+                alt={lang === "ar" ? "رخصة مدرب مهنية، هيئة تقويم التعليم والتدريب" : "Professional Trainer License, ETEC"}
                 className="w-full h-auto rounded-lg"
               />
             </DialogContent>
@@ -169,7 +169,7 @@ export function Hero() {
               <span className="hero-sym-sweep" />
             </div></div>
 
-            {/* portrait — transparent cutout, floating */}
+            {/* portrait, transparent cutout, floating */}
             <motion.img
               src={portrait.src}
               srcSet={portrait.srcSet}
@@ -183,7 +183,7 @@ export function Hero() {
               className="hero-portrait relative z-10 mx-auto w-full"
             />
 
-            {/* name plate — editorial, no frame */}
+            {/* name plate, editorial, no frame */}
             <motion.div
               initial={false}
               animate={{ opacity: 1, y: 0 }}

@@ -77,7 +77,7 @@ export function EnrollmentCard({ en, onOpen, onWithdraw, progress = 0, doneCount
           )}
           {(c?.starts_at || c?.ends_at) && (
             <span className="inline-flex items-center gap-1 px-2.5 h-7 rounded-lg bg-white/5 border border-white/10">
-              <Calendar className="w-3 h-3 text-[var(--gold)]" /> {c?.starts_at || "—"} → {c?.ends_at || "—"}
+              <Calendar className="w-3 h-3 text-[var(--gold)]" /> {c?.starts_at || "·"} → {c?.ends_at || "·"}
             </span>
           )}
         </div>

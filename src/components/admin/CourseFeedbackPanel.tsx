@@ -34,7 +34,7 @@ export function CourseFeedbackPanel({ courses }: { courses: CourseLite[] }) {
       const ids = [...new Set(list.map((r) => r.user_id))];
       if (ids.length) {
         const { data: profs } = await supabase.from("profiles").select("id,full_name,email").in("id", ids);
-        setNames(Object.fromEntries((profs ?? []).map((p) => [p.id, p.full_name || p.email || "—"])));
+        setNames(Object.fromEntries((profs ?? []).map((p) => [p.id, p.full_name || p.email || "·"])));
       }
       const { data: hr } = await supabase.from("site_content").select("id,is_visible").eq("section_key", "home.trainee_reviews").maybeSingle();
       setHomeRow(hr ?? null);
@@ -58,7 +58,7 @@ export function CourseFeedbackPanel({ courses }: { courses: CourseLite[] }) {
     setRows((xs) => xs.map((x) => (x.id === r.id ? { ...x, is_featured: !r.is_featured } : x)));
   }
 
-  const courseTitle = (id: string) => courses.find((c) => c.id === id)?.title ?? "—";
+  const courseTitle = (id: string) => courses.find((c) => c.id === id)?.title ?? "·";
   const filtered = (courseId === "all" ? rows : rows.filter((r) => r.course_id === courseId)).filter((r) => !onlyFeatured || r.is_featured);
   const featuredCount = rows.filter((r) => r.is_featured).length;
 
@@ -94,7 +94,7 @@ export function CourseFeedbackPanel({ courses }: { courses: CourseLite[] }) {
           </div>
         </div>
         <Button size="sm" variant={homeRow?.is_visible ? "default" : "outline"} onClick={toggleHome}>
-          {homeRow?.is_visible ? t("ظاهر ✓", "Shown ✓") : t("مخفي — اضغط للإظهار", "Hidden — click to show")}
+          {homeRow?.is_visible ? t("ظاهر ✓", "Shown ✓") : t("مخفي، اضغط للإظهار", "Hidden, click to show")}
         </Button>
       </div>
 
@@ -157,7 +157,7 @@ export function CourseFeedbackPanel({ courses }: { courses: CourseLite[] }) {
         {filtered.map((r) => (
           <div key={r.id} className="dash-card p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">{names[r.user_id] ?? "—"} · {courseTitle(r.course_id)}</span>
+              <span className="font-semibold text-foreground">{names[r.user_id] ?? "·"} · {courseTitle(r.course_id)}</span>
               <span className="flex items-center gap-2">{new Date(r.created_at).toLocaleDateString()}
                 <Button size="sm" variant={r.is_featured ? "default" : "outline"} onClick={() => toggleFeatured(r)}>
                   <Sparkles className="size-3.5" /> {r.is_featured ? t("معروض في الرئيسية", "On homepage") : t("اعرض في الرئيسية", "Feature")}
@@ -165,9 +165,9 @@ export function CourseFeedbackPanel({ courses }: { courses: CourseLite[] }) {
               </span>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded-full bg-secondary">{t("المحتوى", "Content")} {r.content_rating ?? "—"}★</span>
-              <span className="px-2 py-0.5 rounded-full bg-secondary">{t("المدرب", "Trainer")} {r.trainer_rating ?? "—"}★</span>
-              <span className="px-2 py-0.5 rounded-full bg-secondary">{t("التوقعات", "Expectations")} {r.expectations_rating ?? "—"}★</span>
+              <span className="px-2 py-0.5 rounded-full bg-secondary">{t("المحتوى", "Content")} {r.content_rating ?? "·"}★</span>
+              <span className="px-2 py-0.5 rounded-full bg-secondary">{t("المدرب", "Trainer")} {r.trainer_rating ?? "·"}★</span>
+              <span className="px-2 py-0.5 rounded-full bg-secondary">{t("التوقعات", "Expectations")} {r.expectations_rating ?? "·"}★</span>
               <span className="px-2 py-0.5 rounded-full bg-secondary">{t("السرعة", "Pace")}: {r.pace === "slow" ? t("بطيئة", "Slow") : r.pace === "fast" ? t("سريعة", "Fast") : t("مناسبة", "Right")}</span>
               <span className="px-2 py-0.5 rounded-full bg-secondary">{r.would_recommend ? t("يرشّح ✓", "Recommends ✓") : t("لا يرشّح", "Doesn't recommend")}</span>
             </div>

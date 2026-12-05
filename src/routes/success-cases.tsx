@@ -29,17 +29,17 @@ type SuccessCase = {
 export const Route = createFileRoute("/success-cases")({
   head: () => ({
     meta: [
-      { title: "Success Cases — Eslam Selmi" },
+      { title: "Success Cases, Eslam Selmi" },
       {
         name: "description",
         content:
-          "حالات نجاح فعلية في التعلم والتطوير وإدارة المواهب والأداء — التحديات، الحلول، والنتائج.",
+          "حالات نجاح فعلية في التعلم والتطوير وإدارة المواهب والأداء، التحديات، الحلول، والنتائج.",
       },
-      { property: "og:title", content: "Success Cases — Eslam Selmi" },
+      { property: "og:title", content: "Success Cases, Eslam Selmi" },
       {
         property: "og:description",
         content:
-          "Real-world L&D, Talent and Performance success cases — challenges, solutions, and measurable results.",
+          "Real-world L&D, Talent and Performance success cases, challenges, solutions, and measurable results.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

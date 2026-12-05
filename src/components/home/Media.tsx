@@ -370,7 +370,7 @@ export function Interviews() {
 
 
 // ============================================================================
-// Trainings — bento grid of training case studies with in-page modal
+// Trainings, bento grid of training case studies with in-page modal
 // ============================================================================
 
-// Compact teaser shown on the homepage — links to the dedicated /trainings page.
+// Compact teaser shown on the homepage, links to the dedicated /trainings page.

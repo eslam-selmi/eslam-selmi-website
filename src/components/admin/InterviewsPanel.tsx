@@ -97,8 +97,8 @@ export function InterviewsPanel() {
           </h2>
           <p className="text-xs text-white/55 mt-1">
             {t(
-              "أضف مقابلاتك ومواردك (يوتيوب / Google Drive / PDF) — تُعرض في الصفحة الرئيسية وتفتح داخل الموقع.",
-              "Add your interviews & resources (YouTube / Google Drive / PDF) — shown on the home page, opens inside the site.",
+              "أضف مقابلاتك ومواردك (يوتيوب / Google Drive / PDF)، تُعرض في الصفحة الرئيسية وتفتح داخل الموقع.",
+              "Add your interviews & resources (YouTube / Google Drive / PDF), shown on the home page, opens inside the site.",
             )}
           </p>
         </div>

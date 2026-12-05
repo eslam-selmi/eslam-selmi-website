@@ -243,7 +243,7 @@ function PopupsPanel() {
                 <div className="flex items-center gap-1.5"><Clock className="w-3 h-3" />{t("تأخير", "Delay")}: {p.delay_seconds}s · {t("تكرار", "Freq")}: {p.frequency}{p.frequency === "every_n_days" ? ` (${p.frequency_days}d)` : ""}</div>
                 {(p.starts_at || p.ends_at) ? (
                   <div className="flex items-center gap-1.5"><Calendar className="w-3 h-3" />
-                    {p.starts_at ? new Date(p.starts_at).toLocaleDateString() : "—"} → {p.ends_at ? new Date(p.ends_at).toLocaleDateString() : "—"}
+                    {p.starts_at ? new Date(p.starts_at).toLocaleDateString() : "·"} → {p.ends_at ? new Date(p.ends_at).toLocaleDateString() : "·"}
                   </div>
                 ) : null}
                 {p.cta_url ? <div className="flex items-center gap-1.5 truncate"><LinkIcon className="w-3 h-3" />{p.cta_url}</div> : null}

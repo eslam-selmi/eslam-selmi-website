@@ -187,7 +187,7 @@ export function AssignmentCard({ a, sub, userId, onChange }: { a: Assignment; su
             <>
               <div>
                 <label className="text-[11px] text-white/60 block mb-1">
-                  {isAr ? "ملف المشروع (pdf / zip / rar / pptx — حد أقصى 20MB)" : "Project file (pdf / zip / rar / pptx — max 20MB)"}
+                  {isAr ? "ملف المشروع (pdf / zip / rar / pptx، حد أقصى 20MB)" : "Project file (pdf / zip / rar / pptx, max 20MB)"}
                 </label>
                 <input
                   type="file"
@@ -197,7 +197,7 @@ export function AssignmentCard({ a, sub, userId, onChange }: { a: Assignment; su
                 />
                 {sub?.file_path && !file && (
                   <p className="text-[11px] text-emerald-300 mt-1">
-                    ✓ {isAr ? "تم رفع ملف سابق — يمكنك استبداله بملف جديد" : "Previous file uploaded — you can replace it"}
+                    ✓ {isAr ? "تم رفع ملف سابق، يمكنك استبداله بملف جديد" : "Previous file uploaded, you can replace it"}
                   </p>
                 )}
               </div>
@@ -215,7 +215,7 @@ export function AssignmentCard({ a, sub, userId, onChange }: { a: Assignment; su
                 <span>
                   {isAr
                     ? "⚡ برجاء التأكد من ضبط إعدادات مشاركة الرابط ليكون 'عام / لأي شخص يمتلك الرابط' قبل إرفاقه، لضمان مراجعته واعتماده بنجاح."
-                    : "⚡ Make sure the link sharing is set to 'Public / Anyone with the link' before submitting — otherwise the trainer won't be able to open it."}
+                    : "⚡ Make sure the link sharing is set to 'Public / Anyone with the link' before submitting, otherwise the trainer won't be able to open it."}
                 </span>
               </p>
             </>
@@ -223,8 +223,8 @@ export function AssignmentCard({ a, sub, userId, onChange }: { a: Assignment; su
 
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-[11px] text-white/50">
-              {sub ? (isAr ? `آخر تسليم: ${new Date(sub.submitted_at).toLocaleString("ar-EG")} — يمكنك تعديله حتى يتم التقييم`
-                          : `Last submitted: ${new Date(sub.submitted_at).toLocaleString("en-GB")} — editable until graded`)
+              {sub ? (isAr ? `آخر تسليم: ${new Date(sub.submitted_at).toLocaleString("ar-EG")}، يمكنك تعديله حتى يتم التقييم`
+                          : `Last submitted: ${new Date(sub.submitted_at).toLocaleString("en-GB")}, editable until graded`)
                    : (isAr ? "لم تسلّم بعد" : "Not submitted yet")}
             </p>
             <button onClick={submit} disabled={saving}
@@ -241,5 +241,5 @@ export function AssignmentCard({ a, sub, userId, onChange }: { a: Assignment; su
 
 
 // ============================================================
-// Enroll Modal — handles optional coupon code with live preview
+// Enroll Modal, handles optional coupon code with live preview
 // ============================================================

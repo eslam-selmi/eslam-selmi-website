@@ -153,8 +153,8 @@ export function TrainingsTeaser() {
           </h2>
           <p className="mt-3 text-foreground/65 max-w-4xl mx-auto text-sm sm:text-base leading-relaxed">
             {tt(
-              "لمحة سريعة من برامج تدريبية صمّمتها وقُدتها — استعرض القائمة الكاملة في صفحة التدريبات.",
-              "A quick glance of programs I designed and led — browse the full list on the trainings page.",
+              "لمحة سريعة من برامج تدريبية صمّمتها وقُدتها، استعرض القائمة الكاملة في صفحة التدريبات.",
+              "A quick glance of programs I designed and led, browse the full list on the trainings page.",
             )}
           </p>
         </div>
@@ -260,8 +260,8 @@ export function Trainings() {
           </h2>
           <p className="mt-3 text-foreground/65 max-w-4xl mx-auto text-sm sm:text-base leading-relaxed">
             {tt(
-              "نماذج من برامج تدريبية صمّمتها وقُدتها — التحدي، المنهجية، والأثر.",
-              "Examples of training programs I designed and led — the challenge, the methodology, and the impact.",
+              "نماذج من برامج تدريبية صمّمتها وقُدتها، التحدي، المنهجية، والأثر.",
+              "Examples of training programs I designed and led, the challenge, the methodology, and the impact.",
             )}
           </p>
         </div>

@@ -28,13 +28,13 @@ export const translateArToEnCorporate = createServerFn({ method: "POST" })
 
     const ctxHint =
       data.context === "title"
-        ? "This is a TITLE — keep it tight, headline-style, no trailing period."
+        ? "This is a TITLE, keep it tight, headline-style, no trailing period."
         : data.context === "challenge"
           ? "This describes the CHALLENGE / problem statement of a corporate case study."
           : data.context === "solution"
             ? "This describes the SOLUTION / methodology applied."
             : data.context === "result"
-              ? "This describes RESULTS — quantitative outcomes, percentages, KPIs."
+              ? "This describes RESULTS, quantitative outcomes, percentages, KPIs."
               : data.context === "description"
                 ? "This is a short DESCRIPTION / subtitle."
                 : "";

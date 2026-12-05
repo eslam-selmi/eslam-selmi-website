@@ -12,13 +12,13 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/graduates")({
   head: () => ({
     meta: [
-      { title: "خريج جديد؟ — Eslam Selmi" },
+      { title: "خريج جديد؟، Eslam Selmi" },
       {
         name: "description",
         content:
           "برنامج عملي للخريجين الجدد لإتقان أدوات بيئة العمل: الذكاء الاصطناعي، Outlook، Canva، Trello، Google Sheets و Forms.",
       },
-      { property: "og:title", content: "Empowerment Tools for New Graduates — Eslam Selmi" },
+      { property: "og:title", content: "Empowerment Tools for New Graduates, Eslam Selmi" },
       {
         property: "og:description",
         content:

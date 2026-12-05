@@ -91,7 +91,7 @@ export function ProofUploader({ enrollmentId, userId, currency, remaining, onUpl
 
           {selected && (selected.details_ar || selected.details_en) && (
             <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-              <p className="text-[10px] text-[var(--gold)] mb-1.5 font-semibold">{isAr ? "تفاصيل الحساب — استخدم البيانات التالية للتحويل" : "Account details — use the info below to transfer"}</p>
+              <p className="text-[10px] text-[var(--gold)] mb-1.5 font-semibold">{isAr ? "تفاصيل الحساب، استخدم البيانات التالية للتحويل" : "Account details, use the info below to transfer"}</p>
               <pre dir={isAr ? "rtl" : "ltr"} className="text-xs whitespace-pre-wrap font-sans text-white/85">{isAr ? (selected.details_ar || selected.details_en) : (selected.details_en || selected.details_ar)}</pre>
             </div>
           )}
@@ -106,7 +106,7 @@ export function ProofUploader({ enrollmentId, userId, currency, remaining, onUpl
               </div>
               <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-xs file:me-2 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-white/10 file:text-white" />
-              <p className="text-[10px] text-white/50">{isAr ? "الامتدادات المسموح بها: jpg, jpeg, png, pdf — حد أقصى 5MB" : "Allowed: jpg, jpeg, png, pdf — max 5MB"}</p>
+              <p className="text-[10px] text-white/50">{isAr ? "الامتدادات المسموح بها: jpg, jpeg, png, pdf، حد أقصى 5MB" : "Allowed: jpg, jpeg, png, pdf, max 5MB"}</p>
               <button onClick={submit} disabled={busy}
                 className="w-full h-9 rounded-lg text-xs font-semibold disabled:opacity-50"
                 style={{ background: "linear-gradient(135deg, var(--gold), #b8923f)", color: "#0b1736" }}>

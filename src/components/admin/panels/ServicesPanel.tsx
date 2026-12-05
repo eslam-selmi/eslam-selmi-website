@@ -51,10 +51,10 @@ export function ServicesPanel() {
     <h3 className="font-bold flex items-center gap-2"><Briefcase className="size-5 text-accent" />{t("إدارة الخدمات", "Service management")}</h3>
     {isError ? <Button variant="outline" onClick={() => refetch()}>{t("إعادة تحميل الخدمات", "Retry loading services")}</Button> : <fieldset disabled={saving || isPending} className="space-y-4 min-w-0">
       <div className="grid sm:grid-cols-2 gap-3">
-        <label className="text-sm space-y-1 block">{t("عنوان القسم بالعربية", "Section title — Arabic")}<Input dir="rtl" value={config.titleAr} onChange={e => setConfig(c => ({ ...c, titleAr: e.target.value }))} /></label>
-        <label className="text-sm space-y-1 block">{t("عنوان القسم بالإنجليزية", "Section title — English")}<Input dir="ltr" value={config.titleEn} onChange={e => setConfig(c => ({ ...c, titleEn: e.target.value }))} /></label>
-        <label className="text-sm space-y-1 block">{t("وصف القسم بالعربية", "Section description — Arabic")}<Textarea dir="rtl" value={config.subtitleAr} onChange={e => setConfig(c => ({ ...c, subtitleAr: e.target.value }))} /></label>
-        <label className="text-sm space-y-1 block">{t("وصف القسم بالإنجليزية", "Section description — English")}<Textarea dir="ltr" value={config.subtitleEn} onChange={e => setConfig(c => ({ ...c, subtitleEn: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("عنوان القسم بالعربية", "Section title, Arabic")}<Input dir="rtl" value={config.titleAr} onChange={e => setConfig(c => ({ ...c, titleAr: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("عنوان القسم بالإنجليزية", "Section title, English")}<Input dir="ltr" value={config.titleEn} onChange={e => setConfig(c => ({ ...c, titleEn: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("وصف القسم بالعربية", "Section description, Arabic")}<Textarea dir="rtl" value={config.subtitleAr} onChange={e => setConfig(c => ({ ...c, subtitleAr: e.target.value }))} /></label>
+        <label className="text-sm space-y-1 block">{t("وصف القسم بالإنجليزية", "Section description, English")}<Textarea dir="ltr" value={config.subtitleEn} onChange={e => setConfig(c => ({ ...c, subtitleEn: e.target.value }))} /></label>
       </div>
       <label className="flex items-center justify-between gap-3 text-sm font-semibold">{t("تفعيل خيارات الأسعار للخدمات", "Enable service pricing options")}<Switch checked={config.pricingEnabled} onCheckedChange={pricingEnabled => setConfig(c => ({ ...c, pricingEnabled }))} /></label>
       <div className="divide-y divide-border">
@@ -69,10 +69,10 @@ export function ServicesPanel() {
             </div>
             {open === s.key && <div className="space-y-3">
               <div className="grid sm:grid-cols-2 gap-3">
-                <label className="text-sm space-y-1 block">{t("اسم الخدمة بالعربية", "Service name — Arabic")}<Input dir="rtl" value={s.titleAr} onChange={e => update(s.key, { titleAr: e.target.value })} /></label>
-                <label className="text-sm space-y-1 block">{t("اسم الخدمة بالإنجليزية", "Service name — English")}<Input dir="ltr" value={s.titleEn} onChange={e => update(s.key, { titleEn: e.target.value })} /></label>
-                <label className="text-sm space-y-1 block">{t("وصف الخدمة بالعربية", "Service description — Arabic")}<Textarea dir="rtl" value={s.descAr} onChange={e => update(s.key, { descAr: e.target.value })} /></label>
-                <label className="text-sm space-y-1 block">{t("وصف الخدمة بالإنجليزية", "Service description — English")}<Textarea dir="ltr" value={s.descEn} onChange={e => update(s.key, { descEn: e.target.value })} /></label>
+                <label className="text-sm space-y-1 block">{t("اسم الخدمة بالعربية", "Service name, Arabic")}<Input dir="rtl" value={s.titleAr} onChange={e => update(s.key, { titleAr: e.target.value })} /></label>
+                <label className="text-sm space-y-1 block">{t("اسم الخدمة بالإنجليزية", "Service name, English")}<Input dir="ltr" value={s.titleEn} onChange={e => update(s.key, { titleEn: e.target.value })} /></label>
+                <label className="text-sm space-y-1 block">{t("وصف الخدمة بالعربية", "Service description, Arabic")}<Textarea dir="rtl" value={s.descAr} onChange={e => update(s.key, { descAr: e.target.value })} /></label>
+                <label className="text-sm space-y-1 block">{t("وصف الخدمة بالإنجليزية", "Service description, English")}<Textarea dir="ltr" value={s.descEn} onChange={e => update(s.key, { descEn: e.target.value })} /></label>
               </div>
               <Select value={s.icon} onValueChange={icon => update(s.key, { icon: icon as ServiceIcon })}><SelectTrigger aria-label={t("أيقونة الخدمة", "Service icon")}><SelectValue /></SelectTrigger><SelectContent>{(Object.keys(serviceIcons) as ServiceIcon[]).map(key => { const Preview = serviceIcons[key]; return <SelectItem key={key} value={key}><span className="flex items-center gap-2"><Preview className="size-4" />{iconLabels[key]}</span></SelectItem>; })}</SelectContent></Select>
               <label className="flex items-center justify-between gap-3 text-sm">{t("إظهار الخدمة على الموقع", "Show service on website")}<Switch checked={s.visible} onCheckedChange={visible => update(s.key, { visible })} /></label>

@@ -28,7 +28,7 @@ export type TicketMessage = {
 type EnrolledCourse = { id: string; title: string };
 
 /* -------------------------------------------------------------------------- */
-/*  Trainee — bell-style button + popup                                       */
+/*  Trainee, bell-style button + popup                                       */
 /* -------------------------------------------------------------------------- */
 export function TraineeSupportButton({
   userId,
@@ -109,7 +109,7 @@ export function TraineeSupportButton({
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Admin — inline panel                                                      */
+/*  Admin, inline panel                                                      */
 /* -------------------------------------------------------------------------- */
 export function AdminSupportPanel({ adminUserId }: { adminUserId: string }) {
   const { lang } = useI18n();
@@ -186,7 +186,7 @@ export function AdminSupportPanel({ adminUserId }: { adminUserId: string }) {
                   <span className="text-[10px] text-white/45 shrink-0">{new Date(t.last_message_at).toLocaleString(isAr ? "ar-EG" : "en-US")}</span>
                 </div>
                 <p className="text-xs text-white/55 mt-1 truncate">
-                  {t.profile?.full_name || t.profile?.email || "—"}
+                  {t.profile?.full_name || t.profile?.email || "·"}
                   {t.course?.title ? ` · ${t.course.title}` : ""}
                 </p>
                 <span className={`inline-flex items-center gap-1 mt-1.5 text-[10px] px-2 py-0.5 rounded-full ${statusClass(t.status)}`}>
@@ -628,4 +628,4 @@ function ConversationView({
   );
 }
 
-/* mobile fallback list trigger for trainee — when sidebar is hidden, show inline list above conversation */
+/* mobile fallback list trigger for trainee, when sidebar is hidden, show inline list above conversation */

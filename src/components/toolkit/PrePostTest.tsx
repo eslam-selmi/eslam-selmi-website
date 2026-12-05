@@ -37,7 +37,7 @@ export default function PrePostTest() {
   const totB = nb > 0 && rows.length ? Math.round((sumB / (nb * rows.length)) * 1000) / 10 : NaN;
   const totA = na > 0 && rows.length ? Math.round((sumA / (na * rows.length)) * 1000) / 10 : NaN;
   const formRows = (n: Quiz) => n.questions.flatMap((x, i) => [[String(i + 1), x.text, x.choices.map((c, k) => `${"ABCD"[k]}. ${c}`).join("   ")], ["", "", ""]]).slice(0, -1);
-  const keyRows = (n: Quiz) => n.questions.map((x, i) => [String(i + 1), "ABCD"[x.correct], x.why || "—"]);
+  const keyRows = (n: Quiz) => n.questions.map((x, i) => [String(i + 1), "ABCD"[x.correct], x.why || "·"]);
   async function xlsx() {
     if (!norm) return toast.error(t("أكمل الاختبار أولًا", "Complete the test first"));
     setBusy(true);
@@ -117,9 +117,9 @@ export default function PrePostTest() {
       )}
       {norm && (
         <div className="hidden print:block">
-          <PrintSheet title={`${norm.title} — ${t("النموذج القبلي", "Before form")}`} head={["#", t("السؤال", "Question"), t("الخيارات", "Choices")]} rows={formRows(norm).map((r) => r.map(String))} sample={isSample} brand={brand} note={t("يُعبأ قبل بدء البرنامج.", "Filled before the program starts.")} />
-          <div className="break-before-page"><PrintSheet title={`${norm.title} — ${t("النموذج البعدي", "After form")}`} head={["#", t("السؤال", "Question"), t("الخيارات", "Choices")]} rows={formRows(norm).map((r) => r.map(String))} sample={isSample} brand={brand} note={t("يُعبأ بعد انتهاء البرنامج.", "Filled after the program ends.")} /></div>
-          <div className="break-before-page"><PrintSheet title={`${norm.title} — ${t("مفتاح الإجابات (للمدرب فقط)", "Answer key (facilitator only)")}`} head={["#", t("الصحيحة", "Correct"), t("لماذا", "Why")]} rows={keyRows(norm).map((r) => r.map(String))} sample={isSample} brand={brand} note={t("لا يُوزع على المتدربين.", "Not for trainees.")} /></div>
+          <PrintSheet title={`${norm.title}، ${t("النموذج القبلي", "Before form")}`} head={["#", t("السؤال", "Question"), t("الخيارات", "Choices")]} rows={formRows(norm).map((r) => r.map(String))} sample={isSample} brand={brand} note={t("يُعبأ قبل بدء البرنامج.", "Filled before the program starts.")} />
+          <div className="break-before-page"><PrintSheet title={`${norm.title}، ${t("النموذج البعدي", "After form")}`} head={["#", t("السؤال", "Question"), t("الخيارات", "Choices")]} rows={formRows(norm).map((r) => r.map(String))} sample={isSample} brand={brand} note={t("يُعبأ بعد انتهاء البرنامج.", "Filled after the program ends.")} /></div>
+          <div className="break-before-page"><PrintSheet title={`${norm.title}، ${t("مفتاح الإجابات (للمدرب فقط)", "Answer key (facilitator only)")}`} head={["#", t("الصحيحة", "Correct"), t("لماذا", "Why")]} rows={keyRows(norm).map((r) => r.map(String))} sample={isSample} brand={brand} note={t("لا يُوزع على المتدربين.", "Not for trainees.")} /></div>
         </div>
       )}
     </div>
