@@ -28,9 +28,13 @@ const FILES: Partial<Record<ToolId, { handout?: string; excel?: string }>> = {
   tna: { handout: "tna/handbook.pdf", excel: "tna/original-workbook.xlsx" },
   perf: { handout: "perf/handbook.pdf" },
 };
+// No shareable link: the file is fetched with the signed-in session and opened from memory, so access ends the moment it is revoked.
 async function signedUrl(path: string): Promise<string | null> {
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 10);
-  return error ? null : data.signedUrl;
+  const { data, error } = await supabase.storage.from(BUCKET).download(path);
+  if (error || !data) return null;
+  const u = URL.createObjectURL(data);
+  setTimeout(() => URL.revokeObjectURL(u), 60_000);
+  return u;
 }
 
 

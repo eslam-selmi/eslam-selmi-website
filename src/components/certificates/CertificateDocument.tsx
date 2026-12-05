@@ -85,8 +85,10 @@ export function useSignatureUrl(path?: string) {
     let cancelled = false;
     setUrl(undefined);
     if (!path) return;
-    supabase.storage.from("course-files").createSignedUrl(path, 3600).then(({ data }) => { if (!cancelled && data?.signedUrl) setUrl(data.signedUrl); });
-    return () => { cancelled = true; };
+    // Fetched with the session and shown from memory: no link that outlives access.
+    let obj: string | undefined;
+    supabase.storage.from("course-files").download(path).then(({ data }) => { if (cancelled || !data) return; obj = URL.createObjectURL(data); setUrl(obj); });
+    return () => { cancelled = true; if (obj) URL.revokeObjectURL(obj); };
   }, [path]);
   return url;
 }
