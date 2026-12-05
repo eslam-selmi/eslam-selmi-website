@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const SITE_METHODOLOGY_KEY = "site.methodology";
 export type MethodStep = { n: string; titleAr: string; titleEn: string; descAr: string; descEn: string; img: string; /** 0 to 100. Missing means use the section value. */ vis?: number };
 export type MethodConfig = { eyebrowAr: string; eyebrowEn: string; /** Photo visibility for the whole section, 0 to 100. */ vis: number; steps: MethodStep[] };
-export const DEFAULT_VIS = 14;
+export const DEFAULT_VIS = 32;
 const clampVis = (v: unknown): number | undefined => typeof v === "number" && isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : undefined;
 export const DEFAULT_METHOD: MethodConfig = {
   eyebrowAr: "المنهجية", eyebrowEn: "Methodology", vis: DEFAULT_VIS,
