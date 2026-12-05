@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { GuideReader } from "./GuideReader";
 import { Loader2, Flag, ChevronLeft, ChevronRight, BookOpen, Timer, History, Lightbulb, Search, KeyRound, ListX, Clock, AlertTriangle, Route } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -95,7 +96,7 @@ function Practice({ ar }: { ar: boolean }) {
           <div>
             <div className="text-xs" style={{ color: "rgba(255,255,255,.65)" }}>{t("جلستك", "Your session")}</div>
             <div className="mt-2 flex items-end gap-2"><span className="text-5xl font-extrabold tabular-nums text-[var(--gold)]">{count}</span><span className="pb-1.5 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("سؤالًا", "questions")}</span></div>
-            <div className="mt-1 flex items-end gap-2"><span className="text-3xl font-bold tabular-nums">{minutes}</span><span className="pb-1 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("دقيقة", "minutes")}</span></div>
+            <div className="mt-1 flex items-end gap-2"><span className="text-3xl font-bold tabular-nums" style={{ color: "#fff" }}>{minutes}</span><span className="pb-1 text-sm" style={{ color: "rgba(255,255,255,.8)" }}>{t("دقيقة", "minutes")}</span></div>
           </div>
           <div className="space-y-2">
             {err && <p className="text-sm text-red-300">{err}</p>}
@@ -373,6 +374,7 @@ function Study({ ar }: { ar: boolean }) {
         </div>
         <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" className="h-11 px-5 rounded-xl bg-[var(--gold)] text-black font-bold text-sm inline-flex items-center gap-2">{t("فتح الدليل (PDF)", "Open the guide (PDF)")}</a>
       </section>
+      <GuideReader ar={ar} />
       <p className="text-xs opacity-70">{t("الأوزان من الدليل الرسمي. الشرح تحت كل جزئية مأخوذ من مصادر مذكورة وهو مسودة قيد المراجعة، وليس من الامتحان الفعلي.", "Weights come from the official guide. The explanation under each part is drawn from the listed sources and is a draft under review, not from the real exam.")}</p>
       {DOMAINS.map((d, di) => {
         const list = cards.filter((c) => c.domain === d.name);
