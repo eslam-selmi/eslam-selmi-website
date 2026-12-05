@@ -66,8 +66,15 @@ html:not(.dark) .brand-cap{color:#0f766e}
 @media(prefers-reduced-motion:reduce){.brand-fig,.brand-fig img,.brand-cap{transition:none}.brand-logo.lit .brand-fig{transform:none}}
 `;
 
+const BRANDS_PREVIEW = typeof window !== "undefined" && /^id-preview--.*\.lovable\.app$/.test(window.location.hostname);
+const BRANDS_COPY = {
+  ar: { title: "شركات وجهات عملت معها", desc: "لمحة عن الجهات التي قدّمت لها حلولًا في التعلم والتطوير والموارد البشرية" },
+  en: { title: "Companies and organizations I've worked with", desc: "A snapshot of the organizations I've provided learning, development and HR solutions for." },
+};
+
 export function Brands() {
   const { t, lang } = useI18n();
+  const bt = BRANDS_PREVIEW ? BRANDS_COPY[lang === "ar" ? "ar" : "en"] : null;
   const { data: brands = [] } = useQuery({
     queryKey: ["home", "active-partners"],
     staleTime: 300_000,
@@ -94,10 +101,10 @@ export function Brands() {
   }, [brandList.length]);
 
   return (
-    <Section id="brands" eyebrow={t("brands_eyebrow")} title={t("brands_title")}>
+    <Section id="brands" eyebrow={t("brands_eyebrow")} title={bt ? bt.title : t("brands_title")}>
       <style>{BRAND_WALL_CSS}</style>
       <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end mb-10">
-        <p className="text-muted-foreground max-w-2xl">{t("brands_desc")}</p>
+        <p className="text-muted-foreground max-w-2xl">{bt ? bt.desc : t("brands_desc")}</p>
         <div className="flex items-center gap-3 text-sm">
           <span className="font-display text-4xl font-bold text-gradient-gold leading-none">
             {brandList.length}+
