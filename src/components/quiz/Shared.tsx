@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import type { PlayerRecord, QuizQuestion } from "@/lib/quiz/types";
 import { rankingThrough } from "@/lib/quiz/scoring";
 import { OPTION_STYLES } from "./ui";
+import { isMuted, setMuted, sfx } from "./sfx";
 
 export const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
 export const STAGE = "qz-stage";
@@ -157,14 +158,18 @@ export function Podium({ players, questions }: { players: PlayerRecord[]; questi
   const order = [r[1], r[0], r[2]];
   const heights = ["h-24 sm:h-32", "h-36 sm:h-48", "h-16 sm:h-24"];
   const ranks = [2, 1, 3];
+  useEffect(() => { const t = setTimeout(() => sfx.fanfare(), 1500); return () => clearTimeout(t); }, []);
   return (
-    <div className="mx-auto flex w-full max-w-xl items-end justify-center gap-2 sm:gap-4" dir="ltr">
+    <div className="relative mx-auto flex w-full max-w-xl items-end justify-center gap-2 sm:gap-4" dir="ltr">
+      <Confetti />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-6rem] h-[130%] w-[60%] -translate-x-1/2" style={{ background: "conic-gradient(from 180deg at 50% 0%, transparent 160deg, oklch(0.9 0.1 195 / .28) 180deg, transparent 200deg)", filter: "blur(6px)" }} />
+      <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-10 w-[95%] -translate-x-1/2 rounded-[50%]" style={{ background: "radial-gradient(closest-side, oklch(0.8 0.12 195 / .45), transparent)" }} />
       {order.map((x, i) =>
         x ? (
           <div key={x.p.id} className="flex w-1/3 flex-col items-center">
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (ranks[i] === 1 ? 1.5 : ranks[i] === 2 ? 1.1 : 0.7) }} className="flex flex-col items-center">
               {ranks[i] === 1 && <Crown className="mb-1 size-6 text-[oklch(0.85_0.1_195)] sm:size-8" />}
-              <Avatar name={x.p.name} size={ranks[i] === 1 ? 64 : 48} />
+              <div className={ranks[i] === 1 ? "rounded-full p-1 ring-4 ring-[oklch(0.85_0.12_195)]" : "rounded-full p-0.5 ring-2 ring-white/30"}><Avatar name={x.p.name} size={ranks[i] === 1 ? 64 : 48} /></div>
               <p dir="auto" className={`mt-2 w-full max-w-[9rem] truncate text-center font-extrabold ${ranks[i] === 1 ? "text-lg sm:text-2xl" : "text-sm sm:text-lg"}`}>{x.p.name}</p>
               <p className="mb-2 text-sm font-bold tabular-nums text-white/60"><CountUp value={x.score} ms={1400} /></p>
             </motion.div>
@@ -206,3 +211,22 @@ export const shuffleSeeded = (n: number, seed: string) => {
   if (idx.every((v, i) => v === i) && n > 1) [idx[0], idx[1]] = [idx[1], idx[0]];
   return idx;
 };
+
+export function Confetti() {
+  const cols = ["#3dd6d0", "#ffd24a", "#ff5d73", "#6c8cff", "#7be495", "#b57bff"];
+  const bits = Array.from({ length: 70 }, (_, i) => ({ i, x: (i * 37) % 100, d: (i % 14) * 0.12, s: 6 + (i % 5) * 2, c: cols[i % cols.length], r: (i * 53) % 360, t: 3 + (i % 4) * 0.6 }));
+  return (
+    <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden>
+      {bits.map((b) => (
+        <motion.span key={b.i} initial={{ y: -30, opacity: 1, rotate: b.r }} animate={{ y: "105vh", rotate: b.r + 540, opacity: [1, 1, 0.8] }} transition={{ delay: 1.2 + b.d, duration: b.t, ease: "easeIn" }} style={{ left: `${b.x}%`, width: b.s, height: b.s * 0.5, background: b.c }} className="absolute top-0 rounded-[2px]" />
+      ))}
+    </div>
+  );
+}
+
+export function MuteButton() {
+  const [m, setM] = useState(isMuted());
+  return (
+    <button type="button" aria-label={m ? "تشغيل الصوت" : "كتم الصوت"} onClick={() => { setMuted(!m); setM(!m); }} className="grid size-9 place-items-center rounded-full bg-white/10 text-base">{m ? "🔇" : "🔊"}</button>
+  );
+}

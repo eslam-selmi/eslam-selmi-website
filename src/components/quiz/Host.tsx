@@ -6,7 +6,7 @@ import type { QuizGame, SessionState } from "@/lib/quiz/types";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import { CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
 
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
@@ -104,6 +104,7 @@ export function Host({ game, existing, onExit }: { game?: QuizGame; existing?: s
       <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 py-5 sm:px-10 sm:py-8">
         <header className="flex items-center justify-between gap-3">
           <button onClick={onExit} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-bold text-white/60 hover:text-white"><X className="size-4" /> إنهاء</button>
+          <MuteButton />
           <p className="min-w-0 truncate text-sm font-bold text-white/60">{s.game.title}</p>
           <div className="flex items-center gap-1.5 text-sm font-bold tabular-nums text-white/70"><Users className="size-4" />{players.length}</div>
         </header>
