@@ -104,6 +104,12 @@ export default function Landing5() {
             <p>اكتب مشكلتك برقم حالي، فتخرج بخطة أيام جاهزة للطباعة.</p>
             <em>أنشئ خطتك ←</em>
           </A>
+          <a href="/quiz" className="gm" style={{ gridColumn: "1 / -1", borderColor: "var(--acc)" }}>
+            <span className="glabel">جديد · للمدربين</span>
+            <h3 className="th">مسابقة تفاعلية مباشرة</h3>
+            <p>ابنِ مسابقة بأنواع أسئلة متعددة، شارك الرابط مع المتدربين، وشاهدوا لوحة الترتيب الحية على الشاشة حتى يظهر الفائز.</p>
+            <em>أنشئ مسابقتك ←</em>
+          </a>
         </div>
       </section>
 
