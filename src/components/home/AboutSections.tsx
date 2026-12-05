@@ -285,19 +285,19 @@ export function Services() {
       {/* First step: the free consultation. Removed from the top bar; it belongs here, before any service. */}
       <motion.div
         {...fadeUp}
-        className="relative mb-12 overflow-hidden rounded-[2rem]"
+        className="relative mb-10 overflow-hidden rounded-3xl"
         style={{
-          background: "linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 55%, var(--consultation-surface) 100%)",
+          background: "linear-gradient(135deg, #0b1733 0%, #0a2238 55%, #0b3140 100%)",
           border: "1px solid color-mix(in oklab, var(--accent) 24%, transparent)",
           boxShadow: "0 30px 70px -35px oklch(0.14 0.05 252 / 0.55)",
         }}
       >
         <div className="absolute inset-x-10 top-0 h-px" style={{ background: "linear-gradient(to left, transparent, color-mix(in oklab, var(--accent) 70%, transparent), transparent)" }} />
-        <div className="relative grid gap-7 p-7 sm:p-10 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-10">
+        <div className="relative grid gap-4 p-5 sm:p-6 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-7">
           <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-1.5">
             <div
-              className="font-display text-5xl sm:text-6xl font-extrabold leading-none"
-              style={{ color: "transparent", WebkitTextStroke: "1.5px color-mix(in oklab, var(--accent) 80%, transparent)" }}
+              className="font-display text-3xl sm:text-4xl font-extrabold leading-none"
+              style={{ color: "transparent", WebkitTextStroke: "1px color-mix(in oklab, var(--accent) 80%, transparent)" }}
             >
               {lang === "ar" ? "٠١" : "01"}
             </div>
@@ -307,17 +307,17 @@ export function Services() {
           </div>
           <div>
             <h3
-              className="text-2xl sm:text-3xl text-white"
+              className="text-xl sm:text-2xl text-white"
               style={lang === "ar" ? { fontFamily: '"Thmanyah Serif Display", serif', fontWeight: 700 } : { fontFamily: "var(--font-heading-en)", fontWeight: 700 }}
             >
               {lang === "ar" ? "ابدأ بجلسة استشارة مجانية" : "Start with a free consultation"}
             </h3>
-            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed max-w-2xl" style={{ color: "oklch(0.86 0.02 250)" }}>
+            <p className="mt-2 text-[13px] sm:text-sm leading-relaxed max-w-2xl" style={{ color: "oklch(0.86 0.02 250)" }}>
               {lang === "ar"
                 ? "قبل أن تختار أي خدمة، نجلس ثلاثين دقيقة نفهم فيها احتياجك، ثم أرشح لك الخدمة المناسبة، أو أقول لك بصراحة إن كنت لا تحتاج شيئا."
                 : "Before you pick any service, we sit for thirty minutes to understand your need. Then I recommend the right service, or honestly tell you that you need none."}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "ثلاثون دقيقة" : "Thirty minutes"}</span>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "بلا أي التزام" : "No commitment"}</span>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "تخرج بتوصية واضحة" : "You leave with a clear recommendation"}</span>
@@ -326,7 +326,7 @@ export function Services() {
           <button
             type="button"
             onClick={openCalendly}
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold transition-all hover:-translate-y-0.5 cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-extrabold transition-all hover:-translate-y-0.5 cursor-pointer"
             style={{
               background: "var(--accent)",
               color: "var(--navy-deep)",
