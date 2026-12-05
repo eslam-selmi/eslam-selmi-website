@@ -84,8 +84,8 @@ export function ProgramsPanel() {
                         <Button size="icon" variant="ghost" onClick={() => upd(i, { modules: tr.modules.filter((_, j) => j !== k) })} aria-label="delete"><Trash2 className="size-4 text-destructive" /></Button>
                       </div>
                       <div className="grid sm:grid-cols-2 gap-2">
-                        <Textarea dir="rtl" rows={2} value={m.descAr} onChange={(e) => updMod(i, k, { descAr: e.target.value })} placeholder="وصف المحور" />
-                        <Textarea dir="ltr" rows={2} value={m.descEn} onChange={(e) => updMod(i, k, { descEn: e.target.value })} placeholder="Module description" />
+                        <Textarea dir="rtl" rows={4} value={m.descAr} onChange={(e) => updMod(i, k, { descAr: e.target.value })} placeholder="كل نقطة في سطر مستقل" />
+                        <Textarea dir="ltr" rows={4} value={m.descEn} onChange={(e) => updMod(i, k, { descEn: e.target.value })} placeholder="One point per line" />
                       </div>
                     </div>
                   ))}

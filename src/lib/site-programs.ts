@@ -44,18 +44,18 @@ const PREVIEW_TRACK_INTRO: Record<string, { ar: string; en: string }> = {
 };
 const PREVIEW_MODULE_DESC: Record<string, { ar: string; en: string }[]> = {
   training: [
-    { ar: "تتعلم تحليل الاحتياج التدريبي خطوة بخطوة، وتبني الخطة السنوية والميزانية، وتقيس عائد التدريب بالأرقام.", en: "You learn training needs analysis step by step, build the annual plan and budget, and measure training return with numbers." },
-    { ar: "تحول أي موضوع إلى برنامج تدريبي: أهداف واضحة، أنشطة عملية، وتقييم يقيس التعلم فعلا، على إطاري ADDIE وSAM.", en: "Turn any topic into a training program: clear objectives, practical activities, and assessment that truly measures learning, on the ADDIE and SAM frameworks." },
-    { ar: "تقف أمام القاعة بثقة: إدارة الوقت والأسئلة الصعبة، وتقديم يشرك المتدربين بدل أن يلقي عليهم.", en: "Stand in front of the room with confidence: managing time and tough questions, and delivery that engages trainees instead of lecturing at them." },
+    { ar: "تحلل الاحتياج التدريبي خطوة بخطوة\nتبني الخطة السنوية والميزانية\nتقيس عائد التدريب بالأرقام", en: "Analyze training needs step by step\nBuild the annual plan and budget\nMeasure training return with numbers" },
+    { ar: "تحول أي موضوع إلى برنامج تدريبي\nتكتب أهدافا واضحة وأنشطة عملية\nتبني تقييما يقيس التعلم فعلا\nتعمل على إطاري ADDIE وSAM", en: "Turn any topic into a training program\nWrite clear objectives and practical activities\nBuild assessment that truly measures learning\nWork on the ADDIE and SAM frameworks" },
+    { ar: "تقف أمام القاعة بثقة\nتدير الوقت والأسئلة الصعبة\nتقدم بأسلوب يشرك المتدربين بدل أن يلقي عليهم", en: "Stand in front of the room with confidence\nManage time and tough questions\nDeliver in a way that engages trainees instead of lecturing at them" },
   ],
   talent: [
-    { ar: "من تحديد متطلبات الوظيفة إلى المقابلة والاختيار: قرار توظيف مبني على أدلة لا على انطباع.", en: "From defining job requirements to interviews and selection: a hiring decision built on evidence, not impression." },
+    { ar: "تحدد متطلبات الوظيفة\nتجري المقابلة وتختار المرشح\nتقرر بناء على أدلة لا على انطباع", en: "Define the job requirements\nRun the interview and select the candidate\nDecide on evidence, not impression" },
   ],
   skills: [
-    { ar: "تقول فكرتك بوضوح وتقنع بها، وتستمع لتفهم لا لترد.", en: "Say your idea clearly, persuade with it, and listen to understand rather than to reply." },
-    { ar: "تضع لفريقك أهدافا واضحة، تفوض بثقة، وتتابع الأداء دون أن تخنقهم.", en: "Set clear goals for your team, delegate with confidence, and follow up without smothering them." },
-    { ar: "طريقة عملية تفكك بها المشكلة وتصل لقرار واثق.", en: "A practical method that breaks a problem down and gets you to a confident decision." },
-    { ar: "تدخل التفاوض مستعدا: بدائلك واضحة، وحدودك معروفة، وتخرج باتفاق مكتوب.", en: "Enter negotiation prepared: your alternatives clear, your limits known, and you leave with a written agreement." },
+    { ar: "تقول فكرتك بوضوح\nتقنع بها\nتستمع لتفهم لا لترد", en: "Say your idea clearly\nPersuade with it\nListen to understand, not to reply" },
+    { ar: "تضع لفريقك أهدافا واضحة\nتفوض بثقة\nتتابع الأداء دون أن تخنق الفريق", en: "Set clear goals for your team\nDelegate with confidence\nFollow up on performance without smothering the team" },
+    { ar: "تتعلم طريقة عملية لتفكيك المشكلة\nتقارن الخيارات قبل أن تقرر\nتصل إلى قرار واثق", en: "Learn a practical method to break a problem down\nCompare options before deciding\nReach a confident decision" },
+    { ar: "تدخل التفاوض مستعدا\nتعرف بدائلك وحدودك\nتخرج باتفاق مكتوب", en: "Enter negotiation prepared\nKnow your alternatives and limits\nLeave with a written agreement" },
   ],
 };
 function applyPreviewPrograms(tracks: ProgramTrack[]): ProgramTrack[] {

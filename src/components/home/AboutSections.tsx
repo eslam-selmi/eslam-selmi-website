@@ -448,7 +448,12 @@ export function Programs() {
                   <span className="prog-mod-num">{String(k + 1).padStart(2, "0")}</span>
                   <div>
                     <div className="prog-mod-name">{ar ? m.nameAr : m.nameEn}</div>
-                    {(ar ? m.descAr : m.descEn) && <div className="prog-mod-desc">{ar ? m.descAr : m.descEn}</div>}
+                    {(ar ? m.descAr : m.descEn) && (() => {
+                      const pts = (ar ? m.descAr : m.descEn).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+                      return pts.length > 1
+                        ? <div className="prog-points" role="list">{pts.map((x, j) => <div key={j} role="listitem" className="prog-pt">{x}</div>)}</div>
+                        : <div className="prog-mod-desc">{pts[0]}</div>;
+                    })()}
                   </div>
                 </li>
               ))}

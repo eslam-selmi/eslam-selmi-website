@@ -1175,6 +1175,10 @@ html[dir="ltr"] .prog-index .prog-tab[data-active="true"] { box-shadow: var(--sh
 .prog-mod-num { font-family: var(--font-heading-en); font-weight: 800; color: var(--muted-foreground); font-size: .9rem; padding-top: .1rem; }
 .prog-mod-name { font-weight: 700; line-height: 1.35; }
 .prog-mod-desc { margin-top: .3rem; font-size: .85rem; color: var(--muted-foreground); line-height: 1.65; }
+.prog-points { margin-top: .5rem; display: grid; gap: .4rem; }
+.prog-pt { position: relative; padding-inline-start: 1.35rem; font-size: .88rem; line-height: 1.6; color: var(--muted-foreground); }
+.prog-pt::before { content: ""; position: absolute; inset-inline-start: 0; top: .5em; width: .5rem; height: .5rem; border-radius: 999px; background: var(--booking-cyan, #22d3ee); box-shadow: 0 0 0 3px color-mix(in oklab, var(--booking-cyan, #22d3ee) 18%, transparent); }
+.prog-panel .prog-pt { color: var(--booking-muted); }
 
 /* ---------- LATEST ADDITIONS: numbered editorial list (navy, turquoise, gold hairline) ---------- */
 .additions-panel {
