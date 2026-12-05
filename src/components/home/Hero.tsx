@@ -29,7 +29,7 @@ export function Hero() {
     <section
       id="home"
       ref={ref}
-      className="relative pt-28 pb-8 lg:pt-32 lg:pb-8 overflow-hidden"
+      className="relative min-h-[100svh] pt-28 pb-8 lg:pt-32 lg:pb-8 overflow-hidden flex flex-col justify-center"
     >
       {/* Soft background wash */}
       <div
