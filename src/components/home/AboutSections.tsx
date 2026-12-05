@@ -295,12 +295,6 @@ export function Services() {
         <div className="absolute inset-x-10 top-0 h-px" style={{ background: "linear-gradient(to left, transparent, color-mix(in oklab, var(--accent) 70%, transparent), transparent)" }} />
         <div className="relative grid gap-4 p-5 sm:p-6 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-7">
           <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-1.5">
-            <div
-              className="font-display text-3xl sm:text-4xl font-extrabold leading-none"
-              style={{ color: "transparent", WebkitTextStroke: "1px color-mix(in oklab, var(--accent) 80%, transparent)" }}
-            >
-              {lang === "ar" ? "٠١" : "01"}
-            </div>
             <div className="text-[11px] font-extrabold tracking-[0.22em]" style={{ color: "var(--accent)" }}>
               {lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}
             </div>
