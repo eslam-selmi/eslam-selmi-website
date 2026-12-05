@@ -15,8 +15,10 @@ import { MediaViewerModal, type MediaItem } from "./MediaViewerModal";
 import { AdditionContactDialog } from "./AdditionContactDialog";
 import { latestAdditionsOptions, type Addition } from "@/lib/latest-additions";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
 import { hasGivenDetails, rememberGivenDetails, shouldAskForDetails } from "@/lib/addition-contact-memory";
 
+const COLLAPSED_COUNT = 4;
 const LAST_SEEN_KEY = "latest_additions_last_seen_at";
 
 export type { Addition } from "@/lib/latest-additions";
@@ -88,6 +90,7 @@ export function LatestAdditionsSection({ onView }: { onView?: () => void }) {
   const [collecting, setCollecting] = useState<Addition | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [givenDetails, setGivenDetails] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   // Resolve the session on demand so a click before the first auth check
   // finishes never shows the form to a signed-in member.
@@ -172,7 +175,7 @@ export function LatestAdditionsSection({ onView }: { onView?: () => void }) {
         </div>
       ) : (
         <div className="additions-grid">
-          {items.map((it, idx) => {
+          {(showAll ? items : items.slice(0, COLLAPSED_COUNT)).map((it, idx) => {
             const t = isAr ? it.title_ar : it.title_en;
             const sub = isAr ? it.subtitle_ar : it.subtitle_en;
             const tag = it.custom_label;
@@ -197,6 +200,14 @@ export function LatestAdditionsSection({ onView }: { onView?: () => void }) {
               </Button>
             );
           })}
+        </div>
+      )}
+      {items.length > COLLAPSED_COUNT && (
+        <div className="additions-more">
+          <button type="button" className="additions-more-btn" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? (isAr ? "عرض أقل" : "Show less") : (isAr ? `عرض كل الإضافات (${items.length})` : `Show all ${items.length} additions`)}
+            <ChevronDown className={`size-4 transition-transform ${showAll ? "rotate-180" : ""}`} aria-hidden />
+          </button>
         </div>
       )}
 

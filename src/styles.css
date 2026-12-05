@@ -1892,3 +1892,20 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   -webkit-mask-composite: source-out; mask-composite: subtract; }
 .hero-sym-clip .hero-sym { z-index: auto; }
+
+/* Latest additions: compact rows, uniform size, capped height regardless of item count */
+.additions-panel { padding-block: 1.25rem; }
+@media (min-width: 640px) { .additions-panel { padding-block: 1.5rem; } }
+.additions-head { margin-block-end: 1rem; }
+.additions-title { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin-top: .5rem; }
+.additions-card:first-child { grid-column: auto; padding-block: .75rem; }
+.additions-card:first-child .additions-card-title { font-size: .98rem; }
+.additions-card:first-child .additions-num { font-size: 1.2rem; }
+.additions-card { padding-block: .75rem; gap: .75rem; grid-template-columns: 2rem 1fr auto; }
+.additions-num { font-size: 1.2rem; }
+.additions-card-title { font-size: .98rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.additions-card-sub { font-size: .82rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.additions-more { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: 1rem; }
+.additions-more-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.1rem; border-radius: 999px; font-size: .85rem; font-weight: 700; color: var(--booking-cyan); border: 1px solid color-mix(in oklab, var(--booking-cyan) 40%, transparent); background: color-mix(in oklab, var(--booking-cyan) 8%, transparent); transition: background-color .25s ease; }
+.additions-more-btn:hover { background: color-mix(in oklab, var(--booking-cyan) 16%, transparent); }
+.additions-more-btn:focus-visible { outline: 2px solid var(--booking-cyan); outline-offset: 2px; }
