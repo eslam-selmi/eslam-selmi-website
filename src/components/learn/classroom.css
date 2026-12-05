@@ -1,0 +1,60 @@
+.cr-page{--acc:#2dd4c8;min-height:100svh;background:#050b1c;color:#edf1f8;padding:120px clamp(20px,6vw,90px) 90px;max-width:1100px;margin:0 auto;font-family:inherit}
+.cr-page .th,.cr-play .th{font-family:"Thmanyah Serif Display",serif;font-weight:700}
+.cr-back{color:#94a1ba;font-size:14px;display:inline-block;margin-bottom:24px;text-decoration:none}
+.cr-kick{display:block;color:var(--acc);font-weight:600;font-size:14px}
+.cr-title{font-size:clamp(34px,5vw,64px);line-height:1.25;margin:10px 0 0}
+.cr-lede{color:#b4bfd4;font-size:19px;line-height:1.9;max-width:720px;margin:18px 0 0}
+.cr-h2{font-size:28px;margin:44px 0 16px}
+.cr-how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cr-how>div{border:1px solid rgba(237,241,248,.16);border-radius:18px;padding:22px}
+.cr-how b{font-size:40px;color:var(--acc);display:block;line-height:1}
+.cr-how h3{margin:12px 0 6px;font-size:19px}.cr-how p{margin:0;color:#94a1ba;line-height:1.8;font-size:15.5px}
+.cr-goal-line{margin:26px 0 0;font-size:18px;font-weight:600;color:#f1c24f}
+.cr-who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:26px}.cr-who span{color:#94a1ba;margin-inline-end:6px}
+.cr-who button{background:transparent;border:1px solid rgba(237,241,248,.2);color:#edf1f8;border-radius:999px;padding:10px 20px;font:inherit;cursor:pointer}
+.cr-who button.on{border-color:var(--acc);background:rgba(45,212,200,.12)}
+.cr-cta{margin-top:30px;background:var(--acc);color:#050b1c;border:0;border-radius:999px;padding:15px 36px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;display:inline-block;text-decoration:none}
+.cr-ghost{margin-top:30px;border:1px solid rgba(237,241,248,.2);color:#edf1f8;border-radius:999px;padding:14px 30px;font-weight:600;text-decoration:none;display:inline-block}
+.cr-btns{display:flex;gap:12px;flex-wrap:wrap}
+.cr-sum{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap}.cr-sum div{border:1px solid rgba(237,241,248,.16);border-radius:16px;padding:14px 26px}
+.cr-sum span{display:block;color:#94a1ba;font-size:13px}.cr-sum b{font-size:34px}
+.cr-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.cr-list li{border:1px solid rgba(237,241,248,.16);border-radius:16px;padding:16px 20px;border-inline-start:5px solid #ff7a7a}
+.cr-list li.q2{border-inline-start-color:#2dd4c8}.cr-list li.q1{border-inline-start-color:#f1c24f}
+.cr-list li span{color:#94a1ba;font-size:13px;display:block}.cr-list li b{display:block;margin:4px 0;font-size:17px}
+.cr-list li p{margin:0;color:#b4bfd4;line-height:1.8}.cr-list li em{display:block;margin-top:8px;font-style:normal;color:#2dd4c8;font-size:14px}
+.cr-play{position:relative;height:100svh;min-height:560px;background:#0b1428;color:#edf1f8;overflow:hidden}
+.cr-play.pseudo{position:fixed;inset:0;height:100dvh;z-index:2147483000}
+.cr-host,.cr-host canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cr-load{position:absolute;inset:0;display:grid;place-items:center;background:#0b1428;font-size:20px}
+.cr-top{position:absolute;top:104px;inset-inline:16px;display:flex;gap:10px;flex-wrap:wrap}
+.cr-play.fs .cr-top{top:16px}
+.cr-chip{background:rgba(7,14,32,.82);border:1px solid rgba(237,241,248,.16);border-radius:14px;padding:8px 16px}
+.cr-chip span{display:block;font-size:11.5px;color:#94a1ba}.cr-chip b{font-size:24px;font-family:"Thmanyah Serif Display",serif}
+.cr-chip.wide{min-width:min(340px,60vw)}
+.cr-bar{height:12px;border-radius:99px;background:rgba(237,241,248,.16);margin-top:8px;overflow:hidden}
+.cr-bar i{display:block;height:100%;background:#2dd4c8;border-radius:99px;transition:width .6s}.cr-bar i.low{background:#ff7a7a}
+.cr-goal{position:absolute;top:172px;inset-inline-start:16px;max-width:min(380px,50vw);background:#f1c24f;color:#10182c;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;line-height:1.6}
+.cr-play.fs .cr-goal{top:84px}
+.cr-goal b{background:#10182c;color:#f1c24f;border-radius:7px;padding:2px 9px;font-size:12px;white-space:nowrap}
+.cr-card{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(760px,94vw);background:#0b1936;border:1px solid rgba(237,241,248,.18);border-radius:20px;padding:16px 20px 18px;overflow:hidden}
+.cr-time{position:absolute;top:0;inset-inline:0;height:5px;background:rgba(237,241,248,.12)}.cr-time i{display:block;height:100%;background:#2dd4c8;transition:width .25s linear}.cr-time i.low{background:#ff7a7a}
+.cr-ref{display:block;margin-top:6px;color:#2dd4c8;font-size:13px;font-weight:600}
+.cr-ref.q0{color:#ff9a9a}.cr-ref.q1{color:#f1c24f}
+.cr-sit{margin:6px 0 12px;font-size:19px;line-height:1.7}
+.cr-opts{display:grid;gap:8px}
+.cr-opts button{display:flex;gap:12px;align-items:center;text-align:start;background:rgba(237,241,248,.06);border:1px solid rgba(237,241,248,.16);color:#edf1f8;border-radius:12px;padding:11px 14px;font:inherit;font-size:16px;cursor:pointer}
+.cr-opts button:hover{border-color:#2dd4c8;background:rgba(45,212,200,.1)}
+.cr-opts button b{background:#2dd4c8;color:#050b1c;border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center}
+.cr-next{background:#2dd4c8;color:#050b1c;border:0;border-radius:999px;padding:11px 28px;font:inherit;font-weight:700;cursor:pointer}
+.cr-fs,.cr-mute{position:absolute;top:172px;inset-inline-end:16px;background:rgba(7,14,32,.82);border:1px solid rgba(237,241,248,.16);border-radius:999px;padding:8px 14px;color:#c9d2e6;font:inherit;font-size:13px;cursor:pointer;z-index:3}
+.cr-mute{top:214px}
+.cr-play.fs .cr-fs{top:16px;inset-inline-end:auto;left:16px;background:#f1c24f;color:#10182c;font-weight:600}.cr-play.fs .cr-mute{top:58px;inset-inline-end:auto;left:16px}
+@media (max-width:760px){
+  .cr-how{grid-template-columns:1fr}
+  .cr-top{top:90px;flex-wrap:nowrap;gap:6px}.cr-top .cr-chip{padding:6px 10px}.cr-chip.wide{flex:1;min-width:0}.cr-chip b{font-size:20px}
+  .cr-goal{display:flex;top:150px;max-width:none;inset-inline-end:16px;font-size:12.5px;padding:6px 10px}
+  .cr-fs,.cr-mute{top:196px;font-size:12px;padding:6px 12px}.cr-mute{inset-inline-end:auto;inset-inline-start:112px}
+  .cr-card{bottom:10px;padding:12px 14px}.cr-sit{font-size:16px}.cr-opts button{font-size:14.5px;padding:9px 11px}
+  .cr-play.fs .cr-top{top:56px}.cr-play.fs .cr-goal{top:116px}.cr-play.fs .cr-fs{top:12px}.cr-play.fs .cr-mute{top:12px;left:auto;inset-inline-start:auto;inset-inline-end:16px}
+}

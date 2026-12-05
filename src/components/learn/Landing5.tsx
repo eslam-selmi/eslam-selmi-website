@@ -48,7 +48,7 @@ export default function Landing5() {
             اجمع الأدلة، واحكم بنفسك.
           </p>
           <div className="hbtns">
-            <A to="g/market" className="btn">
+            <A to="g/classroom" className="btn">
               ابدأ اللعب
             </A>
             <A to="guide/watch" className="btn ghost">
@@ -89,13 +89,13 @@ export default function Landing5() {
       <section className="games wrap">
         <h2 className="th sec">الألعاب</h2>
         <div className="gcards">
-          <A to="g/market" className="gc">
+          <A to="g/classroom" className="gc">
             <div className="im">
               <img src={hero} alt="" loading="lazy" decoding="async" style={{ objectPosition: "50% 40%" }} />
             </div>
-            <span className="glabel">١ · التعلم بالتجربة</span>
-            <h3 className="th">سوق المعلومات</h3>
-            <p>شكوى من مدير وعشر عملات. هل تصل إلى السبب الحقيقي قبل أن توصي بدورة؟</p>
+            <span className="glabel">١ · قرارات سريعة</span>
+            <h3 className="th">أزمة القاعة</h3>
+            <p>قاعة تدريب ثلاثية الأبعاد. قرر بسرعة قبل أن تنطفئ القاعة.</p>
             <em>العب الآن ←</em>
           </A>
           <A to="g/points" className="gc">

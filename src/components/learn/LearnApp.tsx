@@ -8,6 +8,7 @@ import Points from "./Points";
 import Project from "./Project";
 import Choice from "./Choice";
 import Plan from "./Plan";
+import Classroom from "./Classroom";
 
 /** Self-contained learning-games section: the guide (read/watch/download), three games,
  *  the decision station, and the 30-day plan generator. Client-side only; no DB writes. */
@@ -22,6 +23,7 @@ export default function LearnApp({
   const [a, b] = h.split("/");
   let page = <Landing />;
   if (a === "guide") page = <Guide tab={b || "read"} />;
+  else if (a === "g" && b === "classroom") page = <Classroom />;
   else if (a === "g" && b === "market") page = <Market />;
   else if (a === "g" && b === "points") page = <Points />;
   else if (a === "g" && b === "project") page = <Project />;
