@@ -363,7 +363,7 @@ const ar: Dict = {
 
   library_eyebrow: "مصادر",
   library_title: "المصادر",
-  library_card_title: "مكتبتك المهنية",
+  library_card_title: "مواد جاهزة للتطبيق في عملك",
   library_desc:
     "كتب إلكترونية وقوالب وأطر عملية للتعلم وإدارة المواهب والأداء.",
   library_btn: "ادخل المصادر",
