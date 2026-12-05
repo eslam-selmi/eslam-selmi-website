@@ -68,8 +68,8 @@ html:not(.dark) .brand-cap{color:#0f766e}
 
 const BRANDS_PREVIEW = typeof window !== "undefined" && /^id-preview--.*\.lovable\.app$/.test(window.location.hostname);
 const BRANDS_COPY = {
-  ar: { title: "شركات وجهات عملت معها", desc: "لمحة عن الجهات التي قدّمت لها حلولًا في التعلم والتطوير والموارد البشرية" },
-  en: { title: "Companies and organizations I've worked with", desc: "A snapshot of the organizations I've provided learning, development and HR solutions for." },
+  ar: { title: "شركات وجهات عملت معها", desc: "لمحة عن الجهات التي قدّمت لها حلولًا في التعلم والتطوير وإدارة المواهب" },
+  en: { title: "Companies and organizations I've worked with", desc: "A snapshot of the organizations I've provided learning, development and talent management solutions for." },
 };
 
 export function Brands() {
