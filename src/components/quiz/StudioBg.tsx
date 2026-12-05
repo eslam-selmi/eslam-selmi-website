@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 const glow = (r: number, g: number, b: number) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
@@ -31,6 +32,7 @@ export default function StudioBg() {
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
     camera.position.set(0, 0.5, 10);
 
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.9;
     scene.add(new THREE.AmbientLight(0x1b4a7a, 1.2));
     const key = new THREE.PointLight(0x40ffe8, 80, 40); key.position.set(-5, 4, 5); scene.add(key);
     const rim = new THREE.PointLight(0x3a8cff, 70, 40); rim.position.set(6, -2, 3); scene.add(rim);
@@ -53,7 +55,7 @@ export default function StudioBg() {
     const pos: [number, number, number, number][] = [[-5.6, 2.6, -1, 0.9], [5.8, 1.8, -2, 1.2], [-4.4, -2.8, 0, 0.6], [4.8, -3, -1, 0.8], [-7.2, -0.3, -3, 1.4], [7.4, -1, -3, 1.0], [0.4, 4.6, -4, 0.8], [-2.4, 3.9, -2, 0.4], [2.6, -4.3, 0, 0.5]];
     pos.forEach(([x, y, z, s], i) => {
       const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
-      g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0b2f55, metalness: 0.85, roughness: 0.18, flatShading: true, transparent: true, opacity: 0.88 })));
+      g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x35b8d8, emissive: 0x06384a, metalness: 0.55, roughness: 0.06, flatShading: true, transparent: true, opacity: 0.55, envMapIntensity: 1.3 })));
       g.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: glow(0.15, 0.9, 0.85) })));
       g.userData.o = i; scene.add(g); crystals.push({ g, s: 0.2 + (i % 4) * 0.08, b: g.position.clone() });
     });
@@ -88,7 +90,7 @@ export default function StudioBg() {
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.5, 0.72); composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
-    const size = () => { const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; world.position.set(0, w / h < 1 ? 0.2 : 1.6, w / h < 1 ? -5 : -9); camera.position.z = w / h < 1 ? 15 : 10; camera.updateProjectionMatrix(); };
+    const size = () => { const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; { const wide = w / h >= 1; world.position.set(0, wide ? -3.4 : 0.2, wide ? -5 : -5); rings.forEach((m, i) => { m.rotation.x = wide ? 1.4 - i * 0.02 : 1.15 - i * 0.05; }); dashGroup.rotation.x = wide ? 1.4 : 1.15; crystals.forEach((c, i) => { const k = wide ? 1.55 : 1; const bx = pos[i][0] * k; c.b.x = bx; c.g.position.x = bx; }); } camera.position.z = w / h < 1 ? 15 : 10; camera.updateProjectionMatrix(); };
     size(); const ro = new ResizeObserver(size); ro.observe(host);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now(); let raf = 0; let mx = 0, my = 0;
