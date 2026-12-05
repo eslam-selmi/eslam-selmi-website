@@ -1963,3 +1963,9 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
 /* Logo links never glow, tile or lift on hover. */
 a[aria-label="Back to website"]:hover, a[aria-label="العودة إلى الموقع"]:hover, .nx-side-brand:hover { background: transparent; box-shadow: none; }
 a[aria-label="Back to website"] img, a[aria-label="العودة إلى الموقع"] img, .nx-side-brand img { filter: none !important; box-shadow: none !important; transition: none !important; }
+
+/* Programs: "new graduate?" entry that links to /graduates (not a track) */
+.prog-index .prog-tab-grad { text-decoration: none; cursor: pointer; }
+.prog-index .prog-tab-grad .prog-tab-num { display: grid; place-items: center; color: var(--accent); }
+.prog-index .prog-tab-grad .prog-tab-title { color: var(--accent); font-weight: 700; }
+.prog-index .prog-tab-grad:hover .prog-tab-arrow, .prog-index .prog-tab-grad:focus-visible .prog-tab-arrow { opacity: 1; color: var(--accent); }

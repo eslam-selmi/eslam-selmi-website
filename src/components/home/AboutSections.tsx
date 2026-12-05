@@ -493,6 +493,12 @@ export function Programs() {
               <ArrowRight className="prog-tab-arrow rtl-flip" aria-hidden="true" />
             </Button>
           ))}
+          <Link to="/graduates" className="prog-tab prog-tab-grad" data-active="false">
+            <span className="prog-tab-num"><GraduationCap className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="prog-tab-title">{ar ? "خريج جديد؟" : "New graduate?"}</span>
+            <span className="prog-tab-count">{ar ? "برنامج التمكين للخريجين" : "The graduate empowerment program"}</span>
+            <ArrowRight className="prog-tab-arrow rtl-flip" aria-hidden="true" />
+          </Link>
         </div>
         <motion.article key={cur.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="prog-feature" role="tabpanel" id="program-detail" aria-labelledby={`program-tab-${cur.key}`}>
           <div className="group/cover clear-glass-cover prog-cover">
