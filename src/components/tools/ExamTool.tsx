@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Flag, ChevronLeft, ChevronRight, BookOpen, Timer, History } from "lucide-react";
+import { Loader2, Flag, ChevronLeft, ChevronRight, BookOpen, Timer, History, Lightbulb, Search, KeyRound, ListX, Clock, AlertTriangle, Route } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 import { appConfirm } from "@/lib/app-dialog";
@@ -18,7 +18,7 @@ const L = "أبجد";
 
 export function ExamTool({ ar }: { ar: boolean }) {
   const t = (a: string, b: string) => (ar ? a : b);
-  const [tab, setTab] = useState<"practice" | "study" | "history">("practice");
+  const [tab, setTab] = useState<"practice" | "study" | "tips" | "history">("practice");
   return (
     <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
       <div className="dash-card p-4 text-sm">
@@ -27,11 +27,11 @@ export function ExamTool({ ar }: { ar: boolean }) {
           "The current set is a draft under review and does not cover every standard. Scores are for practice only and do not predict passing. Count and time are practice settings, not official.")}
       </div>
       <div className="flex gap-2 flex-wrap">
-        {([["practice", t("التدريب", "Practice"), Timer], ["study", t("المذاكرة", "Study"), BookOpen], ["history", t("محاولاتي", "My attempts"), History]] as const).map(([id, label, Icon]) => (
+        {([["practice", t("التدريب", "Practice"), Timer], ["study", t("المذاكرة", "Study"), BookOpen], ["tips", t("نصائح وحيل الاختبار", "Exam tips and tricks"), Lightbulb], ["history", t("محاولاتي", "My attempts"), History]] as const).map(([id, label, Icon]) => (
           <button key={id} type="button" onClick={() => setTab(id)} className={`h-10 px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border ${tab === id ? "bg-[var(--gold)] text-black border-transparent" : "border-white/15"}`}><Icon className="w-4 h-4" />{label}</button>
         ))}
       </div>
-      {tab === "practice" ? <Practice ar={ar} /> : tab === "study" ? <Study ar={ar} /> : <HistoryList ar={ar} />}
+      {tab === "practice" ? <Practice ar={ar} /> : tab === "study" ? <Study ar={ar} /> : tab === "tips" ? <Tips ar={ar} /> : <HistoryList ar={ar} />}
     </div>
   );
 }
@@ -73,77 +73,136 @@ function Practice({ ar }: { ar: boolean }) {
 
 function Run({ ar, run, onDone }: { ar: boolean; run: Started; onDone: (r: Result, timedOut: boolean) => void }) {
   const t = (a: string, b: string) => (ar ? a : b);
-  const [i, setI] = useState(0);
+  // Sections follow the exam domains, in the order they first appear. Time per section defaults to the total time split by question count.
+  const sections = useMemo(() => {
+    const order: string[] = [];
+    run.questions.forEach((q) => { if (!order.includes(q.domain)) order.push(q.domain); });
+    return order.map((d) => ({ domain: d, idx: run.questions.map((q, k) => (q.domain === d ? k : -1)).filter((k) => k >= 0) }));
+  }, [run]);
+  const secSeconds = useMemo(() => sections.map((s) => Math.max(60, Math.round((run.duration_s * s.idx.length) / run.questions.length))), [sections, run]);
+  const [sec, setSec] = useState(0);
+  const secRef = useRef(0);
+  const [i, setI] = useState(sections[0].idx[0]);
   const [ans, setAns] = useState<Record<string, number>>({});
   const [flag, setFlag] = useState<Set<string>>(new Set());
-  const endAt = useRef(Date.now() + run.duration_s * 1000);
-  const [left, setLeft] = useState(run.duration_s);
+  const flagRef = useRef<Set<string>>(new Set());
+  flagRef.current = flag;
+  const endAt = useRef(Date.now() + secSeconds[0] * 1000);
+  const [left, setLeft] = useState(secSeconds[0]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
+  const [asking, setAsking] = useState(false);
   const done = useRef(false);
   const ansRef = useRef<Record<string, number>>({});
   const frozen = useRef<Record<string, number> | null>(null); // exact payload captured at expiry, reused by every retry
   const [expired, setExpired] = useState(false);
+  const [finished, setFinished] = useState(false);
   if (!frozen.current) ansRef.current = ans; // timer callback must read the latest answers, not the first render's empty object
   const q = run.questions[i];
+  const cur = sections[sec];
+  const last = sec === sections.length - 1;
 
   async function submit(timeout: boolean) {
     if (done.current) return;
-    if (!timeout && !frozen.current) {
-      const un = run.questions.filter((x) => ansRef.current[x.id] === undefined).length;
-      const fl = run.questions.filter((x) => flag.has(x.id)).length;
-      if (un || fl) {
-        const ok = await appConfirm({
-          title: t("تسليم الامتحان", "Submit the exam"),
-          message: un ? t("لديك أسئلة لم تجب عنها. بعد التسليم لا يمكن التعديل.", "Some questions are still unanswered. You cannot edit after submitting.") : t("لديك أسئلة معلّمة للمراجعة. بعد التسليم لا يمكن التعديل.", "Some questions are flagged for review. You cannot edit after submitting."),
-          stats: [{ label: t("بدون إجابة", "Unanswered"), value: un }, { label: t("معلّمة للمراجعة", "Flagged"), value: fl }],
-          confirmLabel: t("تسليم الامتحان", "Submit exam"), cancelLabel: t("العودة للأسئلة", "Back to questions"), tone: "default",
-        });
-        if (!ok) return;
-      }
-    }
     done.current = true; setBusy(true); setErr(false);
     const { data, error } = await db.rpc("submit_exam", { p_attempt: run.attempt_id, p_answers: frozen.current ?? ansRef.current });
     if (error) { done.current = false; setBusy(false); setErr(true); return; }
     onDone(data as Result, timeout || frozen.current !== null); // a retry after the time ran out is still a timed-out attempt
   }
+  // Locks the current section for good, stops its timer and moves on. The last section submits the exam.
+  function closeSection(auto: boolean) {
+    const n = secRef.current;
+    if (n >= sections.length - 1) {
+      setFinished(true);
+      if (auto) { frozen.current = { ...ansRef.current }; setExpired(true); }
+      void submit(auto);
+      return;
+    }
+    secRef.current = n + 1; setSec(n + 1);
+    setI(sections[n + 1].idx[0]);
+    endAt.current = Date.now() + secSeconds[n + 1] * 1000; setLeft(secSeconds[n + 1]);
+  }
+  async function askFinish() {
+    if (asking || finished) return;
+    setAsking(true);
+    const ids = cur.idx.map((k) => run.questions[k].id);
+    const un = ids.filter((id) => ansRef.current[id] === undefined).length;
+    const fl = ids.filter((id) => flagRef.current.has(id)).length;
+    const ok = await appConfirm({
+      title: last ? t("تسليم الامتحان", "Submit the exam") : t("إنهاء القسم", "Finish the section"),
+      message: last
+        ? t("هذا آخر قسم. بعد التسليم لا يمكن تعديل أي إجابة.", "This is the last section. You cannot change any answer after submitting.")
+        : t("بعد إنهاء القسم يُغلق ولا يمكن الرجوع إليه، ويتوقف وقته وتنتقل إلى القسم التالي.", "Once finished, the section is locked, its timer stops and you move to the next section."),
+      stats: [{ label: t("بدون إجابة", "Unanswered"), value: un }, { label: t("معلّمة للمراجعة", "Flagged"), value: fl }],
+      confirmLabel: last ? t("تسليم الامتحان", "Submit exam") : t("إنهاء القسم", "Finish section"),
+      cancelLabel: t("العودة للأسئلة", "Back to questions"), tone: "default",
+    });
+    setAsking(false);
+    if (ok) closeSection(false);
+  }
   useEffect(() => {
     const h = setInterval(() => {
+      if (done.current) return;
       const s = Math.max(0, Math.round((endAt.current - Date.now()) / 1000));
       setLeft(s);
-      if (s <= 0) { clearInterval(h); frozen.current = { ...ansRef.current }; setExpired(true); void submit(true); }
+      if (s <= 0) closeSection(true);
     }, 500);
     return () => clearInterval(h);
     // eslint-disable-next-line
   }, []);
   const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, "0");
+  const pos = cur.idx.indexOf(i);
+  const goto = (k: number) => { if (!finished) setI(k); };
   return (
-    <div className="space-y-3">
-      <div className="dash-card p-4 space-y-3">
-        <div className="flex justify-between items-center">
-          <span className="text-sm">{t(`سؤال ${i + 1} من ${run.questions.length}`, `Question ${i + 1} of ${run.questions.length}`)}</span>
-          <span className={`font-bold tabular-nums text-lg ${left < 60 ? "text-red-300" : ""}`} dir="ltr">{mm}:{ss}</span>
+    <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] items-start">
+      <aside className="dash-card p-4 space-y-4 lg:sticky lg:top-24">
+        <div className="space-y-1">
+          <div className="text-xs opacity-70">{t(`القسم ${sec + 1} من ${sections.length}`, `Section ${sec + 1} of ${sections.length}`)}</div>
+          <div className="font-bold leading-snug">{cur.domain}</div>
+          <div className={`font-bold tabular-nums text-3xl ${left < 60 ? "text-red-300" : "text-[var(--gold)]"}`} dir="ltr">{mm}:{ss}</div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {run.questions.map((x, k) => (
-            <button key={x.id} type="button" onClick={() => setI(k)} className={`w-9 h-9 rounded-lg text-xs border ${k === i ? "ring-2 ring-[var(--gold)]" : ""} ${ans[x.id] !== undefined ? "bg-emerald-500/20 border-emerald-400/40" : "border-white/15"} ${flag.has(x.id) ? "border-amber-400" : ""}`}>{k + 1}</button>
+        <div className="grid grid-cols-5 gap-1.5">
+          {cur.idx.map((k, n) => {
+            const x = run.questions[k];
+            return (
+              <button key={x.id} type="button" onClick={() => goto(k)} aria-label={t(`سؤال ${n + 1}`, `Question ${n + 1}`)}
+                className={`h-10 rounded-lg text-xs border relative ${k === i ? "ring-2 ring-[var(--gold)]" : ""} ${ans[x.id] !== undefined ? "bg-emerald-500/20 border-emerald-400/40" : "border-white/15"} ${flag.has(x.id) ? "border-amber-400" : ""}`}>
+                {n + 1}{flag.has(x.id) && <Flag className="w-2.5 h-2.5 absolute top-0.5 end-0.5 text-amber-400" />}
+              </button>
+            );
+          })}
+        </div>
+        <ol className="space-y-1.5 text-xs">
+          {sections.map((s, n) => (
+            <li key={s.domain} className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 border ${n === sec ? "border-[var(--gold)]/60 bg-[var(--gold)]/10" : "border-white/10"} ${n < sec ? "opacity-60" : ""}`}>
+              <span className="truncate">{s.domain}</span>
+              <span className="shrink-0 opacity-80">{n < sec ? t("مُغلق", "Locked") : `${Math.round(secSeconds[n] / 60)} ${t("د", "min")}`}</span>
+            </li>
           ))}
-        </div>
-      </div>
+        </ol>
+        <button type="button" disabled={busy || asking} onClick={askFinish} className="h-11 w-full rounded-xl bg-[var(--gold)] text-black font-bold text-sm inline-flex items-center justify-center gap-2">
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />}{last ? t("إنهاء وتسليم الامتحان", "Finish and submit exam") : t("إنهاء القسم", "Finish section")}
+        </button>
+      </aside>
       <div className="dash-card p-5 space-y-3">
+        <div className="text-sm opacity-70">{t(`سؤال ${pos + 1} من ${cur.idx.length} في هذا القسم`, `Question ${pos + 1} of ${cur.idx.length} in this section`)}</div>
         <p className="text-lg leading-8">{q.stem}</p>
         {q.options.map((o, k) => (
-          <button key={k} type="button" disabled={expired} onClick={() => { if (!frozen.current) setAns((a) => ({ ...a, [q.id]: k })); }} className={`w-full text-start disabled:opacity-70 flex gap-3 items-start rounded-xl border p-3 ${ans[q.id] === k ? "border-emerald-400 bg-emerald-500/15" : "border-white/15"}`}>
+          <button key={k} type="button" disabled={expired || finished} onClick={() => { if (!frozen.current) setAns((a) => ({ ...a, [q.id]: k })); }} className={`w-full text-start disabled:opacity-70 flex gap-3 items-start rounded-xl border p-3 ${ans[q.id] === k ? "border-emerald-400 bg-emerald-500/15" : "border-white/15"}`}>
             <span className="w-7 h-7 shrink-0 rounded-full border border-white/30 grid place-items-center text-xs">{ar ? L[k] : String.fromCharCode(65 + k)}</span><span>{o}</span>
           </button>
         ))}
         <div className="flex flex-wrap gap-2 pt-1">
-          <button type="button" onClick={() => setFlag((f) => { const n = new Set(f); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n; })} className="h-10 px-3 rounded-xl border border-white/15 text-sm inline-flex items-center gap-1.5"><Flag className="w-4 h-4" />{flag.has(q.id) ? t("إلغاء العلامة", "Unflag") : t("علّم للمراجعة", "Flag for review")}</button>
-          <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className="h-10 px-3 rounded-xl border border-white/15 text-sm inline-flex items-center gap-1 disabled:opacity-40"><ChevronRight className="w-4 h-4 ltr:hidden" /><ChevronLeft className="w-4 h-4 rtl:hidden" />{t("السابق", "Previous")}</button>
-          <button type="button" disabled={i === run.questions.length - 1} onClick={() => setI(i + 1)} className="h-10 px-3 rounded-xl border border-white/15 text-sm inline-flex items-center gap-1 disabled:opacity-40">{t("التالي", "Next")}<ChevronLeft className="w-4 h-4 ltr:hidden" /><ChevronRight className="w-4 h-4 rtl:hidden" /></button>
-          <button type="button" disabled={busy} onClick={() => submit(false)} className="h-10 px-4 rounded-xl bg-[var(--gold)] text-black font-bold text-sm inline-flex items-center gap-2">{busy && <Loader2 className="w-4 h-4 animate-spin" />}{t("إنهاء وتسليم", "Finish and submit")}</button>
+          <button type="button" onClick={() => setFlag((f) => { const n = new Set(f); if (n.has(q.id)) n.delete(q.id); else n.add(q.id); return n; })} className="h-10 px-3 rounded-xl border border-white/15 text-sm inline-flex items-center gap-1.5"><Flag className="w-4 h-4" />{flag.has(q.id) ? t("إلغاء العلامة", "Unflag") : t("علّم للمراجعة", "Flag for review")}</button>
+          <button type="button" disabled={pos === 0} onClick={() => goto(cur.idx[pos - 1])} className="h-10 px-3 rounded-xl border border-white/15 text-sm inline-flex items-center gap-1 disabled:opacity-40"><ChevronRight className="w-4 h-4 ltr:hidden" /><ChevronLeft className="w-4 h-4 rtl:hidden" />{t("السابق", "Previous")}</button>
+          <button type="button" disabled={pos === cur.idx.length - 1} onClick={() => goto(cur.idx[pos + 1])} className="h-10 px-3 rounded-xl border border-white/15 text-sm inline-flex items-center gap-1 disabled:opacity-40">{t("التالي", "Next")}<ChevronLeft className="w-4 h-4 ltr:hidden" /><ChevronRight className="w-4 h-4 rtl:hidden" /></button>
         </div>
-        {err && <p className="text-sm text-red-300">{t("تعذّر التسليم. إجاباتك ما زالت هنا، حاول مرة ثانية.", "Could not submit. Your answers are still here; try again.")}</p>}
+        {err && (
+          <div className="space-y-2">
+            <p className="text-sm text-red-300">{t("تعذّر التسليم. إجاباتك ما زالت هنا، حاول مرة ثانية.", "Could not submit. Your answers are still here; try again.")}</p>
+            <button type="button" onClick={() => submit(frozen.current !== null)} className="h-10 px-4 rounded-xl border border-white/20 text-sm">{t("إعادة المحاولة", "Try again")}</button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -178,6 +237,49 @@ function ResultView({ ar, r, timedOut, onAgain }: { ar: boolean; r: Result; time
         {wrong.length === 0 ? <p className="text-sm">{t("لا توجد بيانات مراجعة.", "No review data.")}</p> : wrong.map((x) => x.explanation ? <p key={x.id} className="text-sm border-t border-white/10 pt-2"><b>{x.standard}</b> {x.explanation}</p> : null)}
       </div>
       <button type="button" onClick={onAgain} className="h-11 px-5 rounded-xl bg-[var(--gold)] text-black font-bold text-sm">{t("تدريب جديد", "New practice")}</button>
+    </div>
+  );
+}
+
+const TIPS: { icon: typeof Search; ar: [string, string, string[]]; en: [string, string, string[]] }[] = [
+  { icon: Search, ar: ["اقرأ السؤال كما هو", "ابدأ بما يطلبه السؤال فعلًا قبل أن تنظر إلى الخيارات.", ["اقرأ السطر الأخير من السؤال أولًا لتعرف المطلوب.", "ثم اقرأ الموقف كاملًا، واكتب في ذهنك المشكلة الأساسية.", "لا تفترض معلومات غير مذكورة في الموقف."]], en: ["Read the question as written", "Start with what the question actually asks before you look at the options.", ["Read the last line first to know what is asked.", "Then read the whole situation and name the core problem.", "Do not assume facts the situation does not give."]] },
+  { icon: KeyRound, ar: ["التقط الكلمات المفتاحية", "كلمات مثل «الأولى» و«الأنسب» و«أول خطوة» و«باستثناء» تغيّر الإجابة.", ["ضع خطًا ذهنيًا تحت كلمة الطلب: أولًا، أفضل، الأنسب، غير صحيح.", "انتبه للنفي، فهو يقلب المطلوب.", "لاحظ المرحلة المذكورة: تحليل، تصميم، تنفيذ، أم قياس."]], en: ["Catch the key words", "Words such as first, best, most appropriate and except change the answer.", ["Mark the ask word in your head: first, best, most appropriate, incorrect.", "Watch for negatives, they flip the question.", "Notice the stage named: analysis, design, delivery or evaluation."]] },
+  { icon: ListX, ar: ["استبعد قبل أن تختار", "إلغاء الخيارات الضعيفة أسهل من البحث عن الصحيح مباشرة.", ["احذف الخيار الذي يخالف المبدأ أو يقفز فوق خطوة.", "احذف الخيار المطلق الذي يستخدم «دائمًا» أو «أبدًا» دون سبب.", "قارن ما بقي من الخيارات بالمطلوب في السؤال وحده."]], en: ["Eliminate before you choose", "Removing weak options is easier than hunting for the right one.", ["Drop the option that breaks a principle or skips a step.", "Drop absolute options with always or never and no reason.", "Compare what is left against the ask of the question only."]] },
+  { icon: Route, ar: ["أسئلة المواقف", "في الموقف العملي اسأل: ما الخطوة الصحيحة الآن، وليس ما أفضل شيء عمومًا.", ["حدد دورك في الموقف: مدرب، مصمم، أم مقيّم.", "اختر الإجراء الذي يعالج السبب، لا العَرَض.", "الإجراء الأنسب غالبًا يبني على بيانات، لا على انطباع."]], en: ["Scenario questions", "In a work scenario ask what is the right step now, not what is best in general.", ["Name your role in the scenario: trainer, designer or evaluator.", "Choose the action that treats the cause, not the symptom.", "The most suitable action usually rests on data, not on impression."]] },
+  { icon: Clock, ar: ["إدارة الوقت", "وزّع وقتك على القسم، ولا تتوقف عند سؤال واحد.", ["اعرف وقت كل قسم من العدّاد الجانبي قبل أن تبدأ.", "إن تأخرت في سؤال، اختر أقرب إجابة وعلّمه وانتقل.", "اترك دقائق أخيرة لمراجعة المعلّم قبل إنهاء القسم."]], en: ["Time management", "Spread your time over the section and do not stall on one question.", ["Know each section's time from the side timer before you start.", "If a question takes too long, pick the closest answer, flag it and move on.", "Keep the last minutes for flagged questions before you finish the section."]] },
+  { icon: Flag, ar: ["استخدم العلامة بذكاء", "العلامة للأسئلة التي ستعود لها، وليست للهروب منها.", ["علّم السؤال الذي بين خيارين فقط.", "أجب دائمًا قبل أن تعلّم، فالسؤال بلا إجابة يخسر.", "عند «إنهاء القسم» ستعرف عدد المعلّم وغير المجاب."]], en: ["Use the flag wisely", "The flag is for questions you will return to, not for escaping them.", ["Flag a question when you are between two options.", "Always answer before you flag, an empty answer scores nothing.", "At Finish section you will see how many are flagged and unanswered."]] },
+  { icon: AlertTriangle, ar: ["فخاخ شائعة", "أخطاء تتكرر في أسئلة المواقف التدريبية.", ["اختيار الحل الأسرع بدل الأنسب للمرحلة.", "تجاوز تحليل الاحتياج والانتقال إلى تصميم المحتوى.", "الخلط بين رضا المتدربين وقياس أثر التدريب على الأداء."]], en: ["Common traps", "Mistakes that repeat in training scenario questions.", ["Picking the fastest fix instead of the one that fits the stage.", "Skipping needs analysis and jumping to content design.", "Confusing trainee satisfaction with measuring impact on performance."]] },
+];
+
+function Tips({ ar }: { ar: boolean }) {
+  const t = (a: string, b: string) => (ar ? a : b);
+  return (
+    <div className="space-y-4">
+      <div className="relative overflow-hidden rounded-3xl border border-[var(--gold)]/30 bg-gradient-to-br from-[#0b1736] to-[#0d2a4a] p-6 text-white">
+        <div className="flex items-start gap-4">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 text-[var(--gold)]"><Lightbulb className="h-6 w-6" /></div>
+          <div>
+            <h2 className="text-xl font-bold">{t("نصائح وحيل الاختبار", "Exam tips and tricks")}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-white/70">{t("طرق عملية لقراءة السؤال وإدارة الوقت، تنطبق على أي اختبار مواقف. هذه نصائح عامة للتدريب، وليست من الامتحان الفعلي.", "Practical ways to read a question and manage time, for any scenario exam. These are general practice tips, not from the actual exam.")}</p>
+          </div>
+        </div>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        {TIPS.map((x, n) => {
+          const [title, lead, pts] = ar ? x.ar : x.en;
+          return (
+            <section key={n} className="dash-card p-5 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 text-[var(--gold)]"><x.icon className="h-5 w-5" /></div>
+                <h3 className="font-bold">{title}</h3>
+                <span className="ms-auto text-2xl font-extrabold text-white/15" aria-hidden>{String(n + 1).padStart(2, "0")}</span>
+              </div>
+              <p className="text-sm opacity-80">{lead}</p>
+              <ul className="space-y-1.5 text-sm">{pts.map((p, j) => <li key={j} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{p}</li>)}</ul>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }
