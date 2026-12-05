@@ -1,43 +1,13 @@
 import { useEffect, useState } from "react";
 import { A } from "./ui";
 import "./landing5.css";
-import mk from "@/assets/learn/c5-mk.webp";
-import mkM from "@/assets/learn/c5-mk-m.webp";
-import mk2 from "@/assets/learn/c5-mk2.webp";
-import mk2M from "@/assets/learn/c5-mk2-m.webp";
-import pt from "@/assets/learn/c5-pt.webp";
-import ptM from "@/assets/learn/c5-pt-m.webp";
-import pj from "@/assets/learn/c5-pj.webp";
-import pjM from "@/assets/learn/c5-pj-m.webp";
+import hero from "@/assets/learn/c5-hero.webp";
+import heroM from "@/assets/learn/c5-hero-m.webp";
 
 /** Concept 5: editorial landing. Real game screenshots as duotone plates that
  *  fade into the page. Dark default, hand-designed light, own toggle. */
 
 const THEME_KEY = "c5-landing-theme";
-
-function Plate({
-  cls,
-  desk,
-  mob,
-  cap,
-  to,
-}: {
-  cls?: string;
-  desk: string;
-  mob: string;
-  cap: string;
-  to: string;
-}) {
-  return (
-    <A to={to} className={`plate ${cls ?? ""}`}>
-      <picture>
-        <source media="(max-width:640px)" srcSet={mob} />
-        <img src={desk} alt={cap} loading="lazy" decoding="async" />
-      </picture>
-      <span className="cap">{cap}</span>
-    </A>
-  );
-}
 
 export default function Landing5() {
   const [theme, setTheme] = useState<"dark" | "light">(() => {
@@ -66,94 +36,98 @@ export default function Landing5() {
       </button>
 
       <header className="hero wrap">
-        <span className="kicker">التعلم باللعب · دليل عملي</span>
-        <h1 className="th">
-          من يلعب
-          <br />
-          يفهم أسرع
-          <br />
-          <em>ممن يسمع</em>
-        </h1>
-        <p className="lead">
-          ثلاث ألعاب تفاعلية تطبّق دليل التعلم القائم على الألعاب كاملا، خطوة بخطوة، حتى تتقن الفكرة
-          بيدك لا بأذنك.
-        </p>
-        <A to="g/market" className="btn">
-          ابدأ اللعب
+        <div className="htxt">
+          <span className="kicker">التعلم باللعب · دليل عملي</span>
+          <h1 className="th">
+            العب القرار
+            <br />
+            قبل أن تتخذه
+          </h1>
+          <p className="lead">
+            خمس تجارب تفاعلية تطبّق دليل التعلم القائم على الألعاب كاملا. ادخل قاعة ثلاثية الأبعاد،
+            اجمع الأدلة، واحكم بنفسك.
+          </p>
+          <div className="hbtns">
+            <A to="g/market" className="btn">
+              ابدأ اللعب
+            </A>
+            <A to="guide/watch" className="btn ghost">
+              شاهد الدليل
+            </A>
+          </div>
+        </div>
+        <A to="g/market" className="hshot">
+          <picture>
+            <source media="(max-width:820px)" srcSet={heroM} />
+            <img src={hero} alt="قاعة سوق المعلومات ثلاثية الأبعاد من داخل اللعبة" decoding="async" />
+          </picture>
+          <span className="cap">لقطة حقيقية من داخل لعبة سوق المعلومات</span>
         </A>
       </header>
-      <Plate cls="heroplate" to="g/market" desk={mk} mob={mkM} cap="من داخل لعبة سوق المعلومات" />
 
-      <section className="block g1 wrap">
-        <div className="grid">
-          <div className="txt">
-            <span className="glabel">اللعبة الأولى · التعلم بالتجربة</span>
-            <h2 className="gtitle th">
-              سوق
-              <br />
-              المعلومات
-            </h2>
-            <p className="gline">
-              تصلك شكوى من مدير وعشر عملات لتشتري بها إجابات. هل تصل إلى السبب الحقيقي قبل أن توصي
-              بدورة؟
-            </p>
-            <A to="g/market" className="glink">
-              العب الآن ←
-            </A>
-          </div>
-          <Plate to="g/market" desk={mk2} mob={mk2M} cap="جولة تفاوض حقيقية من اللعبة" />
-        </div>
+      <section className="how wrap">
+        <h2 className="th sec">كيف تلعب</h2>
+        <ol>
+          <li>
+            <b className="th">١</b>
+            <h3>اختر شخصيتك</h3>
+            <p>ادخل اللعبة بالبدلة أو بالزي الخليجي، ثم تحرك بالأسهم أو باللمس.</p>
+          </li>
+          <li>
+            <b className="th">٢</b>
+            <h3>اتبع السهم الأصفر</h3>
+            <p>يدلك على الخطوة التالية. قف على الدائرة لتشتري إجابة بعملة.</p>
+          </li>
+          <li>
+            <b className="th">٣</b>
+            <h3>احكم ثم تعلّم</h3>
+            <p>بعد الحكم يشرح لك الدليل ما فاتك وما كان يغير قرارك.</p>
+          </li>
+        </ol>
       </section>
 
-      <section className="block g2 wrap">
-        <Plate to="g/points" desk={pt} mob={ptM} cap="لوحة النقاط أثناء اللعب" />
-        <span className="glabel" style={{ marginTop: 56 }}>
-          اللعبة الثانية · التحدي والتقدم
-        </span>
-        <h2 className="gtitle th">
-          اقتصاد
-          <br />
-          النقاط
-        </h2>
-        <p className="gline">
-          صمم نظام نقاط وشارات ومستويات، وشاهد أربعين متدربا يستجيبون أسبوعا بعد أسبوع، ثم عدّل قبل
-          أن يفوت الأوان.
-        </p>
-        <A to="g/points" className="glink">
-          العب الآن ←
-        </A>
-      </section>
-
-      <section className="block g3 wrap">
-        <div className="head">
-          <span className="glabel">اللعبة الثالثة · التطبيق الكامل</span>
-          <h2 className="gtitle th">الأسبوع الأخير</h2>
-          <p className="gline">
-            أنت مدير مشروع بأربعة أسابيع. كل قرار له ثمن، وبعض الثمن يظهر متأخرا.
-          </p>
-          <A to="g/project" className="glink">
-            العب الآن ←
+      <section className="games wrap">
+        <h2 className="th sec">الألعاب</h2>
+        <div className="gcards">
+          <A to="g/market" className="gc">
+            <div className="im">
+              <img src={hero} alt="" loading="lazy" decoding="async" style={{ objectPosition: "50% 40%" }} />
+            </div>
+            <span className="glabel">١ · التعلم بالتجربة</span>
+            <h3 className="th">سوق المعلومات</h3>
+            <p>شكوى من مدير وعشر عملات. هل تصل إلى السبب الحقيقي قبل أن توصي بدورة؟</p>
+            <em>العب الآن ←</em>
+          </A>
+          <A to="g/points" className="gc">
+            <div className="im">
+              <div className="stat"><b className="th">٤٠</b><span>متدربا يستجيبون لنظام نقاطك</span></div>
+            </div>
+            <span className="glabel">٢ · التحدي والتقدم</span>
+            <h3 className="th">اقتصاد النقاط</h3>
+            <p>صمم نظام نقاط وشارات، وشاهد أربعين متدربا يستجيبون أسبوعا بعد أسبوع.</p>
+            <em>العب الآن ←</em>
+          </A>
+          <A to="g/project" className="gc">
+            <div className="im">
+              <div className="stat"><b className="th">٤</b><span>أسابيع وقرارات لها ثمن</span></div>
+            </div>
+            <span className="glabel">٣ · التطبيق الكامل</span>
+            <h3 className="th">الأسبوع الأخير</h3>
+            <p>أنت مدير مشروع بأربعة أسابيع. كل قرار له ثمن، وبعض الثمن يظهر متأخرا.</p>
+            <em>العب الآن ←</em>
           </A>
         </div>
-        <Plate to="g/project" desk={pj} mob={pjM} cap="لوحة المشروع النهائية" />
-      </section>
-
-      <section className="block duo wrap">
-        <div className="cols">
-          <div>
+        <div className="gmini">
+          <A to="g/choice" className="gm">
             <h3 className="th">مفترق الطرق</h3>
             <p>ست حالات تختار فيها النوع المناسب بخريطة القرار، لا بالحماس.</p>
-            <A to="g/choice" className="glink">
-              افتح مفترق الطرق ←
-            </A>
-          </div>
-          <div>
+            <em>افتح مفترق الطرق ←</em>
+          </A>
+          <A to="plan" className="gm">
             <h3 className="th">خطتك في ٣٠ يوما</h3>
             <p>اكتب مشكلتك برقم حالي، فتخرج بخطة أيام جاهزة للطباعة.</p>
-            <A to="plan" className="glink">
-              أنشئ خطتك ←
-            </A>
-          </div>
+            <em>أنشئ خطتك ←</em>
+          </A>
         </div>
       </section>
 
