@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useScroll, useTransform, MotionConfig } from "
 import { useEffect, useRef, useState } from "react";
 import {
   Sparkles,
+  FolderOpen,
   Globe2,
   Layers,
   MessageCircle,
@@ -105,75 +106,170 @@ import snap16Asset from "@/assets/snapshots/snap-16.jpg.asset.json";
 import { LIBRARY_EMBED_URL, LIBRARY_OPEN_URL, fadeUp } from "@/components/home/data";
 import { Section } from "@/components/home/shared";
 
+type ResFile = { name: string; file: string; size?: string; kind?: string };
+type ResCategory = { id: string; label: string; files: ResFile[] };
+
+function fileIcon(kind: string | undefined) {
+  if (kind === "sheet" || kind === "xlsx" || kind === "csv") return Table2;
+  if (kind === "slide" || kind === "pptx") return Presentation;
+  if (kind === "doc" || kind === "docx") return FileText;
+  return BookOpen;
+}
+
 export function Library() {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [cats, setCats] = useState<ResCategory[] | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  useEffect(() => {
+    if (!open || cats) return;
+    fetch("/resources/manifest.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setCats(d?.categories ?? []))
+      .catch(() => setCats([]));
+  }, [open, cats]);
+  const total = (cats ?? []).reduce((n, c) => n + c.files.length, 0);
   return (
     <Section id="library" eyebrow={t("library_eyebrow")} title={t("library_title")}>
-      <motion.div
-        {...fadeUp}
-        className="relative mx-auto max-w-5xl rounded-[2rem] overflow-hidden bg-card border border-foreground/10 shadow-[0_30px_80px_-40px_oklch(0.22_0.06_252/0.35)]"
-      >
-        <div className="grid md:grid-cols-[1.2fr_1fr]">
+      <motion.div {...fadeUp} className="relative mx-auto max-w-5xl rounded-[2rem] overflow-hidden border border-foreground/10" style={{ background: "var(--navy-deep)" }}>
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-[var(--lavender)]" />
+        <div className="grid md:grid-cols-[1.35fr_1fr]">
           {/* Content */}
-          <div className="p-7 sm:p-10 flex flex-col gap-5 order-2 md:order-1">
-            <div className="inline-flex md:hidden items-center gap-2 self-start rounded-full bg-[var(--lavender-deep)]/10 text-[var(--lavender-deep)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em]">
-              <LibraryIcon className="size-3.5" /> {t("library_eyebrow")}
+          <div className="p-7 sm:p-10 flex flex-col gap-5 text-white order-1">
+            <div className="flex items-center gap-4">
+              <div className="relative size-14 shrink-0 grid place-items-center">
+                <div className="absolute inset-0 rounded-full border border-[var(--lavender)]/30" />
+                <div className="absolute inset-1.5 rounded-full border border-[var(--lavender)]/20" />
+                <LibraryIcon className="size-6 text-[var(--lavender)]" />
+              </div>
+              <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.5rem,2.6vw,2rem)]">
+                {t("library_title")}
+              </h3>
             </div>
-            <h3 className="font-display font-extrabold text-foreground leading-[1.15] text-[clamp(1.5rem,2.6vw,2rem)]">
-              {t("library_title")}
-            </h3>
-            <p className="text-muted-foreground leading-relaxed max-w-xl">{t("library_desc")}</p>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.04] px-3 py-1.5">
-                <FileText className="size-3.5" /> E-books
+            <p className="leading-relaxed max-w-xl text-white/70">{t("library_desc")}</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lavender)]/25 bg-[var(--lavender)]/10 px-3 py-1.5">
+                <FileText className="size-3.5 text-[var(--lavender)]" /> E-books
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.04] px-3 py-1.5">
-                <Layers className="size-3.5" /> Templates
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lavender)]/25 bg-[var(--lavender)]/10 px-3 py-1.5">
+                <Layers className="size-3.5 text-[var(--lavender)]" /> Templates
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.04] px-3 py-1.5">
-                <Target className="size-3.5" /> Frameworks
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lavender)]/25 bg-[var(--lavender)]/10 px-3 py-1.5">
+                <Target className="size-3.5 text-[var(--lavender)]" /> Frameworks
               </span>
             </div>
-            <div className="rule" />
+            <div className="h-px bg-white/10" />
             <div>
-              <a
-                href={LIBRARY_OPEN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-primary text-primary-foreground px-6 py-3.5 text-sm font-bold hover:opacity-90 transition shadow-lg"
+              <button
+                onClick={() => setOpen(true)}
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--lavender)] text-[var(--navy-deep)] px-6 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer"
               >
                 <LibraryIcon className="size-4" />
                 {t("library_btn")}
                 <ArrowRight className="size-4 group-hover:translate-x-1 rtl-flip transition" />
-              </a>
+              </button>
             </div>
           </div>
-          {/* Accent panel: flat brand navy with turquoise detailing */}
-          <div
-            className="relative hidden md:block p-10 overflow-hidden order-1 md:order-2"
-            style={{ background: "var(--navy-deep)" }}
-          >
-            <div className="absolute inset-y-0 start-0 w-1 bg-[var(--lavender)]" />
-            <div className="relative h-full flex flex-col justify-between text-white">
-              <div className="flex items-start justify-between">
-                <div className="size-14 grid place-items-center rounded-2xl bg-[var(--lavender)]/10 border border-[var(--lavender)]/40 text-[var(--lavender)]">
-                  <LibraryIcon className="size-7" />
-                </div>
-                <Download className="size-5 text-[var(--lavender)]/70" />
-              </div>
-              <div>
-                <div className="h-px w-16 bg-[var(--lavender)]/40 mb-5" />
-                <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--lavender)]">
-                  {t("library_meta")}
-                </div>
-                <div className="mt-3 font-display text-3xl font-extrabold leading-tight">
-                  {t("library_eyebrow")}
-                </div>
-              </div>
+          {/* Index panel */}
+          <div className="relative hidden md:flex flex-col justify-center gap-0 p-10 order-2 border-s border-white/10">
+            <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--lavender)] mb-5">
+              {t("library_meta")}
             </div>
+            {([FileText, Layers, Target] as const).map((Icon, i) => (
+              <div key={i} className="flex items-center gap-3 py-3.5 border-b border-white/10 last:border-b-0 text-white/85">
+                <span className="size-9 grid place-items-center rounded-xl bg-[var(--lavender)]/10 border border-[var(--lavender)]/25">
+                  <Icon className="size-4 text-[var(--lavender)]" />
+                </span>
+                <span className="text-sm font-semibold">{["E-books", "Templates", "Frameworks"][i]}</span>
+              </div>
+            ))}
           </div>
         </div>
       </motion.div>
+
+      {open && typeof document !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm"
+          onClick={() => setOpen(false)}
+          dir={dir}
+        >
+          <div
+            className="relative w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden bg-card shadow-2xl border border-foreground/10 flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-foreground/10 shrink-0 gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="size-9 grid place-items-center rounded-xl bg-[var(--lavender-deep)]/10 border border-[var(--lavender-deep)]/25 shrink-0">
+                  <LibraryIcon className="size-4 text-[var(--lavender-deep)]" />
+                </span>
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-sm sm:text-base truncate">{t("library_modal_title")}</div>
+                  <div className="text-xs text-muted-foreground truncate">{t("library_modal_desc")}</div>
+                </div>
+              </div>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="size-9 grid place-items-center rounded-full hover:bg-foreground/10 transition shrink-0"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-5 space-y-6">
+              {cats === null ? (
+                <div className="py-10 grid place-items-center"><Loader2 className="size-6 animate-spin opacity-60" /></div>
+              ) : total === 0 ? (
+                <div className="py-12 text-center space-y-3">
+                  <div className="mx-auto size-14 grid place-items-center rounded-2xl bg-foreground/5 border border-foreground/10">
+                    <FolderOpen className="size-6 text-muted-foreground" />
+                  </div>
+                  <p className="text-sm text-muted-foreground">{t("library_empty")}</p>
+                </div>
+              ) : (
+                cats.map((c) => (
+                  <div key={c.id}>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="size-1.5 rounded-full bg-[var(--lavender-deep)]" />
+                      <h4 className="font-bold text-sm">{c.label}</h4>
+                      <span className="text-xs text-muted-foreground tabular-nums">{c.files.length}</span>
+                    </div>
+                    <div className="space-y-2">
+                      {c.files.map((f, j) => {
+                        const FIcon = fileIcon(f.kind);
+                        const url = "/resources/files/" + f.file;
+                        return (
+                          <div key={j} className="flex items-center gap-3 rounded-xl border border-foreground/10 p-3 hover:border-foreground/25 transition">
+                            <span className="size-10 grid place-items-center rounded-xl bg-foreground/5 shrink-0">
+                              <FIcon className="size-4.5 opacity-70" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-sm font-semibold truncate">{f.name}</div>
+                              {f.size && <div className="text-xs text-muted-foreground tabular-nums">{f.size}</div>}
+                            </div>
+                            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
+                              <ExternalLink className="size-3.5" /> {t("library_open")}
+                            </a>
+                            <a href={url} download className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition shrink-0">
+                              <Download className="size-3.5" /> {t("library_download")}
+                            </a>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      , document.body)}
     </Section>
   );
 }

@@ -1,0 +1,7 @@
+{
+  "categories": [
+    { "id": "ebooks", "label": "كتب إلكترونية", "files": [] },
+    { "id": "templates", "label": "قوالب", "files": [] },
+    { "id": "frameworks", "label": "أطر عملية", "files": [] }
+  ]
+}
