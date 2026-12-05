@@ -23,8 +23,9 @@ async function fetchAdminWhatsApp(): Promise<string> {
 }
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { role?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { role?: string; mode?: string } => ({
     role: (search.role as string) || "trainee",
+    mode: (search.mode as string) || undefined,
   }),
 
   head: () => ({
@@ -39,7 +40,7 @@ function AuthPage() {
   const [authRole, setAuthRole] = useState<"admin" | "trainee">(
     search.role === "admin" ? "admin" : "trainee",
   );
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup">(search.mode === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");

@@ -298,8 +298,8 @@ export function Library() {
                               </div>
                             </div>
                             {locked ? (
-                              <a href="/auth" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
-                                <Lock className="size-3.5" /> سجّل الدخول
+                              <a href="/auth?mode=signup" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
+                                <Lock className="size-3.5" /> إنشاء حساب
                               </a>
                             ) : (<>
                               <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-semibold hover:bg-foreground/5 transition shrink-0">
