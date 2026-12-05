@@ -1,6 +1,6 @@
 import headshotAsset from "@/assets/portfolio/headshot-cutout.png.asset.json";
-import logoAsset from "@/assets/brand-logo-light.png.asset.json";
-import logoDarkAsset from "@/assets/brand-logo-dark.png.asset.json";
+
+
 import type { Tables } from "@/integrations/supabase/types";
 
 export type SiteProfileRow = Pick<Tables<"site_content">, "id" | "content">;
@@ -18,8 +18,8 @@ export type SiteProfile = {
   footer_en: string;
 };
 export const siteProfileDefaults: SiteProfile = {
-  logo: logoAsset.url,
-  logoDark: logoDarkAsset.url,
+  logo: "/brand/logo-light.webp",
+  logoDark: "/brand/logo-dark.webp",
   portrait: headshotAsset.url,
   phone: "+966 555 376 228",
   secondary_phone: "+20 10 9727 9900",

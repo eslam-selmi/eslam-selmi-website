@@ -23,7 +23,7 @@ import { HomeLockGate } from "@/components/HomeLockGate";
 import { SitePopup } from "@/components/SitePopup";
 import { TextEditLayer } from "@/components/home/TextEditLayer";
 import { SiteBranding } from "@/components/SiteBranding";
-import splashLogoAsset from "@/assets/brand-logo-dark.png.asset.json";
+const splashLogoAsset = { url: "/brand/logo-dark-256.webp" };
 
 function NotFoundComponent() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
