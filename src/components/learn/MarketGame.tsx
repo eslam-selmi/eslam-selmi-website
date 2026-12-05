@@ -575,7 +575,9 @@ export default function MarketGame() {
                   {last.correct
                     ? `10 للسبب، و${left} للرموز المتبقية`
                     : "لا نقاط للسبب ولا للرموز المتبقية"}
-                  ، وخصم {2 * last.noise} لعدد {last.noise} أسئلة لم تغير القرار.
+                  {last.noise > 0
+                    ? `، وخصم ${2 * last.noise} لأسئلة لم تغير القرار (${last.noise}).`
+                    : ". ولم تسأل سؤالا زائدا."}
                 </p>
                 {!last.correct && (
                   <p className="bad">
@@ -617,7 +619,11 @@ export default function MarketGame() {
               {step >= 4 && (
                 <button
                   className="mg-cta mg-rise"
-                  onClick={() => (ci < CASES.length - 1 ? startCase(ci + 1) : setPhase("end"))}
+                  onClick={() =>
+                    ci < CASES.length - 1
+                      ? startCase(ci + 1)
+                      : (setPhase("end"), window.scrollTo({ top: 0 }))
+                  }
                 >
                   {ci < CASES.length - 1 ? "الحالة التالية" : "اعرض النتيجة النهائية"}
                 </button>
