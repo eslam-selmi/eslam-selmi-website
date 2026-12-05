@@ -39,6 +39,7 @@ import { VideosPanel } from "@/components/admin/panels/VideosPanel";
 import { MethodologyPanel } from "@/components/admin/panels/MethodologyPanel";
 import { PillarsPanel } from "@/components/admin/panels/PillarsPanel";
 import { ToolkitPanel } from "@/components/admin/panels/ToolkitPanel";
+import { GamesPanel } from "@/components/admin/panels/GamesPanel";
 import { AdminTranslationReview } from "@/components/admin/AdminTranslationReview";
 import { Course, EnrollmentRow } from "@/components/admin/panels/types";
 import { buildAdminNav, AdminSidebar, AdminMobileNav, type AdminTabId } from "@/components/admin-next/AdminNav";
@@ -53,7 +54,7 @@ type AdminSearch = {
 };
 
 // Tabs that manage site content, not trainees: the trainee/course search and the enrollments CSV button do not belong there.
-const SITE_CONTENT_TABS = new Set(["services","pillars","methodology","toolkit","videos","programs","graduate_tools","trainings","additions","snapshots","testimonials","success_cases","partners","contracts","interviews","site","visibility","pages","popups","maintenance"]);
+const SITE_CONTENT_TABS = new Set(["services","pillars","methodology","toolkit","games","videos","programs","graduate_tools","trainings","additions","snapshots","testimonials","success_cases","partners","contracts","interviews","site","visibility","pages","popups","maintenance"]);
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -361,6 +362,8 @@ function AdminPage() {
           <PillarsPanel />
         ) : tab === "toolkit" ? (
           <ToolkitPanel />
+        ) : tab === "games" ? (
+          <GamesPanel />
         ) : tab === "graduate_tools" ? (
           <GraduateToolsPanel />
         ) : tab === "tools" ? (
