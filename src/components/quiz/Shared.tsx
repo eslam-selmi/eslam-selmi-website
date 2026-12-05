@@ -12,10 +12,11 @@ export const STAGE = "qz-stage";
 if (typeof window !== "undefined") {
   try {
     const q = new URLSearchParams(window.location.search).get("theme");
-    if (q === "arena" || q === "studio") localStorage.setItem("qz-theme", q);
+    if (q === "arena" || q === "studio" || q === "refined") localStorage.setItem("qz-theme", q);
     else if (q === "hex") localStorage.removeItem("qz-theme");
     const th = localStorage.getItem("qz-theme");
     document.documentElement.classList.toggle("qz-arena", th === "arena" || th === "studio");
+    document.documentElement.classList.toggle("qz-refined", th === "refined");
     document.documentElement.classList.toggle("qz-studio", th === "studio");
   } catch { /* ignore */ }
 }
@@ -33,7 +34,8 @@ const SHAPES = [
   <rect x="3" y="3" width="18" height="18" rx="2" />, <polygon points="12,2 21,9 18,21 6,21 3,9" />, <polygon points="12,2 15,9 22,9 16.5,14 18.5,22 12,17.5 5.5,22 7.5,14 2,9 9,9" />,
 ];
 export function Shapes() {
-  return (<><StudioBg />
+  const refined = typeof document !== "undefined" && document.documentElement.classList.contains("qz-refined");
+  return (<>{!refined && <StudioBg />}
     <svg className="qz-shape" style={{ top: "12%", insetInlineStart: "6%", width: 90, animationDelay: "-3s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[0]}</svg>
     <svg className="qz-shape" style={{ top: "62%", insetInlineEnd: "8%", width: 120, animationDelay: "-7s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[1]}</svg>
     <svg className="qz-shape" style={{ top: "78%", insetInlineStart: "12%", width: 70, animationDelay: "-1s" }} viewBox="0 0 24 24" fill="#fff">{SHAPES[2]}</svg>
@@ -184,7 +186,7 @@ export function Podium({ players, questions }: { players: PlayerRecord[]; questi
   const ranks = [2, 1, 3];
   useEffect(() => { const t = setTimeout(() => sfx.fanfare(), 1500); return () => clearTimeout(t); }, []);
   return (
-    <div className="relative mx-auto flex w-full max-w-xl items-end justify-center gap-2 sm:gap-4" dir="ltr">
+    <div className="qz-podium relative mx-auto flex w-full max-w-xl items-end justify-center gap-2 sm:gap-4" dir="ltr">
       <Confetti />
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-6rem] h-[130%] w-[60%] -translate-x-1/2" style={{ background: "conic-gradient(from 180deg at 50% 0%, transparent 160deg, oklch(0.9 0.1 195 / .28) 180deg, transparent 200deg)", filter: "blur(6px)" }} />
       <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-10 w-[95%] -translate-x-1/2 rounded-[50%]" style={{ background: "radial-gradient(closest-side, oklch(0.8 0.12 195 / .45), transparent)" }} />
@@ -232,7 +234,7 @@ export function ArcTimer({ frac, secs, size = 260 }: { frac: number; secs: numbe
   const hx = 100 - 80 * Math.cos(Math.PI * f), hy = 100 - 80 * Math.sin(Math.PI * f);
   const ticks = Array.from({ length: 21 }, (_, i) => { const t = i / 20, c = Math.cos(Math.PI * t), sn = Math.sin(Math.PI * t), r1 = i % 5 === 0 ? 62 : 66, r2 = 70; return [100 - r1 * c, 100 - r1 * sn, 100 - r2 * c, 100 - r2 * sn, i % 5 === 0] as const; });
   return (
-    <div className="relative mx-auto" style={{ width: size, height: size * 0.62 }} dir="ltr">
+    <div className="qz-arc relative mx-auto" style={{ width: size, height: size * 0.62 }} dir="ltr">
       <svg viewBox="0 0 200 124" className="absolute inset-0 overflow-visible">
         <defs>
           <linearGradient id="qzarcT" x1="0" x2="1"><stop offset="0" stopColor="oklch(0.62 0.12 215)" /><stop offset="1" stopColor="oklch(0.94 0.1 190)" /></linearGradient>
@@ -244,7 +246,7 @@ export function ArcTimer({ frac, secs, size = 260 }: { frac: number; secs: numbe
         {f > 0.005 && <><circle cx={hx} cy={hy} r="9" fill={low ? "oklch(0.8 0.16 50 / .25)" : "oklch(0.9 0.1 192 / .25)"} /><circle cx={hx} cy={hy} r="4.6" fill="#fff" /></>}
       </svg>
       <div className="absolute inset-x-0 bottom-0 grid place-items-center">
-        <span key={secs} className="qz-tick text-5xl font-extrabold leading-none tabular-nums" style={{ fontSize: size * 0.24, color: low ? "oklch(0.88 0.12 60)" : "#fff", textShadow: low ? "0 0 24px oklch(0.7 0.2 35 / .7)" : "0 0 24px oklch(0.85 0.12 192 / .6)" }}>{secs}</span>
+        <span key={secs} className="qz-tick qz-arcnum text-5xl font-extrabold leading-none tabular-nums" style={{ fontSize: size * 0.24, color: low ? "oklch(0.88 0.12 60)" : "#fff", textShadow: low ? "0 0 24px oklch(0.7 0.2 35 / .7)" : "0 0 24px oklch(0.85 0.12 192 / .6)" }}>{secs}</span>
         <span className="mt-1 text-[10px] font-bold tracking-widest text-white/40">ثانية</span>
       </div>
     </div>
@@ -277,6 +279,7 @@ export const shuffleSeeded = (n: number, seed: string) => {
 };
 
 export function Confetti() {
+  if (typeof document !== "undefined" && document.documentElement.classList.contains("qz-refined")) return null;
   const cols = ["#3dd6d0", "#ffd24a", "#ff5d73", "#6c8cff", "#7be495", "#b57bff"];
   const bits = Array.from({ length: 70 }, (_, i) => ({ i, x: (i * 37) % 100, d: (i % 14) * 0.12, s: 6 + (i % 5) * 2, c: cols[i % cols.length], r: (i * 53) % 360, t: 3 + (i % 4) * 0.6 }));
   return (

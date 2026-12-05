@@ -222,7 +222,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                 ) : (
                   <>
                     <p className="text-sm font-bold text-white/60">{(() => { const f = q.type === "poll" ? null : fastestOn(players, q); return f ? <>الأسرع: <span className="text-[oklch(0.82_0.1_195)]">{f.p.name} · {(f.ms / 1000).toFixed(1)} ث</span></> : null; })()}</p>
-                    <button onClick={next} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[oklch(0.9_0.1_190)] to-[oklch(0.7_0.13_198)] px-9 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] shadow-[0_8px_30px_oklch(0.78_0.12_195/.45),inset_0_2px_0_oklch(1_0_0/.6)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
+                    <button onClick={next} className="qz-next inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[oklch(0.9_0.1_190)] to-[oklch(0.7_0.13_198)] px-9 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] shadow-[0_8px_30px_oklch(0.78_0.12_195/.45),inset_0_2px_0_oklch(1_0_0/.6)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
                   </>
                 )}
               </div>

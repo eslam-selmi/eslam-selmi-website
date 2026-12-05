@@ -189,8 +189,8 @@ function PlayerInner({ code }: { code: string }) {
           return (
             <motion.div key={`r${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-6">
               <div className="text-center">
-                <div className="qz-pop mx-auto mb-3 grid size-20 place-items-center rounded-full text-4xl font-extrabold" style={good ? { background: "linear-gradient(180deg, oklch(0.92 0.1 192), oklch(0.74 0.13 198))", color: "oklch(0.14 0.05 252)", boxShadow: "0 0 0 10px oklch(0.8 0.13 192 / .16), 0 0 50px oklch(0.8 0.13 192 / .6)" } : { background: "linear-gradient(180deg, oklch(0.72 0.19 28), oklch(0.58 0.22 25))", color: "#fff", boxShadow: "0 0 0 10px oklch(0.65 0.2 28 / .16), 0 0 50px oklch(0.65 0.2 28 / .5)" }}>{good ? "✓" : "✕"}</div>
-                <p className={`text-2xl font-extrabold ${good ? "text-[oklch(0.86_0.1_192)]" : "text-[oklch(0.82_0.12_35)]"}`}>{verdict}</p>
+                <div data-good={good ? "1" : "0"} className="qz-pop qz-vicon mx-auto mb-3 grid size-20 place-items-center rounded-full text-4xl font-extrabold" style={good ? { background: "linear-gradient(180deg, oklch(0.92 0.1 192), oklch(0.74 0.13 198))", color: "oklch(0.14 0.05 252)", boxShadow: "0 0 0 10px oklch(0.8 0.13 192 / .16), 0 0 50px oklch(0.8 0.13 192 / .6)" } : { background: "linear-gradient(180deg, oklch(0.72 0.19 28), oklch(0.58 0.22 25))", color: "#fff", boxShadow: "0 0 0 10px oklch(0.65 0.2 28 / .16), 0 0 50px oklch(0.65 0.2 28 / .5)" }}>{good ? "✓" : "✕"}</div>
+                <p className={`qz-verdict text-2xl font-extrabold ${good ? "text-[oklch(0.86_0.1_192)]" : "text-[oklch(0.82_0.12_35)]"}`}>{verdict}</p>
                 {q.type !== "poll" && (
                   <p dir="ltr" className="qz-pts mt-1 text-6xl font-extrabold tabular-nums tracking-tight">+<CountUp value={gained} /></p>
                 )}
