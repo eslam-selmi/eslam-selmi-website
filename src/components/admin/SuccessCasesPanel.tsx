@@ -6,6 +6,7 @@ import { Trash2, Eye, EyeOff, Plus, X, Languages, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { translateTexts } from "@/lib/translate.functions";
 
+import { appConfirm } from "@/lib/app-dialog";
 type SuccessCaseRow = {
   id: string;
   name_ar: string;
@@ -181,7 +182,7 @@ export function SuccessCasesPanel() {
   }
 
   async function remove(id: string) {
-    if (!confirm(t("حذف هذه الحالة؟", "Delete this case?"))) return;
+    if (!await appConfirm(t("حذف هذه الحالة؟", "Delete this case?"))) return;
     const { error } = await supabase.from("success_cases" as any).delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(t("تم الحذف", "Deleted"));

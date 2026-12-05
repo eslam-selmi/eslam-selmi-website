@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { invalidateSiteContent } from "@/lib/site-content";
 import { DEFAULT_PILLARS, SITE_PILLARS_KEY, pillarIcons, sitePillarsOptions, useSitePillars, type Pillar, type PillarIcon } from "@/lib/site-pillars";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function PillarsPanel() {
   const { lang } = useI18n();
   const t = (ar: string, en: string) => lang === "ar" ? ar : en;
@@ -57,7 +58,7 @@ export function PillarsPanel() {
           <div className="flex items-center gap-1"><span className="flex-1 font-semibold text-sm">{String(i + 1).padStart(2, "0")} · {(lang === "ar" ? p.titleAr : p.titleEn || p.titleAr) || t("ركيزة جديدة", "New pillar")}</span>
             <Button size="icon" variant="ghost" disabled={i === 0} title={t("تحريك لأعلى", "Move up")} aria-label={t("تحريك الركيزة لأعلى", "Move pillar up")} onClick={() => move(i, -1)}><ArrowUp className="size-4" /></Button>
             <Button size="icon" variant="ghost" disabled={i === config.pillars.length - 1} title={t("تحريك لأسفل", "Move down")} aria-label={t("تحريك الركيزة لأسفل", "Move pillar down")} onClick={() => move(i, 1)}><ArrowDown className="size-4" /></Button>
-            <Button size="icon" variant="ghost" title={t("حذف الركيزة", "Delete pillar")} aria-label={t("حذف الركيزة", "Delete pillar")} onClick={() => { if (confirm(t("حذف هذه الركيزة؟", "Delete this pillar?"))) setConfig(c => ({ ...c, pillars: c.pillars.filter(x => x.key !== p.key) })); }}><Trash2 className="size-4 text-destructive" /></Button>
+            <Button size="icon" variant="ghost" title={t("حذف الركيزة", "Delete pillar")} aria-label={t("حذف الركيزة", "Delete pillar")} onClick={async () => { if (await appConfirm(t("حذف هذه الركيزة؟", "Delete this pillar?"))) setConfig(c => ({ ...c, pillars: c.pillars.filter(x => x.key !== p.key) })); }}><Trash2 className="size-4 text-destructive" /></Button>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="text-sm space-y-1 block">{t("اسم الركيزة بالعربية", "Pillar name, Arabic")}<Input dir="rtl" value={p.titleAr} onChange={e => update(p.key, { titleAr: e.target.value })} /></label>

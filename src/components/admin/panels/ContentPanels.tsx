@@ -66,6 +66,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Switch } from "@/components/ui/switch";
 import { AdditionContacts } from "./AdditionContacts";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function LatestAdditionsPanel() {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -149,7 +150,7 @@ export function LatestAdditionsPanel() {
   }
 
   async function del(id: string) {
-    if (!confirm(t("حذف هذا العنصر؟", "Delete this item?"))) return;
+    if (!await appConfirm(t("حذف هذا العنصر؟", "Delete this item?"))) return;
     const { error } = await supabase.from("latest_additions").delete().eq("id", id);
     if (error) return toast.error(error.message);
     load();
@@ -382,7 +383,7 @@ export function TestimonialsPanel() {
   }
 
   async function del(id: string) {
-    if (!confirm(t("حذف هذه الشهادة؟", "Delete this testimonial?"))) return;
+    if (!await appConfirm(t("حذف هذه الشهادة؟", "Delete this testimonial?"))) return;
     const { error } = await supabase.from("testimonials" as any).delete().eq("id", id);
     if (error) return toast.error(error.message);
     if (editingId === id) cancelEdit();
@@ -524,7 +525,7 @@ export function SnapshotsPanel() {
     load();
   }
   async function del(id: string) {
-    if (!confirm(t("حذف هذه اللحظة؟", "Delete this snapshot?"))) return;
+    if (!await appConfirm(t("حذف هذه اللحظة؟", "Delete this snapshot?"))) return;
     await supabase.from("snapshots" as any).delete().eq("id", id);
     if (editingId === id) { setEditingId(null); setForm(empty); }
     load();

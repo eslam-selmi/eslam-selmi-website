@@ -7,6 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { useI18n } from "@/lib/i18n";
 import { safeHref } from "@/lib/safe-url";
 import { toast } from "sonner";
+import { appConfirm } from "@/lib/app-dialog";
 import {
   Trash2, Plus, Loader2, Calendar, Clock, User, Phone, MessageSquare, X, Settings2, Download,
   ChevronLeft, ChevronRight, Video, Wand2, List, CalendarDays, CalendarRange, Save,
@@ -262,7 +263,7 @@ function SlotModal({ slot, labels, onClose, onSaved }: { slot: Slot; labels: Rec
     onSaved();
   }
   async function reopen() {
-    if (!window.confirm(t("إلغاء الحجز وإتاحة الموعد من جديد؟", "Clear booking and reopen this slot?"))) return;
+    if (!await appConfirm(t("إلغاء الحجز وإتاحة الموعد من جديد؟", "Clear booking and reopen this slot?"))) return;
     const { error } = await supabase.from("consultation_slots").update({
       booked_by: null, booked_at: null, booker_name: null, booker_phone: null, booker_email: null, topic: null, details: null, status: "scheduled", cancelled_at: null, cancel_reason: null,
     }).eq("id", slot.id);
@@ -270,7 +271,7 @@ function SlotModal({ slot, labels, onClose, onSaved }: { slot: Slot; labels: Rec
     onSaved();
   }
   async function del() {
-    if (!window.confirm(t("حذف هذا الموعد نهائياً؟", "Delete this slot permanently?"))) return;
+    if (!await appConfirm(t("حذف هذا الموعد نهائياً؟", "Delete this slot permanently?"))) return;
     const { error } = await supabase.from("consultation_slots").delete().eq("id", slot.id);
     if (error) return toast.error(error.message);
     onSaved();

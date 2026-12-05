@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { invalidateSiteContent } from "@/lib/site-content";
 import { DEFAULT_SERVICES, SITE_SERVICES_KEY, serviceIcons, siteServicesOptions, useSiteServices, type Service, type ServiceIcon, type ServicesConfig } from "@/lib/site-services";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function ServicesPanel() {
   const { lang } = useI18n();
   const t = (ar: string, en: string) => lang === "ar" ? ar : en;
@@ -65,7 +66,7 @@ export function ServicesPanel() {
               <Button variant="ghost" className="flex-1 min-w-0 justify-start h-auto text-start whitespace-normal" aria-expanded={open === s.key} onClick={() => setOpen(open === s.key ? null : s.key)}><Icon className="size-4 shrink-0" /><span className="break-words">{(lang === "ar" ? s.titleAr : s.titleEn || s.titleAr) || t("خدمة جديدة", "New service")}</span><ChevronDown className="size-4 shrink-0" /></Button>
               <Button size="icon" variant="ghost" disabled={i === 0} aria-label={t("تحريك الخدمة لأعلى", "Move service up")} title={t("تحريك لأعلى", "Move up")} onClick={() => move(i, -1)}><ArrowUp className="size-4" /></Button>
               <Button size="icon" variant="ghost" disabled={i === config.services.length - 1} aria-label={t("تحريك الخدمة لأسفل", "Move service down")} title={t("تحريك لأسفل", "Move down")} onClick={() => move(i, 1)}><ArrowDown className="size-4" /></Button>
-              <Button size="icon" variant="ghost" aria-label={t("حذف الخدمة", "Delete service")} title={t("حذف الخدمة", "Delete service")} onClick={() => { if (confirm(t("حذف هذه الخدمة؟", "Delete this service?"))) setConfig(c => ({ ...c, services: c.services.filter(x => x.key !== s.key) })); }}><Trash2 className="size-4 text-destructive" /></Button>
+              <Button size="icon" variant="ghost" aria-label={t("حذف الخدمة", "Delete service")} title={t("حذف الخدمة", "Delete service")} onClick={async () => { if (await appConfirm(t("حذف هذه الخدمة؟", "Delete this service?"))) setConfig(c => ({ ...c, services: c.services.filter(x => x.key !== s.key) })); }}><Trash2 className="size-4 text-destructive" /></Button>
             </div>
             {open === s.key && <div className="space-y-3">
               <div className="grid sm:grid-cols-2 gap-3">

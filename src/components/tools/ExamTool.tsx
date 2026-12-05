@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Flag, ChevronLeft, ChevronRight, BookOpen, Timer, History } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
+import { appConfirm } from "@/lib/app-dialog";
 // New tables and functions are not in the generated types yet.
 const db = supabase as any;
 
@@ -88,7 +89,19 @@ function Run({ ar, run, onDone }: { ar: boolean; run: Started; onDone: (r: Resul
 
   async function submit(timeout: boolean) {
     if (done.current) return;
-    if (!timeout && !frozen.current) { const un = run.questions.filter((x) => ansRef.current[x.id] === undefined).length; if (un && !window.confirm(t(`باقي ${un} سؤال بدون إجابة. تسليم؟`, `${un} unanswered. Submit?`))) return; }
+    if (!timeout && !frozen.current) {
+      const un = run.questions.filter((x) => ansRef.current[x.id] === undefined).length;
+      const fl = run.questions.filter((x) => flag.has(x.id)).length;
+      if (un || fl) {
+        const ok = await appConfirm({
+          title: t("تسليم الامتحان", "Submit the exam"),
+          message: un ? t("لديك أسئلة لم تجب عنها. بعد التسليم لا يمكن التعديل.", "Some questions are still unanswered. You cannot edit after submitting.") : t("لديك أسئلة معلّمة للمراجعة. بعد التسليم لا يمكن التعديل.", "Some questions are flagged for review. You cannot edit after submitting."),
+          stats: [{ label: t("بدون إجابة", "Unanswered"), value: un }, { label: t("معلّمة للمراجعة", "Flagged"), value: fl }],
+          confirmLabel: t("تسليم الامتحان", "Submit exam"), cancelLabel: t("العودة للأسئلة", "Back to questions"), tone: "default",
+        });
+        if (!ok) return;
+      }
+    }
     done.current = true; setBusy(true); setErr(false);
     const { data, error } = await db.rpc("submit_exam", { p_attempt: run.attempt_id, p_answers: frozen.current ?? ansRef.current });
     if (error) { done.current = false; setBusy(false); setErr(true); return; }

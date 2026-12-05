@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { TEMPLATES, sheetFor, slidesFor, totals, type Row, type Tpl } from "@/lib/templates/library";
 
+import { appAlert } from "@/lib/app-dialog";
 const KEY = "tpl-brand-v1";
 function save(buf: ArrayBuffer, name: string, mime: string) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -23,7 +24,7 @@ export function TemplatesPage() {
   const pick = (x: Tpl) => { setTpl(x); setRows([Array(x.cols.length).fill("")]); };
   const set = (i: number, j: number, v: string) => setRows((r) => r.map((x, a) => (a === i ? x.map((c, b) => (b === j ? v : c)) : x)));
   const clean = rows.filter((r) => r.some((c) => c.trim())); const tot = totals(tpl.id, clean);
-  const onLogo = (f?: File) => { if (!f) return; if (f.size > 500_000) { alert(t("الصورة أكبر من 500 ك.ب. اختر صورة أصغر.", "Image is over 500 KB. Pick a smaller one.")); return; } const r = new FileReader(); r.onload = () => setLogo(String(r.result)); r.readAsDataURL(f); };
+  const onLogo = (f?: File) => { if (!f) return; if (f.size > 500_000) { void appAlert(t("الصورة أكبر من 500 ك.ب. اختر صورة أصغر.", "Image is over 500 KB. Pick a smaller one.")); return; } const r = new FileReader(); r.onload = () => setLogo(String(r.result)); r.readAsDataURL(f); };
   const brand = { company, logoDataUrl: logo };
   const base = `${tpl.id}-${new Date().toISOString().slice(0, 10)}`;
   const xlsx = async () => { setBusy(true); try { const { buildWorkbook } = await import("@/lib/toolkit/export/office"); save(await buildWorkbook(brand, [sheetFor(tpl, ar, clean, meta)]), `${base}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); } finally { setBusy(false); } };

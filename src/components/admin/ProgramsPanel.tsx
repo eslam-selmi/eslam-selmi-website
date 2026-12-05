@@ -12,6 +12,7 @@ import { programMedia, mediaImage } from "@/lib/site-media-data";
 import { SITE_PROGRAMS_KEY, siteProgramsOptions, useSitePrograms, type ProgramModule, type ProgramTrack } from "@/lib/site-programs";
 import { MediaImageField } from "./MediaImageField";
 
+import { appConfirm } from "@/lib/app-dialog";
 function swap<T>(l: T[], i: number, d: number) { const n = [...l]; const k = i + d; if (k < 0 || k >= n.length) return l; [n[i], n[k]] = [n[k], n[i]]; return n; }
 
 export function ProgramsPanel() {
@@ -62,7 +63,7 @@ export function ProgramsPanel() {
               </button>
               <Button size="icon" variant="ghost" onClick={() => setTracks((l) => swap(l, i, -1))} aria-label="up"><ArrowUp className="size-4" /></Button>
               <Button size="icon" variant="ghost" onClick={() => setTracks((l) => swap(l, i, 1))} aria-label="down"><ArrowDown className="size-4" /></Button>
-              <Button size="icon" variant="ghost" onClick={() => { if (confirm(t("حذف هذا المسار؟", "Delete this track?"))) setTracks((l) => l.filter((_, j) => j !== i)); }} aria-label="delete"><Trash2 className="size-4 text-destructive" /></Button>
+              <Button size="icon" variant="ghost" onClick={async () => { if (await appConfirm(t("حذف هذا المسار؟", "Delete this track?"))) setTracks((l) => l.filter((_, j) => j !== i)); }} aria-label="delete"><Trash2 className="size-4 text-destructive" /></Button>
             </div>
             {open === i && (
               <div className="border-t border-border p-4 grid gap-4 lg:grid-cols-[260px_1fr]">

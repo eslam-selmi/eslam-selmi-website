@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { Plus, Trash2, X, Eye, EyeOff, Loader2, Upload } from "lucide-react";
 
+import { appConfirm } from "@/lib/app-dialog";
 export type PartnerRow = {
   id: string;
   name_ar: string;
@@ -145,7 +146,7 @@ export function PartnersPanel() {
   }
 
   async function remove(id: string) {
-    if (!confirm(t("حذف هذا الشريك؟", "Delete this partner?"))) return;
+    if (!await appConfirm(t("حذف هذا الشريك؟", "Delete this partner?"))) return;
     const { error } = await supabase.from("partners" as any).delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(t("تم الحذف", "Deleted"));

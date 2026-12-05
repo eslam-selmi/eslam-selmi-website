@@ -63,6 +63,7 @@ import { CourseFeedbackPanel } from "@/components/admin/CourseFeedbackPanel";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/admin/panels/ui";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function CourseAssignmentsAdmin({ courseId }: { courseId: string }) {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -145,7 +146,7 @@ export function CourseAssignmentsAdmin({ courseId }: { courseId: string }) {
   }
 
   async function delAssignment(id: string) {
-    if (!confirm(t("حذف التكليف وكل تسليماته؟", "Delete assignment and all its submissions?")))
+    if (!await appConfirm(t("حذف التكليف وكل تسليماته؟", "Delete assignment and all its submissions?")))
       return;
     await supabase.from("assignments").delete().eq("id", id);
     load();

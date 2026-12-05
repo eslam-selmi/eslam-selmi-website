@@ -6,6 +6,7 @@ import { Eye, EyeOff, Plus, Trash2, ArrowUp, ArrowDown, Save, Lock } from "lucid
 import { Button } from "@/components/ui/button";
 import type { Database, Json } from "@/integrations/supabase/types";
 
+import { appConfirm } from "@/lib/app-dialog";
 type Q = Database["public"]["Tables"]["feedback_questions"]["Row"];
 type Kind = "stars" | "yesno" | "choice" | "text";
 
@@ -50,7 +51,7 @@ export function FeedbackQuestionsManager() {
     void load();
   }
   async function remove(q: Q) {
-    if (!confirm(t("حذف السؤال؟", "Delete this question?"))) return;
+    if (!await appConfirm(t("حذف السؤال؟", "Delete this question?"))) return;
     const { error } = await supabase.from("feedback_questions").delete().eq("id", q.id);
     if (error) return toast.error(error.message);
     void load();

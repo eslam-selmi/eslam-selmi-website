@@ -71,6 +71,7 @@ import { Input, Select, TextArea } from "@/components/admin/panels/ui";
 import { courseDeliveryMode } from "@/lib/course-delivery";
 import { CourseImageSetting } from "@/components/admin/CourseImageSetting";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function CourseContent({ courseId }: { courseId: string }) {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -134,7 +135,7 @@ export function CourseContent({ courseId }: { courseId: string }) {
   }
 
   async function delModule(id: string) {
-    if (!confirm(t("حذف الباب وكل محتوياته؟", "Delete module and all its contents?"))) return;
+    if (!await appConfirm(t("حذف الباب وكل محتوياته؟", "Delete module and all its contents?"))) return;
     await supabase.from("course_modules").delete().eq("id", id);
     loadModules();
   }

@@ -65,6 +65,7 @@ import { Course, EnrollmentRow } from "@/components/admin/panels/types";
 import { Input, Select, StatCard, TextArea } from "@/components/admin/panels/ui";
 import { fetchPaymentLogos, setPaymentLogo } from "@/lib/payment-logos";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function PaymentMethodsPanel() {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -147,7 +148,7 @@ export function PaymentMethodsPanel() {
     load();
   }
   async function del(id: string) {
-    if (!confirm(t("حذف طريقة الدفع؟", "Delete payment method?"))) return;
+    if (!await appConfirm(t("حذف طريقة الدفع؟", "Delete payment method?"))) return;
     await supabase
       .from("payment_methods" as any)
       .delete()
@@ -700,7 +701,7 @@ export function BulkReceiptsTool() {
 
   async function purge() {
     if (
-      !confirm(
+      !await appConfirm(
         t(
           "هل أنت متأكد من حذف الإيصالات في النطاق المحدد؟",
           "Are you sure you want to delete receipts in this range?",
@@ -709,7 +710,7 @@ export function BulkReceiptsTool() {
     )
       return;
     if (
-      !confirm(
+      !await appConfirm(
         t(
           "تأكيد نهائي: هذا الإجراء لا يمكن التراجع عنه.",
           "Final confirmation: this cannot be undone.",

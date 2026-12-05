@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import { Toaster } from "@/components/ui/sonner";
+import { AppDialogHost } from "@/lib/app-dialog";
 import { MotionConfig } from "motion/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
@@ -188,6 +189,7 @@ function RootComponent() {
               </MaintenanceGate>
             </main>
             <Toaster position="top-center" richColors />
+            <AppDialogHost />
           </MotionConfig>
         </I18nProvider>
       </ThemeProvider>

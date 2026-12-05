@@ -62,6 +62,7 @@ import { CourseFeedbackPanel } from "@/components/admin/CourseFeedbackPanel";
 import { Button } from "@/components/ui/button";
 import { CouponRow, Course } from "@/components/admin/panels/types";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function CouponsPanel({ courses }: { courses: Course[] }) {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -91,7 +92,7 @@ export function CouponsPanel({ courses }: { courses: Course[] }) {
   }
   async function remove(id: string) {
     if (
-      !confirm(
+      !await appConfirm(
         t("هل أنت متأكد من حذف هذا الكوبون؟", "Are you sure you want to delete this coupon?"),
       )
     )

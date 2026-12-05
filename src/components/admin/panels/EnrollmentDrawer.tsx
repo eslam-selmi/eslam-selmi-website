@@ -64,6 +64,7 @@ import { Button } from "@/components/ui/button";
 import { Course, EnrollmentRow } from "@/components/admin/panels/types";
 import { Input, ProofLink, Select, StatusPill } from "@/components/admin/panels/ui";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function EnrollmentDrawer({
   enrollment,
   onClose,
@@ -345,7 +346,7 @@ export function EnrollmentDrawer({
           "Suspend this trainee's access to the entire platform? Their session will end immediately.",
         )
       : t("إعادة تفعيل حساب المتدرب؟", "Reactivate trainee account?");
-    if (!confirm(msg)) return;
+    if (!await appConfirm(msg)) return;
     const { error } = await supabase
       .from("profiles")
       .update({ account_blocked: next })
@@ -361,7 +362,7 @@ export function EnrollmentDrawer({
 
   async function removeEnrollment() {
     if (
-      !confirm(
+      !await appConfirm(
         t(
           "حذف هذا المتدرب من الكورس نهائياً؟ سيتم حذف كل بيانات الالتحاق والمدفوعات.",
           "Permanently remove this trainee from the course? All enrollment and payment data will be deleted.",

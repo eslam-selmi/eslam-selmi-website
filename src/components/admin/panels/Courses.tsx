@@ -67,6 +67,7 @@ import { Course, EnrollmentRow } from "@/components/admin/panels/types";
 import { Input, Select, TextArea } from "@/components/admin/panels/ui";
 import { courseDeliveryMode } from "@/lib/course-delivery";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function CoursesPanel({
   courses,
   enrollments,
@@ -152,7 +153,7 @@ export function CoursesPanel({
           "أرشفة الكورس؟ سيختفي من الكتالوج العام مع الاحتفاظ بكل البيانات (Soft Delete).",
           "Archive course? It will disappear from the public catalog while all data is preserved (Soft Delete).",
         );
-    if (!confirm(msg)) return;
+    if (!await appConfirm(msg)) return;
     const { error } = await supabase
       .from("courses")
       .update({ is_archived: !archived })
@@ -167,7 +168,7 @@ export function CoursesPanel({
     const msg = finished
       ? t("إلغاء إنهاء الكورس؟ سيختفي زر التقييم عن المتدربين.", "Reopen this course? The evaluation button will be hidden for trainees.")
       : t("إنهاء الكورس؟ سيظهر زر التقييم للمتدربين المسجلين.", "Mark this course as finished? Enrolled trainees will see the evaluation button.");
-    if (!confirm(msg)) return;
+    if (!await appConfirm(msg)) return;
     const { error } = await (supabase as any).from("courses").update({ finished_at: finished ? null : new Date().toISOString() }).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(finished ? t("تم إلغاء الإنهاء", "Reopened") : t("تم إنهاء الكورس", "Course marked finished"));
@@ -176,7 +177,7 @@ export function CoursesPanel({
 
   async function deleteCourseForever(id: string, title: string) {
     if (
-      !confirm(
+      !await appConfirm(
         t(
           `حذف الكورس "${title}" نهائياً؟ سيتم حذف المحتوى والطلبات والمدفوعات المرتبطة ولا يمكن التراجع.`,
           `Permanently delete "${title}"? Related content, enrollments, and payments will be removed and this cannot be undone.`,

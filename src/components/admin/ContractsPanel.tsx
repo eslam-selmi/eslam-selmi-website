@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, X, Eye, EyeOff, Loader2, Camera } from "lucide-react";
 import { fetchContractLogos, setContractLogo } from "@/lib/contract-logos";
 
+import { appConfirm } from "@/lib/app-dialog";
 export type ContractRow = {
   id: string;
   year: string | null;
@@ -181,7 +182,7 @@ export function ContractsPanel() {
   }
 
   async function remove(id: string) {
-    if (!confirm(t("حذف هذا العقد؟", "Delete this contract?"))) return;
+    if (!await appConfirm(t("حذف هذا العقد؟", "Delete this contract?"))) return;
     const { error } = await supabase.from("contracts" as any).delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(t("تم الحذف", "Deleted"));

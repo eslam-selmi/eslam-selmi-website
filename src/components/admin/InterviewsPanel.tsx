@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { translateArToEnCorporate } from "@/lib/translate-corporate.functions";
+import { appConfirm } from "@/lib/app-dialog";
 import {
   Plus,
   Trash2,
@@ -81,7 +82,7 @@ export function InterviewsPanel() {
     load();
   }
   async function remove(r: Interview) {
-    if (!confirm(t("حذف هذه المقابلة؟", "Delete this interview?"))) return;
+    if (!await appConfirm(t("حذف هذه المقابلة؟", "Delete this interview?"))) return;
     const { error } = await supabase.from("interviews").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
     toast.success(t("تم الحذف", "Deleted"));

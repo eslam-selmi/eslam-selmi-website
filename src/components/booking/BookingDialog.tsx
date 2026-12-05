@@ -11,6 +11,7 @@ import {
 import { fetchBookingQuestions, firstMissingAnswer, encodeAnswers, type BookingQuestion } from "@/lib/booking-questions";
 import { googleCalUrl, outlookCalUrl, downloadIcs, type CalEvent } from "./calendar-links";
 
+import { appConfirm } from "@/lib/app-dialog";
 type Slot = { id: string; starts_at: string; duration_minutes: number };
 type MyBooking = Slot & { status: string; meeting_url: string | null; topic: string | null; details: string | null };
 
@@ -172,7 +173,7 @@ export function BookingDialog({ initiallyOpen = false }: { initiallyOpen?: boole
   }
 
   async function cancel(b: MyBooking) {
-    if (!window.confirm(tx("إلغاء هذا الموعد؟", "Cancel this session?"))) return;
+    if (!await appConfirm(tx("إلغاء هذا الموعد؟", "Cancel this session?"))) return;
     const { data, error } = await supabase.rpc("cancel_my_booking", { _slot_id: b.id });
     const res = data as { ok?: boolean; error?: string } | null;
     if (error || !res?.ok) {

@@ -63,6 +63,7 @@ import { CourseFeedbackPanel } from "@/components/admin/CourseFeedbackPanel";
 import { Button } from "@/components/ui/button";
 import { Course, CourseLead, LeadStatus } from "@/components/admin/panels/types";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function CourseLeadsPanel() {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -111,7 +112,7 @@ export function CourseLeadsPanel() {
   }
 
   async function remove(id: string) {
-    if (!confirm(t("هل تريد حذف هذا الاهتمام؟", "Delete this lead?"))) return;
+    if (!await appConfirm(t("هل تريد حذف هذا الاهتمام؟", "Delete this lead?"))) return;
     const { error } = await supabase
       .from("course_interests" as any)
       .delete()

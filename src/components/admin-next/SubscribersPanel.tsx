@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 
+import { appConfirm } from "@/lib/app-dialog";
 type Prof = {
   id: string; full_name: string | null; email: string | null; phone: string | null; country: string | null;
   avatar_url: string | null; account_blocked: boolean; activation_status: string; created_at: string; activated_at: string | null;
@@ -58,7 +59,7 @@ export function SubscribersPanel() {
     const msg = next
       ? t(`إيقاف حساب «${name}» بالكامل؟\nلن يستطيع الدخول للمنصة، وتنتهي جلسته عند فتح الصفحة التالية. تنبيه: الإيقاف يُطبَّق حاليًا من واجهة المنصة فقط، والحماية على مستوى الخادم لسه غير مفعّلة. لا يتم حذف أي بيانات أو اشتراكات، ويمكنك إعادة التفعيل في أي وقت.`, `Suspend the whole account of "${name}"?\nThey will not be able to use the platform and their session ends on the next page load. Note: this is currently enforced by the app UI only; server-side enforcement is not active yet. No data or enrollments are deleted, and you can reactivate at any time.`)
       : t(`إعادة تفعيل حساب «${name}»؟`, `Reactivate the account of "${name}"?`);
-    if (!window.confirm(msg)) return;
+    if (!await appConfirm(msg)) return;
     const { data, error } = await supabase.from("profiles").update({ account_blocked: next }).eq("id", p.id).select("id,account_blocked");
     if (error || !data?.length || data[0].account_blocked !== next) { toast.error(error?.message ?? t("لم يتم الحفظ", "Not saved")); return; }
     setProfiles((a) => a.map((x) => (x.id === p.id ? { ...x, account_blocked: next } : x)));
@@ -69,7 +70,7 @@ export function SubscribersPanel() {
     const msg = next
       ? t(`إيقاف الوصول لكورس «${e.courses?.title}» فقط؟\nباقي الكورسات والحساب لا يتأثرون، ولا يتم حذف أي سجل. يمكنك إعادة الفتح في أي وقت.`, `Suspend access to "${e.courses?.title}" only?\nTheir other courses and the account are not affected and no record is deleted. You can restore it at any time.`)
       : t(`إعادة فتح الوصول لكورس «${e.courses?.title}»؟`, `Restore access to "${e.courses?.title}"?`);
-    if (!window.confirm(msg)) return;
+    if (!await appConfirm(msg)) return;
     const { data, error } = await supabase.from("enrollments").update({ blocked: next }).eq("id", e.id).select("id,blocked");
     if (error || !data?.length || data[0].blocked !== next) { toast.error(error?.message ?? t("لم يتم الحفظ", "Not saved")); return; }
     setEnrs((a) => a.map((x) => (x.id === e.id ? { ...x, blocked: next } : x)));

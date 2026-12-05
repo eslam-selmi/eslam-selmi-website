@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { translateArToEnCorporate } from "@/lib/translate-corporate.functions";
+import { appConfirm } from "@/lib/app-dialog";
 import {
   Plus,
   Trash2,
@@ -101,7 +102,7 @@ export function TrainingsPanel() {
     load();
   }
   async function remove(r: Training) {
-    if (!confirm(t("حذف هذه الحالة الدراسية؟", "Delete this case study?"))) return;
+    if (!await appConfirm(t("حذف هذه الحالة الدراسية؟", "Delete this case study?"))) return;
     const { error } = await supabase.from("trainings").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
     toast.success(t("تم الحذف", "Deleted"));

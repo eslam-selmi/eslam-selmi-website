@@ -62,6 +62,7 @@ import { CourseFeedbackPanel } from "@/components/admin/CourseFeedbackPanel";
 import { Button } from "@/components/ui/button";
 import { ActivationSettings, PendingProfile } from "@/components/admin/panels/types";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function ActivationsPanel() {
   const { lang } = useI18n();
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
@@ -143,7 +144,7 @@ export function ActivationsPanel() {
   }
 
   async function reject(p: PendingProfile) {
-    if (!confirm(t("تأكيد رفض التفعيل؟", "Reject activation?"))) return;
+    if (!await appConfirm(t("تأكيد رفض التفعيل؟", "Reject activation?"))) return;
     setBusyId(p.id);
     const { error } = await supabase
       .from("profiles")

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Eye, EyeOff, Save, Plus, Trash2, Pencil, X, Calendar, Clock, Link as LinkIcon, Wrench, Power } from "lucide-react";
 
+import { appConfirm } from "@/lib/app-dialog";
 type Row = {
   id: string;
   section_key: string;
@@ -196,7 +197,7 @@ function PopupsPanel() {
   useEffect(() => { refresh(); }, []);
 
   async function remove(p: Popup) {
-    if (!confirm(t("متأكد من الحذف؟", "Delete this popup?"))) return;
+    if (!await appConfirm(t("متأكد من الحذف؟", "Delete this popup?"))) return;
     const { error } = await supabase.from("site_popups").delete().eq("id", p.id);
     if (error) return toast.error(error.message);
     toast.success(t("تم الحذف", "Deleted"));

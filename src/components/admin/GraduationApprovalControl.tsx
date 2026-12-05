@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 
+import { appConfirm } from "@/lib/app-dialog";
 export function GraduationApprovalControl({ assignmentId, userId }: { assignmentId: string; userId: string }) {
   const { lang } = useI18n(); const isAr = lang === "ar";
   const [approved, setApproved] = useState<boolean | null>(null); const [busy, setBusy] = useState(false);
@@ -14,7 +15,7 @@ export function GraduationApprovalControl({ assignmentId, userId }: { assignment
   }
   useEffect(() => { void load(); }, [assignmentId, userId]);
   async function act(approve: boolean) {
-    if (!approve && !window.confirm(isAr ? "سحب اعتماد مشروع التخرّج؟" : "Withdraw the graduation project approval?")) return;
+    if (!approve && !await appConfirm(isAr ? "سحب اعتماد مشروع التخرّج؟" : "Withdraw the graduation project approval?")) return;
     setBusy(true);
     const { error } = approve
       ? await (supabase as any).rpc("admin_approve_graduation", { _assignment: assignmentId, _user: userId })

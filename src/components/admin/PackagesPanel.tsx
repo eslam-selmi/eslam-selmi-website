@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
+import { appConfirm, appPrompt } from "@/lib/app-dialog";
 import {
   Plus, Trash2, Loader2, Package, X, Check, XCircle, Edit3, ExternalLink, User,
 } from "lucide-react";
@@ -98,7 +99,7 @@ export function PackagesPanel() {
     const msg = used > 0
       ? t(`الباقة دي عليها ${used} طلب شراء. الأفضل توقفها بدل الحذف. تحذفها برضه؟`, `This package has ${used} purchase request(s). Deactivating is safer than deleting. Delete anyway?`)
       : t("حذف هذه الباقة؟", "Delete this package?");
-    if (!window.confirm(msg)) return;
+    if (!await appConfirm(msg)) return;
     const { error } = await supabase.from("consultation_packages").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     toast.success(t("تم الحذف", "Deleted"));
@@ -125,7 +126,7 @@ export function PackagesPanel() {
   }
 
   async function reject(pu: Purchase) {
-    const note = window.prompt(t("سبب الرفض (اختياري)", "Rejection note (optional)")) || null;
+    const note = await appPrompt(t("سبب الرفض (اختياري)", "Rejection note (optional)")) || null;
     const { error } = await supabase.from("consultation_package_purchases").update({
       status: "rejected", admin_notes: note,
     }).eq("id", pu.id);
@@ -135,7 +136,7 @@ export function PackagesPanel() {
   }
 
   async function deletePurchase(id: string) {
-    if (!window.confirm(t("حذف هذا الطلب؟", "Delete this request?"))) return;
+    if (!await appConfirm(t("حذف هذا الطلب؟", "Delete this request?"))) return;
     const { error } = await supabase.from("consultation_package_purchases").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     refresh();

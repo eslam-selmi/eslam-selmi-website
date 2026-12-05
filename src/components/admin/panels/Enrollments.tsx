@@ -66,6 +66,7 @@ import { Button } from "@/components/ui/button";
 import { Course, EnrollmentRow } from "@/components/admin/panels/types";
 import { StatusPill } from "@/components/admin/panels/ui";
 
+import { appConfirm } from "@/lib/app-dialog";
 function ContactLine({ value, kind }: { value: string; kind: "email" | "phone" }) {
   const { lang } = useI18n();
   const [copied, setCopied] = useState(false);
@@ -359,7 +360,7 @@ export function BannedPanel({
   }
 
   async function unban(userId: string) {
-    if (!confirm(t("إعادة تفعيل حساب هذا المتدرب؟", "Reactivate this trainee's account?"))) return;
+    if (!await appConfirm(t("إعادة تفعيل حساب هذا المتدرب؟", "Reactivate this trainee's account?"))) return;
     const { error } = await supabase
       .from("profiles")
       .update({ account_blocked: false })
