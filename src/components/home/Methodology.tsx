@@ -26,6 +26,13 @@ export function Methodology() {
     return () => io.disconnect();
   }, []);
 
+  // Decode every step photo once the section is near, so a switch never waits on the network.
+  useEffect(() => {
+    if (!near) return;
+    STEPS.forEach((s) => { if (!s.img) return; const im = new Image(); im.decoding = "async"; im.src = s.img; if (im.decode) im.decode().catch(() => {}); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [near]);
+
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -109,8 +116,8 @@ export function Methodology() {
 const CSS = `
 .mth{color:#fff}
 .mth-photos{position:absolute;inset:0}
-.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(calc(1 - var(--mv,.32)*1.2)) saturate(.92);opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform 1.6s cubic-bezier(.22,.7,.2,1)}
-.mth-photo.on{opacity:var(--mv,.32);transform:scale(1.06);transition:opacity .8s ease .35s,transform 1.6s cubic-bezier(.22,.7,.2,1)}
+.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(calc(1 - var(--mv,.32)*1.2)) saturate(.92);opacity:0;transform:scale(1.04);transition:opacity .5s ease .3s,transform 1.6s cubic-bezier(.22,.7,.2,1);will-change:opacity}
+.mth-photo.on{opacity:var(--mv,.32);transform:scale(1.06);transition:opacity .7s ease 0s,transform 1.6s cubic-bezier(.22,.7,.2,1)}
 .mth-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(7,16,39,.35),rgba(82,205,203,.14) 55%,rgba(7,16,39,.3));mix-blend-mode:soft-light}
 .mth-grain{position:absolute;inset:-20%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:240px 240px}
 .mth-shade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
