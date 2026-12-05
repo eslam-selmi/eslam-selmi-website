@@ -102,10 +102,13 @@ export function Nav({
                 boxShadow: "0 0 0 3px color-mix(in oklab, var(--gold) 10%, transparent)",
               } as const;
               if (n.action === "book") {
+                // Free consultation moved into the Services section as the first step.
+                // The top bar keeps only "manage your booking" for signed-in users.
+                if (!signedIn) return null;
                 return (
                   <button key={n.id} type="button" onClick={openCalendly} className={highlightCls} style={highlightStyle}>
                     <Calendar className="size-3.5" />
-                    {signedIn ? t("nav_manage_booking") : t("nav_book_consult")}
+                    {t("nav_manage_booking")}
                   </button>
                 );
               }
@@ -341,6 +344,7 @@ export function Nav({
           <div className="xl:hidden mt-2 glass-strong rounded-2xl p-3 grid gap-1 max-h-[calc(100dvh-6rem)] overflow-y-auto" style={{ background: "var(--popover, var(--card))" }}>
             {NAV_FULL.filter((n) => !n.flag || isVisible(n.flag)).map((n) => {
               if (n.action === "book") {
+                if (!signedIn) return null;
                 return (
                   <button
                     key={n.id}
@@ -367,7 +371,7 @@ export function Nav({
                     >
                       <Calendar className="size-3.5" />
                     </span>
-                    <span className="flex-1 text-start">{signedIn ? t("nav_manage_booking") : t("nav_book_consult")}</span>
+                    <span className="flex-1 text-start">{t("nav_manage_booking")}</span>
                     <ArrowRight className="size-4 rtl-flip opacity-70" />
                   </button>
                 );
@@ -445,15 +449,17 @@ export function Nav({
                 </a>
               );
             })}
-            <button
-              onClick={(e) => {
-                setOpen(false);
-                openCalendly(e);
-              }}
-              className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold cursor-pointer"
-            >
-              <Calendar className="size-4" /> {t("book_cta")}
-            </button>
+            {signedIn && (
+              <button
+                onClick={(e) => {
+                  setOpen(false);
+                  openCalendly(e);
+                }}
+                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold cursor-pointer"
+              >
+                <Calendar className="size-4" /> {t("nav_manage_booking")}
+              </button>
+            )}
             {signedIn ? (
               <div className="mt-2 pt-2 border-t border-foreground/10">
                 <Link

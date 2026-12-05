@@ -57,6 +57,7 @@ import {
   Check,
   Video,
   PlayCircle,
+  CalendarCheck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -104,7 +105,7 @@ import snap15Asset from "@/assets/snapshots/snap-15.jpg.asset.json";
 import snap16Asset from "@/assets/snapshots/snap-16.jpg.asset.json";
 import { Footer } from "@/components/home/Footer";
 import { fetchContractLogos } from "@/lib/contract-logos";
-import { JOURNEY, JourneyItem, PILLARS, PROGRAMS, SERVICES, fadeUp, waServiceLink } from "@/components/home/data";
+import { JOURNEY, JourneyItem, PILLARS, PROGRAMS, SERVICES, fadeUp, openCalendly, waServiceLink } from "@/components/home/data";
 import { Section } from "@/components/home/shared";
 import { useSiteProfile } from "@/lib/site-profile";
 import { useSiteMedia } from "@/lib/site-media";
@@ -281,6 +282,38 @@ export function Services() {
       <p className="-mt-6 mb-10 text-center text-base text-muted-foreground max-w-2xl mx-auto">
         {(lang === "ar" ? config.subtitleAr : config.subtitleEn) || t("services_subtitle")}
       </p>
+      {/* First step: the free consultation. Removed from the top bar; it belongs here, before any service. */}
+      <motion.div
+        {...fadeUp}
+        className="relative mb-10 glass-panel rounded-3xl p-6 sm:p-8 overflow-hidden flex flex-col sm:flex-row sm:items-center gap-5"
+        style={{ border: "1.5px solid color-mix(in oklab, var(--gold) 45%, transparent)" }}
+      >
+        <div className="size-14 shrink-0 rounded-2xl grid place-items-center" style={{ background: "color-mix(in oklab, var(--gold) 15%, transparent)", border: "1px solid color-mix(in oklab, var(--gold) 40%, transparent)", color: "var(--gold)" }}>
+          <CalendarCheck className="size-7" />
+        </div>
+        <div className="flex-1">
+          <div className="text-xs font-bold tracking-wide" style={{ color: "var(--gold)" }}>{lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}</div>
+          <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold">{lang === "ar" ? "ابدأ بجلسة استشارة مجانية" : "Start with a free consultation"}</h3>
+          <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            {lang === "ar"
+              ? "قبل أن تختار أي خدمة، نجلس ثلاثين دقيقة نفهم فيها احتياجك، ثم أرشح لك الخدمة المناسبة، أو أقول لك بصراحة إن كنت لا تحتاج شيئا."
+              : "Before you pick any service, we sit for thirty minutes to understand your need. Then I recommend the right service, or honestly tell you that you need none."}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCalendly}
+          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 cursor-pointer"
+          style={{
+            background: "linear-gradient(135deg, rgba(11,23,54,0.95) 0%, rgba(20,35,80,0.95) 100%)",
+            color: "var(--gold)",
+            border: "1px solid color-mix(in oklab, var(--gold) 45%, transparent)",
+          }}
+        >
+          <Calendar className="size-4" />
+          {lang === "ar" ? "احجز الجلسة المجانية" : "Book the free session"}
+        </button>
+      </motion.div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {config.services.filter(s => s.visible).map((s, i) => {
           const Icon = serviceIcons[s.icon];
