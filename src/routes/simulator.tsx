@@ -34,7 +34,6 @@ function VisitorView({ ar }: { ar: boolean }) {
       <Nav />
       <div className="px-4 pt-28 pb-8">
       <div className="mx-auto max-w-4xl space-y-5">
-        <Link to="/" className="text-sm underline opacity-70">{ar ? "الموقع الرئيسي" : "Main site"}</Link>
         <div className="flex items-center gap-3">
           <span className="w-11 h-11 rounded-xl grid place-items-center bg-[var(--gold)]/15 text-[var(--gold)] shrink-0"><GraduationCap className="w-5 h-5" /></span>
           <div>

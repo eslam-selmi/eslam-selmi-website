@@ -119,6 +119,8 @@ function fileIcon(kind: string | undefined) {
 export function Library() {
   const { t, dir } = useI18n();
   const [open, setOpen] = useState(false);
+  const [variant, setVariant] = useState("a");
+  useEffect(() => { setVariant(new URLSearchParams(window.location.search).get("card") === "b" ? "b" : "a"); }, []);
   const [cats, setCats] = useState<ResCategory[] | null>(null);
   useEffect(() => {
     if (!open) return;
@@ -138,60 +140,44 @@ export function Library() {
   const total = (cats ?? []).reduce((n, c) => n + c.files.length, 0);
   return (
     <Section id="library" eyebrow={t("library_eyebrow")} title={t("library_title")}>
-      <motion.div {...fadeUp} className="relative mx-auto max-w-5xl rounded-[2rem] overflow-hidden border border-foreground/10" style={{ background: "#143569" }}>
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-[#50CDCC]" />
-        <div className="grid md:grid-cols-[1.35fr_1fr]">
-          {/* Content */}
-          <div className="p-7 sm:p-10 flex flex-col gap-5 text-white order-1">
-            <div className="flex items-center gap-4">
-              <div className="relative size-14 shrink-0 grid place-items-center">
-                <div className="absolute inset-0 rounded-full border border-[#50CDCC]/30" />
-                <div className="absolute inset-1.5 rounded-full border border-[#50CDCC]/20" />
-                <LibraryIcon className="size-6 text-[#50CDCC]" />
-              </div>
-              <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.5rem,2.6vw,2rem)]">
-                {t("library_title")}
-              </h3>
-            </div>
-            <p className="leading-relaxed max-w-xl text-white/70">{t("library_desc")}</p>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#50CDCC]/25 bg-[#50CDCC]/10 px-3 py-1.5">
-                <FileText className="size-3.5 text-[#50CDCC]" /> E-books
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#50CDCC]/25 bg-[#50CDCC]/10 px-3 py-1.5">
-                <Layers className="size-3.5 text-[#50CDCC]" /> Templates
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#50CDCC]/25 bg-[#50CDCC]/10 px-3 py-1.5">
-                <Target className="size-3.5 text-[#50CDCC]" /> Frameworks
-              </span>
-            </div>
-            <div className="h-px bg-white/10" />
-            <div>
-              <button
-                onClick={() => setOpen(true)}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#50CDCC] text-[#143569] px-6 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer"
-              >
-                <LibraryIcon className="size-4" />
+      <motion.div {...fadeUp} className={variant === "b"
+        ? "relative mx-auto max-w-5xl rounded-[1.75rem] overflow-hidden border border-[#143569]/15 bg-white dark:bg-[#0c1b34] dark:border-white/10 shadow-[0_1px_0_rgba(255,255,255,.6)_inset] dark:shadow-none"
+        : "relative mx-auto max-w-5xl rounded-[1.75rem] overflow-hidden"}
+        style={variant === "b" ? undefined : { background: "linear-gradient(135deg,#0d2145 0%,#0a1a36 55%,#081428 100%)", border: "1px solid rgba(80,205,204,.16)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.06)" }}>
+        {variant === "b" ? (
+          <>
+            <div className="absolute inset-y-10 start-0 w-1 rounded-e-full bg-[#50CDCC]" />
+            <LibraryIcon className="absolute -end-6 top-1/2 -translate-y-1/2 size-64 text-[#143569]/[0.06] dark:text-white/[0.04] hidden md:block" strokeWidth={1} />
+            <div className="relative p-8 sm:p-12 max-w-2xl flex flex-col gap-5 items-start">
+              <span className="size-14 grid place-items-center rounded-2xl bg-[#143569]"><LibraryIcon className="size-6 text-[#50CDCC]" /></span>
+              <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.6rem,2.8vw,2.2rem)] text-[#143569] dark:text-white">{t("library_title")}</h3>
+              <p className="leading-relaxed text-[#143569]/70 dark:text-white/70 max-w-xl">{t("library_desc")}</p>
+              <button onClick={() => setOpen(true)} className="group inline-flex items-center gap-2.5 rounded-full bg-[#143569] text-white dark:bg-[#50CDCC] dark:text-[#0a1830] px-7 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer">
                 {t("library_btn")}
                 <ArrowRight className="size-4 group-hover:translate-x-1 rtl-flip transition" />
               </button>
             </div>
-          </div>
-          {/* Index panel */}
-          <div className="relative hidden md:flex flex-col justify-center gap-0 p-10 order-2 border-s border-white/10">
-            <div className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#50CDCC] mb-5">
-              {t("library_meta")}
+          </>
+        ) : (
+          <>
+            <div className="absolute inset-y-0 end-0 w-1/3 hidden md:flex items-end justify-center gap-3 pb-0 pe-10" aria-hidden>
+              {[["#10264d", "62%"], ["#143569", "82%"], ["#0f2a55", "48%"]].map(([c, h], i) => (
+                <div key={i} className="w-12 rounded-t-xl relative" style={{ background: c, height: h }}>
+                  {i === 1 && <div className="absolute inset-x-0 top-0 h-1 rounded-t-xl bg-[#50CDCC]" />}
+                </div>
+              ))}
             </div>
-            {([FileText, Layers, Target] as const).map((Icon, i) => (
-              <div key={i} className="flex items-center gap-3 py-3.5 border-b border-white/10 last:border-b-0 text-white/85">
-                <span className="size-9 grid place-items-center rounded-xl bg-[#50CDCC]/10 border border-[#50CDCC]/25">
-                  <Icon className="size-4 text-[#50CDCC]" />
-                </span>
-                <span className="text-sm font-semibold">{["E-books", "Templates", "Frameworks"][i]}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+            <div className="relative p-8 sm:p-12 max-w-2xl flex flex-col gap-5 items-start text-white">
+              <span className="size-14 grid place-items-center rounded-2xl border border-[#50CDCC]/30"><LibraryIcon className="size-6 text-[#50CDCC]" /></span>
+              <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.6rem,2.8vw,2.2rem)]">{t("library_title")}</h3>
+              <p className="leading-relaxed text-white/70 max-w-xl">{t("library_desc")}</p>
+              <button onClick={() => setOpen(true)} className="group inline-flex items-center gap-2.5 rounded-full bg-[#50CDCC] text-[#0a1830] px-7 py-3.5 text-sm font-bold hover:opacity-90 transition cursor-pointer">
+                {t("library_btn")}
+                <ArrowRight className="size-4 group-hover:translate-x-1 rtl-flip transition" />
+              </button>
+            </div>
+          </>
+        )}
       </motion.div>
 
       {open && typeof document !== "undefined" && createPortal(
