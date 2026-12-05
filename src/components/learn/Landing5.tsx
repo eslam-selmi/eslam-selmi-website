@@ -1,10 +1,15 @@
 import { useTheme } from "@/lib/theme";
 import { useEffect, useState } from "react";
 import { A } from "./ui";
-import "./landing5.css";
+import "./games-home.css";
 import { useSiteContent } from "@/lib/site-content";
 import { gameVisible } from "@/lib/games-visibility";
 import gClass from "@/assets/learn/g-classroom.webp";
+import imMk from "@/assets/learn/mk_main.webp";
+import imPt from "@/assets/learn/pt_main.webp";
+import imPj from "@/assets/learn/pj_main.webp";
+import imCh from "@/assets/learn/ch_main.webp";
+import imPl from "@/assets/learn/pl_main.webp";
 
 /** Concept 5: editorial landing. Real game screenshots as duotone plates that
  *  fade into the page. Dark default, hand-designed light, own toggle. */
@@ -17,150 +22,171 @@ export default function Landing5() {
   const anyGame = ['classroom', 'market', 'points', 'project', 'choice'].some(v);
   const first = v('classroom') ? 'g/classroom' : v('market') ? 'g/market' : v('points') ? 'g/points' : v('project') ? 'g/project' : 'g/choice';
 
+  const poster = [
+    { id: "classroom", to: "g/classroom", img: gClass, n: "قرارات سريعة", h: "أزمة القاعة", p: "قاعة تدريب ثلاثية الأبعاد. قرر بسرعة قبل أن تنطفئ القاعة." },
+    { id: "market", to: "g/market", img: imMk, n: "التعلم بالتجربة", h: "سوق المعلومات", p: "شكوى من مدير وعشر عملات. اصل إلى السبب الحقيقي قبل أن توصي بدورة." },
+    { id: "points", to: "g/points", img: imPt, n: "التحدي والتقدم", h: "اقتصاد النقاط", p: "صمم نظام نقاط وشارات، وشاهد أربعين متدربا يستجيبون أسبوعا بعد أسبوع." },
+    { id: "project", to: "g/project", img: imPj, n: "التطبيق الكامل", h: "الأسبوع الأخير", p: "أنت مدير مشروع بأربعة أسابيع. كل قرار له ثمن، وبعضه يظهر متأخرا." },
+    { id: "choice", to: "g/choice", img: imCh, n: "اختيار النوع", h: "مفترق الطرق", p: "ست حالات تختار فيها النوع المناسب بخريطة القرار، لا بالحماس." },
+    { id: "plan", to: "plan", img: imPl, n: "أداة جاهزة", h: "خطتك في ٣٠ يوما", p: "اكتب مشكلتك برقم حالي، فتخرج بخطة أيام جاهزة للطباعة." },
+  ].filter((x) => v(x.id));
+  const tiles = [
+    { c: "r", s: "▲", t: "تحديد الاحتياج" },
+    { c: "b", s: "◆", t: "كتابة الأهداف" },
+    { c: "y", s: "●", t: "اختيار الطريقة" },
+    { c: "g", s: "■", t: "قياس الأثر" },
+  ];
+  const board = [
+    { n: "نورة", s: "٤٬٨٢٠" },
+    { n: "خالد", s: "٤٬٣١٠" },
+    { n: "ريم", s: "٣٬٩٠٠" },
+    { n: "ماجد", s: "٣٬٥٤٠" },
+  ];
   return (
-    <div className="c5" data-c5theme={theme}>
-
-      <header className="hero wrap">
-        <div className="htxt">
-          <span className="kicker">التعلم باللعب · دليل عملي</span>
-          <h1 className="th">
-            العب القرار
-            <br />
-            قبل أن تتخذه
-          </h1>
-          <p className="lead">
+    <div className="gh-root" data-c5theme={theme}>
+      <header className="gh">
+        <div className="gh-bg" aria-hidden="true" />
+        <div className="gh-wrap gh-in">
+          <div className="gh-chips">
+            <span>تعلّم باللعب</span>
+            <span>مباشر مع القاعة</span>
+            <span>من دليل المدرب</span>
+          </div>
+          {anyGame ? (
+            <h1 className="gh-h1 th">
+              العب القرار <mark>قبل</mark> أن تتخذه
+            </h1>
+          ) : (
+            <h1 className="gh-h1 th">
+              حوّل قاعتك إلى <mark>منافسة</mark> حيّة
+            </h1>
+          )}
+          <p className="gh-lead">
             {anyGame
               ? "ألعاب ثلاثية الأبعاد تطبّق دليل التعلم القائم على الألعاب. قرر، وجرّب، ثم تعلّم من النتيجة."
-              : "مسابقة مباشرة تديرها بنفسك مع القاعة: اكتب الأسئلة، وشارك الرمز، وشاهد الترتيب لحظة بلحظة."}
+              : "اكتب أسئلتك، وشارك رمز الدخول، وشاهد الترتيب يتغير لحظة بلحظة على شاشة القاعة."}
           </p>
-          <div className="hbtns">
+          <div className="gh-cta">
             {anyGame ? (
-              <A to={first} className="btn">
-                ابدأ اللعب
+              <A to={first} className="gh-btn">
+                <span>ابدأ اللعب</span>
               </A>
             ) : (
-              <a href="/quiz" className="btn">
-                افتح المسابقة
+              <a href="/quiz" className="gh-btn">
+                <span>أنشئ مسابقتك</span>
               </a>
             )}
-            <A to="guide/watch" className="btn ghost">
+            <A to="guide/watch" className="gh-ghost">
               شاهد الدليل
             </A>
           </div>
-        </div>
-        {v("classroom") && (
-          <A to="g/classroom" className="hshot">
-            <img src={gClass} alt="قاعة التدريب ثلاثية الأبعاد من داخل لعبة أزمة القاعة" decoding="async" />
-            <span className="cap">لقطة حقيقية من داخل لعبة أزمة القاعة</span>
-          </A>
-        )}
-      </header>
 
-      {anyGame && <section className="how wrap">
-        <h2 className="th sec">كيف تلعب</h2>
-        <ol>
-          <li>
-            <b className="th">١</b>
-            <h3>اختر شخصيتك</h3>
-            <p>ادخل اللعبة بالبدلة أو بالزي الخليجي، ثم تحرك بالأسهم أو باللمس.</p>
-          </li>
-          <li>
-            <b className="th">٢</b>
-            <h3>اتبع السهم الأصفر</h3>
-            <p>يدلك على الخطوة التالية. قف على الدائرة لتشتري إجابة بعملة.</p>
-          </li>
-          <li>
-            <b className="th">٣</b>
-            <h3>احكم ثم تعلّم</h3>
-            <p>بعد الحكم يشرح لك الدليل ما فاتك وما كان يغير قرارك.</p>
-          </li>
-        </ol>
-      </section>}
-
-      <section className="games wrap">
-        <h2 className="th sec">الألعاب</h2>
-        <div className="gcards">
-          {v("quiz") && (
-            <a href="/quiz" className="gc">
-              <div className="im">
-                <div className="stat"><b className="th">٦</b><span>أرقام هي رمز دخول القاعة للمنافسة المباشرة</span></div>
-              </div>
-              <span className="glabel">جديد · للمدربين</span>
-              <h3 className="th">مسابقة تفاعلية مباشرة</h3>
-              <p>ابنِ مسابقة بأنواع أسئلة متعددة، شارك الرابط مع المتدربين، وشاهدوا لوحة الترتيب الحية على الشاشة حتى يظهر الفائز.</p>
-              <em>أنشئ مسابقتك ←</em>
-            </a>
-          )}
-          {v("classroom") && <A to="g/classroom" className="gc">
-            <div className="im">
-              <img src={gClass} alt="" loading="lazy" decoding="async" />
-            </div>
-            <span className="glabel">١ · قرارات سريعة</span>
-            <h3 className="th">أزمة القاعة</h3>
-            <p>قاعة تدريب ثلاثية الأبعاد. قرر بسرعة قبل أن تنطفئ القاعة.</p>
-            <em>العب الآن ←</em>
-          </A>}
-          {v("points") && <A to="g/points" className="gc">
-            <div className="im">
-              <div className="stat"><b className="th">٤٠</b><span>متدربا يستجيبون لنظام نقاطك</span></div>
-            </div>
-            <span className="glabel">٢ · التحدي والتقدم</span>
-            <h3 className="th">اقتصاد النقاط</h3>
-            <p>صمم نظام نقاط وشارات، وشاهد أربعين متدربا يستجيبون أسبوعا بعد أسبوع.</p>
-            <em>العب الآن ←</em>
-          </A>}
-          {v("project") && <A to="g/project" className="gc">
-            <div className="im">
-              <div className="stat"><b className="th">٤</b><span>أسابيع وقرارات لها ثمن</span></div>
-            </div>
-            <span className="glabel">٣ · التطبيق الكامل</span>
-            <h3 className="th">الأسبوع الأخير</h3>
-            <p>أنت مدير مشروع بأربعة أسابيع. كل قرار له ثمن، وبعض الثمن يظهر متأخرا.</p>
-            <em>العب الآن ←</em>
-          </A>}
-        </div>
-        {(v("choice") || v("plan")) && <div className="gmini">
-          {v("choice") && <A to="g/choice" className="gm">
-            <h3 className="th">مفترق الطرق</h3>
-            <p>ست حالات تختار فيها النوع المناسب بخريطة القرار، لا بالحماس.</p>
-            <em>افتح مفترق الطرق ←</em>
-          </A>}
-          {v("plan") && <A to="plan" className="gm">
-            <h3 className="th">خطتك في ٣٠ يوما</h3>
-            <p>اكتب مشكلتك برقم حالي، فتخرج بخطة أيام جاهزة للطباعة.</p>
-            <em>أنشئ خطتك ←</em>
-          </A>}
-        </div>}
-      </section>
-
-      <section className="block guide wrap">
-        <span className="glabel">الدليل الكامل</span>
-        <h2 className="gtitle th" style={{ fontSize: "clamp(34px,4.4vw,60px)" }}>
-          اقرأه، شاهده، أو خذه معك
-        </h2>
-        <div className="row">
-          <A to="guide/read">اقرأه داخل الصفحة</A>
-          <A to="guide/watch">شاهد الفيديو</A>
-          <A to="guide/download">حمّل نسخة PDF</A>
-        </div>
-      </section>
-
-      <section className="final">
-        <div className="wrap">
-          <h2 className="th">
-            أول قرار لك
-            <br />
-            يبدأ الآن
-          </h2>
-          {anyGame ? (
-            <A to={first} className="btn">
-              ابدأ اللعب
+          {anyGame && v("classroom") ? (
+            <A to="g/classroom" className="gh-shot">
+              <img src={gClass} alt="قاعة التدريب ثلاثية الأبعاد من داخل لعبة أزمة القاعة" decoding="async" />
+              <span className="gh-hud a">طاقة القاعة ٧٢٪</span>
+              <span className="gh-hud b">القرار ٣ / ٧</span>
             </A>
           ) : (
-            <a href="/quiz" className="btn">
-              افتح المسابقة
-            </a>
+            <div className="gh-stage" aria-hidden="true">
+              <div className="gh-phone">
+                <div className="gh-pn" />
+                <div className="gh-pq">اختر الإجابة</div>
+                <div className="gh-pt">
+                  {tiles.map((t) => (
+                    <i key={t.c} className={"t " + t.c}>{t.s}</i>
+                  ))}
+                </div>
+              </div>
+              <div className="gh-screen">
+                <div className="gh-top">
+                  <span className="gh-code">رمز الدخول ٤٨٢ ٩١٧</span>
+                  <span className="gh-q">السؤال ٣ من ٦</span>
+                  <span className="gh-ring"><b>١٢</b></span>
+                </div>
+                <h3 className="gh-qt th">ما أول خطوة قبل تصميم أي برنامج تدريبي؟</h3>
+                <div className="gh-tiles">
+                  {tiles.map((t) => (
+                    <div key={t.c} className={"tile " + t.c}>
+                      <i>{t.s}</i>
+                      <span>{t.t}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="gh-board">
+                <div className="gh-bt">لوحة الترتيب</div>
+                {board.map((r, i) => (
+                  <div key={r.n} className="row" style={{ animationDelay: `${i * 0.12}s` }}>
+                    <b>{i + 1}</b>
+                    <i className={"av a" + i} />
+                    <span>{r.n}</span>
+                    <em>{r.s}</em>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
+          <div className="gh-stats">
+            <div><b className="th">٦</b><span>أرقام تكفي للدخول</span></div>
+            <div><b className="th">٦</b><span>أنواع أسئلة</span></div>
+            <div><b className="th">حي</b><span>ترتيب يتغير لحظيا</span></div>
+          </div>
+        </div>
+      </header>
+
+      <section className="gh-wrap gh-sec">
+        <div className="gh-sh">
+          <span className="gh-k">الأدوات والألعاب</span>
+          <h2 className="th">ابدأ من هنا</h2>
+        </div>
+        {v("quiz") && (
+          <a href="/quiz" className="gh-feat">
+            <div className="gh-fv" aria-hidden="true">
+              <div className="gh-ftiles">
+                {tiles.map((t) => (
+                  <div key={t.c} className={"tile " + t.c}>
+                    <i>{t.s}</i>
+                  </div>
+                ))}
+              </div>
+              <span className="gh-fcode">٤٨٢ ٩١٧</span>
+            </div>
+            <div className="gh-ft">
+              <span className="gh-pill">جديد · للمدربين</span>
+              <h3 className="th">مسابقة تفاعلية مباشرة</h3>
+              <p>ابنِ مسابقة بأنواع أسئلة متعددة، شارك الرابط مع المتدربين، وشاهدوا لوحة الترتيب الحية على الشاشة حتى يظهر الفائز.</p>
+              <span className="gh-btn sm"><span>أنشئ مسابقتك</span></span>
+            </div>
+          </a>
+        )}
+        {poster.length > 0 && (
+          <div className="gh-grid">
+            {poster.map((g) => (
+              <A key={g.id} to={g.to} className="gh-card">
+                <img src={g.img} alt="" loading="lazy" decoding="async" />
+                <div className="gh-ct">
+                  <span className="gh-pill">{g.n}</span>
+                  <h3 className="th">{g.h}</h3>
+                  <p>{g.p}</p>
+                </div>
+              </A>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="gh-wrap gh-sec">
+        <div className="gh-guide">
+          <div>
+            <span className="gh-k">الدليل الكامل</span>
+            <h2 className="th">اقرأه، شاهده، أو خذه معك</h2>
+          </div>
+          <div className="gh-grow">
+            <A to="guide/read" className="gh-ghost">اقرأه داخل الصفحة</A>
+            <A to="guide/watch" className="gh-ghost">شاهد الفيديو</A>
+            <A to="guide/download" className="gh-ghost">حمّل نسخة PDF</A>
+          </div>
         </div>
       </section>
     </div>
