@@ -1910,26 +1910,29 @@ html[dir="rtl"] .hero-sym-sweep { animation-name: hero-sym-sweep-rtl; background
 .additions-more-btn:hover { background: color-mix(in oklab, var(--booking-cyan) 16%, transparent); }
 .additions-more-btn:focus-visible { outline: 2px solid var(--booking-cyan); outline-offset: 2px; }
 
-/* Career journey: a path with milestones, first role at the top, today at the end */
-.jr { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
-.jr::before { content: ""; position: absolute; inset-block: .5rem; inset-inline-start: .55rem; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, transparent, var(--accent) 12%, var(--accent) 88%, color-mix(in oklab, var(--accent) 35%, transparent)); opacity: .55; }
-.jr-item { position: relative; padding-inline-start: 2.25rem; }
-.jr-item > * { width: 100%; }
-.jr-dot { position: absolute; top: 2rem; inset-inline-start: 0; width: 1.1rem; height: 1.1rem; border-radius: 999px; background: var(--background); border: 3px solid var(--accent); box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent); z-index: 1; }
-.jr-item::after { content: ""; position: absolute; top: calc(2rem + .45rem); inset-inline-start: 1.1rem; width: 1.15rem; height: 2px; background: color-mix(in oklab, var(--accent) 60%, transparent); }
-.jr-now .jr-dot { background: var(--accent); width: 1.35rem; height: 1.35rem; margin-top: -.12rem; margin-inline-start: -.12rem; animation: jr-pulse 2.4s ease-out infinite; }
+/* Career journey: same cards, plus a path with milestones above them */
+.jr-grid { list-style: none; margin: 0; padding: 0; }
+.jr-cell { list-style: none; position: relative; padding-top: 2.1rem; }
+.jr-mark { position: absolute; top: 0; inset-inline: 0; height: 1.5rem; display: flex; align-items: center; }
+.jr-dot { position: relative; z-index: 1; flex: none; width: 1rem; height: 1rem; border-radius: 999px; background: var(--background); border: 3px solid var(--accent); box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent); margin-inline-start: 1.5rem; }
+.jr-line { position: relative; flex: 1; height: 2px; margin-inline-end: -1.25rem; background: linear-gradient(to inline-end, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 35%, transparent)); }
+html[dir="rtl"] .jr-line { background: linear-gradient(to left, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 35%, transparent)); }
+html[dir="ltr"] .jr-line { background: linear-gradient(to right, color-mix(in oklab, var(--accent) 70%, transparent), color-mix(in oklab, var(--accent) 35%, transparent)); }
+.jr-line::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .5rem; height: .5rem; border-block-start: 2px solid var(--accent); border-inline-start: 2px solid var(--accent); transform: translateY(-50%) rotate(-45deg); }
+html[dir="rtl"] .jr-line::after { transform: translateY(-50%) rotate(-45deg); }
+html[dir="ltr"] .jr-line::after { transform: translateY(-50%) rotate(135deg); }
+.jr-now .jr-dot { width: 1.3rem; height: 1.3rem; background: var(--accent); margin-inline-start: calc(1.5rem - .15rem); animation: jr-pulse 2.4s ease-out infinite; }
+.jr-now .jr-line { background: transparent; }
+.jr-now .jr-line::after { display: none; }
 @keyframes jr-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
 @media (prefers-reduced-motion: reduce) { .jr-now .jr-dot { animation: none; } }
-@media (min-width: 1024px) {
-  .jr { gap: 0; }
-  .jr::before { inset-inline-start: 50%; margin-inline-start: -1px; }
-  .jr-item { padding-inline: 0; width: 50%; padding-block: .75rem; padding-inline-end: 3rem; }
-  .jr-item:nth-child(even) { margin-inline-start: 50%; padding-inline-end: 0; padding-inline-start: 3rem; }
-  .jr-item .jr-dot { inset-inline-start: auto; inset-inline-end: calc(-.55rem); }
-  .jr-item:nth-child(even) .jr-dot { inset-inline-end: auto; inset-inline-start: calc(-.55rem); }
-  .jr-item::after { inset-inline-start: auto; inset-inline-end: 0; width: 3rem; top: calc(2.75rem + .45rem); }
-  .jr-item:nth-child(even)::after { inset-inline-end: auto; inset-inline-start: 0; }
-  .jr-dot { top: 2.75rem; }
-  .jr-now .jr-dot { inset-inline-end: calc(-.68rem); margin-inline-start: 0; }
-  .jr-now:nth-child(even) .jr-dot { inset-inline-start: calc(-.68rem); inset-inline-end: auto; }
+@media (max-width: 639px) {
+  .jr-cell { padding-top: 0; padding-inline-start: 2.1rem; }
+  .jr-mark { inset: 0 auto 0 0; width: 1.5rem; height: auto; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 1.7rem; }
+  .jr-dot { margin: 0; }
+  .jr-line { flex: 1; width: 2px; height: auto; margin: 0; margin-block-end: -1.5rem; }
+  html[dir="rtl"] .jr-line, html[dir="ltr"] .jr-line { background: color-mix(in oklab, var(--accent) 55%, transparent); }
+  .jr-line::after { inset-inline-end: auto; top: auto; bottom: .1rem; left: 50%; transform: translateX(-50%) rotate(-135deg); }
+  html[dir="rtl"] .jr-line::after, html[dir="ltr"] .jr-line::after { transform: translateX(-50%) rotate(-135deg); }
+  .jr-now .jr-dot { margin: 0; }
 }

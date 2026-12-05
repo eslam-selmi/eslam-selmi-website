@@ -252,15 +252,26 @@ export function Journey() {
           );
         };
         if (items.length === 0) return null;
+        const firstRow = items.slice(0, 3);
+        const secondRow = items.slice(3);
+        const last = items.length - 1;
+        const cell = (j: JourneyItem, i: number) => (
+          <li key={j.year.en + j.company.en + i} className={`jr-cell ${i === last ? "jr-now" : ""}`}>
+            <span className="jr-mark" aria-hidden><span className="jr-dot" /><span className="jr-line" /></span>
+            {renderCard(j, i)}
+          </li>
+        );
         return (
-          <ol className="jr" aria-label={lang === "ar" ? "مسيرة العمل من الوظيفة الأولى حتى اليوم" : "Career path from the first role to today"}>
-            {items.map((j, i) => (
-              <li key={j.year.en + j.company.en + i} className={`jr-item ${j.current || i === items.length - 1 ? "jr-now" : ""}`}>
-                <span className="jr-dot" aria-hidden />
-                {renderCard(j, i)}
-              </li>
-            ))}
-          </ol>
+          <div className="space-y-2 jr-wrap" aria-label={lang === "ar" ? "مسيرة العمل من الوظيفة الأولى حتى اليوم" : "Career path from the first role to today"}>
+            <ol className="jr-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-1">
+              {firstRow.map((j, i) => cell(j, i))}
+            </ol>
+            {secondRow.length > 0 && (
+              <ol className="jr-grid grid sm:grid-cols-2 gap-x-5 gap-y-1 lg:max-w-[66.5%] lg:mx-auto">
+                {secondRow.map((j, i) => cell(j, i + firstRow.length))}
+              </ol>
+            )}
+          </div>
         );
       })()}
     </Section>
