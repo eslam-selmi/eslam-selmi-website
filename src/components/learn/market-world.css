@@ -55,3 +55,6 @@
 .mw-edge{display:none;position:absolute;width:0;height:0;border-inline:18px solid transparent;border-bottom:34px solid #f1c24f;pointer-events:none;z-index:5}
 .mw-brief{top:178px;max-width:min(300px,36vw);padding:8px 12px}.mw-brief p{font-size:13px}
 @media (max-width:700px){.mw-goal{top:150px;font-size:13px;padding:8px 12px}}
+.mw-ask{display:none;position:absolute;bottom:92px;left:50%;transform:translateX(-50%);width:min(560px,92vw);background:#0b1936;color:#edf1f8;border:1px solid var(--line);border-radius:16px;padding:14px 20px;pointer-events:none;text-align:center}
+.mw-ask span{font-size:12px;color:#2dd4c8;font-weight:600}.mw-ask p{margin:6px 0;font-size:17px;line-height:1.7}.mw-ask em{font-style:normal;font-size:12px;color:#94a1ba}
+.mw.light .mw-ask{background:#fff;color:#0b1a38}

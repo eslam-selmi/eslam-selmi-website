@@ -323,68 +323,6 @@ export default function MarketWorld({
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
-      // carpet runway toward the verdict slabs
-      const run = new THREE.Mesh(
-        new THREE.PlaneGeometry(5, 26),
-        new THREE.MeshStandardMaterial({ color: 0x0e3b46, roughness: 0.9 }),
-      );
-      run.rotation.x = -Math.PI / 2;
-      run.position.set(0, 0.012, 2);
-      run.receiveShadow = true;
-      scene.add(run);
-      // central dais
-      const dais = new THREE.Mesh(
-        new THREE.CylinderGeometry(3.1, 3.3, 0.3, 64),
-        new THREE.MeshStandardMaterial({ color: 0x10244a, roughness: 0.6, metalness: 0.3 }),
-      );
-      dais.position.set(0, 0.15, 2.5);
-      dais.receiveShadow = true;
-      dais.castShadow = true;
-      scene.add(dais);
-      const dring = new THREE.Mesh(
-        new THREE.RingGeometry(2.3, 2.45, 72),
-        new THREE.MeshBasicMaterial({ color: 0x2dd4c8 }),
-      );
-      dring.rotation.x = -Math.PI / 2;
-      dring.position.set(0, 0.32, 2.5);
-      scene.add(dring);
-      // perimeter columns and pendant lamps
-      const colM = new THREE.MeshStandardMaterial({
-        color: 0x14274d,
-        roughness: 0.5,
-        metalness: 0.4,
-      });
-      for (const sx of [-16, 16])
-        for (let z = -12; z <= 14; z += 5.2) {
-          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 7, 16), colM);
-          col.position.set(sx, 3.5, z);
-          col.castShadow = true;
-          scene.add(col);
-        }
-      const lampM = new THREE.MeshBasicMaterial({ color: 0xcaf5f1 });
-      for (let i = 0; i < 7; i++) {
-        const x = -15 + i * 5;
-        const z = -3 + (i % 2) * 8;
-        const g = new THREE.Group();
-        const sh = new THREE.Mesh(
-          new THREE.ConeGeometry(0.5, 0.45, 20, 1, true),
-          new THREE.MeshStandardMaterial({
-            color: 0x16315f,
-            side: THREE.DoubleSide,
-            roughness: 0.5,
-            metalness: 0.5,
-          }),
-        );
-        sh.position.y = 6.2;
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), lampM);
-        bulb.position.y = 6.0;
-        const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 3, 6), colM);
-        wire.position.y = 7.6;
-        g.add(sh, bulb, wire);
-        g.position.set(x, 0, z);
-        scene.add(g);
-      }
-
       const codePlants: THREE.Group[] = [];
       // set dressing: back wall with panels, ceiling beams with shadowed spots, plants, rugs
       {
@@ -452,23 +390,15 @@ export default function MarketWorld({
           scene.add(g);
         };
         [
-          [-14.5, -15],
-          [14.5, -15],
-          [-14, 9],
-          [14, 9],
-          [-14.8, 3],
-          [14.8, 3],
+          [-23, -15],
+          [23, -15],
+          [-22.5, 12],
+          [22.5, 5],
+          [-4.8, -10],
+          [4.8, -10],
+          [-22.5, 3],
           [-3.8, 12.5],
-          [3.8, 12.5],
         ].forEach(([x, z]) => plant(x, z, 1.2));
-        // benches along the side walls
-        for (const sx of [-15.8, 15.8])
-          for (const z of [-6, 0.5]) {
-            const bn = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 3), M2(0x2a4a88, 0.5, 0.2));
-            bn.position.set(sx, 0.23, z);
-            bn.castShadow = bn.receiveShadow = true;
-            scene.add(bn);
-          }
       }
       // dust
       const N = small ? 120 : 260;
@@ -492,157 +422,292 @@ export default function MarketWorld({
       );
       scene.add(dust);
 
-      // stalls + pads
+      // ===== big open-plan office: departments, real props, no kiosks =====
       const pads: Pad[] = [];
-      const stallPos: THREE.Vector3[] = [];
-      const cMid = new THREE.Vector3(0, 0, 4);
-      ORDER.forEach((s, i) => {
-        const a = THREE.MathUtils.degToRad(-66 + (132 / 4) * i);
-        const px = 11.5 * Math.sin(a),
-          pz = -11.5 * Math.cos(a) * 0.72 - 1.5;
-        const g = new THREE.Group();
-        g.position.set(px, 0, pz);
-        g.rotation.y = Math.atan2(cMid.x - px, cMid.z - pz);
-        stallPos.push(g.position.clone());
-        const wood = new THREE.MeshStandardMaterial({
-          color: 0x2a4a88,
-          roughness: 0.45,
-          metalness: 0.25,
+      const obst: { x: number; z: number; r: number }[] = [];
+      const STAFF_SPOTS: [number, number, number][] = [
+        [-18.2, -3.8, Math.PI / 2],
+        [-13.5, -15.6, 0],
+        [13.6, -15.8, 0],
+        [21.3, -3.2, -Math.PI / 2],
+      ];
+      {
+        const mat = (c: number, r = 0.6, m = 0.05) =>
+          new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+        const WOOD = mat(0x9a7650, 0.55),
+          DESK = mat(0xd9d2c3, 0.5),
+          DARK = mat(0x1d2433, 0.5, 0.3),
+          GREY = mat(0x8794a8, 0.45, 0.45),
+          CAB = mat(0x6f7f95, 0.4, 0.5),
+          SEAT = mat(0x24354f, 0.8),
+          WHITE = mat(0xf3f5f8, 0.5);
+        const glassM = new THREE.MeshStandardMaterial({
+          color: 0x9fd8e8,
+          roughness: 0.1,
+          metalness: 0.2,
+          transparent: true,
+          opacity: 0.16,
         });
-        const counter = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.05, 1.2), wood);
-        counter.position.y = 0.52;
-        counter.castShadow = counter.receiveShadow = true;
-        const top = new THREE.Mesh(
-          new THREE.BoxGeometry(3.6, 0.1, 1.4),
-          new THREE.MeshStandardMaterial({ color: 0x2c4a82, roughness: 0.4, metalness: 0.4 }),
-        );
-        top.position.y = 1.08;
-        top.castShadow = true;
-        const back = new THREE.Mesh(
-          new THREE.BoxGeometry(3.6, 3.4, 0.18),
-          new THREE.MeshStandardMaterial({ color: 0x24407a, roughness: 0.55, metalness: 0.2 }),
-        );
-        back.position.set(0, 1.7, -0.7);
-        back.castShadow = true;
-        const can = new THREE.Mesh(
-          new THREE.BoxGeometry(3.9, 0.12, 2.0),
-          new THREE.MeshStandardMaterial({ color: 0x1b3a72, roughness: 0.45, metalness: 0.3 }),
-        );
-        can.position.set(0, 3.2, 0.1);
-        can.rotation.x = 0.16;
-        can.castShadow = true;
-        const sign = new THREE.Mesh(
-          new THREE.PlaneGeometry(3.3, 1.65),
-          new THREE.MeshBasicMaterial({ map: bigTex(SRC[s].n, SRC[s].d) }),
-        );
-        sign.position.set(0, 2.2, -0.58);
-        const strip = new THREE.Mesh(
-          new THREE.BoxGeometry(3.4, 0.05, 0.05),
-          new THREE.MeshBasicMaterial({ color: 0x2dd4c8 }),
-        );
-        strip.position.set(0, 0.2, 0.62);
-        const glass = new THREE.Mesh(
-          new THREE.BoxGeometry(3.3, 0.55, 0.03),
-          new THREE.MeshStandardMaterial({
-            color: 0x9fdcf0,
-            transparent: true,
-            opacity: 0.28,
-            roughness: 0.05,
-            metalness: 0.6,
+        const box = (
+          w: number,
+          h: number,
+          d: number,
+          m: THREE.Material,
+          x: number,
+          y: number,
+          z: number,
+          parent: THREE.Object3D = scene,
+        ) => {
+          const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+          o.position.set(x, y, z);
+          o.castShadow = o.receiveShadow = true;
+          parent.add(o);
+          return o;
+        };
+        const screenTex = textTex(512, 320, (ctx) => {
+          ctx.fillStyle = "#e9eef7";
+          ctx.fillRect(0, 0, 512, 320);
+          ctx.fillStyle = "#1d3a6b";
+          ctx.fillRect(0, 0, 512, 34);
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = i % 2 ? "#2dd4c8" : "#27508f";
+            ctx.fillRect(40 + i * 70, 280 - (40 + ((i * 53) % 150)), 46, 40 + ((i * 53) % 150));
+          }
+          ctx.fillStyle = "#b9c4d8";
+          for (let i = 0; i < 4; i++) ctx.fillRect(30, 60 + i * 16, 200 - i * 20, 6);
+        });
+        const place = (ry: number, x: number, z: number, fn: (g: THREE.Group) => void) => {
+          const g = new THREE.Group();
+          g.position.set(x, 0, z);
+          g.rotation.y = ry;
+          fn(g);
+          scene.add(g);
+          return g;
+        };
+        const chair = (ry: number, x: number, z: number) =>
+          place(ry, x, z, (g) => {
+            box(0.55, 0.08, 0.55, SEAT, 0, 0.5, 0, g);
+            box(0.55, 0.62, 0.08, SEAT, 0, 0.86, -0.27, g);
+            box(0.06, 0.45, 0.06, DARK, 0, 0.25, 0, g);
+            box(0.55, 0.05, 0.05, DARK, 0, 0.04, 0, g);
+            box(0.05, 0.05, 0.55, DARK, 0, 0.04, 0, g);
+          });
+        const desk = (ry: number, x: number, z: number, mon = true, w = 1.7, top: THREE.Material = DESK) => {
+          obst.push({ x, z, r: 0.9 });
+          return place(ry, x, z, (g) => {
+            box(w, 0.06, 0.85, top, 0, 0.74, 0, g);
+            box(0.05, 0.72, 0.8, GREY, -w / 2 + 0.05, 0.36, 0, g);
+            box(0.05, 0.72, 0.8, GREY, w / 2 - 0.05, 0.36, 0, g);
+            box(w - 0.1, 0.4, 0.03, GREY, 0, 0.55, -0.38, g);
+            if (mon) {
+              box(0.12, 0.28, 0.1, DARK, 0, 0.92, -0.18, g);
+              box(0.62, 0.38, 0.04, DARK, 0, 1.2, -0.2, g);
+              const sc = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.56, 0.32),
+                new THREE.MeshBasicMaterial({ map: screenTex }),
+              );
+              sc.position.set(0, 1.2, -0.175);
+              g.add(sc);
+              box(0.4, 0.02, 0.14, DARK, 0.1, 0.78, 0.2, g);
+              box(0.2, 0.34, 0.4, DARK, w / 2 - 0.22, 0.95, -0.15, g);
+            }
+          });
+        };
+        const cabinet = (ry: number, x: number, z: number) =>
+          place(ry, x, z, (g) => {
+            box(0.85, 1.35, 0.6, CAB, 0, 0.675, 0, g);
+            for (let i = 0; i < 3; i++) {
+              box(0.78, 0.38, 0.02, mat(0x7b8ba1, 0.4, 0.4), 0, 0.25 + i * 0.43, 0.31, g);
+              box(0.3, 0.04, 0.04, DARK, 0, 0.3 + i * 0.43, 0.34, g);
+            }
+          });
+        const partition = (x: number, z: number, len: number, ry: number, h = 2.7) =>
+          place(ry, x, z, (g) => {
+            box(len, h, 0.05, glassM, 0, h / 2, 0, g).castShadow = false;
+            box(len, 0.06, 0.08, DARK, 0, h, 0, g);
+            box(len, 0.06, 0.08, DARK, 0, 0.03, 0, g);
+            box(0.07, h, 0.08, DARK, -len / 2, h / 2, 0, g);
+            box(0.07, h, 0.08, DARK, len / 2, h / 2, 0, g);
+          });
+        const rug = (x: number, z: number, w: number, d: number, c: number) => {
+          const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(c, 0.95));
+          r.rotation.x = -Math.PI / 2;
+          r.position.set(x, 0.015, z);
+          r.receiveShadow = true;
+          scene.add(r);
+        };
+        const dept = (x: number, y: number, z: number, ry: number, label: string) => {
+          const t = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.6, 0.5),
+            new THREE.MeshBasicMaterial({
+              map: textTex(1024, 200, (ctx) => {
+                ctx.fillStyle = "#e9eef7";
+                ctx.fillRect(0, 0, 1024, 200);
+                ctx.fillStyle = "#2dd4c8";
+                ctx.fillRect(0, 0, 18, 200);
+                ctx.fillStyle = "#0d1c3a";
+                ctx.font = '700 84px "IBM Plex Sans Arabic","Plex",sans-serif';
+                ctx.fillText(label, 520, 128);
+              }),
+            }),
+          );
+          t.position.set(x, y, z);
+          t.rotation.y = ry;
+          scene.add(t);
+        };
+        // rugs mark departments
+        rug(-14.5, -3.8, 8, 6.5, 0x2a3f66);
+        rug(0, -13.5, 11, 5.5, 0x3a4a63);
+        rug(14, -12.8, 11, 5.5, 0x2c4a58);
+        rug(18.5, -3, 8, 8, 0x2a3f66);
+        rug(-14, -12.8, 10, 5.5, 0x4a3f55);
+        // --- manager office (الإجراءات), back left, glass partitions
+        partition(-19.5, -13, 8.6, Math.PI / 2);
+        partition(-8.7, -13, 8.6, Math.PI / 2);
+        partition(-14, -9, 5.8, 0);
+        desk(0, -13.5, -14.4, true, 2.1, WOOD);
+        chair(0, -13.5, -13.2);
+        chair(Math.PI, -15.2, -10.9);
+        chair(Math.PI, -11.8, -10.9);
+        // --- records room (السجلات والبيانات), back center
+        for (let i = 0; i < 6; i++) cabinet(0, -3.2 + i * 1.3, -16.3);
+        cabinet(Math.PI / 2, -4.6, -14.2);
+        cabinet(-Math.PI / 2, 4.6, -14.2);
+        obst.push({ x: 0, z: -16.3, r: 4.5 });
+        // --- IT / systems (أدوات العمل), back right
+        desk(0, 11.5, -14.8);
+        desk(0, 14.2, -14.8);
+        desk(0, 16.9, -14.8);
+        chair(0, 11.5, -13.6);
+        chair(0.3, 14.2, -13.6);
+        chair(-0.2, 16.9, -13.6);
+        for (let i = 0; i < 2; i++) {
+          const rk = box(0.8, 2.1, 0.8, DARK, 20.3 + i * 0.9, 1.05, -15.4);
+          for (let k = 0; k < 6; k++) box(0.7, 0.03, 0.02, mat(0x2dd4c8, 0.4), 20.3 + i * 0.9, 0.5 + k * 0.28, -15.0, scene);
+          obst.push({ x: rk.position.x, z: -15.4, r: 0.7 });
+        }
+        // --- interview corner (الأداء والمهارة), west
+        partition(-21.8, -3.8, 7, Math.PI / 2);
+        desk(Math.PI / 2, -16.9, -3.8, false, 1.6, WOOD);
+        chair(-Math.PI / 2, -16, -3.8);
+        // --- meeting room (الحوافز), east, with whiteboard
+        const wb = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.4, 1.9),
+          new THREE.MeshBasicMaterial({
+            map: textTex(1024, 570, (ctx) => {
+              ctx.fillStyle = "#f6f8fb";
+              ctx.fillRect(0, 0, 1024, 570);
+              ctx.strokeStyle = "#27508f";
+              ctx.lineWidth = 7;
+              ctx.beginPath();
+              ctx.moveTo(90, 470);
+              ctx.lineTo(300, 360);
+              ctx.lineTo(500, 400);
+              ctx.lineTo(720, 220);
+              ctx.lineTo(930, 120);
+              ctx.stroke();
+              ctx.strokeStyle = "#1fb7ad";
+              ctx.strokeRect(80, 60, 220, 90);
+              ctx.strokeRect(380, 60, 220, 90);
+              ctx.beginPath();
+              ctx.moveTo(300, 105);
+              ctx.lineTo(380, 105);
+              ctx.stroke();
+              ctx.fillStyle = "#0d1c3a";
+              ctx.font = '700 54px "IBM Plex Sans Arabic","Plex",sans-serif';
+              ctx.fillText("المكافأة", 190, 125);
+              ctx.fillText("الأداء", 490, 125);
+            }),
           }),
         );
-        glass.position.set(0, 1.4, 0.62);
-        for (const sx of [-1.75, 1.75]) {
-          const post = new THREE.Mesh(
-            new THREE.BoxGeometry(0.12, 3.3, 0.12),
-            new THREE.MeshStandardMaterial({ color: 0xcfd8ea, roughness: 0.3, metalness: 0.8 }),
-          );
-          post.position.set(sx, 1.65, 0.6);
-          post.castShadow = true;
-          g.add(post);
+        wb.position.set(23.3, 1.75, -3);
+        wb.rotation.y = -Math.PI / 2;
+        scene.add(wb);
+        box(0.06, 2.0, 3.6, DARK, 23.34, 1.75, -3);
+        partition(14.3, -3, 8, Math.PI / 2);
+        const mt = box(1.4, 0.07, 3.6, WOOD, 19, 0.76, -3);
+        box(0.12, 0.74, 3, GREY, 19, 0.37, -3);
+        obst.push({ x: 19, z: -3, r: 1.8 });
+        for (let i = 0; i < 4; i++) {
+          chair(Math.PI / 2, 17.8, -4.5 + i * 1.0);
+          chair(-Math.PI / 2, 20.2, -4.5 + i * 1.0);
         }
-        g.add(counter, top, back, can, sign, strip, glass);
-        for (let k = 0; k < 4; k++) {
-          const b = new THREE.Mesh(
-            new THREE.BoxGeometry(0.3 + Math.random() * 0.25, 0.25 + Math.random() * 0.2, 0.3),
-            new THREE.MeshStandardMaterial({ color: k % 2 ? 0x2dd4c8 : 0xcfd8ea, roughness: 0.6 }),
-          );
-          b.position.set(-1.2 + k * 0.8, 1.25, -0.1);
-          b.castShadow = true;
-          g.add(b);
+        void mt;
+        // --- open plan work area in the middle, clear aisle at x = 0
+        for (const x of [-9.5, -6, 6, 9.5])
+          for (const z of [-6.5, -2.5, 1.5]) {
+            desk(0, x, z);
+            chair(Math.PI + (x > 0 ? 0.2 : -0.2), x, z + 1.15);
+            if ((x + z) % 2) desk(Math.PI, x, z - 1.5);
+          }
+        // reception front left and a lounge front right
+        desk(0, -19, 9, false, 3.2, WOOD);
+        obst.push({ x: -19, z: 9, r: 1.8 });
+        rug(19.5, 9.5, 7, 5, 0x3a3f66);
+        // department signs mounted on the partitions
+        dept(-14, 2.3, -9.04, 0, "الإجراءات والصلاحيات");
+        dept(0, 2.4, -17.2, 0, "السجلات والبيانات");
+        dept(14, 2.4, -17.2, 0, "أدوات العمل");
+        dept(-21.74, 2.3, -3.8, Math.PI / 2, "الأداء والمهارة");
+        dept(14.24, 2.3, -3, -Math.PI / 2, "الحوافز");
+        // zone lights
+        for (const [lx, lz] of [
+          [-14, -10],
+          [0, -12],
+          [14, -11],
+          [-16, -3.8],
+          [17, -3],
+        ] as const) {
+          const l = new THREE.PointLight(0xfff3dc, small ? 10 : 18, 13, 1.5);
+          l.position.set(lx, 3.2, lz);
+          scene.add(l);
         }
-        const pl = new THREE.PointLight(0xdff8f5, 9, 9, 1.6);
-        pl.position.set(0, 2.9, 1.0);
-        g.add(pl);
-        scene.add(g);
-        const tang = new THREE.Vector3(Math.cos(g.rotation.y), 0, -Math.sin(g.rotation.y));
-        const fwd = new THREE.Vector3(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y));
-        c.q[s].forEach((q, qi) => {
-          const p = new THREE.Vector3(px, 0, pz)
-            .addScaledVector(fwd, 2.7)
-            .addScaledVector(tang, (qi === 0 ? -1 : 1) * 1.25);
-          const pm = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.7, 0.78, 0.14, 40),
-            new THREE.MeshStandardMaterial({ color: 0x1a3568, roughness: 0.5, metalness: 0.3 }),
-          );
-          pm.position.set(p.x, 0.07, p.z);
-          pm.receiveShadow = true;
-          scene.add(pm);
-          const ring = new THREE.Mesh(
-            new THREE.RingGeometry(0.82, 0.94, 48),
-            new THREE.MeshBasicMaterial({ color: 0x2dd4c8 }),
-          );
-          ring.rotation.x = -Math.PI / 2;
-          ring.position.set(p.x, 0.16, p.z);
-          scene.add(ring);
-          // counter terminal: dark pedestal with a tilted screen, standing behind the pad
-          const term = new THREE.Group();
-          const bx = p.x - fwd.x * 0.95,
-            bz = p.z - fwd.z * 0.95;
-          term.position.set(bx, 0, bz);
-          term.rotation.y = Math.atan2(fwd.x, fwd.z);
-          const ped = new THREE.Mesh(
-            new THREE.BoxGeometry(0.7, 0.9, 0.45),
-            new THREE.MeshStandardMaterial({ color: 0x0f2247, roughness: 0.4, metalness: 0.5 }),
-          );
-          ped.position.y = 0.45;
-          ped.castShadow = true;
-          const stripT = new THREE.Mesh(
-            new THREE.BoxGeometry(0.72, 0.04, 0.47),
-            new THREE.MeshBasicMaterial({ color: 0x2dd4c8 }),
-          );
-          stripT.position.y = 0.9;
-          const frame = new THREE.Mesh(
-            new THREE.BoxGeometry(1.9, 1.0, 0.08),
-            new THREE.MeshStandardMaterial({ color: 0x0b1936, roughness: 0.35, metalness: 0.6 }),
-          );
-          frame.castShadow = true;
-          const sg = new THREE.Mesh(
-            new THREE.PlaneGeometry(1.8, 0.9),
-            new THREE.MeshBasicMaterial({ map: signTex(q.t, "", "#2dd4c8", q.cost) }),
-          );
-          sg.position.z = 0.045;
-          const scr = new THREE.Group();
-          scr.add(frame, sg);
-          scr.position.set(0, 1.5, 0.05);
-          scr.rotation.x = -0.28;
-          term.add(ped, stripT, scr);
-          scene.add(term);
-          pads.push({
-            kind: "q",
-            pos: p,
-            r: 0.95,
-            ring,
-            src: s,
-            qi,
-            q,
-            sign: sg,
-            term,
-            used: false,
-            padMesh: pm,
+        // interaction spots: flat floor rings, two per department
+        const SPOTS: Record<Src, [number, number][]> = {
+          perf: [
+            [-14, -5],
+            [-14, -2.6],
+          ],
+          logs: [
+            [-1.4, -13],
+            [1.4, -13],
+          ],
+          tools: [
+            [11.5, -11.8],
+            [16.5, -11.8],
+          ],
+          incent: [
+            [15.8, -4.6],
+            [15.8, -1.4],
+          ],
+          proc: [
+            [-15.6, -12],
+            [-11.4, -12],
+          ],
+        };
+        ORDER.forEach((s) => {
+          c.q[s].forEach((q, qi) => {
+            const [px, pz] = SPOTS[s][qi] ?? SPOTS[s][0];
+            const p = new THREE.Vector3(px, 0, pz);
+            const pm = new THREE.Mesh(
+              new THREE.CircleGeometry(0.85, 40),
+              new THREE.MeshStandardMaterial({ color: 0x143a52, roughness: 0.6 }),
+            );
+            pm.rotation.x = -Math.PI / 2;
+            pm.position.set(px, 0.03, pz);
+            pm.receiveShadow = true;
+            scene.add(pm);
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(0.82, 0.94, 48),
+              new THREE.MeshBasicMaterial({ color: 0x2dd4c8 }),
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.set(px, 0.05, pz);
+            scene.add(ring);
+            pads.push({ kind: "q", pos: p, r: 0.95, ring, src: s, qi, q, used: false, padMesh: pm });
           });
         });
-      });
+      }
       // verdict pads + slabs
       const vPads: Pad[] = [];
       ORDER.forEach((s, i) => {
@@ -663,17 +728,11 @@ export default function MarketWorld({
         ring.position.set(x, 0.18, z);
         scene.add(ring);
         const mat = new THREE.MeshBasicMaterial({ map: slabTex(SRC[s].n, SRC[s].d, "locked") });
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 0.2), [
-          new THREE.MeshStandardMaterial({ color: 0x0d1d3d }),
-          new THREE.MeshStandardMaterial({ color: 0x0d1d3d }),
-          new THREE.MeshStandardMaterial({ color: 0x0d1d3d }),
-          new THREE.MeshStandardMaterial({ color: 0x0d1d3d }),
-          mat,
-          new THREE.MeshStandardMaterial({ color: 0x0d1d3d }),
-        ]);
-        slab.position.set(x, 1.3, z - 1.5);
-        slab.castShadow = true;
+        const slab = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.2), mat);
+        slab.rotation.x = -Math.PI / 2;
+        slab.position.set(x, 0.035, z - 2.2);
         scene.add(slab);
+        pm.visible = false;
         vPads.push({
           kind: "v",
           pos: new THREE.Vector3(x, 0, z),
@@ -785,7 +844,7 @@ export default function MarketWorld({
       const scarf = new THREE.Object3D();
       pl.add(body, scarf);
       const rig = { aL, aR, lL, lR, headG };
-      pl.position.set(0, 0, 11.5);
+      pl.position.set(0, 0, 5.5);
       scene.add(pl);
 
       // realistic rigged human (Microsoft Rocketbox, MIT license)
@@ -907,7 +966,7 @@ export default function MarketWorld({
               b.quaternion.premultiply(d);
             };
             const Z = new THREE.Vector3(0, 0, 1);
-            stallPos.forEach((sp, k) => {
+            STAFF_SPOTS.forEach((sp, k) => {
               if (k % 2 !== si) return;
               const n = skClone(o) as THREE.Object3D;
               n.updateMatrixWorld(true);
@@ -919,14 +978,8 @@ export default function MarketWorld({
               rotW(g("Bip01_L_Forearm"), new THREE.Vector3(1, 0, 0), -0.3);
               rotW(g("Bip01_R_Forearm"), new THREE.Vector3(1, 0, 0), -0.3);
               const holder = new THREE.Group();
-              const ry = Math.atan2(cMid.x - sp.x, cMid.z - sp.z);
-              const side = k % 4 < 2 ? 1 : -1;
-              holder.position.set(
-                sp.x + Math.cos(ry) * 2.45 * side + Math.sin(ry) * 0.6,
-                0,
-                sp.z - Math.sin(ry) * 2.45 * side + Math.cos(ry) * 0.6,
-              );
-              holder.rotation.y = ry - 0.55 * side;
+              holder.position.set(sp[0], 0, sp[1]);
+              holder.rotation.y = sp[2];
               holder.add(n);
               scene.add(holder);
             });
@@ -964,6 +1017,7 @@ export default function MarketWorld({
       scene.add(guideG);
       const guideTgt = new THREE.Vector3();
       const edgeEl = host.current?.parentElement?.querySelector(".mw-edge") as HTMLElement | null;
+      const askEl = host.current?.parentElement?.querySelector(".mw-ask") as HTMLElement | null;
 
       // game state
       const G = {
@@ -1265,14 +1319,14 @@ export default function MarketWorld({
           if (disposed) return;
           codePlants.forEach((g) => scene.remove(g));
           [
-            [-14.5, -15],
-            [14.5, -15],
-            [-14, 9],
-            [14, 9],
-            [-14.8, 3],
-            [14.8, 3],
+            [-23, -15],
+            [23, -15],
+            [-22.5, 12],
+            [22.5, 5],
+            [-4.8, -10],
+            [4.8, -10],
+            [-22.5, 3],
             [-3.8, 12.5],
-            [3.8, 12.5],
           ].forEach(([x, z], i) => put(plant2, x, 0, z, i));
         } catch {
           /* keep code plants */
@@ -1294,38 +1348,29 @@ export default function MarketWorld({
         try {
           const sofa = await loadModel("sofa_03", 1.0);
           if (disposed) return;
-          put(sofa, -15, 0, -9, Math.PI / 2);
-          put(sofa, 15, 0, -9, -Math.PI / 2);
+          put(sofa, 19.5, 0, 11.5, Math.PI);
+          put(sofa, 22, 0, 9, -Math.PI / 2);
         } catch {
           /* ignore */
         }
         try {
           const chair = await loadModel("modern_arm_chair_01", 1.0);
           if (disposed) return;
-          put(chair, -14.4, 0, 6, Math.PI / 2 + 0.3);
-          put(chair, 14.4, 0, 6, -Math.PI / 2 - 0.3);
+          put(chair, 17, 0, 9.5, Math.PI / 2 + 0.6);
         } catch {
           /* ignore */
         }
         try {
           const cab = await loadModel("modern_wooden_cabinet", 1.6);
           if (disposed) return;
-          put(cab, -10, 0, -16.7);
-          put(cab, 10, 0, -16.7);
+          void cab;
           const shelf = await loadModel("steel_frame_shelves_01", 2.4);
           if (disposed) return;
-          put(shelf, -4.6, 0, -16.8);
-          put(shelf, 4.6, 0, -16.8);
+          put(shelf, -6.2, 0, -16.8);
+          put(shelf, 6.2, 0, -16.8);
           const fr = await loadModel("hanging_picture_frame_01", 1.2);
           if (disposed) return;
           for (const x of [-13.8, -9.2, -4.6, 0, 4.6, 9.2, 13.8]) put(fr, x, 3.4, -17.05);
-          const lap = await loadModel("classic_laptop", 0.4);
-          if (disposed) return;
-          stallPos.forEach((sp) => {
-            const c = put(lap, sp.x, 1.13, sp.z);
-            c.lookAt(0, 1.2, 4);
-            c.rotateY(Math.PI);
-          });
         } catch {
           /* ignore */
         }
@@ -1414,15 +1459,15 @@ export default function MarketWorld({
           d = Math.atan2(Math.sin(d), Math.cos(d));
           pl.rotation.y += d * Math.min(1, dt * 12);
         }
-        pl.position.x = THREE.MathUtils.clamp(pl.position.x, -14, 14);
-        pl.position.z = THREE.MathUtils.clamp(pl.position.z, -10, 13);
-        stallPos.forEach((sp) => {
+        pl.position.x = THREE.MathUtils.clamp(pl.position.x, -22, 22);
+        pl.position.z = THREE.MathUtils.clamp(pl.position.z, -13.5, 13);
+        obst.forEach((sp) => {
           const dx = pl.position.x - sp.x,
             dz = pl.position.z - sp.z;
-          const dd = Math.hypot(dx, dz);
-          if (dd < 2.1) {
-            pl.position.x = sp.x + (dx / dd) * 2.1;
-            pl.position.z = sp.z + (dz / dd) * 2.1;
+          const dd = Math.hypot(dx, dz) || 0.001;
+          if (dd < sp.r + 0.35) {
+            pl.position.x = sp.x + (dx / dd) * (sp.r + 0.35);
+            pl.position.z = sp.z + (dz / dd) * (sp.r + 0.35);
           }
         });
         {
@@ -1505,15 +1550,24 @@ export default function MarketWorld({
             }
           }
         }
-        // only the nearest terminals show their screens
-        pads.forEach((p) => {
-          if (p.term) {
-            const near =
-              Math.hypot(p.pos.x - pl.position.x, p.pos.z - pl.position.z) < 6.5 ||
-              (G.phase === "play" && !p.used && p.pos === guideTgt);
-            p.term.visible = near && !p.used;
+        // question card for the nearest open spot
+        if (askEl) {
+          let near: Pad | null = null;
+          if (G.phase === "play")
+            for (const p of pads)
+              if (!p.used && Math.hypot(p.pos.x - pl.position.x, p.pos.z - pl.position.z) < p.r + 1.4) near = p;
+          if (near && near.q) {
+            const key = near.src + near.qi;
+            if (askEl.dataset.k !== key) {
+              askEl.dataset.k = key;
+              askEl.innerHTML = `<span>${SRC[near.src].n} · ${near.q.cost === 1 ? "عملة واحدة" : "عملتان"}</span><p>${near.q.t}</p><em>قف على الدائرة لتسأل</em>`;
+            }
+            askEl.style.display = "block";
+          } else {
+            askEl.style.display = "none";
+            askEl.dataset.k = "";
           }
-        });
+        }
         // hold interactions
         let act: Pad | null = null;
         if (G.phase === "play") {
@@ -1631,12 +1685,7 @@ export default function MarketWorld({
           });
           vPads.forEach((v) => {
             const right = v.src === c.cause;
-            if (v.slab)
-              v.slab.position.y = THREE.MathUtils.lerp(
-                v.slab.position.y,
-                right ? 1.9 : 0.9,
-                Math.min(1, dt * 3),
-              );
+            void right;
           });
           if (rt > 0.5 && rt < 0.6) setStep(1);
           if (rt > 1.8 && rt < 1.9) setStep(2);
@@ -1806,6 +1855,7 @@ export default function MarketWorld({
         </div>
       )}
       <div className="mw-edge" aria-hidden="true" />
+      <div className="mw-ask" />
       <button
         className="mw-mute"
         aria-label="الصوت"
