@@ -12,9 +12,8 @@ export const STAGE = "qz-stage";
 if (typeof window !== "undefined") {
   try {
     const q = new URLSearchParams(window.location.search).get("theme");
-    if (q === "arena" || q === "studio" || q === "refined") localStorage.setItem("qz-theme", q);
-    else if (q === "hex") localStorage.removeItem("qz-theme");
-    const th = localStorage.getItem("qz-theme");
+    if (q === "arena" || q === "studio" || q === "refined" || q === "hex") localStorage.setItem("qz-theme", q);
+        const th = localStorage.getItem("qz-theme") || "refined";
     document.documentElement.classList.toggle("qz-arena", th === "arena" || th === "studio");
     document.documentElement.classList.toggle("qz-refined", th === "refined");
     document.documentElement.classList.toggle("qz-studio", th === "studio");
