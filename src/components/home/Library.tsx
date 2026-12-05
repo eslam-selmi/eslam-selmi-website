@@ -120,10 +120,10 @@ function fileIcon(kind: string | undefined) {
 const SHELF_BOOKS: [number, number, number, number][] = [
   [18, 34, 150, 0.10], [56, 26, 190, 0.14], [86, 40, 165, 0.08], [130, 30, 205, 0.12], [164, 34, 140, 0.09],
 ];
-function BooksShelf() {
+function BooksShelf({ className }: { className: string }) {
   const tone = "fill-[#143569] dark:fill-white";
   return (
-    <svg aria-hidden viewBox="0 0 330 290" className="absolute bottom-0 end-8 h-[88%] w-auto hidden md:block pointer-events-none">
+    <svg aria-hidden viewBox="0 0 330 290" className={className + " pointer-events-none"}>
       {SHELF_BOOKS.map(([x, w, h, o], i) => (
         <g key={i}>
           <rect x={x} y={262 - h} width={w} height={h} rx={3} className={tone} fillOpacity={o} />
@@ -173,7 +173,7 @@ export function Library() {
         {variant === "b" ? (
           <>
             <div className="absolute inset-y-10 start-0 w-1 rounded-e-full bg-[#50CDCC]" />
-            <BooksShelf />
+            <BooksShelf className="absolute bottom-0 end-8 h-[88%] w-auto hidden md:block" />
             <div className="relative p-8 sm:p-12 max-w-2xl flex flex-col gap-5 items-start">
               <span className="size-14 grid place-items-center rounded-2xl bg-[#143569]"><LibraryIcon className="size-6 text-[#50CDCC]" /></span>
               <h3 className="font-display font-extrabold leading-[1.15] text-[clamp(1.6rem,2.8vw,2.2rem)] text-[#143569] dark:text-white">{t("library_title")}</h3>
@@ -183,6 +183,7 @@ export function Library() {
                 <ArrowRight className="size-4 group-hover:translate-x-1 rtl-flip transition" />
               </button>
             </div>
+            <BooksShelf className="block md:hidden h-28 w-auto mx-auto -mt-2" />
           </>
         ) : (
           <>
