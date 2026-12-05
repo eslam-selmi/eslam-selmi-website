@@ -426,16 +426,15 @@ export function Services() {
       {/* First step: the diagnostic session. Compact strip, same text and booking action. */}
       <motion.div
         {...fadeUp}
-        className="relative mt-8 overflow-hidden rounded-2xl"
+        className="relative mt-8 mx-auto w-full max-w-xl overflow-hidden rounded-2xl"
         style={{
           background: "linear-gradient(100deg, #0a1530 0%, #0a1f36 60%, #0b2c3a 100%)",
           border: "1px solid color-mix(in oklab, var(--accent) 20%, transparent)",
         }}
       >
-        <span aria-hidden className="absolute inset-y-0 start-0 w-1" style={{ background: "linear-gradient(180deg, var(--accent), color-mix(in oklab, var(--accent) 25%, transparent))" }} />
-        <div className="relative grid gap-3 ps-5 pe-4 py-3.5 sm:ps-6 sm:pe-5 lg:grid-cols-[1fr_auto_auto] lg:items-center lg:gap-8">
+                <div className="relative flex flex-col items-center gap-3 px-5 py-5 text-center">
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-center gap-2.5">
               <span className="text-[10.5px] font-extrabold tracking-[0.2em] shrink-0" style={{ color: "var(--accent)" }}>
                 {lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}
               </span>
@@ -447,13 +446,13 @@ export function Services() {
                 {lang === "ar" ? "ابدأ بجلسة تشخيص مع إسلام" : "Start with a diagnostic session"}
               </h3>
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed max-w-2xl" style={{ color: "oklch(0.84 0.02 250)" }}>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed mx-auto max-w-md" style={{ color: "oklch(0.84 0.02 250)" }}>
               {lang === "ar"
                 ? "جلسة مركزة من ثلاثين دقيقة نحدد فيها هدفك وفجوة الأداء الفعلية، ونخرج منها بتوصية واضحة بالخدمة المناسبة أو بالخطوة التالية."
                 : "A focused thirty minute session where we define your goal and the real performance gap, and leave with a clear recommendation on the right service or next step."}
             </p>
           </div>
-          <ul className="flex flex-wrap lg:flex-col gap-x-4 gap-y-1 text-[11.5px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11.5px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "ثلاثون دقيقة مركزة" : "Thirty focused minutes"}</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "تشخيص لاحتياجك الفعلي" : "A diagnosis of your real need"}</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "توصية واضحة بالخطوة التالية" : "A clear recommended next step"}</li>
@@ -461,11 +460,10 @@ export function Services() {
           <button
             type="button"
             onClick={openCalendly}
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-[13px] font-extrabold transition-all hover:-translate-y-0.5 cursor-pointer w-full sm:w-auto"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-[13px] font-extrabold transition-all hover:-translate-y-0.5 cursor-pointer w-full sm:w-auto sm:px-8"
             style={{
               background: "var(--accent)",
               color: "var(--navy-deep)",
-              boxShadow: "0 10px 24px -12px color-mix(in oklab, var(--accent) 55%, transparent)",
             }}
           >
             <Calendar className="size-4" />
