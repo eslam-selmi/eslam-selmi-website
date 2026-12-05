@@ -168,7 +168,7 @@ export function BookingDialog({ initiallyOpen = false }: { initiallyOpen?: boole
         : tx("تعذّر الحجز، قد يكون الموعد حُجز للتو", "Could not book, the slot may have just been taken"), { duration: 6000 });
       setStep(1); refresh(); return;
     }
-    setDone(data); setForm((f) => ({ ...f, details: "", topic: "" })); setAnswers({}); refresh();
+    setDone(data); setForm((f) => ({ ...f, details: "", topic: "" })); setAnswers({}); refresh(); window.dispatchEvent(new Event("booking-changed"));
   }
 
   async function cancel(b: MyBooking) {
@@ -182,7 +182,7 @@ export function BookingDialog({ initiallyOpen = false }: { initiallyOpen?: boole
       return;
     }
     toast.success(tx("تم إلغاء الموعد", "Session cancelled"));
-    refresh();
+    refresh(); window.dispatchEvent(new Event("booking-changed"));
   }
 
   if (!open) return null;

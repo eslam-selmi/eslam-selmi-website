@@ -285,34 +285,58 @@ export function Services() {
       {/* First step: the free consultation. Removed from the top bar; it belongs here, before any service. */}
       <motion.div
         {...fadeUp}
-        className="relative mb-10 glass-panel rounded-3xl p-6 sm:p-8 overflow-hidden flex flex-col sm:flex-row sm:items-center gap-5"
-        style={{ border: "1.5px solid color-mix(in oklab, var(--gold) 45%, transparent)" }}
+        className="relative mb-12 overflow-hidden rounded-[2rem]"
+        style={{
+          background: "linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 55%, var(--consultation-surface) 100%)",
+          border: "1px solid color-mix(in oklab, var(--accent) 24%, transparent)",
+          boxShadow: "0 30px 70px -35px oklch(0.14 0.05 252 / 0.55)",
+        }}
       >
-        <div className="size-14 shrink-0 rounded-2xl grid place-items-center" style={{ background: "color-mix(in oklab, var(--gold) 15%, transparent)", border: "1px solid color-mix(in oklab, var(--gold) 40%, transparent)", color: "var(--gold)" }}>
-          <CalendarCheck className="size-7" />
+        <div className="absolute inset-x-10 top-0 h-px" style={{ background: "linear-gradient(to left, transparent, color-mix(in oklab, var(--accent) 70%, transparent), transparent)" }} />
+        <div className="relative grid gap-7 p-7 sm:p-10 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-10">
+          <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-1.5">
+            <div
+              className="font-display text-5xl sm:text-6xl font-extrabold leading-none"
+              style={{ color: "transparent", WebkitTextStroke: "1.5px color-mix(in oklab, var(--accent) 80%, transparent)" }}
+            >
+              {lang === "ar" ? "٠١" : "01"}
+            </div>
+            <div className="text-[11px] font-extrabold tracking-[0.22em]" style={{ color: "var(--accent)" }}>
+              {lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}
+            </div>
+          </div>
+          <div>
+            <h3
+              className="text-2xl sm:text-3xl text-white"
+              style={lang === "ar" ? { fontFamily: '"Thmanyah Serif Display", serif', fontWeight: 700 } : { fontFamily: "var(--font-heading-en)", fontWeight: 700 }}
+            >
+              {lang === "ar" ? "ابدأ بجلسة استشارة مجانية" : "Start with a free consultation"}
+            </h3>
+            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed max-w-2xl" style={{ color: "oklch(0.86 0.02 250)" }}>
+              {lang === "ar"
+                ? "قبل أن تختار أي خدمة، نجلس ثلاثين دقيقة نفهم فيها احتياجك، ثم أرشح لك الخدمة المناسبة، أو أقول لك بصراحة إن كنت لا تحتاج شيئا."
+                : "Before you pick any service, we sit for thirty minutes to understand your need. Then I recommend the right service, or honestly tell you that you need none."}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-bold" style={{ color: "color-mix(in oklab, var(--accent) 80%, white)" }}>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "ثلاثون دقيقة" : "Thirty minutes"}</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "بلا أي التزام" : "No commitment"}</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />{lang === "ar" ? "تخرج بتوصية واضحة" : "You leave with a clear recommendation"}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={openCalendly}
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold transition-all hover:-translate-y-0.5 cursor-pointer"
+            style={{
+              background: "var(--accent)",
+              color: "var(--navy-deep)",
+              boxShadow: "0 12px 30px -12px color-mix(in oklab, var(--accent) 55%, transparent)",
+            }}
+          >
+            <Calendar className="size-4" />
+            {lang === "ar" ? "احجز الجلسة المجانية" : "Book the free session"}
+          </button>
         </div>
-        <div className="flex-1">
-          <div className="text-xs font-bold tracking-wide" style={{ color: "var(--gold)" }}>{lang === "ar" ? "الخطوة الأولى" : "STEP ONE"}</div>
-          <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold">{lang === "ar" ? "ابدأ بجلسة استشارة مجانية" : "Start with a free consultation"}</h3>
-          <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            {lang === "ar"
-              ? "قبل أن تختار أي خدمة، نجلس ثلاثين دقيقة نفهم فيها احتياجك، ثم أرشح لك الخدمة المناسبة، أو أقول لك بصراحة إن كنت لا تحتاج شيئا."
-              : "Before you pick any service, we sit for thirty minutes to understand your need. Then I recommend the right service, or honestly tell you that you need none."}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openCalendly}
-          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 cursor-pointer"
-          style={{
-            background: "linear-gradient(135deg, rgba(11,23,54,0.95) 0%, rgba(20,35,80,0.95) 100%)",
-            color: "var(--gold)",
-            border: "1px solid color-mix(in oklab, var(--gold) 45%, transparent)",
-          }}
-        >
-          <Calendar className="size-4" />
-          {lang === "ar" ? "احجز الجلسة المجانية" : "Book the free session"}
-        </button>
       </motion.div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {config.services.filter(s => s.visible).map((s, i) => {

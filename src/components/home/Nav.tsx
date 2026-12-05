@@ -24,6 +24,7 @@ export function Nav({
   const [scrolled, setScrolled] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [hasBooking, setHasBooking] = useState(false);
   const portalRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const checkAdmin = async (uid?: string) => {
@@ -31,9 +32,17 @@ export function Nav({
       const { data } = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" });
       setIsAdmin(data === true);
     };
-    supabase.auth.getSession().then(({ data }) => { setSignedIn(!!data.session); void checkAdmin(data.session?.user.id); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSignedIn(!!s); setTimeout(() => void checkAdmin(s?.user.id), 0); });
-    return () => sub.subscription.unsubscribe();
+    // "Manage your booking" shows only for a visitor who has an upcoming booking (booking belongs to the signed-in account).
+    const checkBooking = async (uid?: string) => {
+      if (!uid) { setHasBooking(false); return; }
+      const { data } = await supabase.from("consultation_slots").select("id").eq("booked_by", uid).eq("status", "scheduled").gte("starts_at", new Date().toISOString()).limit(1);
+      setHasBooking(!!data && data.length > 0);
+    };
+    const onBooked = () => supabase.auth.getSession().then(({ data }) => void checkBooking(data.session?.user.id));
+    window.addEventListener("booking-changed", onBooked);
+    supabase.auth.getSession().then(({ data }) => { setSignedIn(!!data.session); void checkAdmin(data.session?.user.id); void checkBooking(data.session?.user.id); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSignedIn(!!s); setTimeout(() => { void checkAdmin(s?.user.id); void checkBooking(s?.user.id); }, 0); });
+    return () => { sub.subscription.unsubscribe(); window.removeEventListener("booking-changed", onBooked); };
   }, []);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -103,8 +112,8 @@ export function Nav({
               } as const;
               if (n.action === "book") {
                 // Free consultation moved into the Services section as the first step.
-                // The top bar keeps only "manage your booking" for signed-in users.
-                if (!signedIn) return null;
+                // The top bar shows "manage your booking" only to a signed-in visitor with an upcoming booking.
+                if (!signedIn || !hasBooking) return null;
                 return (
                   <button key={n.id} type="button" onClick={openCalendly} className={highlightCls} style={highlightStyle}>
                     <Calendar className="size-3.5" />
@@ -344,7 +353,7 @@ export function Nav({
           <div className="xl:hidden mt-2 glass-strong rounded-2xl p-3 grid gap-1 max-h-[calc(100dvh-6rem)] overflow-y-auto" style={{ background: "var(--popover, var(--card))" }}>
             {NAV_FULL.filter((n) => !n.flag || isVisible(n.flag)).map((n) => {
               if (n.action === "book") {
-                if (!signedIn) return null;
+                if (!signedIn || !hasBooking) return null;
                 return (
                   <button
                     key={n.id}
@@ -449,7 +458,7 @@ export function Nav({
                 </a>
               );
             })}
-            {signedIn && (
+            {signedIn && hasBooking && (
               <button
                 onClick={(e) => {
                   setOpen(false);
