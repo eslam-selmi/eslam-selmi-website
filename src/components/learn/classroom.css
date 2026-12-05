@@ -58,3 +58,16 @@
   .cr-card{bottom:10px;padding:12px 14px}.cr-sit{font-size:16px}.cr-opts button{font-size:14.5px;padding:9px 11px}
   .cr-play.fs .cr-top{top:56px}.cr-play.fs .cr-goal{top:116px}.cr-play.fs .cr-fs{top:12px}.cr-play.fs .cr-mute{top:12px;left:auto;inset-inline-start:auto;inset-inline-end:16px}
 }
+@media (min-width:761px){
+  .cr-card{width:min(1040px,94vw);bottom:14px;padding:12px 18px 14px}
+  .cr-sit{font-size:17px;margin:4px 0 10px}
+  .cr-opts{grid-template-columns:repeat(3,1fr)}
+  .cr-opts button{font-size:14.5px;padding:10px 12px;align-items:flex-start}
+}
+html:not(.dark) .cr-page{background:#f5f2ec;color:#0a1633}
+html:not(.dark) .cr-lede,html:not(.dark) .cr-how p,html:not(.dark) .cr-list li p{color:#4d5975}
+html:not(.dark) .cr-back,html:not(.dark) .cr-who span,html:not(.dark) .cr-sum span,html:not(.dark) .cr-list li span{color:#5b6781}
+html:not(.dark) .cr-how>div,html:not(.dark) .cr-sum div,html:not(.dark) .cr-list li,html:not(.dark) .cr-who button,html:not(.dark) .cr-ghost{border-color:rgba(10,22,51,.18);color:#0a1633}
+html:not(.dark) .cr-kick,html:not(.dark) .cr-how b,html:not(.dark) .cr-list li em{color:#0c8f84}
+html:not(.dark) .cr-goal-line{color:#8a5a00}
+html:not(.dark) .cr-cta{background:#0c8f84;color:#fff}

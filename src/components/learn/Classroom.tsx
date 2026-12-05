@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { A } from "./ui";
 import { sfx, isMuted, setMuted } from "./sfx";
+import { makeHall } from "./hall3d";
 import "./classroom.css";
 
 /** أزمة القاعة: a realistic 3D classroom. Quick decisions, a class energy meter, branching.
@@ -175,34 +175,28 @@ function seat(root: THREE.Object3D) {
   }
 }
 
-function boardTex(line: string) {
-  const cv = document.createElement("canvas");
-  cv.width = 1024;
-  cv.height = 512;
-  const g = cv.getContext("2d")!;
-  g.fillStyle = "#f4f6f8";
-  g.fillRect(0, 0, 1024, 512);
-  g.fillStyle = "#1d3a6b";
-  g.fillRect(0, 0, 1024, 14);
-  g.fillStyle = "#0d1c3a";
-  g.textAlign = "center";
-  g.font = '700 70px "Thmanyah Serif Display","IBM Plex Sans Arabic",serif';
-  g.fillText("جلسة التدريب", 512, 150);
-  g.fillStyle = "#1fb7ad";
-  g.font = '600 52px "IBM Plex Sans Arabic",sans-serif';
-  g.fillText(line, 512, 290);
-  g.strokeStyle = "#27508f";
-  g.lineWidth = 6;
-  g.beginPath();
-  g.moveTo(180, 430);
-  g.lineTo(400, 380);
-  g.lineTo(600, 410);
-  g.lineTo(840, 340);
-  g.stroke();
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
+function boardDraw(line: string) {
+  return (g: CanvasRenderingContext2D) => {
+    g.fillStyle = "#101a30";
+    g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = "#c9a25c";
+    g.fillRect(0, 0, 1024, 10);
+    g.fillStyle = "#f4efe6";
+    g.textAlign = "center";
+    g.font = '700 74px "Thmanyah Serif Display","IBM Plex Sans Arabic",serif';
+    g.fillText("جلسة التدريب", 512, 170);
+    g.fillStyle = "#4fe0d2";
+    g.font = '600 56px "IBM Plex Sans Arabic",sans-serif';
+    g.fillText(line, 512, 320);
+    g.strokeStyle = "#c9a25c";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(180, 440);
+    g.lineTo(400, 400);
+    g.lineTo(600, 425);
+    g.lineTo(840, 370);
+    g.stroke();
+  };
 }
 
 type Res = { ev: Ev; opt: Opt; late: boolean };
@@ -232,107 +226,30 @@ function World({ who, onEnd }: { who: "suit" | "gulf"; onEnd: (r: Res[], e: numb
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 0.92;
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xdfe6ef);
-    const pm = new THREE.PMREMGenerator(renderer);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
+    scene.background = new THREE.Color(0x15110e);
+    let hallR: ReturnType<typeof makeHall> | null = null;
     const cam = new THREE.PerspectiveCamera(58, 1, 0.1, 60);
     const fit = () => {
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
-      cam.fov = w / h < 1 ? 72 : 50;
+      cam.fov = w / h < 1 ? 74 : 62;
       cam.updateProjectionMatrix();
+      hallR?.composer?.setSize(w, h);
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
 
-    const M = (c: number, r = 0.7, m = 0.02) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-    const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, p: THREE.Object3D = scene) => {
-      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-      o.position.set(x, y, z);
-      o.castShadow = o.receiveShadow = true;
-      p.add(o);
-      return o;
-    };
-    // room: x -6..6, z -6.2..8, height 3.4
-    const wood = new THREE.MeshStandardMaterial({ color: 0xb98d5e, roughness: 0.55 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 14.2), wood);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, 0.9);
-    floor.receiveShadow = true;
-    scene.add(floor);
-    const wallM = M(0xece8df, 0.9);
-    box(12, 3.4, 0.2, wallM, 0, 1.7, -6.2); // front
-    box(12, 3.4, 0.2, wallM, 0, 1.7, 8); // back
-    box(0.2, 3.4, 14.2, wallM, -6, 1.7, 0.9); // left
-    box(0.2, 3.4, 14.2, wallM, 6, 1.7, 0.9); // right (windows)
-    box(12, 0.2, 14.2, M(0xf6f4ef, 0.9), 0, 3.4, 0.9); // ceiling
-    box(12, 0.14, 0.12, M(0x1d3a6b, 0.5), 0, 0.07, -6.08); // skirting stripe front
-    box(12, 0.9, 0.05, M(0x1d3a6b, 0.6), 0, 0.45, -6.07); // navy dado front
-    // windows on the right wall
-    for (let i = 0; i < 4; i++) {
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5), new THREE.MeshBasicMaterial({ color: 0xcfe6ff }));
-      w.rotation.y = -Math.PI / 2;
-      w.position.set(5.88, 1.9, -4 + i * 3.6);
-      scene.add(w);
-      box(0.05, 1.6, 2.3, M(0x2a3550, 0.5), 5.86, 1.9, -4 + i * 3.6);
-    }
-    // ceiling light panels
-    for (const z of [-3.5, 0.5, 4.5])
-      for (const x of [-3, 3]) {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 0.6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        p.position.set(x, 3.28, z);
-        scene.add(p);
-      }
-    scene.add(new THREE.HemisphereLight(0xdfeaff, 0x8a6f52, 0.9));
-    const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
-    sun.position.set(-3, 6, 5.5);
-    sun.target.position.set(0, 0, 0);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-    const sc = sun.shadow.camera;
-    sc.left = -9; sc.right = 9; sc.top = 9; sc.bottom = -9; sc.far = 24;
-    sun.shadow.bias = -0.0004;
-    scene.add(sun, sun.target);
-    const pl1 = new THREE.PointLight(0xffffff, 18, 12, 1.5);
-    pl1.position.set(0, 3, -1);
-    scene.add(pl1);
-    // whiteboard + screen
-    const bmat = new THREE.MeshBasicMaterial({ map: boardTex("") });
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.9), bmat);
-    board.position.set(0.8, 1.75, -6.05);
-    scene.add(board);
-    box(4.6, 2.1, 0.06, M(0x9aa5b5, 0.4, 0.5), 0.8, 1.75, -6.1);
-    st.current.board = (s: string) => {
-      bmat.map?.dispose();
-      bmat.map = boardTex(s);
-      bmat.needsUpdate = true;
-    };
+    const hall = makeHall(scene, renderer, small, who);
+    hallR = hall;
+    hall.build(cam, el.clientWidth, el.clientHeight);
+    const seats = hall.seats;
+    st.current.board = (t: string) => hall.setBoard(boardDraw(t));
     st.current.board("");
-    // trainer desk
-    box(1.8, 0.06, 0.8, M(0x8b6a47, 0.5), -3.2, 0.78, -4.9);
-    box(1.7, 0.74, 0.7, M(0x6f5538, 0.6), -3.2, 0.37, -4.9);
-    // trainee desks and chairs
-    const deskM = M(0xd6c6a8, 0.55), legM = M(0x5b6677, 0.4, 0.5), chairM = M(0x24518f, 0.7);
-    const seats: THREE.Vector3[] = [];
-    const rows = [-2.2, 0.4, 3.0];
-    const cols = [-3.9, -1.3, 1.3, 3.9];
-    rows.forEach((z) =>
-      cols.forEach((x) => {
-        box(1.5, 0.05, 0.7, deskM, x, 0.74, z);
-        box(0.05, 0.72, 0.6, legM, x - 0.7, 0.36, z);
-        box(0.05, 0.72, 0.6, legM, x + 0.7, 0.36, z);
-        box(0.5, 0.05, 0.5, chairM, x, 0.46, z + 0.75);
-        box(0.5, 0.5, 0.05, chairM, x, 0.75, z + 1.0);
-        box(0.04, 0.45, 0.04, legM, x, 0.23, z + 0.75);
-        seats.push(new THREE.Vector3(x, 0, z + 0.75));
-      }),
-    );
     // trainees
     type Tr = { head?: THREE.Object3D; neck?: THREE.Object3D; hq?: THREE.Quaternion; hpq?: THREE.Quaternion; th: number; cur: number };
     const trs: Tr[] = [];
@@ -369,8 +286,8 @@ function World({ who, onEnd }: { who: "suit" | "gulf"; onEnd: (r: Res[], e: numb
         if (th) tHead = th;
         const g = new THREE.Group();
         g.add(tp);
-        g.position.set(-1.7, 0, -4.6);
-        g.rotation.y = 0.5;
+        g.position.set(-2.4, 0, -4.3);
+        g.rotation.y = 0.35;
         scene.add(g);
         trainer = g;
         setReady(true);
@@ -379,8 +296,7 @@ function World({ who, onEnd }: { who: "suit" | "gulf"; onEnd: (r: Res[], e: numb
       }
     })();
 
-    cam.position.set(3.2, 3.3, 7.6);
-    const look = new THREE.Vector3(-0.2, 1.3, -3.0);
+    const look = new THREE.Vector3(-0.2, 1.0, 2.0);
     const AXX = new THREE.Vector3(1, 0, 0);
     const clock = new THREE.Clock();
     const loop = () => {
@@ -399,17 +315,24 @@ function World({ who, onEnd }: { who: "suit" | "gulf"; onEnd: (r: Res[], e: numb
       if (trainer) trainer.position.y = Math.sin(t * 1.6) * 0.004;
       void tHead;
       const asp = el.clientWidth / Math.max(1, el.clientHeight);
-      cam.position.x = (asp < 1 ? 1.4 : 3.4) + Math.sin(t * 0.25) * 0.12;
-      cam.position.y = asp < 1 ? 3.1 : 3.2;
-      cam.position.z = asp < 1 ? 7.7 : 7.6;
+      cam.position.set((asp < 1 ? 1.2 : 2.6) + Math.sin(t * 0.25) * 0.1, asp < 1 ? 2.5 : 2.35, -5.6);
+      look.set(asp < 1 ? 0 : -0.3, asp < 1 ? 0.8 : 1.15, 2.0);
       cam.lookAt(look);
-      renderer.render(scene, cam);
+      hall.phones.forEach((p, i) => {
+        const tr = trs[i];
+        const on = tr && tr.cur > 0.3 ? 1.4 : 0.03;
+        const m = p.material as THREE.MeshStandardMaterial;
+        m.emissiveIntensity += (on - m.emissiveIntensity) * 0.1;
+      });
+      if (hall.composer) hall.composer.render();
+      else renderer.render(scene, cam);
     };
     loop();
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      hall.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
     };

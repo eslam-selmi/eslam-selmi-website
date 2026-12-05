@@ -1,3 +1,4 @@
+import { useTheme } from "@/lib/theme";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { A } from "./ui";
 import { CASES, ORDER, SRC, TOKENS, MarketDebrief } from "./Market";
@@ -9,7 +10,6 @@ import "./market-game.css";
  *  (or mark it as not changing the decision), then deliver a verdict and see
  *  the truth, including the evidence you never bought. */
 
-const THEME_KEY = "c5-landing-theme";
 const SHORT: Record<Src, string> = {
   perf: "المهارة",
   logs: "السجلات",
@@ -162,29 +162,7 @@ function Ring({ left }: { left: number }) {
 }
 
 export default function MarketGame() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
-  // keep the site nav in step with the game's own theme while the game is open
-  useEffect(() => {
-    const h = document.documentElement;
-    const was = h.classList.contains("dark");
-    h.classList.toggle("dark", theme === "dark");
-    return () => {
-      h.classList.toggle("dark", was);
-    };
-  }, [theme]);
+  const { theme } = useTheme();
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = rootRef.current;
@@ -331,13 +309,6 @@ export default function MarketGame() {
         <div className="mg-vig" />
         <div className="mg-grain" />
       </div>
-      <button
-        className="mg-mode"
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        aria-label={theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
-      >
-        <span />
-      </button>
 
       {phase === "intro" && (
         <section className="mg-intro">

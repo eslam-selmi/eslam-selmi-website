@@ -58,11 +58,7 @@ type Pad = {
 const M2 = (color: number, rough = 0.6, met = 0.05) =>
   new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: met });
 function themeLight() {
-  try {
-    return localStorage.getItem("c5-landing-theme") === "light";
-  } catch {
-    return false;
-  }
+  return typeof document !== "undefined" && !document.documentElement.classList.contains("dark");
 }
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const words = text.split(" ");

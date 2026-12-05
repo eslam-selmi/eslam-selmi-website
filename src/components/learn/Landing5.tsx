@@ -1,40 +1,18 @@
+import { useTheme } from "@/lib/theme";
 import { useEffect, useState } from "react";
 import { A } from "./ui";
 import "./landing5.css";
-import hero from "@/assets/learn/c5-hero.webp";
 import gClass from "@/assets/learn/g-classroom.webp";
-import heroM from "@/assets/learn/c5-hero-m.webp";
 
 /** Concept 5: editorial landing. Real game screenshots as duotone plates that
  *  fade into the page. Dark default, hand-designed light, own toggle. */
 
-const THEME_KEY = "c5-landing-theme";
 
 export default function Landing5() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
+  const { theme } = useTheme();
 
   return (
     <div className="c5" data-c5theme={theme}>
-      <button
-        className="c5-mode"
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        aria-label={theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
-      >
-        <span></span>
-      </button>
 
       <header className="hero wrap">
         <div className="htxt">
@@ -45,8 +23,8 @@ export default function Landing5() {
             قبل أن تتخذه
           </h1>
           <p className="lead">
-            خمس تجارب تفاعلية تطبّق دليل التعلم القائم على الألعاب كاملا. ادخل قاعة ثلاثية الأبعاد،
-            اجمع الأدلة، واحكم بنفسك.
+            أربع ألعاب ثلاثية الأبعاد تطبّق دليل التعلم القائم على الألعاب. أدر قاعة، واحكم في محكمة،
+            وابنِ برنامجا، واهرب من غرفة مغلقة.
           </p>
           <div className="hbtns">
             <A to="g/classroom" className="btn">
@@ -57,12 +35,9 @@ export default function Landing5() {
             </A>
           </div>
         </div>
-        <A to="g/market" className="hshot">
-          <picture>
-            <source media="(max-width:820px)" srcSet={heroM} />
-            <img src={hero} alt="قاعة سوق المعلومات ثلاثية الأبعاد من داخل اللعبة" decoding="async" />
-          </picture>
-          <span className="cap">لقطة حقيقية من داخل لعبة سوق المعلومات</span>
+        <A to="g/classroom" className="hshot">
+          <img src={gClass} alt="قاعة التدريب ثلاثية الأبعاد من داخل لعبة أزمة القاعة" decoding="async" />
+          <span className="cap">لقطة حقيقية من داخل لعبة أزمة القاعة</span>
         </A>
       </header>
 
