@@ -51,6 +51,9 @@ type AdminSearch = {
   editCourse?: string;
 };
 
+// Tabs that manage site content, not trainees: the trainee/course search and the enrollments CSV button do not belong there.
+const SITE_CONTENT_TABS = new Set(["services","pillars","methodology","toolkit","videos","programs","graduate_tools","trainings","media","additions","snapshots","testimonials","success_cases","partners","contracts","interviews","site","visibility","pages","popups","maintenance"]);
+
 export const Route = createFileRoute("/admin")({
   ssr: false,
   validateSearch: (search: Record<string, unknown>): AdminSearch => ({
@@ -277,7 +280,7 @@ function AdminPage() {
             title={currentSection?.label || ""}
           />
         )}
-        {tab !== "subscribers" && <AdminToolbar
+        {tab !== "subscribers" && !SITE_CONTENT_TABS.has(tab) && <AdminToolbar
           enrollments={enrollments}
           courses={courses}
           onTrainee={setTraineeId}

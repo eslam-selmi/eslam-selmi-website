@@ -41,6 +41,7 @@ function ContentPanel() {
   const t = (a: string, b: string) => (lang === "ar" ? a : b);
   const [rows, setRows] = useState<Row[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
+  const [q, setQ] = useState("");
 
   async function refresh() {
     const { data } = await supabase.from("site_content").select("*").order("section_key");
@@ -66,8 +67,18 @@ function ContentPanel() {
           </p>
         </div>
       </div>
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={t("ابحث باسم القسم أو مفتاحه (مثل ask_selmi أو home.about) أو بنصه…", "Search by section name, key (e.g. ask_selmi, home.about) or text…")}
+        className="dashboard-search w-full h-11 px-4 rounded-xl border border-input focus:border-gold outline-none text-sm text-foreground placeholder:text-muted-foreground"
+      />
       <div className="space-y-2">
-        {rows.map((r) => (
+        {rows.filter((r) => {
+          const s = q.trim().toLowerCase();
+          if (!s) return true;
+          return `${r.label ?? ""} ${r.section_key} ${JSON.stringify(r.content ?? {})}`.toLowerCase().includes(s);
+        }).map((r) => (
           <div key={r.id} className="rounded-xl border border-white/10 bg-white/[0.03]">
             <div className="flex items-center justify-between gap-3 p-3">
               <div className="min-w-0">
