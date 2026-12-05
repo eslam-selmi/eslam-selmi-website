@@ -40,6 +40,9 @@ export function readSiteProfile(content: SiteProfileRow["content"] | null): Site
       result.socials = content.socials.filter((x): x is SocialLink => !!x && typeof x === "object" && typeof (x as SocialLink).platform === "string" && typeof (x as SocialLink).url === "string").map((x) => ({ platform: x.platform, url: x.url, label: typeof x.label === "string" ? x.label : undefined }));
     }
   }
+  // The stored brand logos are the old 1760px PNGs (168 KB and 85 KB). Serve the small WebP copies for those two exact files only.
+  if (/brand-logo-light\.png$/.test(result.logo)) result.logo = siteProfileDefaults.logo;
+  if (/brand-logo-dark\.png$/.test(result.logoDark)) result.logoDark = siteProfileDefaults.logoDark;
   return result;
 }
 export function profileLinks(profile: SiteProfile) {
