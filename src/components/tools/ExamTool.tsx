@@ -167,7 +167,7 @@ function Run({ ar, run, onDone }: { ar: boolean; run: Started; onDone: (r: Resul
             return (
               <button key={x.id} type="button" onClick={() => goto(k)} aria-label={t(`سؤال ${n + 1}`, `Question ${n + 1}`)}
                 className={`h-10 rounded-lg text-xs border relative ${k === i ? "ring-2 ring-[var(--gold)]" : ""} ${ans[x.id] !== undefined ? "bg-emerald-500/20 border-emerald-400/40" : "border-white/15"} ${flag.has(x.id) ? "border-amber-400" : ""}`}>
-                {n + 1}{flag.has(x.id) && <Flag className="w-2.5 h-2.5 absolute top-0.5 end-0.5 text-amber-400" />}
+                {n + 1}{flag.has(x.id) && <span aria-hidden className="absolute -top-1.5 -end-1.5 grid h-4 w-4 place-items-center rounded-full bg-amber-400 text-[#0b1736] shadow ring-2 ring-[#0b1736]"><Flag className="h-2.5 w-2.5" fill="currentColor" /></span>}
               </button>
             );
           })}
@@ -259,8 +259,8 @@ function Tips({ ar }: { ar: boolean }) {
         <div className="flex items-start gap-4">
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 text-[var(--gold)]"><Lightbulb className="h-6 w-6" /></div>
           <div>
-            <h2 className="text-xl font-bold">{t("نصائح وحيل الاختبار", "Exam tips and tricks")}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-white/70">{t("طرق عملية لقراءة السؤال وإدارة الوقت، تنطبق على أي اختبار مواقف. هذه نصائح عامة للتدريب، وليست من الامتحان الفعلي.", "Practical ways to read a question and manage time, for any scenario exam. These are general practice tips, not from the actual exam.")}</p>
+            <h2 className="text-xl font-bold" style={{ color: "#fff" }}>{t("نصائح وحيل الاختبار", "Exam tips and tricks")}</h2>
+            <p className="mt-1 text-sm leading-relaxed" style={{ color: "rgba(255,255,255,.75)" }}>{t("طرق عملية لقراءة السؤال وإدارة الوقت، تنطبق على أي اختبار مواقف. هذه نصائح عامة للتدريب، وليست من الامتحان الفعلي.", "Practical ways to read a question and manage time, for any scenario exam. These are general practice tips, not from the actual exam.")}</p>
           </div>
         </div>
       </div>
