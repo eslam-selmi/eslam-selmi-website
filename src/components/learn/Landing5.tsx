@@ -204,7 +204,7 @@ export default function Landing5() {
 
       <section className="gh-wrap gh-sec">
         <div className="gh-eyebrow">الدليل الكامل</div>
-        <h2 className="th gh-h2">اقرأه، شاهده، أو خذه معك</h2>
+        <h2 className="th gh-h2">اقرأ الدليل أو شاهده أو حمّله</h2>
         <div className="gh-guide">
           <A to="guide/read" className="gh-gcard">
             <span className="gh-gic g1"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
