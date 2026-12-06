@@ -206,15 +206,33 @@ export default function Landing5() {
         <div className="gh-eyebrow">الدليل الكامل</div>
         <h2 className="th gh-h2">اقرأه، شاهده، أو خذه معك</h2>
         <div className="gh-guide">
-          <A to="guide/read"><span>اقرأ الدليل داخل الصفحة</span><em>←</em></A>
-          <A to="guide/watch"><span>شاهد الفيديو</span><em>←</em></A>
-          <A to="guide/download"><span>حمّل نسخة PDF</span><em>←</em></A>
+          <A to="guide/read" className="gh-gcard">
+            <span className="gh-gic g1"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <span className="gh-gtx"><b>اقرأ الدليل</b><i>داخل الصفحة · ١٣ دقيقة قراءة</i></span>
+            <em>←</em>
+          </A>
+          <A to="guide/watch" className="gh-gcard">
+            <span className="gh-gic g2"><svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+            <span className="gh-gtx"><b>شاهد الفيديو</b><i>٨ دقائق</i></span>
+            <em>←</em>
+          </A>
+          <A to="guide/download" className="gh-gcard">
+            <span className="gh-gic g3"><svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+            <span className="gh-gtx"><b>حمّل نسخة PDF</b><i>جاهزة للطباعة</i></span>
+            <em>←</em>
+          </A>
         </div>
       </section>
 
       <section className="gh-wrap">
         <div className="gh-outro">
+          <span className="gh-osh o1" aria-hidden="true">▲</span>
+          <span className="gh-osh o2" aria-hidden="true">◆</span>
+          <span className="gh-osh o3" aria-hidden="true">●</span>
+          <span className="gh-osh o4" aria-hidden="true">■</span>
+          <span className="gh-ostk">✦ مجانا بالكامل</span>
           <h2 className="th">جاهز تشعل المنافسة؟ <span className="gh-trophy"><Trophy /></span></h2>
+          <p className="gh-op">ثلاث خطوات تفصلك عن أول مسابقة: اكتب أسئلتك، شارك الرمز، وتوّج بطل القاعة.</p>
           <div className="gh-cta">
             {anyGame ? (
               <A to={first} className="gh-btn">ابدأ اللعب</A>
