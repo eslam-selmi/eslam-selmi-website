@@ -7,7 +7,7 @@ import { sfx } from "./sfx";
 import { currentStreak, fastestOn, makeAnswer, rankingThrough, streakBefore, totalScore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import type { PlayerAnswer, PlayerRecord } from "@/lib/quiz/types";
-import { Avatar, CountUp, CountdownRing, Leaderboard, Shapes, OptionTile, PhoneTile, ArcTimer, Podium, RankDelta, STAGE, TimerBar, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
+import { Avatar, CountUp, Leaderboard, Shapes, OptionTile, GLYPHS, Podium, RankDelta, STAGE, optionLabels, shuffleSeeded, useCountdown } from "./Shared";
 
 export function Player({ code }: { code: string }) {
   const [ready, setReady] = useState(false);
@@ -105,9 +105,9 @@ function PlayerInner({ code }: { code: string }) {
   };
 
   const Head = (
-    <div className="flex items-center justify-between gap-3 text-sm font-bold">
-      <span className="inline-flex min-w-0 items-center gap-2 text-white/80"><Avatar name={mine.name} size={28} /><span className="truncate">{mine.name}</span></span>
-      <span className="qz-score tabular-nums">{(mine.score ?? totalScore(mine)).toLocaleString("en-US")} <span className="text-[0.7rem] font-bold opacity-70">نقطة</span></span>
+    <div className="qz2-phead">
+      <span className="qz2-pme"><Avatar name={mine.name} size={38} /><span className="truncate">{mine.name}</span></span>
+      <span className="qz2-ppts tabular-nums">{(mine.score ?? totalScore(mine)).toLocaleString("en-US")} نقطة</span>
     </div>
   );
 
@@ -126,10 +126,10 @@ function PlayerInner({ code }: { code: string }) {
 
         {s.phase === "question" && q && (
           <motion.div key={`q${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-3 pt-1">
-            <ArcTimer frac={frac} secs={secs} size={230} />
-            <div className="qz-qcard">
-              <span dir="ltr" className="qz-chip !px-3 !py-1 tabular-nums">{s.qIndex + 1} / {s.game.questions.length}</span>
-              <h2 className="qz-title mt-3 text-[1.65rem] font-extrabold leading-tight">{q.text}</h2>
+            <div className="qz2-pmid">
+              <span className="qz2-qchip2">السؤال {s.qIndex + 1} من {s.game.questions.length}</span>
+              <div className="qz2-tbar" dir="ltr"><i style={{ width: `${Math.max(0, Math.min(1, frac)) * 100}%` }} /></div>
+              <h2 className="qz2-pq th">{q.text}</h2>
             </div>
             {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-40 rounded-xl object-contain" />}
 
@@ -141,7 +141,12 @@ function PlayerInner({ code }: { code: string }) {
                 <div className="text-start"><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={5} highlight={mine.id} climb={false} /></div>
               </div>
             ) : q.type === "single" || q.type === "tf" || q.type === "poll" ? (
-              <div className="qz-pgrid flex flex-1 flex-col gap-3">{optionLabels(q).map((o, i) => <PhoneTile key={i} i={i} label={o} onClick={() => submit([i])} />)}</div>
+              <div className="qz2-pans">{optionLabels(q).map((o, i) => (
+                <button key={i} type="button" className="qz2-ans" onClick={() => submit([i])} style={{ animationDelay: `${i * 80}ms` }}>
+                  <i>{GLYPHS[i % GLYPHS.length]}</i>
+                  <span className="min-w-0 flex-1 leading-snug">{o}</span>
+                </button>
+              ))}</div>
             ) : q.type === "multi" ? (
               <>
                 <div className="grid gap-2.5">{q.options.map((o, i) => <OptionTile key={i} i={i} label={o} state={picked.includes(i) ? "selected" : "idle"} onClick={() => setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])} />)}</div>
@@ -189,8 +194,7 @@ function PlayerInner({ code }: { code: string }) {
           return (
             <motion.div key={`r${s.qIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-4 pt-6">
               <div className="text-center">
-                <div data-good={good ? "1" : "0"} className="qz-pop qz-vicon mx-auto mb-3 grid size-20 place-items-center rounded-full text-4xl font-extrabold" style={good ? { background: "linear-gradient(180deg, oklch(0.92 0.1 192), oklch(0.74 0.13 198))", color: "oklch(0.14 0.05 252)", boxShadow: "0 0 0 10px oklch(0.8 0.13 192 / .16), 0 0 50px oklch(0.8 0.13 192 / .6)" } : { background: "linear-gradient(180deg, oklch(0.72 0.19 28), oklch(0.58 0.22 25))", color: "#fff", boxShadow: "0 0 0 10px oklch(0.65 0.2 28 / .16), 0 0 50px oklch(0.65 0.2 28 / .5)" }}>{good ? "✓" : "✕"}</div>
-                <p className={`qz-verdict text-2xl font-extrabold ${good ? "text-[oklch(0.86_0.1_192)]" : "text-[oklch(0.82_0.12_35)]"}`}>{verdict}</p>
+                <div className="qz2-ptoast" data-good={good ? "1" : "0"}>{good ? "✓" : "✕"} {verdict}!</div>
                 {q.type !== "poll" && (
                   <p dir="ltr" className="qz-pts mt-1 text-6xl font-extrabold tabular-nums tracking-tight">+<CountUp value={gained} /></p>
                 )}

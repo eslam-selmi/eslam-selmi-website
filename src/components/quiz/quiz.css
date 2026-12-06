@@ -382,3 +382,24 @@ html.qz-refined { --rf-bg: #0a1424; --rf-s1: #0f1c33; --rf-s2: #13233f; --rf-lin
   .qz2-pcol.first .qz2-pname{font-size:17px}
   .qz2-beam{display:none}
 }
+
+/* pop phone (trainee) */
+.qz2-phead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:15px}
+.qz2-pme{display:inline-flex;align-items:center;gap:10px;min-width:0;color:#edf1f8}
+.qz2-ppts{background:linear-gradient(180deg,#f6cd6a,#eeb53a);color:#241a04;font-weight:800;font-size:13.5px;padding:7px 16px;border-radius:99px;transform:rotate(2deg);box-shadow:0 8px 20px -6px rgba(245,196,79,.5);white-space:nowrap}
+.qz2-pmid{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 6px;text-align:center}
+.qz2-qchip2{background:rgba(237,241,248,.1);border:1.5px solid rgba(237,241,248,.16);font-weight:800;font-size:13px;color:#aeb9d4;padding:7px 18px;border-radius:99px}
+.qz2-tbar{width:100%;height:10px;border-radius:99px;background:rgba(237,241,248,.12);overflow:hidden}
+.qz2-tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2dd4c8,#7ef0e7);box-shadow:0 0 16px rgba(45,212,200,.6);transition:width .2s linear}
+.qz2-pq{font-size:24px;line-height:1.55;font-weight:800;margin:0}
+.qz2-pans{display:flex;flex-direction:column;gap:13px;flex:1;justify-content:center}
+.qz2-pans .qz2-ans{padding:18px 20px;font-size:17px}
+.qz2-ptoast{align-self:center;background:linear-gradient(180deg,#2ed3a5,#18a37c);color:#fff;font-weight:800;font-size:15px;padding:12px 22px;border-radius:16px;transform:rotate(-2deg);box-shadow:0 18px 40px -12px rgba(34,195,155,.55)}
+.qz2-ptoast[data-good="0"]{background:linear-gradient(180deg,#ef5a76,#d2344f);box-shadow:0 18px 40px -12px rgba(210,52,79,.5)}
+
+/* pop default tiles (phone multi/order + reveal correct answer; arena/refined keep their own overrides) */
+.qz-gt{--c:0px;clip-path:none;border-radius:19px;padding:.9rem 1.1rem;background:rgba(237,241,248,.07);border:1.5px solid rgba(237,241,248,.14);box-shadow:none;font-size:1.05rem}
+.qz-gt::before,.qz-gt::after{content:none}
+.qz-gl{clip-path:none;width:2.6rem;height:2.6rem;border-radius:.9rem;background:rgba(255,255,255,.14);border:none;box-shadow:none;color:#fff;font-size:1.05rem}
+.qz-gt[data-state="selected"],.qz-gt[data-state="correct"]{background:linear-gradient(180deg,#2ed3a5,#18a37c);color:#fff;border-color:transparent;box-shadow:0 14px 30px -14px rgba(24,163,124,.6)}
+.qz-gt[data-state="selected"] .qz-gl,.qz-gt[data-state="correct"] .qz-gl{background:rgba(255,255,255,.25);color:#fff;border:none}

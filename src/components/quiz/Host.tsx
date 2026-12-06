@@ -8,11 +8,10 @@ import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, rankingThrough, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import { Avatar, ArcTimer, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { Avatar, ArcTimer, CountdownRing, GLYPHS, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
 import { Results } from "./Results";
 
-const GLYPHS = ["\u25B2", "\u25C6", "\u25CF", "\u25A0", "\u2605", "\u2B1F", "\u2B22", "\u271A"];
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
 
 export function Host({ game, existing, live, onExit }: { game?: QuizGame; existing?: string; live?: boolean; onExit: () => void }) {

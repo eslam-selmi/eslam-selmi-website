@@ -219,6 +219,8 @@ export function Podium({ players, questions }: { players: PlayerRecord[]; questi
   );
 }
 
+export const GLYPHS = ["\u25B2", "\u25C6", "\u25CF", "\u25A0", "\u2605", "\u2B1F", "\u2B22", "\u271A"];
+
 export function OptionTile({ i, label, state, onClick, big, style }: { i: number; label: string; state?: "idle" | "selected" | "correct" | "wrong" | "dim"; onClick?: () => void; big?: boolean; style?: React.CSSProperties }) {
   return (
     <button type="button" onClick={onClick} disabled={!onClick} data-state={state ?? "idle"} style={style} className={`qz-gt ${big ? "qz-gt-big" : ""}`}>
