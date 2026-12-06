@@ -12,10 +12,9 @@ export const STAGE = "qz-stage";
 if (typeof window !== "undefined") {
   try {
     const q = new URLSearchParams(window.location.search).get("theme");
-    if (q === "arena" || q === "studio" || q === "refined" || q === "hex") localStorage.setItem("qz-theme", q);
-        const th = localStorage.getItem("qz-theme") || "refined";
+    if (q === "arena" || q === "studio") localStorage.setItem("qz-theme", q);
+        const th = localStorage.getItem("qz-theme") || "";
     document.documentElement.classList.toggle("qz-arena", th === "arena" || th === "studio");
-    document.documentElement.classList.toggle("qz-refined", th === "refined");
     document.documentElement.classList.toggle("qz-studio", th === "studio");
   } catch { /* ignore */ }
 }
@@ -163,7 +162,7 @@ export function Leaderboard({ players, questions, through, limit = 5, highlight,
     const me = r.p.id === highlight;
     const rk = moved ? now.find((x) => x.p.id === r.p.id)!.rank : r.rank;
     return (
-      <motion.li key={key ?? r.p.id} layout transition={{ type: "spring", stiffness: 380, damping: 36 }} data-me={me} className="qz-lb">
+      <motion.li key={key ?? r.p.id} layout transition={{ type: "spring", stiffness: 380, damping: 36 }} data-me={me} data-top={(moved ? now.find((x) => x.p.id === r.p.id)!.rank : r.rank) === 1 || undefined} className="qz-lb">
         <div className="qz-lb-fill" style={{ width: `${Math.max(6, (r.score / top) * 100)}%` }} />
         <div className="relative flex items-center gap-3">
           <span className="qz-medal" data-r={rk <= 3 ? rk : 0}>{rk}</span>

@@ -12,6 +12,7 @@ import { Avatar, ArcTimer, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTi
 import { TYPES } from "./QuizBuilder";
 import { Results } from "./Results";
 
+const GLYPHS = ["\u25B2", "\u25C6", "\u25CF", "\u25A0", "\u2605", "\u2B1F", "\u2B22", "\u271A"];
 const BOT_NAMES = ["نورة", "فهد", "سارة", "ماجد", "ريم", "خالد", "لينا", "سلطان", "هند", "عمر"];
 
 export function Host({ game, existing, live, onExit }: { game?: QuizGame; existing?: string; live?: boolean; onExit: () => void }) {
@@ -36,6 +37,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
   }, [joinUrl]);
 
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState<"answer" | "board">("answer");
   const copyJoin = async () => {
     if (!joinUrl) return;
     try { await navigator.clipboard.writeText(joinUrl); }
@@ -63,6 +65,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
 
   // auto reveal when time is up or everyone answered
   const revealed = useRef("");
+  useEffect(() => { setView("answer"); }, [s?.qIndex, s?.phase]);
   useEffect(() => {
     if (!s || s.phase !== "question" || !q || s.pausedAt) return;
     const key = `${s.code}:${s.qIndex}`;
@@ -191,52 +194,71 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
           )}
 
           {(s.phase === "question" || s.phase === "reveal") && (
-            <motion.main key={`q${s.qIndex}-${s.phase === "question" ? "a" : "b"}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col gap-6 py-6">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm font-bold text-white/60">
-                  <span>السؤال {s.qIndex + 1} من {total} · {T.ar}</span>
-                  {s.phase === "question" ? <span className="qz-chip">الوقت يجري</span> : <span className="qz-chip">النتيجة</span>}
-                </div>
-                {s.phase === "question" ? <ArcTimer frac={frac} secs={secs} size={300} /> : <TimerBar frac={0} />}
+            <motion.main key={`q${s.qIndex}-${s.phase === "question" ? "a" : "b"}-${view}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col">
+              <div className="qz2-qtop">
+                <span className="qz2-codepill">رمز الدخول <b dir="ltr">{code.slice(0, 3)} {code.slice(3)}</b></span>
+                <span className="qz2-qnum">السؤال <b>{s.qIndex + 1}</b> من {total} · {T.ar}</span>
               </div>
-              <h2 className="qz-title text-4xl font-extrabold leading-tight sm:text-6xl">{q.text}</h2>
-              {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-64 self-start rounded-2xl object-contain" />}
 
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="space-y-6">
-              {q.type === "text" ? (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-                  {s.phase === "question" ? <p className="text-xl text-white/60">المتدربون يكتبون إجاباتهم الآن…</p> : <p className="text-2xl font-extrabold">الإجابة: <span className="text-[oklch(0.78_0.12_195)]">{q.accepted[0]}</span></p>}
+              {view === "board" && s.phase === "reveal" ? (
+                <div className="qz2-board">
+                  <span className="qz2-goldchip">بعد السؤال {s.qIndex + 1} من {total}</span>
+                  <h2 className="qz2-btitle th">لوحة <span>الترتيب</span></h2>
+                  <div className="qz2-bcols">
+                    <Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={10} climb />
+                  </div>
                 </div>
-              ) : q.type === "order" ? (
-                <ol className="grid gap-2 sm:grid-cols-2">
-                  {q.options.map((o, i) => (
-                    <li key={i} className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-lg font-bold ${s.phase === "reveal" ? "border-[oklch(0.78_0.12_195)]/50 bg-white/[0.07]" : "border-white/10 bg-white/[0.04] text-white/70"}`}>
-                      <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-sm tabular-nums">{s.phase === "reveal" ? i + 1 : "؟"}</span>{o}
-                    </li>
-                  ))}
-                </ol>
               ) : (
-                <div className={`grid gap-3 ${labels.length > 4 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-                  {labels.map((o, i) => {
-                    const isRight = q.type === "poll" ? false : q.correct.includes(i);
-                    const state = s.phase === "reveal" && q.type !== "poll" ? (isRight ? "correct" : "dim") : "idle";
-                    return (
-                      <div key={i} className="space-y-1.5">
-                        <OptionTile i={i} label={o} state={state} big />
-                        {s.phase === "reveal" && (
-                          <div className="flex items-center gap-2 px-1">
-                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-l from-[oklch(0.78_0.12_195)] to-[oklch(0.9_0.1_190)] shadow-[0_0_12px_oklch(0.78_0.12_195/.6)]" style={{ width: `${players.length ? ((counts[i] ?? 0) / players.length) * 100 : 0}%`, transition: "width .7s cubic-bezier(.2,.8,.2,1)" }} /></div>
-                            <span className="w-6 text-sm font-bold tabular-nums text-white/70">{counts[i] ?? 0}</span>
+                <div className="qz2-qstage">
+                  <div className="qz2-qh">
+                    {s.phase === "question" && <div className="qz2-ring"><CountdownRing frac={frac} secs={secs} /></div>}
+                    <div className="qz2-qbox">
+                      <h2 className="th">{q.text}</h2>
+                      {s.phase === "question"
+                        ? <span className="qz2-livebadge"><i /> أجاب <b className="tabular-nums">{answered}</b> من <b className="tabular-nums">{players.length}</b></span>
+                        : <span className="qz2-livebadge"><i /> انتهى الوقت</span>}
+                    </div>
+                  </div>
+                  {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-56 self-start rounded-2xl object-contain" />}
+
+                  {q.type === "text" ? (
+                    <div className="qz2-qbox qz2-textbox">
+                      {s.phase === "question" ? <p>المتدربون يكتبون إجاباتهم الآن…</p> : <p>الإجابة: <b>{q.accepted[0]}</b></p>}
+                    </div>
+                  ) : q.type === "order" ? (
+                    <ol className="qz2-answers">
+                      {q.options.map((o, i) => (
+                        <li key={i} className="qz2-ans qz2-order" data-state={s.phase === "reveal" ? "correct" : "idle"}>
+                          <i>{s.phase === "reveal" ? i + 1 : "؟"}</i>{o}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <div className="qz2-answers">
+                      {labels.map((o, i) => {
+                        const isRight = q.type === "poll" ? false : q.correct.includes(i);
+                        const state = s.phase === "reveal" && q.type !== "poll" ? (isRight ? "correct" : "dim") : "idle";
+                        return (
+                          <div key={i} className="qz2-answ">
+                            <div className="qz2-ans" data-state={state}>
+                              <i>{GLYPHS[i % GLYPHS.length]}</i>
+                              <span className="min-w-0 flex-1 leading-snug">{o}</span>
+                              {state === "correct" && <span className="qz2-check qz-pop">✓</span>}
+                            </div>
+                            {s.phase === "reveal" && (
+                              <div className="qz2-dist">
+                                <div className="qz2-distbar"><div style={{ width: `${players.length ? ((counts[i] ?? 0) / players.length) * 100 : 0}%` }} /></div>
+                                <span className="tabular-nums">{counts[i] ?? 0}</span>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 
-              </div>
-              <aside className={`qz-card h-fit p-4 hidden lg:block`}><p className="qz-lbhead mb-3"><span>{s.phase === "question" ? "الترتيب المباشر" : "لوحة الصدارة"}</span><i className="qz-live" /></p><Leaderboard players={players} questions={s.game.questions} through={s.qIndex} limit={7} climb={s.phase === "reveal"} /></aside></div>
               <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-end justify-between gap-4 bg-transparent px-5 py-4 sm:-mx-10 sm:px-10">
                 {s.phase === "question" ? (
                   <>
@@ -253,8 +275,11 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                   </>
                 ) : (
                   <>
-                    <p className="text-sm font-bold text-white/60">{(() => { const f = q.type === "poll" ? null : fastestOn(players, q); return f ? <>الأسرع: <span className="text-[oklch(0.82_0.1_195)]">{f.p.name} · {(f.ms / 1000).toFixed(1)} ث</span></> : null; })()}</p>
-                    <button onClick={next} className="qz-next inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[oklch(0.9_0.1_190)] to-[oklch(0.7_0.13_198)] px-9 py-4 text-lg font-extrabold text-[oklch(0.14_0.05_252)] shadow-[0_8px_30px_oklch(0.78_0.12_195/.45),inset_0_2px_0_oklch(1_0_0/.6)]">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
+                    <p className="text-sm font-bold text-white/60">{(() => { const f = q.type === "poll" ? null : fastestOn(players, q); return f ? <>الأسرع: <span className="text-[#2dd4c8]">{f.p.name} · {(f.ms / 1000).toFixed(1)} ث</span></> : null; })()}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button onClick={() => setView(view === "board" ? "answer" : "board")} className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold hover:bg-white/10">{view === "board" ? "الإجابة الصحيحة" : "لوحة الترتيب"}</button>
+                      <button onClick={next} className="qz-next">{s.qIndex + 1 >= total ? "النتيجة النهائية" : "السؤال التالي"} <ArrowLeft className="size-5" /></button>
+                    </div>
                   </>
                 )}
               </div>
