@@ -13,23 +13,24 @@ function JoinScreen({ closed }: { closed?: boolean }) {
   return (
     <div className="qz-stage" dir="rtl">
       <div className="mx-auto grid min-h-full max-w-md place-items-center px-5 py-10">
-        <form
-          className="w-full text-center"
-          onSubmit={(e) => { e.preventDefault(); if (ok) window.location.href = "/quiz/join/" + code; }}
-        >
-          <span className="qz-chip">مسابقة مباشرة</span>
-          <h1 className="mt-5 text-5xl font-extrabold leading-[1.15] sm:text-6xl">انضم إلى<br /><span className="qz-hl">اللعبة</span></h1>
-          {closed && <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70">إنشاء الألعاب متوقف حاليا. لا يزال بإمكانك الانضمام إلى لعبة بالرمز.</p>}
-          <p className="mt-4 text-sm text-white/60">اكتب الرمز الظاهر على شاشة المدرب ثم اختر اسمك.</p>
-          <div className="qz-code mt-8 w-full !px-4 !py-3">
+        <div className="qz5-wrap w-full">
+          <div className="qz5-rays" />
+          <form
+            className="qz5-card"
+            onSubmit={(e) => { e.preventDefault(); if (ok) window.location.href = "/quiz/join/" + code; }}
+          >
+            <span className="qz5-sticker">مسابقة مباشرة</span>
+            <h1 className="qz5-h th">انضم إلى اللعبة</h1>
+            <p className="qz5-sub">اكتب الرمز الظاهر على شاشة المدرب ثم اختر اسمك</p>
+            {closed && <p className="qz5-closed">إنشاء الألعاب متوقف حاليا. لا يزال بإمكانك الانضمام إلى لعبة بالرمز.</p>}
             <input
               inputMode="numeric" autoFocus maxLength={6} value={code} dir="ltr" placeholder="••••••"
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              className="w-full bg-transparent text-center text-5xl font-extrabold tracking-[0.18em] text-white tabular-nums outline-none placeholder:text-white/25"
+              className="qz5-code tabular-nums"
             />
-          </div>
-          <button disabled={!ok} className="qz-cta mt-5 w-full rounded-2xl px-5 py-4 text-lg font-extrabold disabled:opacity-50">انضم الآن</button>
-        </form>
+            <button disabled={!ok} className="qz5-btn">انضم الآن</button>
+          </form>
+        </div>
       </div>
     </div>
   );

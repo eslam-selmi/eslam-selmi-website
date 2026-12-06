@@ -49,8 +49,8 @@ function PlayerInner({ code }: { code: string }) {
 
   const present = !!(me && players.some((p) => p.id === me.id));
   if (present) seenSelf.current = true;
-  const kicked = !!(s?.live && me && seenSelf.current && !present);
-  if (kicked) return <Frame><div className="my-auto text-center"><h2 className="text-3xl font-extrabold">تمت إزالتك من اللعبة</h2><p className="mt-3 text-white/55">يمكنك الانضمام مرة أخرى بالرمز إذا سمح المدرب.</p><button onClick={() => { localStorage.removeItem(`quiz-live:me:${code}`); seenSelf.current = false; setMe(null); }} className="mt-6 rounded-2xl bg-[oklch(0.78_0.12_195)] px-6 py-3 font-extrabold text-[oklch(0.14_0.05_252)]">انضم من جديد</button></div></Frame>;
+  const kicked = !!(me && seenSelf.current && !present);
+  if (kicked) return <Frame><div className="qz5-wrap"><div className="qz5-card"><h2 className="qz5-h">تمت إزالتك من اللعبة</h2><p className="qz5-sub">يمكنك الانضمام مرة أخرى بالرمز إذا سمح المدرب</p><button onClick={() => { localStorage.removeItem(`quiz-live:me:${code}`); localStorage.removeItem(`quiz-demo:me:${code}`); seenSelf.current = false; setMe(null); }} className="qz5-btn">انضم من جديد</button></div></div></Frame>;
   if (!s) return <Frame><p className="m-auto text-white/60">اللعبة غير موجودة أو لم تبدأ بعد. تأكد من الرمز.</p></Frame>;
 
   const join = async () => {
@@ -70,16 +70,16 @@ function PlayerInner({ code }: { code: string }) {
   if (!mine) {
     return (
       <Frame>
-        <div className="my-auto space-y-8">
-          <div>
-            <div className="qz-logo mb-5"><span /></div>
-            {s.game.title ? <p className="qz-chip inline-block">{s.game.title}</p> : null}
-            <h1 className="mt-2 text-4xl font-extrabold leading-tight tracking-tight">ما اسمك؟</h1>
-            <p className="mt-2 text-white/55">سيظهر اسمك في لوحة الترتيب.</p>
+        <div className="qz5-wrap">
+          <div className="qz5-rays" />
+          <div className="qz5-card">
+            {s.game.title ? <span className="qz5-sticker">{s.game.title}</span> : <span className="qz5-sticker">مسابقة مباشرة</span>}
+            <h1 className="qz5-h th">ما اسمك؟</h1>
+            <p className="qz5-sub">سيظهر اسمك في لوحة الترتيب</p>
+            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && join()} maxLength={24} placeholder="اكتب اسمك" className="qz5-input" />
+            {err && <p className="qz5-err">{err}</p>}
+            <button onClick={join} disabled={!name.trim()} className="qz5-btn">انضم</button>
           </div>
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && join()} maxLength={24} placeholder="اكتب اسمك" className="qz-input w-full px-5 py-4 text-xl font-bold outline-none placeholder:text-white/30 focus:border-[oklch(0.78_0.12_195)]" />
-          {err && <p className="text-sm font-bold text-[oklch(0.8_0.14_25)]">{err}</p>}
-          <button onClick={join} disabled={!name.trim()} className="qz-cta w-full rounded-full py-4 text-lg font-extrabold disabled:opacity-40">انضم</button>
         </div>
       </Frame>
     );
@@ -117,10 +117,13 @@ function PlayerInner({ code }: { code: string }) {
       {s.pausedAt && s.phase === "question" && <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center text-sm font-extrabold">المدرب أوقف اللعبة مؤقتًا</div>}
       <AnimatePresence mode="wait">
         {s.phase === "lobby" && (
-          <motion.div key="lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="my-auto text-center">
-            <div className="qz-pulsehex mx-auto mb-8"><i /><i /><span><Check className="size-9" strokeWidth={3} /></span></div>
-            <h2 className="text-3xl font-extrabold">أنت داخل يا {mine.name}</h2>
-            <p className="mt-3 text-white/55">انتظر المدرب ليبدأ اللعبة. شاهد الشاشة الكبيرة.</p>
+          <motion.div key="lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="qz5-wrap">
+            <div className="qz5-rays" />
+            <div className="qz5-card" style={{ marginTop: 56 }}>
+              <span className="qz5-check"><Check className="size-10" strokeWidth={3.2} /></span>
+              <h2 className="qz5-h th" style={{ marginTop: 18 }}>أنت داخل يا {mine.name}</h2>
+              <p className="qz5-sub">انتظر المدرب ليبدأ اللعبة، وشاهد الشاشة الكبيرة</p>
+            </div>
           </motion.div>
         )}
 

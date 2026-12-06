@@ -130,7 +130,7 @@ export function CountUp({ value, from = 0, ms = 900 }: { value: number; from?: n
 }
 
 export function RankDelta({ delta }: { delta: number }) {
-  if (!delta) return <span className="w-9 text-center text-xs text-white/25">—</span>;
+  if (!delta) return <span className="w-9 text-center text-xs text-white/25">·</span>;
   const up = delta > 0;
   return (
     <span className={`inline-flex w-9 items-center justify-center gap-0.5 text-xs font-extrabold tabular-nums ${up ? "text-[oklch(0.8_0.12_195)]" : "text-white/40"}`}>

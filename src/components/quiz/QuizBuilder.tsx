@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Copy, Image as ImageIcon, ListOrdered, Play, Plus, Trash2, Type, CircleDot, CheckSquare, ToggleLeft, BarChart3 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, Eye, Image as ImageIcon, ListOrdered, Play, Plus, Trash2, Type, CircleDot, CheckSquare, ToggleLeft, BarChart3, X } from "lucide-react";
 import type { QType, QuizGame, QuizQuestion } from "@/lib/quiz/types";
 import { blankQuestion, uid } from "@/lib/quiz/sample";
 import { loadGames, saveGames } from "@/lib/quiz/store";
 import { isAdmin } from "@/lib/quiz/live";
-import { Eyebrow, OPTION_STYLES } from "./ui";
+import { GLYPHS } from "./Shared";
 
 export const TYPES: { id: QType; ar: string; hint: string; icon: typeof Type }[] = [
   { id: "single", ar: "اختيار واحد", hint: "إجابة صحيحة واحدة", icon: CircleDot },
@@ -15,15 +15,76 @@ export const TYPES: { id: QType; ar: string; hint: string; icon: typeof Type }[]
   { id: "poll", ar: "استطلاع رأي", hint: "بدون نقاط", icon: BarChart3 },
 ];
 
-const field =
-  "w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm sm:text-base outline-none focus:border-[var(--accent-ink)] focus:ring-2 focus:ring-[var(--accent)]/30";
+const TIME_STEPS = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+const POINT_STEPS = [500, 1000, 1500, 2000];
+
+function Stepper({ value, steps, onChange, suffix, disabled }: { value: number; steps: number[]; onChange: (v: number) => void; suffix?: string; disabled?: boolean }) {
+  const i = Math.max(0, steps.indexOf(value));
+  return (
+    <span className={`qz4-stepper ${disabled ? "is-off" : ""}`}>
+      <button type="button" disabled={disabled || i <= 0} onClick={() => onChange(steps[i - 1])} aria-label="أقل">−</button>
+      <span className="tabular-nums">{value.toLocaleString("en-US")}{suffix ? ` ${suffix}` : ""}</span>
+      <button type="button" disabled={disabled || i >= steps.length - 1} onClick={() => onChange(steps[i + 1])} aria-label="أكثر">+</button>
+    </span>
+  );
+}
+
+/** The trainee phone view of the current question, rendered live inside the builder */
+function PhonePreview({ game, q, qi }: { game: QuizGame; q: QuizQuestion; qi: number }) {
+  const labels = q.type === "tf" ? ["صح", "خطأ"] : q.options;
+  return (
+    <div className="qz4-phone">
+      <div className="qz4-phead">
+        <span className="qz4-pme"><span className="qz4-pav">ض</span><span>ضيف</span></span>
+        <span className="qz4-ppts tabular-nums">0 نقطة</span>
+      </div>
+      <div className="qz4-pchipwrap"><span className="qz4-pchip">السؤال {qi + 1} من {game.questions.length} · {q.seconds} ث</span></div>
+      <p className="qz4-pq th">{q.text.trim() || "اكتب السؤال هنا…"}</p>
+      {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="qz4-pimg" />}
+      {(q.type === "single" || q.type === "tf" || q.type === "poll") && (
+        <div className={`qz4-pans ${labels.length <= 2 ? "two" : ""}`}>
+          {labels.map((o, i) => (
+            <div key={i} className={`qz4-pt g${i % 6}`}>
+              <i>{GLYPHS[i % GLYPHS.length]}</i>
+              <span>{o.trim() || `الخيار ${i + 1}`}</span>
+            </div>
+          ))}
+          {labels.length === 0 && <p className="qz4-pempty">أضف خيارات لتظهر هنا</p>}
+        </div>
+      )}
+      {q.type === "multi" && (
+        <div className="qz4-plist">
+          {q.options.map((o, i) => (
+            <div key={i} className={`qz4-prow g${i % 6}`}><i>{GLYPHS[i % GLYPHS.length]}</i><span>{o.trim() || `الخيار ${i + 1}`}</span></div>
+          ))}
+          <div className="qz4-pconfirm">تأكيد الاختيار</div>
+        </div>
+      )}
+      {q.type === "order" && (
+        <div className="qz4-plist">
+          {q.options.map((o, i) => (
+            <div key={i} className="qz4-porder"><b>{i + 1}</b><span>{o.trim() || `العنصر ${i + 1}`}</span></div>
+          ))}
+          <div className="qz4-pconfirm">تأكيد الترتيب</div>
+        </div>
+      )}
+      {q.type === "text" && (
+        <div className="qz4-plist">
+          <div className="qz4-pinput">اكتب إجابتك…</div>
+          <div className="qz4-pconfirm">إرسال</div>
+        </div>
+      )}
+      {q.type === "poll" && <p className="qz4-pnote">استطلاع، بلا إجابة صحيحة ولا نقاط</p>}
+    </div>
+  );
+}
 
 export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) => void }) {
   const [games, setGames] = useState<QuizGame[]>([]);
   const [gid, setGid] = useState<string>("");
   const [qi, setQi] = useState(0);
-  const [saved, setSaved] = useState(true);
   const [admin, setAdmin] = useState(false);
+  const [showPrev, setShowPrev] = useState(false);
   useEffect(() => { isAdmin().then(setAdmin); }, []);
 
   useEffect(() => {
@@ -41,7 +102,6 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) 
       saveGames(next);
       return next;
     });
-    setSaved(true);
   };
   const setQ = (patch: Partial<QuizQuestion>) =>
     update((g) => ({ ...g, questions: g.questions.map((x, i) => (i === qi ? { ...x, ...patch } : x)) }));
@@ -112,174 +172,176 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) 
   const maxOpts = q.type === "order" ? 8 : 6;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <Eyebrow>منشئ المسابقة</Eyebrow>
-          <input
-            value={game.title}
-            onChange={(e) => update((g) => ({ ...g, title: e.target.value }))}
-            className="mt-1 w-full bg-transparent text-2xl sm:text-4xl font-extrabold tracking-tight outline-none border-b border-transparent focus:border-[var(--accent-ink)]"
-            aria-label="عنوان المسابقة"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {games.length > 1 && (
-            <select value={gid} onChange={(e) => { setGid(e.target.value); setQi(0); }} className="rounded-xl border border-input bg-background px-3 py-2 text-sm">
-              {games.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
-            </select>
-          )}
-          <button onClick={newGame} className="rounded-xl border border-input px-3.5 py-2 text-sm font-bold hover:bg-secondary">لعبة جديدة</button>
-          <button
-            disabled={issues.length > 0}
-            onClick={() => onHost(game, true)}
-            className="qz-cta inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-40"
-          >
-            <Play className="size-4" /> ابدأ اللعبة مع المتدربين
-          </button>
-        </div>
+    <div className="qz4">
+      {/* top bar */}
+      <div className="qz4-top">
+        <span className="qz4-logo">منشئ المسابقة</span>
+        <input
+          value={game.title}
+          onChange={(e) => update((g) => ({ ...g, title: e.target.value }))}
+          className="qz4-title"
+          aria-label="عنوان المسابقة"
+          placeholder="اسم المسابقة"
+        />
+        {games.length > 1 && (
+          <select value={gid} onChange={(e) => { setGid(e.target.value); setQi(0); }} className="qz4-select">
+            {games.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
+          </select>
+        )}
+        <button onClick={newGame} className="qz4-ghost">لعبة جديدة</button>
+        <button disabled={issues.length > 0} onClick={() => onHost(game, true)} className="qz4-start">
+          <Play className="size-5" /> ابدأ اللعبة
+        </button>
       </div>
       {issues.length > 0 && (
-        <p className="rounded-xl bg-destructive/10 px-4 py-2 text-sm text-destructive">{issues.slice(0, 3).join(" · ")}{issues.length > 3 ? ` · و${issues.length - 3} أخرى` : ""}</p>
+        <p className="qz4-issues">{issues.slice(0, 3).join(" · ")}{issues.length > 3 ? ` · و${issues.length - 3} أخرى` : ""}</p>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        {/* question list */}
-        <aside className="min-w-0 rounded-2xl border border-border bg-card p-3">
-          <p className="px-2 pb-2 text-xs font-bold text-foreground/60">الأسئلة ({game.questions.length})</p>
-          <ol className="flex gap-2 overflow-x-auto pb-1 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
-            {game.questions.map((x, i) => {
-              const T = TYPES.find((t) => t.id === x.type)!;
-              return (
-                <li key={x.id} className="shrink-0 lg:shrink">
-                  <button
-                    onClick={() => setQi(i)}
-                    className={`flex w-44 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start lg:w-full ${i === qi ? "border-[var(--accent-ink)] bg-[var(--accent)]/12" : "border-transparent hover:bg-secondary"}`}
-                  >
-                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-bold">{x.text || "سؤال بلا نص"}</span>
-                      <span className="flex items-center gap-1 text-[11px] text-foreground/55"><T.icon className="size-3" />{T.ar}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <button onClick={() => addQ()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-input px-3 py-2.5 text-sm font-bold hover:bg-secondary">
-            <Plus className="size-4" /> سؤال جديد
-          </button>
-        </aside>
+      {/* question filmstrip */}
+      <div className="qz4-strip">
+        {game.questions.map((x, i) => {
+          const T = TYPES.find((t) => t.id === x.type)!;
+          return (
+            <button key={x.id} onClick={() => setQi(i)} className={`qz4-film ${i === qi ? "on" : ""}`}>
+              <span className="n tabular-nums">{i + 1}</span>
+              <b>{x.text.trim() || "سؤال بلا نص"}</b>
+              <span className="t">{T.ar}</span>
+            </button>
+          );
+        })}
+        <button onClick={() => addQ()} className="qz4-addq"><Plus className="size-4" /> سؤال</button>
+      </div>
 
+      <div className="qz4-layout">
         {/* editor */}
-        <section className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold text-foreground/60">السؤال {qi + 1}</p>
-            <div className="flex items-center gap-1">
-              <button onClick={() => move(qi, -1)} disabled={qi === 0} className="grid size-9 place-items-center rounded-lg hover:bg-secondary disabled:opacity-30" aria-label="للأعلى"><ArrowUp className="size-4" /></button>
-              <button onClick={() => move(qi, 1)} disabled={qi === game.questions.length - 1} className="grid size-9 place-items-center rounded-lg hover:bg-secondary disabled:opacity-30" aria-label="للأسفل"><ArrowDown className="size-4" /></button>
-              <button onClick={() => dup(qi)} className="grid size-9 place-items-center rounded-lg hover:bg-secondary" aria-label="نسخ"><Copy className="size-4" /></button>
-              <button onClick={() => game.questions.length > 1 && delQ(qi)} disabled={game.questions.length < 2} className="grid size-9 place-items-center rounded-lg text-destructive hover:bg-destructive/10 disabled:opacity-30" aria-label="حذف"><Trash2 className="size-4" /></button>
+        <section className="qz4-edit">
+          <div className="qz4-qbar">
+            <p className="qz4-qn">السؤال <span className="tabular-nums">{qi + 1}</span></p>
+            <div className="qz4-qtools">
+              <button onClick={() => move(qi, 1)} disabled={qi === game.questions.length - 1} aria-label="تقديم"><ArrowDown className="size-4" /></button>
+              <button onClick={() => move(qi, -1)} disabled={qi === 0} aria-label="تأخير"><ArrowUp className="size-4" /></button>
+              <button onClick={() => dup(qi)} aria-label="نسخ السؤال"><Copy className="size-4" /></button>
+              <button onClick={() => game.questions.length > 1 && delQ(qi)} disabled={game.questions.length < 2} aria-label="حذف السؤال" className="danger"><Trash2 className="size-4" /></button>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="qz4-typerow">
             {TYPES.map((t) => (
-              <button key={t.id} onClick={() => changeType(t.id)} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start ${q.type === t.id ? "border-[var(--accent-ink)] bg-[var(--accent)]/12" : "border-input hover:bg-secondary"}`}>
-                <t.icon className="size-4 shrink-0 text-[var(--accent-ink)]" />
-                <span className="min-w-0"><span className="block text-sm font-bold">{t.ar}</span><span className="block truncate text-[11px] text-foreground/55">{t.hint}</span></span>
+              <button key={t.id} onClick={() => changeType(t.id)} className={`qz4-ty ${q.type === t.id ? "on" : ""}`} title={t.hint}>
+                <t.icon className="size-4" /> {t.ar}
               </button>
             ))}
           </div>
 
-          <div className="space-y-2">
-            <textarea value={q.text} onChange={(e) => setQ({ text: e.target.value })} rows={2} placeholder="اكتب السؤال هنا" className={`${field} text-lg font-bold`} />
-            <label className="flex items-center gap-2">
-              <ImageIcon className="size-4 shrink-0 text-foreground/50" />
-              <input value={q.imageUrl ?? ""} onChange={(e) => setQ({ imageUrl: e.target.value })} placeholder="رابط صورة للسؤال (اختياري)" className={`${field} py-2`} dir="ltr" />
-            </label>
-            {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-44 rounded-xl border border-border object-contain" />}
-          </div>
+          <textarea value={q.text} onChange={(e) => setQ({ text: e.target.value })} rows={2} placeholder="اكتب السؤال هنا" className="qz4-qtext" />
+
+          <label className="qz4-imgrow">
+            <ImageIcon className="size-4 shrink-0" />
+            <input value={q.imageUrl ?? ""} onChange={(e) => setQ({ imageUrl: e.target.value })} placeholder="رابط صورة للسؤال (اختياري)" dir="ltr" />
+          </label>
+          {q.imageUrl && /^https?:\/\//.test(q.imageUrl) && <img src={q.imageUrl} alt="" className="max-h-40 rounded-xl border-2 border-[#04101f] object-contain" />}
 
           {(q.type === "single" || q.type === "multi" || q.type === "poll") && (
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-foreground/60">{q.type === "poll" ? "الخيارات" : q.type === "multi" ? "الخيارات (علّم كل الإجابات الصحيحة)" : "الخيارات (علّم الإجابة الصحيحة)"}</p>
-              {q.options.map((o, i) => {
-                const st = OPTION_STYLES[i % OPTION_STYLES.length];
-                const on = q.correct.includes(i);
-                return (
-                  <div key={i} className="flex items-center gap-2">
-                    {q.type !== "poll" ? (
-                      <button onClick={() => toggleCorrect(i)} aria-label="إجابة صحيحة" className={`grid size-10 shrink-0 place-items-center rounded-xl border-2 ${on ? `${st.bg} ${st.ring} ${st.text}` : "border-input"}`}>{on && <Check className="size-5" />}</button>
-                    ) : (
-                      <span className={`size-10 shrink-0 rounded-xl ${st.bg}`} />
-                    )}
-                    <input value={o} onChange={(e) => setOpt(i, e.target.value)} placeholder={`الخيار ${i + 1}`} className={field} />
-                    {q.options.length > 2 && (
-                      <button onClick={() => setQ({ options: q.options.filter((_, k) => k !== i), correct: q.correct.filter((c) => c !== i).map((c) => (c > i ? c - 1 : c)) })} className="grid size-9 shrink-0 place-items-center rounded-lg text-foreground/50 hover:bg-secondary" aria-label="حذف الخيار"><Trash2 className="size-4" /></button>
-                    )}
-                  </div>
-                );
-              })}
-              {q.options.length < maxOpts && <button onClick={() => setQ({ options: [...q.options, ""] })} className="text-sm font-bold text-[var(--accent-ink)]">+ أضف خيارًا</button>}
+            <div className="qz4-optwrap">
+              <p className="qz4-lbl">{q.type === "poll" ? "الخيارات" : q.type === "multi" ? "الخيارات، علّم كل الإجابات الصحيحة بضغطة على الدائرة" : "الخيارات، علّم الإجابة الصحيحة بضغطة على الدائرة"}</p>
+              <div className="qz4-opts">
+                {q.options.map((o, i) => {
+                  const on = q.correct.includes(i);
+                  return (
+                    <div key={i} className={`qz4-opt g${i % 6} ${on && q.type !== "poll" ? "right" : ""}`}>
+                      <i>{GLYPHS[i % GLYPHS.length]}</i>
+                      <input value={o} onChange={(e) => setOpt(i, e.target.value)} placeholder={`الخيار ${i + 1}`} />
+                      {q.type !== "poll" && (
+                        <button type="button" onClick={() => toggleCorrect(i)} aria-label="إجابة صحيحة" className="qz4-ck">{on && <Check className="size-4" strokeWidth={3.5} />}</button>
+                      )}
+                      {q.options.length > 2 && (
+                        <button type="button" onClick={() => setQ({ options: q.options.filter((_, k) => k !== i), correct: q.correct.filter((c) => c !== i).map((c) => (c > i ? c - 1 : c)) })} aria-label="حذف الخيار" className="qz4-odel"><X className="size-3.5" /></button>
+                      )}
+                    </div>
+                  );
+                })}
+                {q.options.length < maxOpts && (
+                  <button onClick={() => setQ({ options: [...q.options, ""] })} className="qz4-oadd"><Plus className="size-4" /> أضف خيارًا</button>
+                )}
+              </div>
             </div>
           )}
 
           {q.type === "tf" && (
-            <div className="grid grid-cols-2 gap-2">
-              {["صح", "خطأ"].map((o, i) => (
-                <button key={o} onClick={() => setQ({ correct: [i] })} className={`flex items-center justify-between rounded-xl border-2 px-4 py-3 text-base font-bold ${q.correct[0] === i ? "border-[var(--accent-ink)] bg-[var(--accent)]/15" : "border-input"}`}>
-                  {o}{q.correct[0] === i && <Check className="size-5 text-[var(--accent-ink)]" />}
-                </button>
-              ))}
-              <p className="col-span-2 text-xs text-foreground/55">اضغط على الإجابة الصحيحة.</p>
+            <div className="qz4-optwrap">
+              <p className="qz4-lbl">اضغط على الإجابة الصحيحة</p>
+              <div className="qz4-opts two">
+                {["صح", "خطأ"].map((o, i) => (
+                  <button key={o} type="button" onClick={() => setQ({ correct: [i] })} className={`qz4-opt g${i} ${q.correct[0] === i ? "right" : ""}`}>
+                    <i>{GLYPHS[i]}</i>
+                    <span className="qz4-tflabel">{o}</span>
+                    <span className="qz4-ck">{q.correct[0] === i && <Check className="size-4" strokeWidth={3.5} />}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
           {q.type === "text" && (
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-foreground/60">الإجابات المقبولة (التشكيل والهمزات لا تفرق)</p>
-              {q.accepted.map((a, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <input value={a} onChange={(e) => setQ({ accepted: q.accepted.map((x, k) => (k === i ? e.target.value : x)) })} placeholder="إجابة مقبولة" className={field} />
-                  {q.accepted.length > 1 && <button onClick={() => setQ({ accepted: q.accepted.filter((_, k) => k !== i) })} className="grid size-9 shrink-0 place-items-center rounded-lg text-foreground/50 hover:bg-secondary"><Trash2 className="size-4" /></button>}
-                </div>
-              ))}
-              <button onClick={() => setQ({ accepted: [...q.accepted, ""] })} className="text-sm font-bold text-[var(--accent-ink)]">+ صيغة أخرى مقبولة</button>
+            <div className="qz4-optwrap">
+              <p className="qz4-lbl">الإجابات المقبولة، التشكيل والهمزات لا تفرق</p>
+              <div className="qz4-rows">
+                {q.accepted.map((a, i) => (
+                  <div key={i} className="qz4-row">
+                    <input value={a} onChange={(e) => setQ({ accepted: q.accepted.map((x, k) => (k === i ? e.target.value : x)) })} placeholder="إجابة مقبولة" />
+                    {q.accepted.length > 1 && <button onClick={() => setQ({ accepted: q.accepted.filter((_, k) => k !== i) })} aria-label="حذف" className="qz4-odel always"><Trash2 className="size-4" /></button>}
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => setQ({ accepted: [...q.accepted, ""] })} className="qz4-oadd wide"><Plus className="size-4" /> صيغة أخرى مقبولة</button>
             </div>
           )}
 
           {q.type === "order" && (
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-foreground/60">اكتب العناصر بالترتيب الصحيح. سيظهر الترتيب مخلوطًا للمتدربين.</p>
-              {q.options.map((o, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
-                  <input value={o} onChange={(e) => setOpt(i, e.target.value)} placeholder={`العنصر ${i + 1}`} className={field} />
-                  {q.options.length > 3 && <button onClick={() => setQ({ options: q.options.filter((_, k) => k !== i) })} className="grid size-9 shrink-0 place-items-center rounded-lg text-foreground/50 hover:bg-secondary"><Trash2 className="size-4" /></button>}
-                </div>
-              ))}
-              {q.options.length < maxOpts && <button onClick={() => setQ({ options: [...q.options, ""] })} className="text-sm font-bold text-[var(--accent-ink)]">+ أضف عنصرًا</button>}
+            <div className="qz4-optwrap">
+              <p className="qz4-lbl">اكتب العناصر بالترتيب الصحيح، وسيظهر الترتيب مخلوطًا للمتدربين</p>
+              <div className="qz4-rows">
+                {q.options.map((o, i) => (
+                  <div key={i} className="qz4-row">
+                    <span className="qz4-ron tabular-nums">{i + 1}</span>
+                    <input value={o} onChange={(e) => setOpt(i, e.target.value)} placeholder={`العنصر ${i + 1}`} />
+                    {q.options.length > 3 && <button onClick={() => setQ({ options: q.options.filter((_, k) => k !== i) })} aria-label="حذف" className="qz4-odel always"><Trash2 className="size-4" /></button>}
+                  </div>
+                ))}
+              </div>
+              {q.options.length < maxOpts && <button onClick={() => setQ({ options: [...q.options, ""] })} className="qz4-oadd wide"><Plus className="size-4" /> أضف عنصرًا</button>}
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 border-t border-border pt-4">
-            <label className="block text-xs font-bold text-foreground/60">
-              الوقت (ثانية)
-              <select value={q.seconds} onChange={(e) => setQ({ seconds: +e.target.value })} className={`${field} mt-1`}>
-                {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
-            </label>
-            <label className="block text-xs font-bold text-foreground/60">
-              النقاط
-              <select disabled={q.type === "poll"} value={q.points} onChange={(e) => setQ({ points: +e.target.value })} className={`${field} mt-1 disabled:opacity-50`}>
-                {(q.type === "poll" ? [0] : [500, 1000, 1500, 2000]).map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
-            </label>
+          <div className="qz4-settings">
+            <span className="qz4-lbl">الوقت</span>
+            <Stepper value={q.seconds} steps={TIME_STEPS} onChange={(v) => setQ({ seconds: v })} suffix="ث" />
+            <span className="qz4-lbl">النقاط</span>
+            <Stepper value={q.points} steps={POINT_STEPS} onChange={(v) => setQ({ points: v })} disabled={q.type === "poll"} />
           </div>
-          <p className="text-[11px] text-foreground/50">{saved ? "تُحفظ مسودتك تلقائيًا في هذا المتصفح" : ""} · الإجابة الأسرع تأخذ نقاطًا أكثر، وتتابع الإجابات الصحيحة يعطي مكافأة.</p>
+          <p className="qz4-note">تُحفظ مسودتك تلقائيًا في هذا المتصفح · الإجابة الأسرع تأخذ نقاطًا أكثر وتتابع الإجابات الصحيحة يعطي مكافأة</p>
         </section>
+
+        {/* live trainee preview */}
+        <aside className="qz4-prev">
+          <h4><span className="qz4-live" /> معاينة حية · هكذا يراها المتدرب</h4>
+          <PhonePreview game={game} q={q} qi={qi} />
+        </aside>
       </div>
+
+      {/* mobile preview */}
+      <button className="qz4-fab" onClick={() => setShowPrev(true)}><Eye className="size-4" /> معاينة كمتدرب</button>
+      {showPrev && (
+        <div className="qz4-sheet" onClick={() => setShowPrev(false)}>
+          <div className="qz4-sheetin" onClick={(e) => e.stopPropagation()}>
+            <div className="qz4-sheetbar">
+              <h4><span className="qz4-live" /> معاينة حية</h4>
+              <button onClick={() => setShowPrev(false)} aria-label="إغلاق"><X className="size-5" /></button>
+            </div>
+            <PhonePreview game={game} q={q} qi={qi} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

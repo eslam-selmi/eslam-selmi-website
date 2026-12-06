@@ -29,7 +29,7 @@
 .gh-root[data-c5theme="light"] .gh-h1 mark::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M2 8 Q 12 2, 22 8 T 42 8 T 62 8 T 82 8 T 102 8 T 122 8' fill='none' stroke='%230c8f84' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")}
 .gh-lead{color:var(--dim);font-size:clamp(16px,1.7vw,18px);line-height:1.95;margin:20px 0 0;max-width:46ch}
 .gh-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
-.gh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--btn-ink);font-weight:800;font-size:17.5px;
+.gh-root .gh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--btn-ink);font-weight:800;font-size:17.5px;
   padding:18px 44px;border-radius:99px;box-shadow:0 12px 34px -8px rgba(45,212,200,.55);transition:transform .18s}
 .gh-btn:hover{transform:translateY(-2px) rotate(-1deg)}
 .gh-btn.sm{font-size:15px;padding:13px 30px}

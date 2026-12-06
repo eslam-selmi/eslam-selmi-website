@@ -230,7 +230,6 @@ export default function Landing5() {
           <span className="gh-osh o2" aria-hidden="true">◆</span>
           <span className="gh-osh o3" aria-hidden="true">●</span>
           <span className="gh-osh o4" aria-hidden="true">■</span>
-          <span className="gh-ostk">✦ مجانا بالكامل</span>
           <h2 className="th">جاهز تشعل المنافسة؟ <span className="gh-trophy"><Trophy /></span></h2>
           <p className="gh-op">ثلاث خطوات تفصلك عن أول مسابقة: اكتب أسئلتك، شارك الرمز، وتوّج بطل القاعة.</p>
           <div className="gh-cta">

@@ -31,20 +31,32 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
   const all = hubTools(cfg);
   const open = all.filter((x) => effectiveState(cfg, x) === "open");
   const match = (x: ToolDef) => (cat === "all" || x.cat === cat) && (!q.trim() || `${x.ar} ${x.en} ${x.descAr} ${x.descEn}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = useMemo(() => all.filter(match), [cfg, cat, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownOpen = useMemo(() => open.filter(match), [cfg, cat, q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rest = useMemo(() => all.filter((x) => effectiveState(cfg, x) !== "open" && match(x)), [cfg, cat, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const stateTxt: Record<ToolState, { ar: string; en: string; Icon: typeof Clock }> = { open: { ar: "متاحة", en: "Open", Icon: Clock }, closed: { ar: "مغلقة حاليًا", en: "Closed for now", Icon: CircleSlash }, coming_soon: { ar: "قريبًا", en: "Coming soon", Icon: Clock } };
   const catName = (id: ToolCat) => { const c = TOOL_CATS.find((k) => k.id === id); return c ? (ar ? c.ar : c.en) : ""; };
   const freeTxt = (x: ToolDef) => { const pr = priceLabel(settingOf(cfg, x.id)); return pr.kind === "free" ? null : <span className="inline-flex items-center gap-1 text-xs text-foreground/70"><Lock className="size-3" />{pr.kind === "priced" ? pr.text : t("السعر غير محدد", "Price not set")} · {t("الشراء غير متاح بعد", "buying not available yet")}</span>; };
   const featured = !q.trim() && cat === "all" ? (START.map((id) => open.find((x) => x.id === id)).filter(Boolean) as ToolDef[]) : [];
-  const Row = ({ x }: { x: ToolDef }) => { const Ic = CAT_ICON[x.cat]; return (
+  const Row = ({ x }: { x: ToolDef }) => {
+    const Ic = CAT_ICON[x.cat];
+    const st = effectiveState(cfg, x);
+    if (st !== "open") {
+      const s = stateTxt[st];
+      return (
+        <div aria-disabled="true" className="flex items-center gap-4 rounded-2xl px-3 py-3 opacity-55">
+          <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${TONE[x.cat]} saturate-50`}><Ic className="size-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-bold leading-snug">{ar ? x.ar : x.en}</span><span className="line-clamp-1 text-sm leading-6 text-foreground/75">{ar ? x.descAr : x.descEn}</span></span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/25 bg-foreground/[0.05] px-3 py-1 text-[11px] font-bold text-foreground/70"><s.Icon className="size-3" />{ar ? s.ar : s.en}</span>
+        </div>);
+    }
+    return (
     <Link to="/toolkit/$slug" params={{ slug: TOOL_SLUGS[x.id] }} className="group flex items-center gap-4 rounded-2xl px-3 py-3 transition hover:bg-foreground/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
       <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${TONE[x.cat]}`}><Ic className="size-5" /></span>
       <span className="min-w-0 flex-1"><span className="block font-bold leading-snug">{ar ? x.ar : x.en}</span><span className="line-clamp-1 text-sm leading-6 text-foreground/75">{ar ? x.descAr : x.descEn}</span>{freeTxt(x)}</span>
       <Arrow className="size-4 shrink-0 text-foreground/40 transition group-hover:text-accent-ink" />
     </Link>); };
-  const groups = TOOL_CATS.map((c) => ({ c, items: shownOpen.filter((x) => x.cat === c.id) })).filter((g) => g.items.length);
+  const groups = TOOL_CATS.map((c) => ({ c, items: shown.filter((x) => x.cat === c.id).sort((a, b) => Number(effectiveState(cfg, a) !== "open") - Number(effectiveState(cfg, b) !== "open")) })).filter((g) => g.items.length);
   const pill = (on: boolean) => `flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-start text-sm font-bold ${on ? "bg-foreground text-background" : "bg-foreground/[0.05] lg:bg-transparent hover:bg-foreground/[0.08]"}`;
   return (
     <div className="space-y-10">
@@ -84,8 +96,8 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
         </nav>
 
         <div className="min-w-0 space-y-10">
-          <section aria-label={t("أدوات تعمل الآن", "Working now")}>
-            {shownOpen.length === 0 ? <p className="text-foreground/80">{t("لا توجد أداة مفتوحة تطابق بحثك. جرّب كلمة أخرى أو كل التصنيفات.", "No open tool matches. Try another word or all categories.")}</p> : (
+          <section aria-label={t("الأدوات", "Tools")}>
+            {groups.length === 0 ? <p className="text-foreground/80">{t("لا توجد أداة تطابق بحثك. جرّب كلمة أخرى أو كل التصنيفات.", "No tool matches. Try another word or all categories.")}</p> : (
               <div className="space-y-8">
                 {groups.map((g) => (
                   <div key={g.c.id}>
@@ -105,18 +117,6 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
                   <Link key={r.to} to={r.to as never} className="rounded-2xl border border-foreground/10 bg-card p-4 transition hover:border-accent"><r.Ic className="size-5 text-accent-ink" /><span className="mt-3 block font-extrabold">{ar ? r.a : r.e}</span><span className="mt-1 block text-sm leading-6 text-foreground/75">{ar ? r.da : r.de}</span></Link>))}
               </div>
             </section>)}
-
-          {rest.length > 0 && (
-            <details className="rounded-2xl border border-foreground/10 p-4">
-              <summary className="cursor-pointer text-sm font-extrabold">{t("بقية المكتبة", "Rest of the library")} <span className="font-bold text-foreground/70">({rest.length})</span> <span className="font-medium text-foreground/70">{t("تُفتح أداةً أداةً بعد بنائها واختبارها", "opened one by one after each is built and tested")}</span></summary>
-              <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
-                {rest.map((x) => { const s = stateTxt[effectiveState(cfg, x)]; return (
-                  <li key={x.id} className="flex items-start justify-between gap-3 border-b border-foreground/10 py-2.5">
-                    <div className="min-w-0"><div className="text-sm font-bold">{ar ? x.ar : x.en}</div><div className="line-clamp-1 text-xs leading-6 text-foreground/75">{ar ? x.descAr : x.descEn}</div></div>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-foreground/30 px-2 py-0.5 text-[11px] font-bold"><s.Icon className="size-3" />{ar ? s.ar : s.en}</span>
-                  </li>); })}
-              </ul>
-            </details>)}
 
           {builtin.length > 0 && cat === "all" && !q.trim() && (
             <div className="rounded-2xl border border-foreground/10 p-4">
