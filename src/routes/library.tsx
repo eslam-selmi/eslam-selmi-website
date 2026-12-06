@@ -24,11 +24,11 @@ export const Route = createFileRoute("/library")({
         content:
           "Curated knowledge library on L&D, Talent Management, and Performance by Eslam Selmi.",
       },
-      { property: "og:url", content: "https://eslam-selmi.lovable.app/library" },
+      { property: "og:url", content: "https://eslam-selmi.com/library" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://eslam-selmi.lovable.app/library" }],
+    links: [{ rel: "canonical", href: "https://eslam-selmi.com/library" }],
   }),
   component: LibraryPage,
 });

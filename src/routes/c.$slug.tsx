@@ -1,4 +1,5 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { COPYRIGHT_YEAR, withCopyrightYear } from "@/lib/copyright";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/portal-auth";
@@ -213,7 +214,7 @@ function WhiteLabelCoursePage() {
 
       {/* Minimal footer */}
       <footer className="py-6 text-center text-xs text-muted-foreground border-t border-border/30">
-        © {new Date().getFullYear()} {brandName}
+        © {COPYRIGHT_YEAR} {brandName}
       </footer>
     </div>
   );

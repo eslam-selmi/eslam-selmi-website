@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { COPYRIGHT_YEAR, withCopyrightYear } from "@/lib/copyright";
 import { Link } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -188,7 +189,7 @@ export function MaintenancePage({ message, until }: Props) {
 
           {/* Footer */}
           <div className="mt-8 pt-6 border-t border-white/10 text-[11px] text-white/40">
-            {(lang === "ar" ? profile.footer_ar : profile.footer_en) || `© ${new Date().getFullYear()} Eslam Selmi · ${t("شكراً لصبركم", "Thank you for your patience")}`}
+            {withCopyrightYear((lang === "ar" ? profile.footer_ar : profile.footer_en) ?? "") || `© ${COPYRIGHT_YEAR} Eslam Selmi · ${t("شكراً لصبركم", "Thank you for your patience")}`}
           </div>
         </div>
       </div>

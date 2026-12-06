@@ -11,7 +11,7 @@ export const Route = createFileRoute("/toolkit/$slug")({
     const d = TOOL_DEFS.find((x) => x.id === SLUG_TO_ID[params.slug]);
     if (!d) return {};
     const title = `${d.ar} · إسلام سلمي`;
-    return { meta: [{ title }, { name: "description", content: d.descAr }, { property: "og:title", content: title }, { property: "og:description", content: d.descAr }, { name: "twitter:title", content: title }, { name: "twitter:description", content: d.descAr }] };
+    return { meta: [{ title }, { name: "description", content: d.descAr }, { property: "og:title", content: title }, { property: "og:description", content: d.descAr }, { property: "og:url", content: `https://eslam-selmi.com/toolkit/${params.slug}` }, { name: "twitter:title", content: title }, { name: "twitter:description", content: d.descAr }], links: [{ rel: "canonical", href: `https://eslam-selmi.com/toolkit/${params.slug}` }] };
   },
   component: Page,
 });

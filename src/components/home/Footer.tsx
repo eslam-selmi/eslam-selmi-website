@@ -1,4 +1,5 @@
 import { BookingDialog } from "@/components/booking/BookingDialog";
+import { COPYRIGHT_YEAR, withCopyrightYear } from "@/lib/copyright";
 import { TraineeReviews } from "@/components/TraineeReviews";
 import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence, useScroll, useTransform, MotionConfig } from "motion/react";
@@ -152,7 +153,7 @@ export function Footer() {
           </a>
         </div>
         <div className="text-xs text-muted-foreground">
-          {(lang === "ar" ? profile.footer_ar : profile.footer_en) || `© ${new Date().getFullYear()} · ${t("footer_rights")}`}
+          {withCopyrightYear((lang === "ar" ? profile.footer_ar : profile.footer_en) ?? "") || `© ${COPYRIGHT_YEAR} · ${t("footer_rights")}`}
         </div>
       </div>
     </footer>

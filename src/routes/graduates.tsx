@@ -24,11 +24,11 @@ export const Route = createFileRoute("/graduates")({
         content:
           "Hands-on program preparing fresh graduates to master AI, Outlook, Canva, Trello and Google Sheets & Forms.",
       },
-      { property: "og:url", content: "https://eslam-selmi.lovable.app/graduates" },
+      { property: "og:url", content: "https://eslam-selmi.com/graduates" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://eslam-selmi.lovable.app/graduates" }],
+    links: [{ rel: "canonical", href: "https://eslam-selmi.com/graduates" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/graduates")({
           provider: {
             "@type": "Person",
             name: "Eslam Selmi",
-            url: "https://eslam-selmi.lovable.app/",
+            url: "https://eslam-selmi.com/",
           },
         }),
       },

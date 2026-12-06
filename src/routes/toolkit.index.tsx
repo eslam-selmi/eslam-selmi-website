@@ -9,6 +9,6 @@ export const Route = createFileRoute("/toolkit/")({
     const slug = search.tool ? TOOL_SLUGS[search.tool] : undefined;
     if (slug) throw redirect({ to: "/toolkit/$slug", params: { slug }, replace: true });
   },
-  head: () => ({ meta: [{ title: "الأدوات · إسلام سلمي" }, { name: "description", content: "Practical tools for performance, training and development." }] }),
+  head: () => ({ meta: [{ title: "الأدوات · إسلام سلمي" }, { name: "description", content: "Practical tools for performance, training and development." }, { property: "og:url", content: "https://eslam-selmi.com/toolkit" }], links: [{ rel: "canonical", href: "https://eslam-selmi.com/toolkit" }] }),
   component: () => <ToolkitPage />,
 });

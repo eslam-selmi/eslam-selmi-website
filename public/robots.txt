@@ -7,4 +7,4 @@ Disallow: /trainer
 Disallow: /onboarding
 Disallow: /account
 
-Sitemap: https://eslam-selmi.lovable.app/sitemap.xml
+Sitemap: https://eslam-selmi.com/sitemap.xml

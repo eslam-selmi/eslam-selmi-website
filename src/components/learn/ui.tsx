@@ -1,4 +1,5 @@
 import { ReactNode, createContext, useContext } from "react";
+import { COPYRIGHT_YEAR, withCopyrightYear } from "@/lib/copyright";
 import { ArrowLeft, Check, RotateCcw } from "lucide-react";
 
 /** Internal navigation inside the learning-games section (no site Nav edits). */
@@ -28,7 +29,7 @@ export function Nav({ dark = true }: { dark?: boolean }) {
   );
 }
 export function Footer() {
-  return <footer className="dark-sec border-t border-white/10 py-10 text-center text-sm text-white/60">© {new Date().getFullYear()} إسلام سلمي · التدريب والتطوير · معاينة غير منشورة</footer>;
+  return <footer className="dark-sec border-t border-white/10 py-10 text-center text-sm text-white/60">© {COPYRIGHT_YEAR} إسلام سلمي · التدريب والتطوير · معاينة غير منشورة</footer>;
 }
 
 /** The 4-step play loop from the guide: goal, decision, result, adjustment */

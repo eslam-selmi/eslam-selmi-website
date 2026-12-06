@@ -41,14 +41,14 @@ export const Route = createFileRoute("/")({
         content:
           "Eslam Selmi, Learning & Development, talent management, corporate training, performance systems, and KPIs. 9+ years of experience. Book a free consultation.",
       },
-      { property: "og:url", content: "https://eslam-selmi.lovable.app/" },
+      { property: "og:url", content: "https://eslam-selmi.com/" },
       { property: "og:title", content: "Eslam Selmi, Head of L&D & Talent" },
       { property: "og:description", content: "Learning & Development consulting, corporate training, talent management, performance systems, and KPIs with Eslam Selmi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      { rel: "canonical", href: "https://eslam-selmi.lovable.app/" },
+      { rel: "canonical", href: "https://eslam-selmi.com/" },
     ],
     scripts: [
       {
@@ -58,11 +58,11 @@ export const Route = createFileRoute("/")({
           "@graph": [
             {
               "@type": "Person",
-              "@id": "https://eslam-selmi.lovable.app/#person",
+              "@id": "https://eslam-selmi.com/#person",
               name: "Eslam Selmi",
               jobTitle: "Head of Learning & Development",
-              url: "https://eslam-selmi.lovable.app/",
-              image: "https://eslam-selmi.lovable.app/favicon.png",
+              url: "https://eslam-selmi.com/",
+              image: "https://eslam-selmi.com/favicon.png",
               sameAs: ["https://www.linkedin.com/in/eslam-selmi/"],
               knowsAbout: [
                 "Learning & Development",
@@ -85,17 +85,17 @@ export const Route = createFileRoute("/")({
             },
             {
               "@type": "WebSite",
-              "@id": "https://eslam-selmi.lovable.app/#website",
-              url: "https://eslam-selmi.lovable.app/",
+              "@id": "https://eslam-selmi.com/#website",
+              url: "https://eslam-selmi.com/",
               name: "Eslam Selmi, Head of L&D",
               inLanguage: ["en", "ar"],
-              publisher: { "@id": "https://eslam-selmi.lovable.app/#person" },
+              publisher: { "@id": "https://eslam-selmi.com/#person" },
             },
             {
               "@type": "Service",
               name: "Strategy Consulting & Corporate Training",
               serviceType: "Learning & Development consulting",
-              provider: { "@id": "https://eslam-selmi.lovable.app/#person" },
+              provider: { "@id": "https://eslam-selmi.com/#person" },
               areaServed: ["Egypt", "Saudi Arabia", "MENA"],
               description:
                 "L&D strategy, talent management, performance & KPIs design, and corporate training programs for enterprises across 11 countries.",

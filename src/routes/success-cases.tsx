@@ -44,7 +44,7 @@ export const Route = createFileRoute("/success-cases")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://eslam-selmi.lovable.app/success-cases" }],
+    links: [{ rel: "canonical", href: "https://eslam-selmi.com/success-cases" }],
   }),
   component: SuccessCasesPage,
 });
