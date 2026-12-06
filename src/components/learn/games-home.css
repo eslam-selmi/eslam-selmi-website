@@ -9,7 +9,7 @@
 .gh-wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 
 /* ===== hero ===== */
-.gh{position:relative;padding:100px 0 110px;overflow:hidden;isolation:isolate}
+.gh{position:relative;padding:clamp(150px,17vh,190px) 0 110px;overflow:hidden;isolation:isolate}
 .gh-bg{position:absolute;inset:0;z-index:-1;background:
   radial-gradient(45% 50% at 88% 4%,rgba(157,107,245,.16),transparent 70%),
   radial-gradient(50% 55% at 8% 20%,rgba(45,212,200,.12),transparent 70%),
@@ -41,7 +41,7 @@
 .gh-btn:focus-visible,.gh-ghost:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
 /* ===== playful composition ===== */
-.gh-comp{position:relative;height:520px}
+.gh-comp{position:relative;height:500px;margin-top:24px}
 .gh-qscreen{position:absolute;inset-inline-start:4%;top:6%;width:78%;border-radius:26px;padding:26px;
   background:linear-gradient(160deg,#14306e,#0a1a3d);border:1.5px solid rgba(126,180,255,.3);
   box-shadow:0 40px 90px -30px rgba(0,0,0,.75);transform:rotate(2.5deg);color:#fff}
@@ -162,7 +162,7 @@
 .gh-outro .gh-cta{justify-content:center;margin-top:34px}
 
 @media (max-width:900px){
-  .gh{padding:80px 0 90px}
+  .gh{padding:120px 0 90px}
   .gh-in{grid-template-columns:1fr}
   .gh-comp{height:480px;margin-top:20px}
   .gh-qscreen{width:86%}
