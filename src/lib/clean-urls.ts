@@ -35,6 +35,7 @@ export function internalToClean(url: URL): URL | undefined {
   if (p === "/tools" && TOOLS[sp.get("t") ?? ""]) return take("t", `/tools/${TOOLS[sp.get("t")!]}`);
   if (p === "/games" && GAMES[sp.get("g") ?? ""]) return take("g", `/games/${GAMES[sp.get("g")!]}`);
   if (p === "/quiz" && /^[1-9]\d{5}$/.test(sp.get("play") ?? "")) return take("play", `/quiz/join/${sp.get("play")}`);
+  if (p === "/auth" && sp.get("role") === "trainee" && !sp.get("mode")) return take("role", "/auth");
   if (p === "/auth" && sp.get("role") === "admin" && !sp.get("mode")) return take("role", "/auth/admin");
   if (p === "/auth" && sp.get("mode") === "signup" && (!sp.get("role") || sp.get("role") === "trainee")) { const u = take("mode", "/auth/signup"); u.searchParams.delete("role"); return u; }
   return undefined;
