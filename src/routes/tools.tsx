@@ -10,12 +10,12 @@ import { TOOLS, fetchMyTools, isToolId, loadWorkspace, saveWorkspace, type ToolI
 export const Route = createFileRoute("/tools")({
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { t?: ToolId; wb?: "v3" } => ({ t: isToolId(s.t) ? s.t : undefined, wb: s.wb === "v3" ? "v3" : undefined }),
-  head: () => ({
-    meta: [
-      { title: "الأدوات التفاعلية · إسلام سلمي" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: ({ match }) => {
+    const t = (match.search as { t?: string }).t;
+    const T: Record<string, string> = { tna: "تحليل الاحتياجات التدريبية", perf: "قياس الأداء قبل التدريب", exam: "محاكي رخصة المدرب المهني" };
+    const title = `${t && T[t] ? T[t] + " · " : "الأدوات التفاعلية · "}إسلام سلمي`;
+    return { meta: [{ title }, { property: "og:title", content: title }, { name: "robots", content: "noindex" }] };
+  },
   component: ToolsPage,
 });
 

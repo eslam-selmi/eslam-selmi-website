@@ -15,7 +15,7 @@ function JoinScreen({ closed }: { closed?: boolean }) {
       <div className="mx-auto grid min-h-full max-w-md place-items-center px-5 py-10">
         <form
           className="w-full text-center"
-          onSubmit={(e) => { e.preventDefault(); if (ok) window.location.href = "/quiz?play=" + code; }}
+          onSubmit={(e) => { e.preventDefault(); if (ok) window.location.href = "/quiz/join/" + code; }}
         >
           <span className="qz-chip">مسابقة مباشرة</span>
           <h1 className="mt-5 text-5xl font-extrabold leading-[1.15] sm:text-6xl">انضم إلى<br /><span className="qz-hl">اللعبة</span></h1>

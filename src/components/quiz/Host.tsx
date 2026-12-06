@@ -28,7 +28,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
   const s = useSession(code);
   const players = usePlayers(code);
   const [qr, setQr] = useState("");
-  const joinUrl = typeof window !== "undefined" && code ? `${location.origin}/quiz?play=${code}` : "";
+  const joinUrl = typeof window !== "undefined" && code ? `${location.origin}/quiz/join/${code}` : "";
   useEffect(() => {
     if (joinUrl) QRCode.toDataURL(joinUrl, { margin: 1, width: 360, color: { dark: "#0b1530", light: "#ffffff" } }).then(setQr);
   }, [joinUrl]);
