@@ -115,7 +115,7 @@ export function Methodology() {
 
 const CSS = `
 .mth{color:#fff}
-.mth-photos{position:absolute;inset-inline-end:clamp(20px,5vw,72px);top:50%;width:min(52vw,960px);aspect-ratio:16/9;transform:translateY(-50%);border-radius:28px;overflow:hidden;background:#0b1a3a;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
+.mth-photos{position:absolute;inset-inline-end:clamp(20px,5vw,72px);top:50%;width:min(44vw,900px);aspect-ratio:16/9;transform:translateY(-50%);border-radius:28px;overflow:hidden;background:#0b1a3a;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
 .mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.95);opacity:0;transform:scale(1.02);transition:opacity .5s ease .3s,transform 1.6s cubic-bezier(.22,.7,.2,1);will-change:opacity}
 .mth-photo.on{opacity:calc(.55 + var(--mv,.32)*.45);transform:scale(1.04);transition:opacity .7s ease 0s,transform 1.6s cubic-bezier(.22,.7,.2,1)}
 .mth-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(7,16,39,.2),rgba(82,205,203,.1) 55%,rgba(7,16,39,.2));mix-blend-mode:soft-light}
