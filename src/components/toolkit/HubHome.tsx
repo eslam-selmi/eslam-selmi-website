@@ -63,7 +63,7 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
           <h2 className="text-sm font-extrabold text-foreground/60">{t("ابدأ من هنا", "Start here")}</h2>
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-3 md:gap-3">
             {featured.map((x) => { const Ic = CAT_ICON[x.cat]; return (
-              <Link key={x.id} to="/toolkit" search={{ tool: x.id }} className="group flex flex-col rounded-2xl bg-[#0c2a4d] p-3.5 text-white sm:rounded-3xl sm:p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
+              <Link key={x.id} to="/toolkit/$slug" params={{ slug: TOOL_SLUGS[x.id] }} className="group flex flex-col rounded-2xl bg-[#0c2a4d] p-3.5 text-white sm:rounded-3xl sm:p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
                 <span className="grid size-8 place-items-center rounded-lg bg-white/15 sm:size-11 sm:rounded-xl"><Ic className="size-5" /></span>
                 <span className="mt-2 text-base font-extrabold leading-snug sm:mt-6 sm:text-xl">{ar ? x.ar : x.en}</span>
                 <span className="mt-1 text-sm leading-6 text-white/80 line-clamp-1 sm:mt-2 sm:line-clamp-2 sm:leading-7">{ar ? x.descAr : x.descEn}</span>
