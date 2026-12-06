@@ -8,7 +8,7 @@ import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
 import { fastestOn, isCorrect, makeAnswer, ranking, rankingThrough, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
-import { Avatar, ArcTimer, CountdownRing, GLYPHS, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
+import { Avatar, ArcTimer, CountUp, CountdownRing, GLYPHS, LETTERS, Leaderboard, Shapes, Confetti, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
 import { Results } from "./Results";
 
@@ -286,17 +286,32 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
             </motion.main>
           )}
 
-          {s.phase === "final" && (
-            <motion.main key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="qz2-final">
-              <span className="qz2-goldchip">
-                <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12v2h3v3a5 5 0 0 1-5 5h-.4A6 6 0 0 1 13 15.9V18h3v2H8v-2h3v-2.1A6 6 0 0 1 8.4 12H8a5 5 0 0 1-5-5V4h3V2z"/></svg>
-                نهاية المسابقة
-              </span>
-              <h2 className="qz2-btitle th">بطل القاعة… <span className="qz2-gold">{rankingThrough(players, s.game.questions, total)[0]?.p.name}!</span></h2>
-              <Podium players={players} questions={s.game.questions} />
-              <div className="qz2-ffoot">
-                <button onClick={onExit} className="qz2-fprimary">مسابقة جديدة</button>
-                <button onClick={() => setShowFull(!showFull)} className="qz2-fghost">{showFull ? "إخفاء النتائج" : "عرض النتائج كاملة"}</button>
+          {s.phase === "final" && (() => {
+            const r = rankingThrough(players, s.game.questions, total);
+            const win = r[0];
+            return (
+            <motion.main key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="qz3-final">
+              <Confetti />
+              <div className="qz3-rays" aria-hidden />
+              <span className="qz3-ribbon">انتهت المسابقة!</span>
+              <motion.div className="qz3-card" initial={{ opacity: 0, scale: 0.5, rotate: 8 }} animate={{ opacity: 1, scale: 1, rotate: 1.2 }} transition={{ type: "spring", stiffness: 220, damping: 15, delay: 0.35 }}>
+                <svg className="qz3-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 7.5 11 12 4.5 16.5 11 21 7.5 19.5 18h-15z" fill="#f5c44f" stroke="#04101f" strokeWidth="1.6" strokeLinejoin="round"/></svg>
+                <Avatar name={win?.p.name ?? "؟"} size={120} />
+                <div className="qz3-wn th">{win?.p.name}</div>
+                <span className="qz3-sc"><CountUp value={win?.score ?? 0} ms={1400} /> <small>نقطة</small></span>
+              </motion.div>
+              <div className="qz3-runs">
+                {[r[1], r[2]].map((x, i) => x && (
+                  <motion.div key={x.p.id} className="qz3-run" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 + i * 0.15 }}>
+                    <span className={`qz3-m${i === 0 ? "2" : "3"}`}>{i + 2}</span>
+                    <Avatar name={x.p.name} size={42} />
+                    <span>{x.p.name}<small>{x.score.toLocaleString("en-US")} نقطة</small></span>
+                  </motion.div>
+                ))}
+              </div>
+              <div className="qz3-cta">
+                <button onClick={onExit} className="qz3-p">مسابقة جديدة</button>
+                <button onClick={() => setShowFull(!showFull)} className="qz3-g">{showFull ? "إخفاء النتائج" : "النتائج كاملة"}</button>
               </div>
               {showFull && (
                 <div className="flex w-full max-w-md flex-col gap-6 text-start">
@@ -305,7 +320,8 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
                 </div>
               )}
             </motion.main>
-          )}
+            );
+          })()}
         </AnimatePresence>
       </div>
     </div>
