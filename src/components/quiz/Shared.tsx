@@ -185,26 +185,29 @@ export function Leaderboard({ players, questions, through, limit = 5, highlight,
 export function Podium({ players, questions }: { players: PlayerRecord[]; questions: QuizQuestion[] }) {
   const r = rankingThrough(players, questions, questions.length);
   const order = [r[1], r[0], r[2]];
-  const heights = ["h-24 sm:h-32", "h-36 sm:h-48", "h-16 sm:h-24"];
   const ranks = [2, 1, 3];
   useEffect(() => { const t = setTimeout(() => sfx.fanfare(), 1500); return () => clearTimeout(t); }, []);
   return (
-    <div className="qz-podium relative mx-auto flex w-full max-w-xl items-end justify-center gap-2 sm:gap-4" dir="ltr">
+    <div className="qz2-podium relative mx-auto flex w-full max-w-2xl items-end justify-center gap-3 sm:gap-6" dir="ltr">
       <Confetti />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-6rem] h-[130%] w-[60%] -translate-x-1/2" style={{ background: "conic-gradient(from 180deg at 50% 0%, transparent 160deg, oklch(0.9 0.1 195 / .28) 180deg, transparent 200deg)", filter: "blur(6px)" }} />
-      <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-10 w-[95%] -translate-x-1/2 rounded-[50%]" style={{ background: "radial-gradient(closest-side, oklch(0.8 0.12 195 / .45), transparent)" }} />
+      <div aria-hidden className="qz2-beam" style={{ insetInlineStart: "14%", transform: "rotate(14deg)" }} />
+      <div aria-hidden className="qz2-beam" style={{ insetInlineEnd: "14%", transform: "rotate(-14deg)" }} />
       {order.map((x, i) =>
         x ? (
-          <div key={x.p.id} className="flex w-1/3 flex-col items-center">
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (ranks[i] === 1 ? 1.5 : ranks[i] === 2 ? 1.1 : 0.7) }} className="flex flex-col items-center">
-              {ranks[i] === 1 && <Crown className="mb-1 size-6 text-[oklch(0.85_0.1_195)] sm:size-8" />}
-              <div className={ranks[i] === 1 ? "qz-halo" : ""}><Avatar name={x.p.name} size={ranks[i] === 1 ? 64 : 48} /></div>
-              <p dir="auto" className={`mt-2 w-full max-w-[9rem] truncate text-center font-extrabold ${ranks[i] === 1 ? "text-lg sm:text-2xl" : "text-sm sm:text-lg"}`}>{x.p.name}</p>
-              <p className="mb-2 text-sm font-bold tabular-nums text-white/60"><CountUp value={x.score} ms={1400} /></p>
+          <div key={x.p.id} className={`qz2-pcol flex w-1/3 flex-col items-center gap-2.5${ranks[i] === 1 ? " first" : ""}`}>
+            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (ranks[i] === 1 ? 1.5 : ranks[i] === 2 ? 1.1 : 0.7) }} className="flex flex-col items-center gap-2.5">
+              <div className="relative">
+                {ranks[i] === 1 && (
+                  <svg className="qz2-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5 7.5 11 12 4.5 16.5 11 21 7.5 19.5 18h-15z"/></svg>
+                )}
+                <Avatar name={x.p.name} size={ranks[i] === 1 ? 108 : 84} />
+              </div>
+              <p dir="auto" className="qz2-pname w-full max-w-[10rem] truncate text-center">{x.p.name}</p>
+              <p className="qz2-ppts tabular-nums"><CountUp value={x.score} ms={1400} /> نقطة</p>
             </motion.div>
             <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} className="w-full">
-              <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ originY: 1 }} transition={{ delay: ranks[i] === 1 ? 0.9 : ranks[i] === 2 ? 0.5 : 0.1, type: "spring", stiffness: 140, damping: 20 }} className={`${heights[i]} grid w-full place-items-start justify-items-center pt-3 qz-pcol ${ranks[i] === 1 ? "qz-pcol-1" : ""}`}>
-                <span className="text-3xl font-extrabold sm:text-5xl">{ranks[i]}</span>
+              <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ originY: 1 }} transition={{ delay: ranks[i] === 1 ? 0.9 : ranks[i] === 2 ? 0.5 : 0.1, type: "spring", stiffness: 140, damping: 20 }} className={`qz2-step s${ranks[i]}`}>
+                {ranks[i]}
               </motion.div>
             </motion.div>
           </div>

@@ -353,3 +353,32 @@ html.qz-refined { --rf-bg: #0a1424; --rf-s1: #0f1c33; --rf-s2: #13233f; --rf-lin
   .qz2-ring{align-self:center}
   .qz2-qbox{padding:22px 24px}
 }
+
+/* ===== pop podium + final ===== */
+.qz2-final{display:flex;flex-direction:column;align-items:center;gap:26px;padding:26px 0 40px;text-align:center;width:100%}
+.qz2-gold{color:#f5c44f}
+.qz2-beam{position:absolute;top:-140px;width:300px;height:760px;pointer-events:none;background:linear-gradient(180deg,rgba(255,244,214,.16),transparent 78%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.qz2-crown{position:absolute;top:-30px;left:50%;transform:translateX(-50%) rotate(-8deg);width:34px;height:34px;color:#f5c44f;filter:drop-shadow(0 6px 14px rgba(245,196,79,.5))}
+.qz2-pname{font-weight:800;font-size:19px;margin:0}
+.qz2-pcol.first .qz2-pname{font-size:22px}
+.qz2-pcol.first .qz-hexav{outline:4px solid rgba(245,196,79,.7)}
+.qz2-ppts{font-weight:800;font-size:15px;color:#2dd4c8;margin:0}
+.qz2-pcol.first .qz2-ppts{color:#f5c44f}
+.qz2-step{width:100%;max-width:170px;margin:8px auto 0;border-radius:20px 20px 0 0;display:grid;place-items:center;font-size:44px;font-weight:800;color:#fff;border:1.5px solid rgba(237,241,248,.2);border-bottom:none;box-shadow:inset 0 3px 0 rgba(255,255,255,.14)}
+.qz2-step.s1{height:190px;background:linear-gradient(180deg,rgba(245,196,79,.4),rgba(120,90,10,.25))}
+.qz2-step.s2{height:140px;background:linear-gradient(180deg,rgba(160,180,220,.3),rgba(60,80,120,.2))}
+.qz2-step.s3{height:106px;background:linear-gradient(180deg,rgba(242,178,52,.3),rgba(120,80,15,.18))}
+.qz2-ffoot{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.qz2-fprimary{background:#2dd4c8;color:#04121c;font-weight:800;font-size:16.5px;padding:16px 40px;border-radius:99px;box-shadow:0 12px 34px -8px rgba(45,212,200,.55);border:none;cursor:pointer;font-family:inherit;transition:background .2s}
+.qz2-fprimary:hover{background:#5fe3d9}
+.qz2-fghost{color:#fff;font-weight:700;font-size:15.5px;padding:15px 30px;border-radius:99px;border:2px solid rgba(237,241,248,.3);background:none;cursor:pointer;font-family:inherit;transition:background .2s}
+.qz2-fghost:hover{background:rgba(237,241,248,.08)}
+@media (max-width:640px){
+  .qz2-step{font-size:30px}
+  .qz2-step.s1{height:130px}
+  .qz2-step.s2{height:100px}
+  .qz2-step.s3{height:78px}
+  .qz2-pname{font-size:15px}
+  .qz2-pcol.first .qz2-pname{font-size:17px}
+  .qz2-beam{display:none}
+}

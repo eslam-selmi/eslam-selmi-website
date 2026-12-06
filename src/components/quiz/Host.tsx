@@ -6,7 +6,7 @@ import type { QuizGame, SessionState } from "@/lib/quiz/types";
 import { createLiveSession, liveKick, liveSaveSession } from "@/lib/quiz/live";
 import { sfx } from "./sfx";
 import { createSession, getSession, savePlayer, saveSession, usePlayers, useSession, getPlayer, listPlayers } from "@/lib/quiz/store";
-import { fastestOn, isCorrect, makeAnswer, ranking, streakBefore } from "@/lib/quiz/scoring";
+import { fastestOn, isCorrect, makeAnswer, ranking, rankingThrough, streakBefore } from "@/lib/quiz/scoring";
 import { uid } from "@/lib/quiz/sample";
 import { Avatar, ArcTimer, CountdownRing, LETTERS, Leaderboard, Shapes, OptionTile, MuteButton, Podium, STAGE, TimerBar, optionLabels, useCountdown } from "./Shared";
 import { TYPES } from "./QuizBuilder";
@@ -38,6 +38,7 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
 
   const [copied, setCopied] = useState(false);
   const [view, setView] = useState<"answer" | "board">("answer");
+  const [showFull, setShowFull] = useState(false);
   const copyJoin = async () => {
     if (!joinUrl) return;
     try { await navigator.clipboard.writeText(joinUrl); }
@@ -287,16 +288,23 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
           )}
 
           {s.phase === "final" && (
-            <motion.main key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col items-center gap-8 py-8 text-center">
-              <div>
-                <p className="text-sm font-bold text-[oklch(0.78_0.12_195)]">انتهت اللعبة</p>
-                <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">الفائز</h2>
-                <motion.p initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9 }} className="mt-2 text-4xl font-extrabold text-[oklch(0.78_0.12_195)] sm:text-7xl">{ranking(players)[0]?.p.name}</motion.p>
-              </div>
+            <motion.main key="final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="qz2-final">
+              <span className="qz2-goldchip">
+                <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12v2h3v3a5 5 0 0 1-5 5h-.4A6 6 0 0 1 13 15.9V18h3v2H8v-2h3v-2.1A6 6 0 0 1 8.4 12H8a5 5 0 0 1-5-5V4h3V2z"/></svg>
+                نهاية المسابقة
+              </span>
+              <h2 className="qz2-btitle th">بطل القاعة… <span className="qz2-gold">{rankingThrough(players, s.game.questions, total)[0]?.p.name}!</span></h2>
               <Podium players={players} questions={s.game.questions} />
-              <div className="w-full max-w-md text-start"><Leaderboard players={players} questions={s.game.questions} through={total - 1} limit={10} /></div>
-              <Results players={players} questions={s.game.questions} title={s.game.title} />
-              <button onClick={onExit} className="rounded-xl border border-white/15 px-6 py-3 text-sm font-bold hover:bg-white/10">العودة للمنشئ</button>
+              <div className="qz2-ffoot">
+                <button onClick={onExit} className="qz2-fprimary">مسابقة جديدة</button>
+                <button onClick={() => setShowFull(!showFull)} className="qz2-fghost">{showFull ? "إخفاء النتائج" : "عرض النتائج كاملة"}</button>
+              </div>
+              {showFull && (
+                <div className="flex w-full max-w-md flex-col gap-6 text-start">
+                  <Leaderboard players={players} questions={s.game.questions} through={total - 1} limit={10} />
+                  <Results players={players} questions={s.game.questions} title={s.game.title} />
+                </div>
+              )}
             </motion.main>
           )}
         </AnimatePresence>
