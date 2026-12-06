@@ -70,13 +70,22 @@ export default function Landing5() {
             {anyGame ? (
               <A to={first} className="gh-btn">
                 <span>ابدأ اللعب</span>
+                <span className="gh-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M15 4.5 7.5 12 15 19.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
               </A>
             ) : (
               <a href="/quiz" className="gh-btn">
                 <span>أنشئ مسابقتك</span>
+                <span className="gh-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M15 4.5 7.5 12 15 19.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
               </a>
             )}
             <A to="guide/watch" className="gh-ghost">
+              <span className="gh-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M17 6.5 6 12l11 5.5Z" fill="currentColor" /></svg>
+              </span>
               شاهد الدليل
             </A>
           </div>
@@ -156,7 +165,12 @@ export default function Landing5() {
               <span className="gh-pill">جديد · للمدربين</span>
               <h3 className="th">مسابقة تفاعلية مباشرة</h3>
               <p>ابنِ مسابقة بأنواع أسئلة متعددة، شارك الرابط مع المتدربين، وشاهدوا لوحة الترتيب الحية على الشاشة حتى يظهر الفائز.</p>
-              <span className="gh-btn sm"><span>أنشئ مسابقتك</span></span>
+              <span className="gh-btn sm">
+                <span>أنشئ مسابقتك</span>
+                <span className="gh-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M15 4.5 7.5 12 15 19.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+              </span>
             </div>
           </a>
         )}
