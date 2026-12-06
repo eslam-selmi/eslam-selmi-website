@@ -29,6 +29,8 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
   const players = usePlayers(code);
   const [qr, setQr] = useState("");
   const joinUrl = typeof window !== "undefined" && code ? `${location.origin}/quiz/join/${code}` : "";
+  const bareUrl = joinUrl.replace(/^https?:\/\//, "");
+  const shortUrl = bareUrl.length <= 38 ? bareUrl : `\u2026/quiz/join/${code}`;
   useEffect(() => {
     if (joinUrl) QRCode.toDataURL(joinUrl, { margin: 1, width: 360, color: { dark: "#0b1530", light: "#ffffff" } }).then(setQr);
   }, [joinUrl]);
@@ -139,43 +141,47 @@ export function Host({ game, existing, live, onExit }: { game?: QuizGame; existi
           {s.phase === "lobby" && (
             <motion.main key="lobby" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="qz2-lobby">
               <div className="qz2-join">
-                <div className="qz2-chips"><span>مسابقة مباشرة</span><span>{total} أسئلة</span><span>نقاط وسرعة</span></div>
-                <h1 className="qz2-h">انضم من <mark>هاتفك</mark></h1>
-                <p className="qz2-sub">امسح الرمز أو افتح الرابط، اكتب اسمك، وانتظر بدء اللعبة.</p>
-                <div className="qz2-coderow">
-                  <div>
-                    <p className="qz2-lbl">رمز اللعبة</p>
-                    <div className="qz2-digits" dir="ltr">
-                      {code.split("").map((d, i) => (<b key={i}>{d}</b>))}
-                    </div>
-                  </div>
-                  <div className="qz2-qr">{qr ? <img src={qr} alt="رمز QR للانضمام" /> : null}</div>
+                <span className="qz2-openbadge"><i /> اللوبي مفتوح</span>
+                <h1 className="qz2-h">ادخل بالرمز… <mark>والعب</mark></h1>
+                <p className="qz2-sub">امسح الـ QR أو افتح الرابط من موبايلك، اكتب اسمك، وخليك جاهز. المسابقة تبدأ لما المدرب يضغط البداية.</p>
+                <div className="qz2-codewrap" dir="ltr">
+                  {code.split("").map((d, i) => (<b key={i}>{d}</b>))}
                 </div>
-                <div className="qz2-copy" dir="ltr">
-                  <span className="qz2-url">{joinUrl.replace(/^https?:\/\//, "")}</span>
-                  <button type="button" className="qz2-cp" onClick={copyJoin}>
+                <div className="qz2-qrrow">
+                  <span className="qz2-qr">{qr ? <img src={qr} alt="رمز QR للانضمام" /> : null}</span>
+                  <span>أو امسح الـ QR ويدخلك على طول</span>
+                </div>
+                <button type="button" className="qz2-copy" onClick={copyJoin} title={joinUrl}>
+                  <span className="qz2-url">{shortUrl}</span>
+                  <span className="qz2-cp">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    {copied ? "اتنسخ" : "نسخ الرابط"}
-                  </button>
-                </div>
+                    {copied ? "اتنسخ ✓" : "نسخ الرابط"}
+                  </span>
+                </button>
               </div>
               <div className="qz2-panel">
                 <div className="qz2-phead">
-                  <span className="qz2-ptitle">المشاركون <em className="tabular-nums">{players.length}</em></span>
-                  <span className="qz2-live">ينضمون الآن</span>
+                  <h2 className="qz2-ptitle">الجاهزون الآن</h2>
+                  <span className="qz2-pcnt tabular-nums">{players.length} متدرب</span>
                 </div>
                 <div className="qz2-cloud">
                   <AnimatePresence>
                     {players.map((p) => (
-                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="qz2-chip2">
-                        <Avatar name={p.name} size={24} />{p.name}
+                      <motion.span key={p.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className={`qz2-chip2${Date.now() - p.joinedAt < 5000 ? " is-new" : ""}`}>
+                        <Avatar name={p.name} size={26} />{p.name}
                         {isLive && <button aria-label={`إزالة ${p.name}`} onClick={() => liveKick(code, p.id)} className="qz2-kick">×</button>}
                       </motion.span>
                     ))}
                   </AnimatePresence>
                   {players.length === 0 && <p className="qz2-empty">بانتظار انضمام المتدربين… أول ما حد يدخل هيظهر هنا فورا.</p>}
                 </div>
-                <button disabled={players.length === 0} onClick={start} className="qz2-start">ابدأ اللعبة</button>
+                <div className="qz2-startrow">
+                  <button disabled={players.length === 0} onClick={start} className="qz2-start">
+                    ابدأ المسابقة
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 5 13.5h5L9.5 22 19 10h-5.5z"/></svg>
+                  </button>
+                  <span className="qz2-hint">ينضمون حتى بعد البداية</span>
+                </div>
                 <div className="qz2-row">
                   {isLive && <button onClick={() => set({ locked: !s.locked })} className="qz2-ghostbtn">{s.locked ? "فتح التسجيل" : "قفل التسجيل"}</button>}
                   {!isLive && <button onClick={addBots} className="qz2-ghostbtn"><Bot className="size-3.5" /> متدربين تجريبيين</button>}

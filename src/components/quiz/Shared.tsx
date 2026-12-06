@@ -89,7 +89,13 @@ export function TimerBar({ frac }: { frac: number }) {
   );
 }
 
-const AV_TONES = ["oklch(0.42 0.1 252)", "oklch(0.5 0.1 195)", "oklch(0.4 0.09 232)", "oklch(0.46 0.08 175)", "oklch(0.34 0.07 262)", "oklch(0.52 0.09 215)"];
+const AV_GRADS = [
+  "linear-gradient(135deg,#ef5a76,#d2344f)",
+  "linear-gradient(135deg,#4f7ef2,#2c50cf)",
+  "linear-gradient(135deg,#f2b234,#d18e12)",
+  "linear-gradient(135deg,#22c39b,#128a68)",
+  "linear-gradient(135deg,#9d6bf5,#6d3fd4)",
+];
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const f = (w: string) => Array.from(w)[0] ?? "";
@@ -98,9 +104,8 @@ export function initials(name: string) {
 export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const hue = 185 + (h % 5) * 14;
   return (
-    <span className="qz-hexav" style={{ width: size, height: size * 1.1547, fontSize: size * 0.4, ["--hue" as string]: hue }}>
+    <span className="qz-hexav" style={{ width: size, height: size, fontSize: size * 0.42, background: AV_GRADS[h % AV_GRADS.length] }}>
       <b>{initials(name)}</b>
     </span>
   );
