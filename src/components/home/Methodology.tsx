@@ -115,12 +115,13 @@ export function Methodology() {
 
 const CSS = `
 .mth{color:#fff}
-.mth-photos{position:absolute;inset-inline-end:clamp(20px,5vw,72px);top:50%;width:min(52vw,960px);aspect-ratio:16/9;transform:translateY(-50%);border-radius:28px;overflow:hidden;background:#0b1a3a;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
-.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.95);opacity:0;transform:scale(1.02);transition:opacity .5s ease .3s,transform 1.6s cubic-bezier(.22,.7,.2,1);will-change:opacity}
-.mth-photo.on{opacity:calc(.55 + var(--mv,.32)*.45);transform:scale(1.04);transition:opacity .7s ease 0s,transform 1.6s cubic-bezier(.22,.7,.2,1)}
-.mth-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(7,16,39,.2),rgba(82,205,203,.1) 55%,rgba(7,16,39,.2));mix-blend-mode:soft-light}
-.mth-grain{display:none}
-.mth-shade{display:none}
+.mth-photos{position:absolute;inset:0}
+.mth-photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(calc(1 - var(--mv,.32)*1.2)) saturate(.92);opacity:0;transform:scale(1.04);transition:opacity .5s ease .3s,transform 1.6s cubic-bezier(.22,.7,.2,1);will-change:opacity}
+.mth-photo.on{opacity:var(--mv,.32);transform:scale(1.06);transition:opacity .7s ease 0s,transform 1.6s cubic-bezier(.22,.7,.2,1)}
+.mth-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(7,16,39,.35),rgba(82,205,203,.14) 55%,rgba(7,16,39,.3));mix-blend-mode:soft-light}
+.mth-grain{position:absolute;inset:-20%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:240px 240px}
+.mth-shade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
+[dir="ltr"] .mth-shade{background:linear-gradient(90deg,rgba(7,16,39,.92) 0%,rgba(7,16,39,.72) 40%,rgba(7,16,39,.25) 100%)}
 .mth-fade{position:absolute;inset-inline:0;top:0;height:clamp(140px,26vh,260px);z-index:2;pointer-events:none;background:linear-gradient(180deg,var(--background) 0%,color-mix(in oklab,var(--background) 70%,transparent) 30%,color-mix(in oklab,var(--background) 25%,transparent) 65%,transparent 100%);transition:opacity .5s ease}
 .mth-fade-b{top:auto;bottom:-2px;height:calc(clamp(140px,26vh,260px) + 2px);background:linear-gradient(0deg,var(--background) 0%,color-mix(in oklab,var(--background) 70%,transparent) 30%,color-mix(in oklab,var(--background) 25%,transparent) 65%,transparent 100%)}
 .mth-inner{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;gap:34px}
@@ -135,7 +136,7 @@ const CSS = `
 .mth-rail{position:absolute;inset-inline-end:clamp(20px,5vw,72px);bottom:44px;width:min(260px,40vw);height:3px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
 .mth-rail i{position:absolute;inset:0;background:var(--accent,#52cdcb);transform-origin:100% 50%;transform:scaleX(0)}
 [dir="ltr"] .mth-rail i{transform-origin:0 50%}
-@media(max-width:980px){.mth{height:380vh!important}.mth-photos{inset-inline:16px;width:auto;top:96px;transform:none;border-radius:20px}.mth-inner{justify-content:flex-end;padding-bottom:90px}.mth-step{max-width:none}.mth-step b{-webkit-text-stroke-width:1.5px}}
+@media(max-width:980px){.mth{height:380vh!important}.mth-shade{background:linear-gradient(0deg,rgba(7,16,39,.96) 0%,rgba(7,16,39,.8) 55%,rgba(7,16,39,.4) 100%)!important}.mth-inner{justify-content:flex-end;padding-bottom:90px}.mth-step{max-width:none}.mth-step b{-webkit-text-stroke-width:1.5px}}
 @media(max-width:600px){.mth-steps{min-height:270px}}
 @media(prefers-reduced-motion:reduce){.mth-photo,.mth-step{transition:none}}
 `;
