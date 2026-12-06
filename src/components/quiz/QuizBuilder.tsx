@@ -320,6 +320,7 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) 
             <Stepper value={q.points} steps={POINT_STEPS} onChange={(v) => setQ({ points: v })} disabled={q.type === "poll"} />
           </div>
           <p className="qz4-note">تُحفظ مسودتك تلقائيًا في هذا المتصفح · الإجابة الأسرع تأخذ نقاطًا أكثر وتتابع الإجابات الصحيحة يعطي مكافأة</p>
+          <button type="button" className="qz4-previewbtn" onClick={() => setShowPrev(true)}><Eye className="size-4" /> معاينة كمتدرب</button>
         </section>
 
         {/* live trainee preview */}
@@ -330,7 +331,6 @@ export function QuizBuilder({ onHost }: { onHost: (g: QuizGame, live?: boolean) 
       </div>
 
       {/* mobile preview */}
-      <button className="qz4-fab" onClick={() => setShowPrev(true)}><Eye className="size-4" /> معاينة كمتدرب</button>
       {showPrev && (
         <div className="qz4-sheet" onClick={() => setShowPrev(false)}>
           <div className="qz4-sheetin" onClick={(e) => e.stopPropagation()}>
