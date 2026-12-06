@@ -116,7 +116,7 @@ export default function SkillsMatrix() {
               <ol className="list-decimal space-y-1 ps-5 text-sm">{gaps.map((g) => <li key={g.skill}>{g.skill}: {t("من", "from")} <bdi dir="ltr">{g.cur}</bdi> {t("إلى", "to")} <bdi dir="ltr">{g.req}</bdi> ({t("فجوة", "gap")} <bdi dir="ltr">{g.gap}</bdi>)</li>)}</ol>
               <p className="text-xs text-foreground/70">{t("الترتيب بحجم الفجوة فقط وهو ترتيب أولي من عندنا؛ القرار لك ولمديره حسب أهمية المهارة للعمل.", "Ordered by gap size only. This first ordering is ours; you and the manager decide by how much each skill matters for the work.")}</p>
               <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(lines); setCopied(true); } catch { setCopied(false); } }}>{t("انسخ المهارات لخطة التطوير", "Copy skills for a development plan")}</Button>
-                <Button asChild variant="outline" size="sm"><a href="/toolkit?tool=t26" target="_blank" rel="noopener">{t("افتح خطة التطوير الفردي", "Open the individual development plan")}</a></Button></div>
+                <Button asChild variant="outline" size="sm"><a href="/toolkit/individual-development-plan" target="_blank" rel="noopener">{t("افتح خطة التطوير الفردي", "Open the individual development plan")}</a></Button></div>
               {copied && <p role="status" className="text-xs font-bold">{t("نُسخ. تُفتح أداة الخطة في تبويب جديد فتبقى مصفوفتك هنا؛ الصق فيها، فلا يُنقل شيء تلقائيًا.", "Copied. The plan tool opens in a new tab so your matrix stays here; paste into it, nothing is passed automatically.")}</p>}</>)}
           </div>); })()}
       </div>

@@ -1,4 +1,5 @@
 import { bemNext } from "@/lib/toolkit/bem";
+import { toolPath } from "@/lib/toolkit/slugs";
 import { TOOL_DEFS } from "@/lib/toolkit/registry";
 import { useEffect, useState } from "react";
 import { FileSpreadsheet, Printer } from "lucide-react";
@@ -63,7 +64,7 @@ export default function BemFinder() {
         {r.weak.length > 0 && <><p className="mt-2 text-sm font-bold">{t("العوامل الضعيفة (1 أو 2) بترتيب جيلبرت:", "Weak factors (1 or 2) in Gilbert's order:")}</p><ol className="mt-1 list-decimal space-y-2 ps-6 text-sm">{r.weak.map((x) => <li key={x.id}><span className="font-bold">{fname(x)}</span> (<bdi dir="ltr">{f.ratings[x.id]}</bdi>): {ar ? x.actAr : x.actEn}</li>)}</ol></>}
       </section>
       {bemNext(r.weak).length > 0 && (<section className="rounded-2xl border border-foreground/15 p-4 print:hidden" data-testid="bem-next"><h3 className="text-base font-extrabold">{t("الخطوة التالية", "Next step")}</h3>
-        <ul className="mt-2 space-y-2 text-sm">{bemNext(r.weak).map((n) => (<li key={n.tool} className="flex flex-wrap items-center justify-between gap-2"><span className="max-w-xl text-foreground/75">{ar ? n.ar : n.en}</span><a target="_blank" rel="noopener" className="rounded-full border border-foreground/20 px-3 py-1 text-xs font-bold hover:bg-foreground/5" href={`/toolkit?tool=${n.tool}`}>{(() => { const d = TOOL_DEFS.find((x) => x.id === n.tool); return d ? (ar ? d.ar : d.en) : n.tool; })()}</a></li>))}</ul>
+        <ul className="mt-2 space-y-2 text-sm">{bemNext(r.weak).map((n) => (<li key={n.tool} className="flex flex-wrap items-center justify-between gap-2"><span className="max-w-xl text-foreground/75">{ar ? n.ar : n.en}</span><a target="_blank" rel="noopener" className="rounded-full border border-foreground/20 px-3 py-1 text-xs font-bold hover:bg-foreground/5" href={toolPath(n.tool)}>{(() => { const d = TOOL_DEFS.find((x) => x.id === n.tool); return d ? (ar ? d.ar : d.en) : n.tool; })()}</a></li>))}</ul>
         <p className="mt-2 text-xs text-foreground/60">{t("اقتراحات منا. تُفتح الأداة في تبويب جديد فتبقى تقييماتك هنا، ولا تُنقل إليها تلقائيًا.", "These are our suggestions. The tool opens in a new tab so your ratings stay here; they are not passed to it.")}</p></section>)}
       <div className="flex flex-wrap gap-2 print:hidden"><Button type="button" size="sm" disabled={busy} onClick={xlsx}><FileSpreadsheet className="size-4" />Excel</Button><Button type="button" size="sm" onClick={() => window.print()}><Printer className="size-4" />{t("PDF (طباعة)", "PDF (print)")}</Button></div>
       {brand.company ? <p className="text-xs text-foreground/60 print:hidden">{t("يحمل التصدير اسم منشأتك وشعارها المحفوظين في صفحة القوالب.", "Exports carry the company name and logo saved on the templates page.")}</p> : null}

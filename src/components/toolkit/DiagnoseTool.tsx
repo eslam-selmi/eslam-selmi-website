@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toolPath } from "@/lib/toolkit/slugs";
 import { Copy, FileSpreadsheet, Printer, RotateCcw, CircleCheck, CircleAlert, CircleHelp } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export default function DiagnoseTool() {
             <ul className="mt-1 list-disc ps-6 text-foreground/70">{r.check.map((c) => <li key={c.cause}>{ar ? c.ar : c.en}</li>)}</ul></div>)}
         </div>
         {done && nextSteps(r).length > 0 && (<div className="rounded-2xl border border-foreground/10 p-4" data-testid="diag-next"><p className="text-sm font-extrabold">{t("الخطوة التالية", "Next step")}</p>
-          <ul className="mt-2 space-y-2 text-sm">{nextSteps(r).map((n) => (<li key={n.tool} className="flex flex-wrap items-center justify-between gap-2"><span className="max-w-xl text-foreground/75">{ar ? n.ar : n.en}</span><a target="_blank" rel="noopener" className="rounded-full border border-foreground/20 px-3 py-1 text-xs font-bold hover:bg-foreground/5" href={`/toolkit?tool=${n.tool}`}>{(() => { const d = TOOL_DEFS.find((x) => x.id === n.tool); return d ? (ar ? d.ar : d.en) : n.tool; })()}</a></li>))}</ul>
+          <ul className="mt-2 space-y-2 text-sm">{nextSteps(r).map((n) => (<li key={n.tool} className="flex flex-wrap items-center justify-between gap-2"><span className="max-w-xl text-foreground/75">{ar ? n.ar : n.en}</span><a target="_blank" rel="noopener" className="rounded-full border border-foreground/20 px-3 py-1 text-xs font-bold hover:bg-foreground/5" href={toolPath(n.tool)}>{(() => { const d = TOOL_DEFS.find((x) => x.id === n.tool); return d ? (ar ? d.ar : d.en) : n.tool; })()}</a></li>))}</ul>
           <p className="mt-2 text-xs text-foreground/60">{t("اقتراحات منا. تُفتح الأداة في تبويب جديد فتبقى إجاباتك هنا، ولا تُنقل إلى الأداة الأخرى تلقائيًا.", "These are our suggestions. The tool opens in a new tab so your answers stay here; they are not passed to it automatically.")}</p></div>)}
         {done && <pre className="whitespace-pre-wrap rounded-2xl border border-foreground/10 p-4 font-[inherit] text-xs leading-6 text-foreground/75" data-testid="diag-brief">{brief}</pre>}
         {done && <div className="flex flex-wrap gap-2 print:hidden" data-testid="diag-result-actions">

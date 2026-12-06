@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { TOOL_SLUGS } from "@/lib/toolkit/slugs";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Search, Lock, BarChart3, Target, GraduationCap, Clock, CircleSlash, Stethoscope, Gauge, Coins, PencilRuler, TrendingUp, Users, Briefcase, LayoutGrid, HeartPulse, FileText, ListChecks, BookOpen } from "lucide-react";
 import { TOOL_CATS, type ToolCat, type ToolDef } from "@/lib/toolkit/registry";
@@ -38,7 +39,7 @@ export function HubHome({ cfg, ar, builtin }: { cfg: ToolkitConfig; ar: boolean;
   const freeTxt = (x: ToolDef) => { const pr = priceLabel(settingOf(cfg, x.id)); return pr.kind === "free" ? null : <span className="inline-flex items-center gap-1 text-xs text-foreground/70"><Lock className="size-3" />{pr.kind === "priced" ? pr.text : t("السعر غير محدد", "Price not set")} · {t("الشراء غير متاح بعد", "buying not available yet")}</span>; };
   const featured = !q.trim() && cat === "all" ? (START.map((id) => open.find((x) => x.id === id)).filter(Boolean) as ToolDef[]) : [];
   const Row = ({ x }: { x: ToolDef }) => { const Ic = CAT_ICON[x.cat]; return (
-    <Link to="/toolkit" search={{ tool: x.id }} className="group flex items-center gap-4 rounded-2xl px-3 py-3 transition hover:bg-foreground/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+    <Link to="/toolkit/$slug" params={{ slug: TOOL_SLUGS[x.id] }} className="group flex items-center gap-4 rounded-2xl px-3 py-3 transition hover:bg-foreground/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
       <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${TONE[x.cat]}`}><Ic className="size-5" /></span>
       <span className="min-w-0 flex-1"><span className="block font-bold leading-snug">{ar ? x.ar : x.en}</span><span className="line-clamp-1 text-sm leading-6 text-foreground/75">{ar ? x.descAr : x.descEn}</span>{freeTxt(x)}</span>
       <Arrow className="size-4 shrink-0 text-foreground/40 transition group-hover:text-accent-ink" />

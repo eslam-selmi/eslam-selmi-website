@@ -31,7 +31,7 @@ export default function MonthlyReport() {
   if (!months.length) return (
     <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
       <p className="max-w-2xl text-sm">{t("لا توجد بيانات مؤشرات في هذا المتصفح. سجّل قيمك أولًا في «لوحة متابعة مؤشرات شخصية» ثم ارجع هنا، أو جرّب مثالًا.", "There is no indicator data in this browser. Log values in the Personal KPI tracker first, then come back, or try an example.")}</p>
-      <div className="flex gap-2"><Button asChild variant="outline" size="sm"><a href="/toolkit?tool=t12">{t("افتح لوحة المتابعة", "Open the tracker")}</a></Button><Button type="button" size="sm" onClick={loadSample}>{t("جرّب مثالًا", "Try an example")}</Button></div>
+      <div className="flex gap-2"><Button asChild variant="outline" size="sm"><a href="/toolkit/personal-kpi-tracker">{t("افتح لوحة المتابعة", "Open the tracker")}</a></Button><Button type="button" size="sm" onClick={loadSample}>{t("جرّب مثالًا", "Try an example")}</Button></div>
     </div>);
   return (
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>

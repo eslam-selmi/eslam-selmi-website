@@ -31,6 +31,8 @@ import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TrainingsRouteImport } from './routes/trainings'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as OnboardingCertPreviewRouteImport } from './routes/onboarding_.cert-preview'
+import { Route as ToolkitIndexRouteImport } from './routes/toolkit.index'
+import { Route as ToolkitSlugRouteImport } from './routes/toolkit.$slug'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -143,6 +145,16 @@ const OnboardingCertPreviewRoute = OnboardingCertPreviewRouteImport.update({
   path: '/onboarding/cert-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolkitIndexRoute = ToolkitIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ToolkitRoute,
+} as any)
+const ToolkitSlugRoute = ToolkitSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ToolkitRoute,
+} as any)
 const VerifyIdRoute = VerifyIdRouteImport.update({
   id: '/verify/$id',
   path: '/verify/$id',
@@ -167,12 +179,14 @@ export interface FileRoutesByFullPath {
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
   '/templates': typeof TemplatesRoute
-  '/toolkit': typeof ToolkitRoute
+  '/toolkit': typeof ToolkitRouteWithChildren
   '/tools': typeof ToolsRoute
   '/trainings': typeof TrainingsRoute
   '/c/$slug': typeof CSlugRoute
   '/onboarding/cert-preview': typeof OnboardingCertPreviewRoute
+  '/toolkit/$slug': typeof ToolkitSlugRoute
   '/verify/$id': typeof VerifyIdRoute
+  '/toolkit/': typeof ToolkitIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -192,12 +206,13 @@ export interface FileRoutesByTo {
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
   '/templates': typeof TemplatesRoute
-  '/toolkit': typeof ToolkitRoute
   '/tools': typeof ToolsRoute
   '/trainings': typeof TrainingsRoute
   '/c/$slug': typeof CSlugRoute
   '/onboarding/cert-preview': typeof OnboardingCertPreviewRoute
+  '/toolkit/$slug': typeof ToolkitSlugRoute
   '/verify/$id': typeof VerifyIdRoute
+  '/toolkit': typeof ToolkitIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -218,12 +233,14 @@ export interface FileRoutesById {
   '/sop': typeof SopRoute
   '/success-cases': typeof SuccessCasesRoute
   '/templates': typeof TemplatesRoute
-  '/toolkit': typeof ToolkitRoute
+  '/toolkit': typeof ToolkitRouteWithChildren
   '/tools': typeof ToolsRoute
   '/trainings': typeof TrainingsRoute
   '/c/$slug': typeof CSlugRoute
   '/onboarding_/cert-preview': typeof OnboardingCertPreviewRoute
+  '/toolkit/$slug': typeof ToolkitSlugRoute
   '/verify/$id': typeof VerifyIdRoute
+  '/toolkit/': typeof ToolkitIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -250,7 +267,9 @@ export interface FileRouteTypes {
     | '/trainings'
     | '/c/$slug'
     | '/onboarding/cert-preview'
+    | '/toolkit/$slug'
     | '/verify/$id'
+    | '/toolkit/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -270,12 +289,13 @@ export interface FileRouteTypes {
     | '/sop'
     | '/success-cases'
     | '/templates'
-    | '/toolkit'
     | '/tools'
     | '/trainings'
     | '/c/$slug'
     | '/onboarding/cert-preview'
+    | '/toolkit/$slug'
     | '/verify/$id'
+    | '/toolkit'
   id:
     | '__root__'
     | '/'
@@ -300,7 +320,9 @@ export interface FileRouteTypes {
     | '/trainings'
     | '/c/$slug'
     | '/onboarding_/cert-preview'
+    | '/toolkit/$slug'
     | '/verify/$id'
+    | '/toolkit/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -321,7 +343,7 @@ export interface RootRouteChildren {
   SopRoute: typeof SopRoute
   SuccessCasesRoute: typeof SuccessCasesRoute
   TemplatesRoute: typeof TemplatesRoute
-  ToolkitRoute: typeof ToolkitRoute
+  ToolkitRoute: typeof ToolkitRouteWithChildren
   ToolsRoute: typeof ToolsRoute
   TrainingsRoute: typeof TrainingsRoute
   CSlugRoute: typeof CSlugRoute
@@ -485,6 +507,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingCertPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/toolkit/': {
+      id: '/toolkit/'
+      path: '/'
+      fullPath: '/toolkit/'
+      preLoaderRoute: typeof ToolkitIndexRouteImport
+      parentRoute: typeof ToolkitRoute
+    }
+    '/toolkit/$slug': {
+      id: '/toolkit/$slug'
+      path: '/$slug'
+      fullPath: '/toolkit/$slug'
+      preLoaderRoute: typeof ToolkitSlugRouteImport
+      parentRoute: typeof ToolkitRoute
+    }
     '/verify/$id': {
       id: '/verify/$id'
       path: '/verify/$id'
@@ -494,6 +530,19 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ToolkitRouteChildren {
+  ToolkitSlugRoute: typeof ToolkitSlugRoute
+  ToolkitIndexRoute: typeof ToolkitIndexRoute
+}
+
+const ToolkitRouteChildren: ToolkitRouteChildren = {
+  ToolkitSlugRoute: ToolkitSlugRoute,
+  ToolkitIndexRoute: ToolkitIndexRoute,
+}
+
+const ToolkitRouteWithChildren =
+  ToolkitRoute._addFileChildren(ToolkitRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -513,7 +562,7 @@ const rootRouteChildren: RootRouteChildren = {
   SopRoute: SopRoute,
   SuccessCasesRoute: SuccessCasesRoute,
   TemplatesRoute: TemplatesRoute,
-  ToolkitRoute: ToolkitRoute,
+  ToolkitRoute: ToolkitRouteWithChildren,
   ToolsRoute: ToolsRoute,
   TrainingsRoute: TrainingsRoute,
   CSlugRoute: CSlugRoute,

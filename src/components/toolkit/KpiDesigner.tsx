@@ -75,7 +75,7 @@ export default function KpiDesigner() {
                 {METRICS.filter((m) => m.area === ak).map((m) => <option key={m.id} value={m.id}>{ar ? m.ar : m.en}</option>)}
               </optgroup>))}
           </select>
-          {libSrc && <p className="text-xs font-normal leading-6 text-foreground/60">{t("المصدر: ", "Source: ")}<bdi dir="ltr">{libSrc}</bdi>{t(". نقطة بداية من مكتبة المؤشرات تعدّلها على قياسك، والاتجاه والمستهدف والمسؤول من عندك. ", ". A starting point from the metrics library to adjust; direction, target and owner are yours. ")}<a target="_blank" rel="noopener" className="underline" href="/toolkit?tool=t9">{t("المكتبة كاملة في تبويب جديد", "Full library in a new tab")}</a></p>}
+          {libSrc && <p className="text-xs font-normal leading-6 text-foreground/60">{t("المصدر: ", "Source: ")}<bdi dir="ltr">{libSrc}</bdi>{t(". نقطة بداية من مكتبة المؤشرات تعدّلها على قياسك، والاتجاه والمستهدف والمسؤول من عندك. ", ". A starting point from the metrics library to adjust; direction, target and owner are yours. ")}<a target="_blank" rel="noopener" className="underline" href="/toolkit/kpi-library">{t("المكتبة كاملة في تبويب جديد", "Full library in a new tab")}</a></p>}
         </div>
         <L k="name" ar="اسم المؤشر" en="Indicator name"><Input value={f.name} onChange={(e) => set("name", e.target.value)} /></L>
         <L k="definition" ar="التعريف: ماذا يُقاس بالضبط، وما الذي لا يُحتسب؟" en="Definition: what exactly is measured, and what is not counted?"><Textarea rows={3} value={f.definition} onChange={(e) => set("definition", e.target.value)} /></L>
